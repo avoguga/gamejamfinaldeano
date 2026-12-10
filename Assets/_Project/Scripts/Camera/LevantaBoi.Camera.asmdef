@@ -1,0 +1,21 @@
+{
+    "name": "LevantaBoi.Camera",
+    "rootNamespace": "LevantaBoi.CameraSystem",
+    "references": [
+        "LevantaBoi.Core",
+        "LevantaBoi.Rhythm",
+        "Unity.Cinemachine",
+        "Unity.Splines",
+        "Unity.Mathematics",
+        "Unity.Timeline"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

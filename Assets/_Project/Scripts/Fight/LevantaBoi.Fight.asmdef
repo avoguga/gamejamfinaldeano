@@ -1,0 +1,19 @@
+{
+    "name": "LevantaBoi.Fight",
+    "rootNamespace": "LevantaBoi.Fight",
+    "references": [
+        "LevantaBoi.Core",
+        "LevantaBoi.Rhythm",
+        "LevantaBoi.Gameplay",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

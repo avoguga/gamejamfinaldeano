@@ -1,0 +1,390 @@
+// Script de setup de uso unico (Editor, batchmode). NAO e codigo de jogo.
+// Roda com:  unity run <projeto> -- -executeMethod LevantaBoiProjectSetup.Run
+// Depois de rodar, este arquivo e apagado do projeto. Uma copia fica em Docs/setup/.
+// O que faz: move os assets do URP para _Project/Settings, cria Volume Profiles por secao,
+// LightingSettings, RenderTexture de pixel-art, AudioMixer com grupos e snapshots,
+// as cenas Bootstrap/Title/Rua/Roda e configura Build Settings e Project Settings.
+using System;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using Unity.Cinemachine;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
+
+public static class LevantaBoiProjectSetup
+{
+    const string P = "Assets/_Project";
+    const string URP = P + "/Settings/URP";
+    const string VOL = P + "/Settings/Volumes";
+    const string LIT = P + "/Settings/Lighting";
+
+    static Color C(string hex) { ColorUtility.TryParseHtmlString(hex, out var c); return c; }
+
+    public static void RunMixerOnly() { CreateMixer(); AssetDatabase.SaveAssets(); }
+
+    public static void Run()
+    {
+        try
+        {
+            ProjectSettingsBasics();
+            MoveUrpAssets();
+            ConfigureUrp();
+            CreateVolumeProfiles();
+            CreateLightingSettings();
+            CreateRenderTexture();
+            ConfigureInput();
+            CreateMixer();
+            CreateScenes();
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log("[LevantaBoiSetup] OK");
+        }
+        catch (Exception e)
+        {
+            Debug.LogError("[LevantaBoiSetup] FALHOU: " + e);
+            EditorApplication.Exit(1);
+        }
+    }
+
+    static void ProjectSettingsBasics()
+    {
+        PlayerSettings.companyName = "Mango";
+        PlayerSettings.productName = "LEVANTA, BOI!";
+        PlayerSettings.colorSpace = ColorSpace.Linear;
+        PlayerSettings.defaultScreenWidth = 1920;
+        PlayerSettings.defaultScreenHeight = 1080;
+        PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Standalone, "com.mango.levantaboi");
+        EditorSettings.serializationMode = SerializationMode.ForceText;
+        VersionControlSettings.mode = "Visible Meta Files";
+
+        // Audio: buffer DSP pequeno (latencia "Best") para jogo de ritmo.
+        var am = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/AudioManager.asset").FirstOrDefault();
+        if (am != null)
+        {
+            var so = new SerializedObject(am);
+            var p = so.FindProperty("m_DSPBufferSize");
+            if (p != null) { p.intValue = 256; so.ApplyModifiedPropertiesWithoutUndo(); }
+        }
+    }
+
+    static void Move(string from, string to)
+    {
+        if (!File.Exists(from)) { Debug.LogWarning("[LevantaBoiSetup] nao achei " + from); return; }
+        var err = AssetDatabase.MoveAsset(from, to);
+        if (!string.IsNullOrEmpty(err)) throw new Exception("MoveAsset " + from + ": " + err);
+    }
+
+    static void MoveUrpAssets()
+    {
+        Move("Assets/Settings/PC_RPAsset.asset", URP + "/URP_PC.asset");
+        Move("Assets/Settings/PC_Renderer.asset", URP + "/URP_PC_Renderer.asset");
+        Move("Assets/Settings/Mobile_RPAsset.asset", URP + "/URP_Leve.asset");
+        Move("Assets/Settings/Mobile_Renderer.asset", URP + "/URP_Leve_Renderer.asset");
+        Move("Assets/Settings/UniversalRenderPipelineGlobalSettings.asset", URP + "/URP_GlobalSettings.asset");
+        Move("Assets/Settings/DefaultVolumeProfile.asset", VOL + "/VP_Default.asset");
+        AssetDatabase.DeleteAsset("Assets/Settings/SampleSceneProfile.asset");
+        if (AssetDatabase.IsValidFolder("Assets/Settings") &&
+            AssetDatabase.FindAssets("", new[] { "Assets/Settings" }).Length == 0)
+            AssetDatabase.DeleteAsset("Assets/Settings");
+    }
+
+    static void ConfigureUrp()
+    {
+        foreach (var path in new[] { URP + "/URP_PC.asset", URP + "/URP_Leve.asset" })
+        {
+            var a = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(path);
+            if (a == null) { Debug.LogWarning("[LevantaBoiSetup] sem URP asset " + path); continue; }
+            // Pixel-art "sem codigo": renderiza a 1/4 da resolucao e amplia com Point.
+            // 1920x1080 -> 480x270. A versao com RT fixo + snap fica para o codigo (ver RENDER_POSTPROCESSING.md).
+            a.renderScale = 0.25f;
+            a.upscalingFilter = UpscalingFilterSelection.Point;
+            a.msaaSampleCount = 1;
+            a.supportsHDR = true;
+            a.supportsCameraDepthTexture = true;   // o contorno por profundidade/normal precisa
+            a.supportsCameraOpaqueTexture = false;
+            a.shadowDistance = 60f;
+            var so = new SerializedObject(a);
+            var soft = so.FindProperty("m_SoftShadowsSupported");
+            if (soft != null) soft.boolValue = false;   // sombra dura combina com o pixel
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(a);
+        }
+        foreach (var path in new[] { URP + "/URP_PC_Renderer.asset", URP + "/URP_Leve_Renderer.asset" })
+        {
+            var r = AssetDatabase.LoadAssetAtPath<ScriptableRendererData>(path);
+            if (r == null) continue;
+            foreach (var f in r.rendererFeatures)
+                if (f != null && f.GetType().Name.Contains("ScreenSpaceAmbientOcclusion")) f.SetActive(false);
+            EditorUtility.SetDirty(r);
+        }
+    }
+
+    static T Add<T>(VolumeProfile p) where T : VolumeComponent
+    {
+        var c = p.Add<T>(false);
+        c.name = typeof(T).Name;
+        AssetDatabase.AddObjectToAsset(c, p);
+        return c;
+    }
+
+    static VolumeProfile Profile(string name, float exposure, float contrast, float sat, string filter,
+        float bloomInt, float bloomThr, string bloomTint, float vig, string vigCol)
+    {
+        var path = VOL + "/" + name + ".asset";
+        AssetDatabase.DeleteAsset(path);
+        var p = ScriptableObject.CreateInstance<VolumeProfile>();
+        AssetDatabase.CreateAsset(p, path);
+
+        var tm = Add<Tonemapping>(p);
+        tm.mode.Override(TonemappingMode.None);  // a paleta manda; tonemapper nao pode deslocar as cores
+
+        var ca = Add<ColorAdjustments>(p);
+        ca.postExposure.Override(exposure);
+        ca.contrast.Override(contrast);
+        ca.saturation.Override(sat);
+        ca.colorFilter.Override(C(filter));
+
+        var b = Add<Bloom>(p);
+        b.intensity.Override(bloomInt);
+        b.threshold.Override(bloomThr);
+        b.scatter.Override(0.3f);
+        b.tint.Override(C(bloomTint));
+        b.highQualityFiltering.Override(false);
+        b.maxIterations.Override(4);
+
+        var v = Add<Vignette>(p);
+        v.intensity.Override(vig);
+        v.smoothness.Override(0.5f);
+        v.color.Override(C(vigCol));
+
+        var lut = Add<ColorLookup>(p);
+        lut.contribution.Override(0f);   // pronto para receber a LUT da paleta (Art/Textures/LUT)
+
+        EditorUtility.SetDirty(p);
+        return p;
+    }
+
+    static void CreateVolumeProfiles()
+    {
+        // Valores de partida, tirados das sub-paletas do A1 (ver Docs/RENDER_POSTPROCESSING.md).
+        Profile("VP_Rua",      0.0f,  5f,    0f, "#FFF3E2", 0.5f, 1.10f, "#FFD9A0", 0.15f, "#1D1838");
+        Profile("VP_Corrida",  0.1f, 15f,    5f, "#FFE9CC", 0.9f, 0.95f, "#FFB45A", 0.20f, "#241A44");
+        Profile("VP_Roda",    -0.3f, 10f,   -5f, "#E4E2FF", 1.0f, 1.00f, "#FFC86B", 0.30f, "#0E0B1F");
+        Profile("VP_Morre",   -0.5f, 20f,  -85f, "#E0E4F0", 0.3f, 1.20f, "#E0E4F0", 0.45f, "#0E0B1F");
+        Profile("VP_Levanta",  0.2f, 10f,   20f, "#FFF6DE", 1.2f, 0.90f, "#FFF6DE", 0.10f, "#2A0A1E");
+        Profile("VP_Creditos", 0.0f,  0f,  -50f, "#FFE6D2", 0.6f, 1.00f, "#FFD6B0", 0.15f, "#1D1838");
+        Profile("VP_Foco",     0.0f, 10f,  -70f, "#FFFFFF", 0.0f, 1.50f, "#FFFFFF", 0.45f, "#0E0B1F");
+    }
+
+    static LightingSettings Lighting(string name, bool baked)
+    {
+        var path = LIT + "/" + name + ".lighting";
+        AssetDatabase.DeleteAsset(path);
+        var ls = new LightingSettings { name = name };
+        ls.bakedGI = baked;
+        ls.realtimeGI = false;
+        ls.lightmapper = LightingSettings.Lightmapper.ProgressiveGPU;
+        ls.mixedBakeMode = MixedLightingMode.Subtractive;
+        ls.lightmapResolution = 8f;  // texels por unidade: baixo de proposito (pixel-art)
+        ls.directionalityMode = LightmapsMode.NonDirectional;
+        AssetDatabase.CreateAsset(ls, path);
+        return ls;
+    }
+
+    static LightingSettings lsRua, lsRoda, lsTitle;
+    static void CreateLightingSettings()
+    {
+        lsRua = Lighting("LS_Rua_Tarde", true);
+        lsRoda = Lighting("LS_Roda_Noite", true);
+        lsTitle = Lighting("LS_Title", false);
+    }
+
+    static void CreateRenderTexture()
+    {
+        var path = P + "/Settings/RenderTextures/RT_PixelArt_480x270.renderTexture";
+        AssetDatabase.DeleteAsset(path);
+        var rt = new RenderTexture(480, 270, 24) { name = "RT_PixelArt_480x270", filterMode = FilterMode.Point, useMipMap = false, antiAliasing = 1 };
+        AssetDatabase.CreateAsset(rt, path);
+    }
+
+    static void ConfigureInput()
+    {
+        var path = P + "/Settings/Input/LevantaBoi_Input.inputactions";
+        AssetDatabase.ImportAsset(path);
+        var asset = AssetDatabase.LoadAssetAtPath<InputActionAsset>(path);
+        if (asset == null) throw new Exception("nao carregou " + path);
+        EditorBuildSettings.AddConfigObject("com.unity.input.settings.actions", asset, true);
+        try { InputSystem.actions = asset; } catch (Exception e) { Debug.LogWarning("[LevantaBoiSetup] InputSystem.actions: " + e.Message); }
+        if (File.Exists("Assets/InputSystem_Actions.inputactions")) AssetDatabase.DeleteAsset("Assets/InputSystem_Actions.inputactions");
+    }
+
+    // AudioMixer nao tem API publica de criacao. Usa a classe interna do Editor por reflexao.
+    // Se falhar, so avisa: o passo manual esta em Docs/AUDIO.md.
+    static void CreateMixer()
+    {
+        var path = P + "/Audio/Mixers/LevantaBoi_Mixer.mixer";
+        try
+        {
+            var t = typeof(Editor).Assembly.GetType("UnityEditor.Audio.AudioMixerController");
+            var create = t.GetMethod("CreateMixerControllerAtPath", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+            var mixer = create.Invoke(null, new object[] { path });
+            const BindingFlags I = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
+            var master = t.GetProperty("masterGroup", I).GetValue(mixer);
+            var newGroup = t.GetMethod("CreateNewGroup", I);
+            var addChild = t.GetMethod("AddChildToParent", I);
+            var addView = t.GetMethod("AddGroupToCurrentView", I);
+            object G(string n, object parent)
+            {
+                var g = newGroup.Invoke(mixer, new object[] { n, false });
+                addChild.Invoke(mixer, new[] { g, parent });
+                try { addView?.Invoke(mixer, new[] { g }); } catch { /* sem view ativa em batchmode */ }
+                return g;
+            }
+            var mus = G("Musica", master);
+            G("Stems", mus); G("Foco", mus); G("Ponte", mus); G("Stingers", mus);
+            var sfx = G("SFX", master);
+            G("Jogador", sfx); G("Boi", sfx); G("Povo", sfx); G("UI", sfx);
+
+            var start = (UnityEngine.Object)t.GetProperty("startSnapshot", I).GetValue(mixer);
+            start.name = "Normal";
+            var clone = t.GetMethod("CloneNewSnapshotFromTarget", I);
+            var target = t.GetProperty("TargetSnapshot", I);
+            foreach (var n in new[] { "Foco", "Ponte", "Pausa" })
+            {
+                clone.Invoke(mixer, new object[] { false });
+                var s = (UnityEngine.Object)target.GetValue(mixer);
+                s.name = n;
+            }
+            target.SetValue(mixer, start);
+            EditorUtility.SetDirty((UnityEngine.Object)mixer);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[LevantaBoiSetup] mixer criado");
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("[LevantaBoiSetup] mixer por reflexao falhou (passo manual em Docs/AUDIO.md): " + e);
+        }
+    }
+
+    static GameObject Empty(string name) => new GameObject(name);
+
+    static Volume AddVolume(string name, string profile, float weight, float priority)
+    {
+        var go = new GameObject(name);
+        var v = go.AddComponent<Volume>();
+        v.isGlobal = true;
+        v.weight = weight;
+        v.priority = priority;
+        v.sharedProfile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(VOL + "/" + profile + ".asset");
+        return v;
+    }
+
+    static Light AddSun(string name, string col, float intensity, Vector3 euler)
+    {
+        var go = new GameObject(name);
+        var l = go.AddComponent<Light>();
+        l.type = LightType.Directional;
+        l.color = C(col);
+        l.intensity = intensity;
+        l.shadows = LightShadows.Hard;
+        go.transform.rotation = Quaternion.Euler(euler);
+        return l;
+    }
+
+    static void Env(string sky, string equator, string ground, string fog, float fogStart, float fogEnd)
+    {
+        RenderSettings.skybox = null;
+        RenderSettings.ambientMode = AmbientMode.Trilight;
+        RenderSettings.ambientSkyColor = C(sky);
+        RenderSettings.ambientEquatorColor = C(equator);
+        RenderSettings.ambientGroundColor = C(ground);
+        RenderSettings.fog = true;
+        RenderSettings.fogMode = FogMode.Linear;
+        RenderSettings.fogColor = C(fog);
+        RenderSettings.fogStartDistance = fogStart;
+        RenderSettings.fogEndDistance = fogEnd;
+    }
+
+    static string Save(Scene s, string path)
+    {
+        if (!EditorSceneManager.SaveScene(s, path)) throw new Exception("nao salvou " + path);
+        return path;
+    }
+
+    static void CreateScenes()
+    {
+        // BOOTSTRAP: cena persistente. Camera unica (Brain do Cinemachine), EventSystem e, no futuro,
+        // os sistemas (relogio, audio, carregador de secoes). As secoes entram como cenas aditivas.
+        var s = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        Empty("--- Sistemas ---");
+        var cam = new GameObject("Main Camera") { tag = "MainCamera" };
+        var c = cam.AddComponent<Camera>();
+        c.clearFlags = CameraClearFlags.SolidColor;
+        c.backgroundColor = C("#0E0B1F");
+        c.fieldOfView = 30f;
+        c.nearClipPlane = 0.5f; c.farClipPlane = 200f;
+        cam.AddComponent<AudioListener>();
+        var cd = cam.AddComponent<UniversalAdditionalCameraData>();
+        cd.renderPostProcessing = true;
+        cd.antialiasing = AntialiasingMode.None;
+        cam.AddComponent<CinemachineBrain>();
+        var es = new GameObject("EventSystem");
+        es.AddComponent<EventSystem>();
+        es.AddComponent<InputSystemUIInputModule>();
+        var pBoot = Save(s, P + "/Scenes/Bootstrap.unity");
+
+        // TITLE
+        s = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        Env("#1D1838", "#2E2A55", "#3C3868", "#1D1838", 30f, 120f);
+        Lightmapping.lightingSettings = lsTitle;
+        AddSun("Luz_Lamparina", "#FFC86B", 0.8f, new Vector3(50f, -30f, 0f));
+        AddVolume("Volume_Global", "VP_Roda", 1f, 0f);
+        Empty("--- UI ---");
+        Empty("--- Cenario ---");
+        var pTitle = Save(s, P + "/Scenes/Title.unity");
+
+        // RUA (rua + o Boi aparece + ladeira/perseguicao)
+        s = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        Env("#9A9AC8", "#B79F86", "#8F7A6E", "#D9C4A3", 40f, 140f);
+        Lightmapping.lightingSettings = lsRua;
+        AddSun("Sol_Tarde", "#FFD9A0", 1.1f, new Vector3(25f, 60f, 0f));
+        Empty("--- Volumes ---");
+        AddVolume("Volume_Rua", "VP_Rua", 1f, 0f);
+        AddVolume("Volume_Corrida", "VP_Corrida", 0f, 5f);
+        AddVolume("Volume_Foco", "VP_Foco", 0f, 10f);
+        Empty("--- Pista (Splines) ---");
+        Empty("--- Cenario ---");
+        Empty("--- Cameras (Cinemachine) ---");
+        Empty("--- Timeline ---");
+        var pRua = Save(s, P + "/Scenes/Secoes/Rua.unity");
+
+        // RODA (fases A/B/C, Morre e Levanta, festa)
+        s = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        Env("#1D1838", "#2E2A55", "#3C3868", "#1D1838", 25f, 90f);
+        Lightmapping.lightingSettings = lsRoda;
+        AddSun("Lua_Rim", "#6FA8FF", 0.25f, new Vector3(35f, -140f, 0f));
+        Empty("--- Volumes ---");
+        AddVolume("Volume_Roda", "VP_Roda", 1f, 0f);
+        AddVolume("Volume_Morre", "VP_Morre", 0f, 5f);
+        AddVolume("Volume_Levanta", "VP_Levanta", 0f, 6f);
+        AddVolume("Volume_Foco", "VP_Foco", 0f, 10f);
+        Empty("--- Lanternas ---");
+        Empty("--- Cenario ---");
+        Empty("--- Cameras (Cinemachine) ---");
+        Empty("--- Timeline ---");
+        var pRoda = Save(s, P + "/Scenes/Secoes/Roda.unity");
+
+        EditorBuildSettings.scenes = new[] { pBoot, pTitle, pRua, pRoda }
+            .Select(p => new EditorBuildSettingsScene(p, true)).ToArray();
+
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+    }
+}

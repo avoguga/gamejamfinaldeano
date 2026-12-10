@@ -1,0 +1,110 @@
+# ---------------------------------------------------------------
+# LEVANTA, BOI!: atributos Git (texto, merge YAML e Git LFS)
+# ---------------------------------------------------------------
+* text=auto
+
+# Codigo e dados de texto
+*.cs        text diff=csharp eol=lf
+*.asmdef    text eol=lf
+*.asmref    text eol=lf
+*.json      text eol=lf
+*.inputactions text eol=lf
+*.shader    text eol=lf
+*.hlsl      text eol=lf
+*.cginc     text eol=lf
+*.shadergraph    text eol=lf
+*.shadersubgraph text eol=lf
+*.uxml      text eol=lf
+*.uss       text eol=lf
+*.md        text eol=lf
+*.txt       text eol=lf
+
+# YAML do Unity: texto, merge com o UnityYAMLMerge (Smart Merge)
+# O driver "unityyamlmerge" e configurado no .git/config (ver Docs/CONVENCOES.md).
+*.unity          text eol=lf merge=unityyamlmerge
+*.prefab         text eol=lf merge=unityyamlmerge
+*.asset          text eol=lf merge=unityyamlmerge
+*.mat            text eol=lf merge=unityyamlmerge
+*.anim           text eol=lf merge=unityyamlmerge
+*.controller     text eol=lf merge=unityyamlmerge
+*.overrideController text eol=lf merge=unityyamlmerge
+*.playable       text eol=lf merge=unityyamlmerge
+*.mixer          text eol=lf merge=unityyamlmerge
+*.physicMaterial text eol=lf merge=unityyamlmerge
+*.lighting       text eol=lf merge=unityyamlmerge
+*.renderTexture  text eol=lf merge=unityyamlmerge
+*.signal         text eol=lf merge=unityyamlmerge
+*.preset         text eol=lf merge=unityyamlmerge
+*.spriteatlas    text eol=lf merge=unityyamlmerge
+*.spriteatlasv2  text eol=lf merge=unityyamlmerge
+*.terrainlayer   text eol=lf merge=unityyamlmerge
+*.meta           text eol=lf merge=unityyamlmerge
+
+# ---------------- Git LFS (binarios) ----------------
+# Modelos 3D
+*.fbx     filter=lfs diff=lfs merge=lfs -text
+*.FBX     filter=lfs diff=lfs merge=lfs -text
+*.obj     filter=lfs diff=lfs merge=lfs -text
+*.blend   filter=lfs diff=lfs merge=lfs -text
+*.glb     filter=lfs diff=lfs merge=lfs -text
+*.gltf    filter=lfs diff=lfs merge=lfs -text
+*.dae     filter=lfs diff=lfs merge=lfs -text
+*.3ds     filter=lfs diff=lfs merge=lfs -text
+*.max     filter=lfs diff=lfs merge=lfs -text
+*.ma      filter=lfs diff=lfs merge=lfs -text
+*.mb      filter=lfs diff=lfs merge=lfs -text
+*.vox     filter=lfs diff=lfs merge=lfs -text
+
+# Imagens e texturas
+*.png     filter=lfs diff=lfs merge=lfs -text
+*.PNG     filter=lfs diff=lfs merge=lfs -text
+*.jpg     filter=lfs diff=lfs merge=lfs -text
+*.jpeg    filter=lfs diff=lfs merge=lfs -text
+*.gif     filter=lfs diff=lfs merge=lfs -text
+*.psd     filter=lfs diff=lfs merge=lfs -text
+*.psb     filter=lfs diff=lfs merge=lfs -text
+*.aseprite filter=lfs diff=lfs merge=lfs -text
+*.ase     filter=lfs diff=lfs merge=lfs -text
+*.tga     filter=lfs diff=lfs merge=lfs -text
+*.tif     filter=lfs diff=lfs merge=lfs -text
+*.tiff    filter=lfs diff=lfs merge=lfs -text
+*.exr     filter=lfs diff=lfs merge=lfs -text
+*.hdr     filter=lfs diff=lfs merge=lfs -text
+*.bmp     filter=lfs diff=lfs merge=lfs -text
+*.dds     filter=lfs diff=lfs merge=lfs -text
+*.kra     filter=lfs diff=lfs merge=lfs -text
+*.cube    filter=lfs diff=lfs merge=lfs -text
+
+# Audio
+*.wav     filter=lfs diff=lfs merge=lfs -text
+*.WAV     filter=lfs diff=lfs merge=lfs -text
+*.ogg     filter=lfs diff=lfs merge=lfs -text
+*.mp3     filter=lfs diff=lfs merge=lfs -text
+*.aif     filter=lfs diff=lfs merge=lfs -text
+*.aiff    filter=lfs diff=lfs merge=lfs -text
+*.flac    filter=lfs diff=lfs merge=lfs -text
+*.rpp     text eol=lf
+*.bank    filter=lfs diff=lfs merge=lfs -text
+
+# Video
+*.mp4     filter=lfs diff=lfs merge=lfs -text
+*.mov     filter=lfs diff=lfs merge=lfs -text
+*.webm    filter=lfs diff=lfs merge=lfs -text
+
+# Fontes
+*.ttf     filter=lfs diff=lfs merge=lfs -text
+*.otf     filter=lfs diff=lfs merge=lfs -text
+
+# Binarios gerados pelo Unity que as vezes entram no repo
+*.cubemap filter=lfs diff=lfs merge=lfs -text
+*.unitypackage filter=lfs diff=lfs merge=lfs -text
+LightingData.asset filter=lfs diff=lfs merge=lfs -text
+Lightmap-*.exr     filter=lfs diff=lfs merge=lfs -text
+
+# Bibliotecas nativas e compactados
+*.dll     filter=lfs diff=lfs merge=lfs -text
+*.so      filter=lfs diff=lfs merge=lfs -text
+*.a       filter=lfs diff=lfs merge=lfs -text
+*.zip     filter=lfs diff=lfs merge=lfs -text
+*.7z      filter=lfs diff=lfs merge=lfs -text
+*.pdf     filter=lfs diff=lfs merge=lfs -text

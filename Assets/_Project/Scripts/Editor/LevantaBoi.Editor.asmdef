@@ -1,0 +1,27 @@
+{
+    "name": "LevantaBoi.Editor",
+    "rootNamespace": "LevantaBoi.EditorTools",
+    "references": [
+        "LevantaBoi.Core",
+        "LevantaBoi.Rhythm",
+        "LevantaBoi.Rendering",
+        "LevantaBoi.Gameplay",
+        "LevantaBoi.Camera",
+        "LevantaBoi.Fight",
+        "LevantaBoi.UI",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.Splines",
+        "Unity.Cinemachine"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

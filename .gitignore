@@ -1,0 +1,71 @@
+# ---------------------------------------------------------------
+# LEVANTA, BOI! (Unity 6.3 LTS). Baseado no Unity.gitignore do GitHub.
+# Regra: so entram Assets/, Packages/, ProjectSettings/ e Docs/.
+# ---------------------------------------------------------------
+
+# Pastas geradas pelo Unity (nunca versionar)
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# Cache de assets do Asset Store / Package Manager local
+/[Aa]ssets/AssetStoreTools*
+/[Aa]ssets/Plugins/Editor/JetBrains*
+/[Aa]ssets/[Ss]treamingAssets/aa/*
+/ServerData/
+
+# IDEs e solucoes geradas
+.vs/
+.vscode/
+.idea/
+.gradle/
+ExportedObj/
+.consulo/
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# Metas de arquivos ignorados
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
+# Crash reports e builds
+sysinfo.txt
+mono_crash.*
+crashlytics-build.properties
+*.apk
+*.aab
+*.unitypackage
+*.app
+
+# Arquivos de backup/temporarios de ferramentas de arte e audio
+*.blend1
+*.blend2
+*.reapeaks
+*.bak
+*.orig
+~$*
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
