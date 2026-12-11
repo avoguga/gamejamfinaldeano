@@ -64,3 +64,15 @@ MonoBehaviour:
   - id: ee_fraco
     clip: {fileID: 8300000, guid: fb64e401f7981a5428053a98789f1d9c, type: 3}
     gain: 1
+  - id: cal_zab_forte
+    clip: {fileID: 8300000, guid: 3333bcd31885a36a030bc90e6105992e, type: 3}
+    gain: 1
+  - id: cal_zab
+    clip: {fileID: 8300000, guid: 0600321c11fd965f382f4b406136bd0a, type: 3}
+    gain: 1
+  - id: cal_apito
+    clip: {fileID: 8300000, guid: a08791ed37b984d2bb10d0fd22b027e9, type: 3}
+    gain: 1
+  - id: cal_toque
+    clip: {fileID: 8300000, guid: 40feed056537a8132f52d61b599157f0, type: 3}
+    gain: 1

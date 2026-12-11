@@ -114,6 +114,12 @@ namespace LevantaBoi.EditorTools
                     bank.entries.Add(new SfxBankSO.Entry { id = id, clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path), gain = 1 });
                     break;
                 }
+            // calibracao (CalibrationAudio do AUDIO): Audio/SFX/Calib/CAL_*.wav
+            foreach (var (id, file) in new[] { ("cal_zab_forte", "CAL_Zabumba_Forte"), ("cal_zab", "CAL_Zabumba"), ("cal_apito", "CAL_Apito"), ("cal_toque", "CAL_Toque") })
+            {
+                var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(Root + "/Audio/SFX/Calib/" + file + ".wav");
+                if (clip) bank.entries.Add(new SfxBankSO.Entry { id = id, clip = clip, gain = 1 }); else Debug.LogWarning("[Importar] sem " + file);
+            }
         }
 
         static void BindStems(SongDataSO song)
