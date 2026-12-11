@@ -26,6 +26,9 @@ namespace LevantaBoi.Rendering
         SunPass spass;
         /// <summary>Quadro "CORTOU O SOL!" (REV_ARTE #16): x,y centro do disco (uv), z raio (fracao da altura), w liga. Quem dispara: PSXVfx.SunFrame.</summary>
         public static Vector4 Sun;
+        /// <summary>Flash de corte (REV_UX 19): rgb linear, a opacidade. Quem escreve: PSXVfx (CutFlash).</summary>
+        public static Vector4 Flash;
+        static readonly int FlashId = Shader.PropertyToID("_PSX_Flash");
         /// <summary>x = profundidade do alvo (Tonho) em u; o fundo 4 u atras dele entra no disco.</summary>
         public static Vector4 Sun2 = new(1e5f, 0, 0, 0);
         public static Color SunSil = new(0.141f, 0.102f, 0.267f), SunDisc = new(1f, 0.965f, 0.871f), SunRim = new(1f, 0.76f, 0.2f);   // #241A44, #FFF6DE, #FFC233
@@ -63,6 +66,7 @@ namespace LevantaBoi.Rendering
             var prm = Shader.GetGlobalVector(PostId);
             mat.SetVector(PostId, new Vector4(st != null ? st.gradeK.value : 0.7f, st != null ? st.ditherK.value : 1f, prm.z, st == null || st.dither.value ? 1 : 0));
             bool sun = Sun.w > 0.5f;
+            mat.SetVector(FlashId, Flash);
             mat.SetVector(Post2Id, new Vector4(st != null ? st.envSat.value : 0.72f, sun ? 1 : 0, 0, 0));
             if (sun)
             {

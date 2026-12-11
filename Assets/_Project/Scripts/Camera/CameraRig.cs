@@ -247,6 +247,10 @@ namespace LevantaBoi.CameraSystem
             {
                 var cp = M + Vector3.up * 1.0f + dir * d;
                 var fw = (M + Vector3.up * 1.15f - cp).normalized; var rt = Vector3.Cross(Vector3.up, fw).normalized; var up = Vector3.Cross(fw, rt);
+                // os dois no plano medio: quem esta mais perto da lente nao pode ficar muito maior que o outro (depois do giro
+                // de 180 graus da frase o de perto estourava no canto: Boi enorme ou Tonho cortado)
+                float zT = Vector3.Dot(tp - cp, fw) - 0.5f, zB = Vector3.Dot(bp - cp, fw) - 2.0f;   // o corpo do Boi (2,6 u) chega mais perto da lente
+                if (Mathf.Min(zT, zB) / Mathf.Max(0.01f, Mathf.Max(zT, zB)) < duelDepthRatio) return false;
                 foreach (var p in DuelPts)
                 {
                     var bse = p.boi == 1 ? bp : tp; float R0 = p.boi == 1 ? 2.6f : 0.8f;
@@ -266,6 +270,8 @@ namespace LevantaBoi.CameraSystem
         }
         [Tooltip("Raio maximo (no chao) da camera do duelo a partir do centro da roda: povo a 13,6 u menos 4,6 u de folga.")]
         public float duelMaxR = 9.0f;
+        [Tooltip("Razao minima entre as distancias (perto/longe) de Tonho e Boi ate a camera do duelo: ambos no plano medio.")]
+        public float duelDepthRatio = 0.66f;
 
         void Qte(W o)
         {

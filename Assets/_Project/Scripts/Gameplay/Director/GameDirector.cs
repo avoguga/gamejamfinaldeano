@@ -122,7 +122,17 @@ namespace LevantaBoi.Gameplay
             events.Fever += OnFever;
             fight = Services.Get<IFightMode>();
             fight?.Build(Ctx);
-            Cp.Build(FightCps());
+            if (fight != null)
+            {
+                fightEndSb = fight.EndSb;
+                foreach (var (fid, P) in fight.FocusPhrases())
+                {   // frase-foco da briga (protoF fight.js): o foco entra em P+12, prompts em P+o, cp 2 batidas antes
+                    var f = timeline.focus.Find(x => x.id == fid); if (f == null) { Debug.LogWarning("[Foco] sem definicao: " + fid); continue; }
+                    var pr = new List<PromptDef>(); foreach (var rr in f.rel) pr.Add(new PromptDef { b = P + rr.b, act = rr.act, hold = rr.hold });
+                    Focus.Register(f, P + 12, pr);
+                }
+            }
+            Cp.Build(fight != null ? fight.Cps() : FightCps());
             world.Build(sampler, beat, chart, startSb - 4, runEndSb + 6, timeline.setPieces);
             world.BuildArena(sampler.ArenaCenter, out _);
             visuals.Init(Ctx);
@@ -334,7 +344,8 @@ namespace LevantaBoi.Gameplay
         // ------------------------------------------------------------ fluxo da fatia
         void OnFocusSuccess(string what, double sb)
         {
-            if (what == "abreAlas") { Ctx.Caption("ABRE ALAS!"); visuals.Burst(Run.Pos + Vector3.up * 2, 80); }
+            if (what == "abreAlas") { Ctx.Caption("ABRE ALAS!"); visuals.Burst(Run.Pos + Vector3.up * 2, 80); return; }
+            if (fight != null && fight.OnFocusSuccess(what, sb)) visuals.Burst(stage.fightCenter + Vector3.up * 2.2f, 80);
         }
 
         void OnRestore(double sbT)

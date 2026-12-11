@@ -21,9 +21,15 @@ namespace LevantaBoi.Fight
         public int phraseCount = 2;
         public float spacing = 3.2f;
 
+        /// <summary>Rodas da musica inteira (protoF fight.js FT.build: a ultima frase de cada roda e a frase-foco).</summary>
+        [Serializable] public sealed class Round { public string phase = "A", sec = "bossA"; public double b0 = 192; public int n = 4; }
+        public List<Round> rounds = new() { new Round { phase = "A", sec = "bossA", b0 = 192, n = 4 } };
+        /// <summary>Fitas por roda (protoF RIBBON_QUOTA): o teto de fitas amarradas ate o fim de cada roda.</summary>
+        public static int RibbonQuota(string sec) => sec switch { "boi" => 6, "bossA" => 12, "bossB" => 18, "bossC" => 22, _ => 24 };
+
         sealed class Call { public double b; public string move, from, dir; public int m; public float hold; public bool emitted; }
         sealed class Resp { public double b; public string move, act, dir, from; public int m; public float hold; public string state; public Judgement j; public bool wide, warned, wrong; }
-        sealed class Phrase { public double P; public PhraseDef def; public PoseDef pose; public List<Call> calls = new(); public List<Resp> resp = new(); public string lastStage; public bool perfect = true, posed, tied; public int entN; public double lastEnt = -99; public List<double> flo = new(); public string lastFig; public bool train; public int wrongN; }
+        sealed class Phrase { public double P; public string sec, focus; public int k; public List<Call> preview = new(); public PhraseDef def; public PoseDef pose; public List<Call> calls = new(); public List<Resp> resp = new(); public string lastStage; public bool perfect = true, posed, tied; public int entN; public double lastEnt = -99; public List<double> flo = new(); public string lastFig; public bool train; public int wrongN; }
 
         GameContext g;
         readonly List<Phrase> phrases = new();
@@ -36,40 +42,79 @@ namespace LevantaBoi.Fight
         Vector3 HitPoint() => Vector3.Lerp(g.stage.tonPos, g.stage.boiPos, 0.55f) + Vector3.up * 1.3f;
         void OnDestroy() => Services.Unregister<IFightMode>(this);
 
-        public bool InFight(double sb) => sb >= firstPhraseSb - 2 && sb < firstPhraseSb + phraseCount * 16;
+        public bool InFight(double sb) => phrases.Count > 0 && sb >= phrases[0].P - 2 && sb < EndSb;
+        public double EndSb => phrases.Count > 0 ? phrases[phrases.Count - 1].P + 16 : firstPhraseSb + phraseCount * 16;
+        /// <summary>Roda (sec) em sb, ou null.</summary>
+        public string SecAt(double sb) { var p = At(sb); return p?.sec; }
+
+        public IEnumerable<CpDef> Cps()
+        {
+            foreach (var p in phrases)
+            {
+                yield return new CpDef { id = "f" + p.P, b = p.P, kind = "fight" };
+                yield return new CpDef { id = "f" + p.P + "c", b = p.P + 4, kind = "fight" };
+                if (p.focus != null) yield return new CpDef { id = "f" + p.P + "x", b = p.P + 8, kind = "fight" };
+            }
+        }
+
+        public IEnumerable<(string id, double P)> FocusPhrases() { foreach (var p in phrases) if (p.focus != null) yield return (p.focus, p.P); }
 
         public void Build(GameContext ctx)
         {
             g = ctx;
             C = g.track.ArenaCenter;
             var end = g.track.Sample(g.track.TbEnd - 4);
-            axis = new Vector3(end.tangent.x, 0, end.tangent.z).normalized;
+            axis0 = axis = new Vector3(end.tangent.x, 0, end.tangent.z).normalized;
             phrases.Clear();
-            var ph = data.Phase(phaseId);
-            var tmp = new List<SongNote>();
-            for (int k = 0; k < phraseCount; k++)
+            if (rounds == null || rounds.Count == 0) rounds = new List<Round> { new Round { phase = phaseId, b0 = firstPhraseSb, n = phraseCount } };
+            foreach (var rd in rounds)
             {
-                var tpl = ph.phrases[k % ph.phrases.Count];
-                double P = firstPhraseSb + k * 16;
-                var p = new Phrase { P = P, def = tpl, train = k == 0, pose = data.poses.Count > 0 ? data.poses[k % data.poses.Count] : new PoseDef { name = "BOA!" } };
-                var notes = new List<int>();
-                foreach (var c in tpl.call) { g.song.NotesIn(P + 8 + c.o - 0.01, P + 8 + c.o + 0.3, tmp); notes.Add(tmp.Count > 0 ? tmp[0].m : 74); }
-                var sorted = new List<int>(notes); sorted.Sort(); int med = sorted[sorted.Count / 2];
-                int ci = 0;
-                for (int i = 0; i < tpl.call.Count; i++)
+                var ph = data.Phase(rd.phase); if (ph == null) { Debug.LogWarning("[Duelo] fase sem dados: " + rd.phase); continue; }
+                for (int k = 0; k < rd.n; k++)
                 {
-                    var c = tpl.call[i]; var M = data.Move(c.move); int m = notes[i];
-                    string act = M?.act ?? "golpe", dir = null, from = null;
-                    if (c.move == "chifrada") { from = c.side ?? (((k + ci++) % 2) == 1 ? "R" : "L"); dir = from == "L" ? "R" : "L"; act = "dir"; }
-                    else if (c.move == "investida") act = "dirAny";
-                    else if (c.move == "toada") { if (m > med + 1) { act = "dir"; dir = "R"; } else if (m < med - 1) { act = "dir"; dir = "L"; } else act = "golpe"; }
-                    p.calls.Add(new Call { b = P + 4 + c.o, move = c.move, m = m, hold = c.hold, from = from, dir = dir });
-                    p.resp.Add(new Resp { b = P + 8 + c.o, move = c.move, act = act, dir = dir, from = from, m = m, hold = c.hold, wide = M != null && M.wide });
+                    bool last = k == rd.n - 1 && ph.focusPhrase != null && !string.IsNullOrEmpty(ph.focusPhrase.focus);
+                    AddPhrase(rd.b0 + k * 16, rd.sec, last ? ph.focusPhrase : ph.phrases[k % ph.phrases.Count], k);
                 }
-                phrases.Add(p);
             }
+            firstPhraseSb = phrases.Count > 0 ? phrases[0].P : firstPhraseSb;
             g.stage.fightCenter = C; g.stage.fightAxis = axis;
             Stage(firstPhraseSb);
+        }
+
+        static readonly int[] ToadaM = { 79, 83, 86 };   // C2.5: grave / media / aguda (G5, B5, D6) = <- / ESPACO / ->
+
+        void AddPhrase(double P, string sec, PhraseDef tpl, int k)
+        {
+            var tmp = new List<SongNote>();
+            int idx = phrases.Count;
+            var p = new Phrase { P = P, sec = sec, k = k, def = tpl, train = k == 0, focus = string.IsNullOrEmpty(tpl.focus) ? null : tpl.focus, pose = data.poses.Count > 0 ? data.poses[idx % data.poses.Count] : new PoseDef { name = "BOA!" } };
+            if (p.focus != null)
+            {   // V4: frase-foco = a CHAMA do Boi e o ritmo do foco (o Boi demonstra), RESPONDE vazia (so ouvir); o foco entra em P+12
+                var f = g.tl != null ? g.tl.focus.Find(x => x.id == p.focus) : null;
+                if (f != null) foreach (var rr in f.rel) p.preview.Add(new Call { b = P + rr.b - 8, move = rr.act == "ginga" ? "chifrada" : rr.hold > 0 ? "rodada" : "oferta", hold = rr.hold, m = 74 });
+                phrases.Add(p); return;
+            }
+            var notes = new List<int>();
+            foreach (var c in tpl.call) { g.song.NotesIn(P + 8 + c.o - 0.01, P + 8 + c.o + 0.3, tmp); notes.Add(tmp.Count > 0 ? tmp[0].m : 74); }
+            var sorted = new List<int>(notes); sorted.Sort(); int med = sorted[sorted.Count / 2];
+            var uq = new HashSet<int>(notes);
+            int ci = 0;
+            for (int i = 0; i < tpl.call.Count; i++)
+            {
+                var c = tpl.call[i]; var M = data.Move(c.move); int m = notes[i];
+                string act = M?.act ?? "golpe", dir = null, from = null;
+                if (c.move == "chifrada") { from = c.side ?? (((idx + ci++) % 2) == 1 ? "R" : "L"); dir = from == "L" ? "R" : "L"; act = "dir"; }
+                else if (c.move == "investida") act = "dirAny";
+                else if (c.move == "toada")
+                {   // C2.5: teclado de 3 alturas fixas; a coluna vem do contorno (abaixo / igual / acima da mediana da frase)
+                    int col = uq.Count < 2 ? 0 : m < med ? -1 : m > med ? 1 : 0;
+                    m = ToadaM[col + 1];
+                    if (col > 0) { act = "dir"; dir = "R"; } else if (col < 0) { act = "dir"; dir = "L"; } else act = "golpe";
+                }
+                p.calls.Add(new Call { b = P + 4 + c.o, move = c.move, m = m, hold = c.hold, from = from, dir = dir });
+                p.resp.Add(new Resp { b = P + 8 + c.o, move = c.move, act = act, dir = dir, from = from, m = m, hold = c.hold, wide = M != null && M.wide });
+            }
+            phrases.Add(p);
         }
 
         Phrase At(double sb) { for (int i = phrases.Count - 1; i >= 0; i--) if (sb >= phrases[i].P) return sb < phrases[i].P + 16 ? phrases[i] : null; return null; }
@@ -77,12 +122,14 @@ namespace LevantaBoi.Fight
         public void ResetFrom(double sb)
         {
             lastLook = sb - 0.25;
+            if (finB0 >= sb) finB0 = double.NaN;
             foreach (var p in phrases)
             {
                 if (p.P + 16 <= sb) continue;
                 p.lastStage = null; p.posed = false; p.tied = false; p.flo.Clear(); p.lastFig = null; p.entN = 0;
                 p.perfect = true; p.wrongN = 0;
                 foreach (var c in p.calls) if (c.b >= sb - 0.01) c.emitted = false;
+                foreach (var c in p.preview) if (c.b >= sb - 0.01) c.emitted = false;
                 foreach (var r in p.resp) if (r.b >= sb - 0.01) { r.state = null; r.warned = false; r.wrong = false; }
             }
         }
@@ -114,10 +161,20 @@ namespace LevantaBoi.Fight
                     g.At(dsp, () => g.boi?.SetMove(mv, b - 0.25, 1.25f, alt));
                 }
             }
-            if (Math.Abs(sb - (ph.P + 14)) < 1e-6) g.Sfx("prato", dsp, 0.45f);
+            foreach (var c in ph.preview)
+            {   // frase-foco: o Boi demonstra o ritmo do foco na CHAMA
+                if (Math.Abs(c.b - sb) > 1e-6 || c.emitted) continue;
+                c.emitted = true; CallSound(c.move, dsp, c.m, 0.8f);
+                g.events.RaiseFight(new FightEvent { kind = "preview", move = c.move, sb = sb, dsp = dsp, midi = c.m, hitSb = c.b + 8 });
+                string mv = c.move; double b = c.b; float len = c.hold > 0 ? c.hold + 1 : 1;
+                g.At(dsp, () => g.boi?.SetMove(mv, b, len));
+            }
+            if (Math.Abs(sb - (ph.P + 14)) < 1e-6 && ph.focus == null) g.Sfx("prato", dsp, 0.45f);
             double rel = sb - ph.P;
-            foreach (var (o, st) in new[] { (0.0, "entrada"), (4.0, "chama"), (8.0, "responde"), (12.0, "floreia"), (14.0, "pose") })
+            foreach (var (o, st0) in new[] { (0.0, "entrada"), (4.0, "chama"), (8.0, "responde"), (12.0, "floreia"), (14.0, "pose") })
             {
+                string st = st0 == "floreia" && ph.focus != null ? "foco" : st0;
+                if (ph.focus != null && st0 == "pose") continue;
                 if (Math.Abs(rel - o) > 1e-6 || ph.lastStage == st) continue;
                 ph.lastStage = st;
                 g.events.RaiseFight(new FightEvent { kind = "stage", stage = st, name = ph.def.name, sb = sb, dsp = dsp });
@@ -177,7 +234,7 @@ namespace LevantaBoi.Fight
                     return true;
                 }
                 double rel = sbP - ph.P;
-                if (rel >= 12 && rel < 14.25) { Florear(ph, act, heard); return true; }
+                if (rel >= 12 && rel < 14.25 && ph.focus == null) { Florear(ph, act, heard); return true; }
             }
             // fora de nota: nunca pune; pisada no tempo na ENTRADA = floreio
             var q = g.Quantize(heard); var s2 = g.SchedAt(q.sb);
@@ -282,7 +339,7 @@ namespace LevantaBoi.Fight
                     else if (g.auto && g.Heard >= g.HeardOf(r.b) - 0.005) Press(r.act == "dir" ? r.dir : r.act == "dirAny" ? "R" : r.act, g.HeardOf(r.b));
                 }
             }
-            if (rel >= 14 && !ph.posed) Pose(ph);
+            if (rel >= 14 && !ph.posed && ph.focus == null) Pose(ph);
         }
 
         void Pose(Phrase ph)
@@ -292,21 +349,81 @@ namespace LevantaBoi.Fight
             var pp = g.stage.tonPos + Vector3.up * 3f;
             g.Pop(ok ? ph.pose.name : "VAI, TONHO!", pp, ok ? "#" + ColorUtility.ToHtmlStringRGB(ph.pose.color) : "#8a84a0");
             g.tonho?.SetMove(ok ? "mesura" : "pisada", ph.P + 14, 2);
-            if (ok && !ph.tied) { ph.tied = true; g.AddScore(400); g.st.povo++; }
+            if (ok && !ph.tied) { ph.tied = true; TieNext(ph.sec); g.AddScore(400); g.st.povo++; }
             if (ok && ph.perfect) g.Heal(1);
         }
 
-        // posicoes na roda: frente a frente no eixo de chegada; o Tonho esquiva para o lado da seta
+        // ------------------------------------------------------------ fitas do Boi (protoF GM.tieNext): ate a cota da roda
+        void TieNext(string sec)
+        {
+            if (g.st.tied >= Math.Min(24, RibbonQuota(sec))) return;
+            g.st.tied++; g.PublishScore();
+            var pp = g.stage.boiPos + Vector3.up * 2.6f; int n = g.st.tied;
+            g.Pop("FITA " + n + "/24", pp, "#FFC233");
+            g.Sfx("triangulo", AudioSettings.dspTime + 0.02, 0.5f, 1 + (n % 5) * 0.12f);
+            if (n % 2 == 0) g.st.povo++;
+        }
+
+        // ------------------------------------------------------------ finishers dos focos da briga (protoF fight.js)
+        double finB0 = double.NaN; string finBoi;
+        public bool OnFocusSuccess(string what, double sb)
+        {
+            switch (what)
+            {
+                case "lacoDeReis": Finisher(sb, "rodopio"); for (int i = 0; i < 3; i++) TieNext(SecAt(sb - 2) ?? "bossA"); g.Caption("LAÇO DE REIS!"); break;
+                case "ciranda": Finisher(sb, "rodopio"); for (int i = 0; i < 3; i++) TieNext(SecAt(sb - 2) ?? "bossB"); g.Caption("CIRANDA!"); break;
+                case "boiCaiu":
+                    TieNext("bossC"); g.st.boiDown = true; g.st.boiDownSb = sb; g.Caption("O BOI CAIU!");
+                    g.boi?.SetMove("morre", sb, 2); break;
+                default: return false;
+            }
+            g.events.RaiseFight(new FightEvent { kind = "finisher", move = what, sb = sb, dsp = AudioSettings.dspTime });
+            return true;
+        }
+
+        /// <summary>2 compassos fixos a partir da linha de compasso da saida: estocada (close), fitas voando e o Boi rodando, mesura.</summary>
+        void Finisher(double sb, string boiMove)
+        {
+            double b0 = Math.Round(sb / 2) * 2; finB0 = b0; finBoi = boiMove;
+            g.tonho?.SetMove("estocada", b0 + 1, 2);
+            g.At(g.cond.DspOfSb(b0 + 2), () => g.tonho?.SetMove("mesura", b0 + 2, 2));
+            g.At(g.cond.DspOfSb(b0), () => g.boi?.SetMove(boiMove, b0, 4));
+            var pp = C + Vector3.up * 2.2f;
+            g.At(g.cond.DspOfSb(b0 + 1), () => { g.Pop("✦", pp, "#FFC233"); g.stage.Kick(6); });
+        }
+
+        // posicoes na roda (protoF FT.stage3D): frente a frente; a cada frase os dois rodam 1/8 da roda (em degraus de
+        // batida na ENTRADA); a investida atravessa a roda e troca os lados; o Tonho esquiva para o lado da seta
+        Vector3 axis0;
         void Stage(double sb)
         {
+            double k = 0; int sw = 0; float invE = -1; string sec = SecAt(sb) ?? (phrases.Count > 0 && sb < phrases[0].P ? phrases[0].sec : null);
+            foreach (var p in phrases)
+            {
+                if (p.sec != sec) continue;
+                if (sb >= p.P) k += LBMath.Smooth((float)(Math.Floor(Math.Min(2, sb - p.P)) / 2));
+                foreach (var rr in p.resp)
+                {
+                    if (rr.move != "investida") continue;
+                    if (sb >= rr.b + 0.5) sw++; else if (sb >= rr.b - 0.5) invE = Mathf.Clamp01((float)(sb - (rr.b - 0.5)));
+                }
+            }
+            float th = (float)((Math.Max(0, k - 1)) * Math.PI / 4) + sw * Mathf.PI;   // a 1a frase fica no eixo de chegada
+            axis = Quaternion.AngleAxis(-th * Mathf.Rad2Deg, Vector3.up) * axis0;
             float dk = (float)((sb - dodgeT0) / 1.0);
             float dodge = dk >= 0 && dk < 1 ? Mathf.Sin(dk * Mathf.PI) * 1.4f * dodgeDir : 0;
             var side = new Vector3(axis.z, 0, -axis.x);
             var ton = C - axis * spacing + side * dodge;
             var boi = C + axis * spacing;
+            if (invE >= 0)
+            {   // investida: o Boi passa ao lado do Tonho (que sai de capa) e os lados ficam trocados
+                float e = invE * invE * (3 - 2 * invE);
+                boi = C + axis * (spacing - e * 2 * spacing) + side * (0.7f * Mathf.Sin(invE * Mathf.PI));
+                ton += side * (-1.5f * Mathf.Sin(invE * Mathf.PI));
+            }
             g.stage.tonPos = ton; g.stage.boiPos = boi; g.stage.fightCenter = C; g.stage.fightAxis = axis; g.stage.fightPhrase0 = firstPhraseSb;
-            g.tonho?.SetPose(ton, axis, 0, 0, 0);
-            g.boi?.SetPose(boi, -axis, 0, 0, 0);
+            g.tonho?.SetPose(ton, (boi - ton).normalized, 0, 0, 0);
+            g.boi?.SetPose(boi, (ton - boi).normalized, 0, 0, 0);
         }
     }
 }

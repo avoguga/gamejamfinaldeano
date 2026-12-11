@@ -20,6 +20,7 @@ Shader "Hidden/LevantaBoi/PSX Post"
             float4 _PSX_PalLab[32];   // OKLab
             float4 _PSX_PostParams;   // x gradeK, y ditherK, z n cores, w dither liga
             float4 _PSX_PostParams2;  // x saturacao do cenario exato + ceu (paridade com o protoF PSX, que chega mais pastel)
+            float4 _PSX_Flash;        // rgb linear, a opacidade (flash de corte: <= 0,35, 2 quadros, so no miolo; REV_UX 19)
 
             static const float PSX_DITHER[16] = { -4, 0, -3, 1, 2, -2, 3, -1, -3, 1, -4, 0, 3, -1, 2, -2 };
 
@@ -60,6 +61,11 @@ Shader "Hidden/LevantaBoi/PSX Post"
                     float3 s0 = LinearToSRGB(saturate(c));
                     float l0 = dot(s0, float3(0.299, 0.587, 0.114));
                     c = SRGBToLinear(lerp(l0.xxx, s0, _PSX_PostParams2.x));
+                }
+                if (_PSX_Flash.a > 0)
+                {   // depois da gradacao (o creme nao vira lilas na paleta da noite); mascara radial: cobre < 60% do quadro
+                    float2 q = (i.texcoord - 0.5) * float2(_ScreenParams.x / _ScreenParams.y, 1.0);
+                    c = lerp(c, _PSX_Flash.rgb, _PSX_Flash.a * (1.0 - smoothstep(0.3, 0.55, length(q))));
                 }
                 if (_PSX_PostParams.w > 0.5)
                 {

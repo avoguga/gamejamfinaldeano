@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using LevantaBoi.Core;
 using LevantaBoi.Rhythm;
 using UnityEngine;
@@ -16,6 +17,14 @@ namespace LevantaBoi.Gameplay
         void Tick(float dt, double sb);
         bool Press(string act, double heard);
         void ResetFrom(double sb);
+        /// <summary>Checkpoints da briga (inicio da frase, CHAMA e, na frase-foco, 2 batidas antes do foco).</summary>
+        IEnumerable<CpDef> Cps();
+        /// <summary>Frases-foco: (id do foco no tl.focus, inicio da frase P). O foco entra em P+12, prompts em P+o.</summary>
+        IEnumerable<(string id, double P)> FocusPhrases();
+        /// <summary>Sucesso de foco da briga (finishers: lacoDeReis, ciranda, boiCaiu). true se tratou.</summary>
+        bool OnFocusSuccess(string what, double sb);
+        /// <summary>Fim da ultima frase de briga (sb).</summary>
+        double EndSb { get; }
     }
 
     /// <summary>Animacao dos personagens: o gameplay so pede passos (porte de GM.setMove/danceMove).</summary>
@@ -69,7 +78,7 @@ namespace LevantaBoi.Gameplay
         // ------------------------------------------------------------ pontuacao e folego
         /// <summary>Soma pontos (x2 no FEVER, so o que e positivo).</summary>
         public void AddScore(int v) { st.score += st.fever && v > 0 ? v * 2 : v; PublishScore(); }
-        public void PublishScore() => events.RaiseScore(new ScoreEvent { score = st.score, chain = st.chain, mult = st.mult, folego = st.folego, fever = st.fever });
+        public void PublishScore() => events.RaiseScore(new ScoreEvent { score = st.score, chain = st.chain, mult = st.mult, folego = st.folego, fever = st.fever, tied = st.tied });
 
         /// <summary>Tira folego; devolve true se acabou (o chamador chama fail).</summary>
         public bool Hurt(int n, string why)

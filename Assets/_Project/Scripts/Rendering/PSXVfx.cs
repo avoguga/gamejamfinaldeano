@@ -53,14 +53,14 @@ namespace LevantaBoi.Rendering
             Ensure();
             if (!events) return;
             events.FocusJudge += OnJudge; events.FightJudge += OnJudge; events.RunCollect += OnCollect; events.RunJump += OnJump;
-            events.RunGolpe += OnGolpe; events.FocusExit += OnFocusExit; events.ClipEnter += OnClip; events.RunHit += OnHit;
+            events.RunGolpe += OnGolpe; events.FocusExit += OnFocusExit; events.CutFlash += OnCutFlash; events.ClipEnter += OnClip; events.RunHit += OnHit;
         }
         void OnDisable()
         {
-            PSXFeature.Sun.w = 0;
+            PSXFeature.Sun.w = 0; PSXFeature.Flash.w = 0;
             if (!events) return;
             events.FocusJudge -= OnJudge; events.FightJudge -= OnJudge; events.RunCollect -= OnCollect; events.RunJump -= OnJump;
-            events.RunGolpe -= OnGolpe; events.FocusExit -= OnFocusExit; events.ClipEnter -= OnClip; events.RunHit -= OnHit;
+            events.RunGolpe -= OnGolpe; events.FocusExit -= OnFocusExit; events.CutFlash -= OnCutFlash; events.ClipEnter -= OnClip; events.RunHit -= OnHit;
         }
         void OnDestroy()
         {
@@ -73,6 +73,8 @@ namespace LevantaBoi.Rendering
             Step(Time.deltaTime);
             var cam = Camera.main; if (cam) Rebuild(cam);
             var tn = Tonho(); if (tn && !tn.GetComponent<PSXXrayTarget>()) tn.gameObject.AddComponent<PSXXrayTarget>();   // silhueta do Tonho atras do que o tapa
+            if (cutFlashN > 0) { var fc = new Color(0.949f, 0.886f, 0.769f).linear; PSXFeature.Flash = new Vector4(fc.r, fc.g, fc.b, 0.35f * cutFlashN / 2f); cutFlashN--; }
+            else PSXFeature.Flash.w = 0;
             if (Time.unscaledTime < sunUntil && cam)
             {
                 var vp = cam.WorldToViewportPoint(TonhoPos() + Vector3.up * 1.3f);
@@ -124,6 +126,9 @@ namespace LevantaBoi.Rendering
         void OnHit(HitEvent e) => Judge(Judgement.Miss, Feet(e.pos) + Vector3.up);
         void OnFocusExit(FocusEvent e) { if (e.ok) { FocusBurst(Feet(e.pos) + Vector3.up * 1.4f); if (e.id == "salto") SunFrame(); } }   // salto -> onSuccess cortaSol (focus.json)
         void OnClip(ClipEvent e) { var id = (e.id ?? "") + (e.mec ?? ""); SetConfetti(id.Contains("levanta") || id.Contains("festa")); }
+        // REV_UX 19: flash de corte a 35% no miolo da tela, 2 quadros (35%, 17%), nunca com REDUZIR FLASHES. A cor e o creme do HUD (#F2E2C4).
+        int cutFlashN;
+        void OnCutFlash(float sec) { if (!LevantaBoi.Core.GameOptions.ReduceFlash) cutFlashN = 2; }
         Vector3 Feet(Vector3 p) => p == Vector3.zero ? TonhoPos() : p;
 
         Transform Tonho()
