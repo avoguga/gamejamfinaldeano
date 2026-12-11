@@ -243,9 +243,10 @@ namespace LevantaBoi.CameraSystem
 
         static Vector3 Flat(Vector3 v) => new(v.x, 0, v.z);
 
-        // ladeira (CORRE e MIRANTE): a camera 17% mais perto para o Tonho ler com 48-56 px de altura na rua (ARTE REV d/#15)
-        public float ladeiraPull = 0.83f;
-        float LadeiraPull(CameraKey key) => key.clipId == "corre" || key.clipId == "mirante" ? ladeiraPull : 1f;
+        // ladeira: camera mais perto para o Tonho ler com 48-56 px de corpo (~22-28% da altura com o chapeu) na rua (ARTE REV d/#15);
+        // o MIRANTE parte de poses mais abertas, entao fecha mais. O Boi segue visivel a frente
+        public float correPull = 0.78f, mirantePull = 0.68f;
+        float LadeiraPull(CameraKey key) => key.clipId == "corre" ? correPull : key.clipId == "mirante" ? mirantePull : 1f;
 
         void Front(CameraKey key, double sb, float tb, W o)
         {
