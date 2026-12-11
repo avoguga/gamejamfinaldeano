@@ -40,6 +40,16 @@ namespace LevantaBoi.Gameplay
             double sbP = d.Ctx.SbNow; yield return Wait(1.5f);
             log.AppendLine($"pausa: sb {sbP:0.000} -> {d.Ctx.SbNow:0.000} em 1,5 s");
             d.Resume(); yield return Wait(3); Shot("05_depois_da_pausa"); Note(d);
+            // piloto automatico ate a roda: largo do Boi, ladeira e o SALTO no caminho (sem pulo de cena)
+            d.Ctx.auto = true;
+            float tR = Time.realtimeSinceStartup;
+            while (d.Ctx.SbNow < 110 && Time.realtimeSinceStartup - tR < 60) yield return null;
+            Shot("06_largo_do_boi"); Note(d);
+            while (d.Ctx.SbNow < 140 && Time.realtimeSinceStartup - tR < 90) yield return null;
+            Shot("07_ladeira"); Note(d);
+            while (d.Ctx.SbNow < 206 && Time.realtimeSinceStartup - tR < 150) yield return null;
+            Shot("08_roda"); Note(d);
+            log.AppendLine($"rebobinadas={d.Ctx.st.rewinds} focos={string.Join(",", d.Ctx.st.focusDone.Keys)}");
             log.AppendLine($"tela {Screen.width}x{Screen.height} gpu={SystemInfo.graphicsDeviceName} api={SystemInfo.graphicsDeviceType} fps~{1f / Mathf.Max(1e-4f, Time.smoothDeltaTime):0}");
             File.WriteAllText(Path.Combine(dir, "smoke.txt"), log.ToString());
             yield return Wait(0.5f);

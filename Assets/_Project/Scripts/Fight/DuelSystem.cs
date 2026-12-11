@@ -25,6 +25,7 @@ namespace LevantaBoi.Fight
         [Serializable] public sealed class Round { public string phase = "A", sec = "bossA"; public double b0 = 192; public int n = 4; }
         public List<Round> rounds = new()
         {
+            new Round { phase = "boi", sec = "boi", b0 = 108, n = 1 },   // O BOI CHAMA: a frase-teaser no largo (protoF BOI_PHRASE_AT)
             new Round { phase = "A", sec = "bossA", b0 = 192, n = 4 },
             new Round { phase = "B", sec = "bossB", b0 = 256, n = 3 },
             new Round { phase = "C", sec = "bossC", b0 = 304, n = 3 },
@@ -50,7 +51,12 @@ namespace LevantaBoi.Fight
         Vector3 HitPoint() => Vector3.Lerp(g.stage.tonPos, g.stage.boiPos, 0.55f) + Vector3.up * 1.3f;
         void OnDestroy() => Services.Unregister<IFightMode>(this);
 
-        public bool InFight(double sb) => phrases.Count > 0 && sb >= phrases[0].P - 2 && sb < EndSb;
+        // janelas de briga por roda (o largo do Boi 104-124 fica separado das rodas 190-352)
+        readonly List<(double a, double b)> windows = new();
+        public bool InFight(double sb) { foreach (var w in windows) if (sb >= w.a && sb < w.b) return true; return false; }
+        Vector3 arenaC, arenaAxis0, boiC, boiAxis;
+        /// <summary>Centro e eixo do largo do Boi (protoF fight.js stage3D sec 'boi': TB(103) + 1,7 u adiante).</summary>
+        public (Vector3 c, Vector3 axis) BoiLargo => (boiC, boiAxis);
         public double EndSb => phrases.Count > 0 ? phrases[phrases.Count - 1].P + 16 : firstPhraseSb + phraseCount * 16;
         /// <summary>Roda (sec) em sb, ou null.</summary>
         public string SecAt(double sb) { var p = At(sb); return p?.sec; }
@@ -84,7 +90,18 @@ namespace LevantaBoi.Fight
                     AddPhrase(rd.b0 + k * 16, rd.sec, last ? ph.focusPhrase : ph.phrases[k % ph.phrases.Count], k);
                 }
             }
-            firstPhraseSb = phrases.Count > 0 ? phrases[0].P : firstPhraseSb;
+            var fa = phrases.Find(p => p.sec != "boi"); firstPhraseSb = fa != null ? fa.P : firstPhraseSb;
+            windows.Clear();
+            foreach (var rd in rounds)
+            {
+                double a = rd.b0 - (rd.sec == "boi" ? 4 : 2), b = rd.b0 + rd.n * 16;
+                if (windows.Count > 0 && a <= windows[^1].b + 1e-6) windows[^1] = (windows[^1].a, Math.Max(b, windows[^1].b)); else windows.Add((a, b));
+            }
+            arenaC = C; arenaAxis0 = axis0;
+            {
+                var s = g.track.Sample((float)g.beatMap.TB(103));
+                boiAxis = new Vector3(s.tangent.x, 0, s.tangent.z).normalized; boiC = s.pos + boiAxis * (1.7f * 1.33f);
+            }
             g.stage.fightCenter = C; g.stage.fightAxis = axis;
             Stage(firstPhraseSb);
         }
@@ -406,7 +423,9 @@ namespace LevantaBoi.Fight
         Vector3 axis0;
         void Stage(double sb)
         {
-            double k = 0; int sw = 0; float invE = -1; string sec = SecAt(sb) ?? (phrases.Count > 0 && sb < phrases[0].P ? phrases[0].sec : null);
+            double k = 0; int sw = 0; float invE = -1; string sec = SecAt(sb);
+            if (sec == null) foreach (var p in phrases) if (p.P > sb) { sec = p.sec; break; }   // antes de uma roda: ja no lugar dela
+            if (sec == "boi") { C = boiC; axis0 = boiAxis; } else { C = arenaC; axis0 = arenaAxis0; }
             foreach (var p in phrases)
             {
                 if (p.sec != sec) continue;

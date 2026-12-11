@@ -25,6 +25,8 @@ namespace LevantaBoi.Gameplay
         bool OnFocusSuccess(string what, double sb);
         /// <summary>Fim da ultima frase de briga (sb).</summary>
         double EndSb { get; }
+        /// <summary>Centro e eixo do largo do Boi (frase-teaser 108).</summary>
+        (Vector3 c, Vector3 axis) BoiLargo { get; }
     }
 
     /// <summary>Animacao dos personagens: o gameplay so pede passos (porte de GM.setMove/danceMove).</summary>

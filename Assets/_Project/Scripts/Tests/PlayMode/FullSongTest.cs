@@ -135,5 +135,42 @@ namespace LevantaBoi.Tests
             Assert.IsNotNull(GameObject.Find("Estandarte_Resultado"), "o Estandarte fincado no resultado");
             Assert.AreEqual(0, pr.rewinds, pr.why);
         }
+
+        [UnityTest, Explicit, Timeout(200000)]
+        public IEnumerator Secao_BoiLargo()
+        {
+            var pr = new Probe();
+            yield return Run(94, 131, pr, "boi", new[] { 97.5, 101.0, 103.5, 106.0, 112.0, 117.0, 121.0, 125.0, 128.0, 130.0 }, 80);
+            var dir = Object.FindFirstObjectByType<GameDirector>();
+            Assert.Contains("povo", pr.focusOk, "o foco ABRE ALAS (96)");
+            Assert.GreaterOrEqual(pr.judgedOk, 2, "a frase O BOI CHAMA (108): duas chifradas respondidas");
+            Assert.AreEqual(GamePhase.Run, dir.Mode, "depois do largo volta a correr");
+            Assert.AreEqual(0, pr.rewinds, pr.why);
+        }
+
+        [UnityTest, Explicit, Timeout(200000)]
+        public IEnumerator Secao_Ladeira()
+        {
+            var pr = new Probe();
+            yield return Run(126, 197, pr, "ladeira", new[] { 132.0, 140.0, 150.0, 158.5, 159.5, 160.5, 168.0, 176.0, 183.0, 185.5, 188.0, 190.5, 193.0 }, 120);
+            var dir = Object.FindFirstObjectByType<GameDirector>();
+            Assert.Contains("salto", pr.focusOk, "o foco O SALTO (184)");
+            Assert.AreEqual(GamePhase.Fight, dir.Mode, "a corrida chega na roda sem pulo");
+            Assert.AreEqual(0, pr.rewinds, pr.why);
+        }
+
+        /// <summary>A musica inteira no piloto: do apito ao resultado (448), sem rebobinar.</summary>
+        [UnityTest, Explicit, Timeout(470000)]
+        public IEnumerator MusicaInteira_DoApitoAoResultado()
+        {
+            var pr = new Probe();
+            yield return Run(0, 460, pr, "inteira", new[] { 20.0, 60.0, 98.0, 110.0, 140.0, 159.5, 186.0, 200.0, 240.0, 270.0, 320.0, 345.0, 360.0, 383.0, 400.0, 441.0, 448.5 }, 400);
+            var dir = Object.FindFirstObjectByType<GameDirector>();
+            Debug.Log($"[Secao] inteira extra: velas={dir.Finale.Velas} garupa={dir.Finale.RideOk} eventos=[{string.Join(",", pr.finale.Select(kv => kv.Key + ":" + kv.Value))}] corrente max={dir.Ctx.st.maxChain}");
+            Assert.AreEqual(GamePhase.Results, dir.Mode, "a musica inteira termina no resultado");
+            foreach (var f in new[] { "povo", "salto", "embaixada", "rodopio", "pancada", "mesura" }) Assert.Contains(f, pr.focusOk, "foco " + f);
+            Assert.AreEqual(0, pr.rewinds, pr.why);
+            Assert.AreEqual(24, dir.Ctx.st.tied, "todas as fitas do Boi");
+        }
     }
 }

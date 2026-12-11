@@ -44,7 +44,7 @@ namespace LevantaBoi.Gameplay
 
         [Header("Fatia")]
         public double startSb = 12;
-        public double runEndSb = 102;
+        public double runEndSb = 192;   // a corrida vai da rua ate a roda (boi largo e ladeira inclusos); o pulo direto para a roda so se a briga nao existir
         public double fightJumpSb = 190;
         public double fightStartSb = 192;
         public double fightEndSb = 224;
@@ -121,8 +121,14 @@ namespace LevantaBoi.Gameplay
             Grades = new ClipGrades(Ctx);
             Cp.onCarried = sb => { Grades.MarkCarried(sb); Ctx.Caption("O POVO CARREGOU"); };
             events.Fever += OnFever;
+            events.RunMiss += e => { double s = cond.Sb; if (s >= 128 && s < 158) boiGap = Math.Max(6f, boiGap - 1); };   // protoF: cada fita perdida traz o Boi 1 u
             fight = Services.Get<IFightMode>();
             fight?.Build(Ctx);
+            if (fight != null)
+            {   // no largo do Boi (104-124) a corrida para: o que o chart tiver ali sai (a frase do Boi manda)
+                chart.fitas.RemoveAll(f => fight.InFight(f.b) && f.b < 150);
+                chart.obst.RemoveAll(o => fight.InFight(o.b) && o.b < 150);
+            }
             if (fight != null)
             {
                 fightEndSb = fight.EndSb;
@@ -297,6 +303,7 @@ namespace LevantaBoi.Gameplay
                     Run.Update(dt, sb, tb, true);
                     if (Ctx.auto) Run.AutoPress(sb, Ctx.Heard);
                     if (sb >= runEndSb && !transitionArmed) JumpToFight();
+                    StageBoiRun(sb, dt);
                     if (fight != null && fight.InFight(sb)) SetMode(GamePhase.Fight);
                     break;
                 case GamePhase.Focus:
@@ -310,6 +317,7 @@ namespace LevantaBoi.Gameplay
                     if (fadePending && sb >= fightStartSb - 0.3) { fadePending = false; events.RaiseFade(0, 0.35f); }
                     Focus.Update(sb); Cp.Update(sb);
                     fight?.Tick(dt, sb);
+                    if (sb < fightEndSb && fight != null && !fight.InFight(sb)) { SetMode(GamePhase.Run); break; }   // fim do largo do Boi: volta a correr
                     if (sb >= fightEndSb) { if (Finale != null && sb < FinaleSystem.Fim) SetMode(GamePhase.Cine); else Results(); }
                     break;
                 case GamePhase.Cine:
@@ -353,6 +361,46 @@ namespace LevantaBoi.Gameplay
             stage.inFight = Mode == GamePhase.Fight || (Mode == GamePhase.Focus && stage.focusWhere == "fight") || (Mode == GamePhase.Transition && fightJumped);
             stage.clipId = lastClip;
             stage.rewindTargetSb = Cp.Rw != null ? Cp.Rw.sbTarget : double.NaN;
+        }
+
+        // ------------------------------------------------------------ o Boi na corrida (protoF stage.js: largo 99-128, ladeira 128-190)
+        float boiGap = 11, boiGapS = 11; bool chapeuDito;
+        void StageBoiRun(double sb, float dt)
+        {
+            if (!boi || fight == null || sb >= 190) return;
+            var bm = Ctx.beatMap; var tr = Ctx.track;
+            var (bc, bax) = fight.BoiLargo;
+            var spot = bc + bax * 3.2f;   // onde o Boi fica na frase do largo
+            Vector3 p, f = bax; float jumpY = 0;
+            if (sb < 99) { boi.SetPose(spot + Vector3.down * 60, bax, 0, 0, 0); return; }   // fora de cena
+            if (sb < 104) { float e = LBMath.Smooth((float)((sb - 99) / 5)); p = spot + bax * ((1 - e) * 14 * 1.33f); f = -bax; boi.DanceIdle = sb < 103 ? "run" : "scrape"; }
+            else if (sb < 128)
+            {   // depois da frase: leva o chapeu do Kel e foge pela rua
+                float k = (float)Math.Max(0, sb - 124); p = spot + bax * (k * k * 1.6f * 1.33f); boi.DanceIdle = sb >= 124 ? "run" : "bambole";
+                if (sb >= 124.5 && !chapeuDito) { chapeuDito = true; Ctx.Caption("O BOI LEVOU O CHAPÉU!"); }
+            }
+            else
+            {
+                double ahead; float lat = Mathf.Sin((float)sb * 0.5f) * 1.4f;
+                if (sb < 158)
+                {   // CORRE: o Boi vem atras, a distancia segue o jogador (6..14 u)
+                    boiGapS += (Mathf.Clamp(boiGap, 6, 14) - boiGapS) * Mathf.Min(1, dt * 3);
+                    ahead = bm.TB(sb) - boiGapS / 4 - (sb < 130 ? (130 - sb) * 0.8 : 0); lat *= 0.6f;
+                }
+                else if (sb < 161) { float k = LBMath.Smooth((float)((sb - 158) / 3)); ahead = bm.TB(sb) + Mathf.Lerp(-1.5f, 4.5f, k); jumpY = Mathf.Sin(k * Mathf.PI) * 3.4f * 1.33f; }   // salta por cima do Tonho
+                else ahead = bm.TB(Math.Min(sb, 184)) + 4.5;
+                var s = tr.Sample((float)ahead); f = new Vector3(s.tangent.x, 0, s.tangent.z).normalized;
+                p = s.pos + s.side * lat;
+                if (sb >= 184)
+                {   // entra na roda: vai para o lugar da Roda A
+                    var end = tr.Sample(tr.TbEnd - 4); var ax = new Vector3(end.tangent.x, 0, end.tangent.z).normalized;
+                    float e = LBMath.Smooth((float)((sb - 184) / 6)); p = Vector3.Lerp(s.pos, tr.ArenaCenter + ax * 3.2f, e); f = Vector3.Slerp(f, -ax, e);
+                }
+                boi.DanceIdle = "run";
+                if (sb < 184) foreach (var o in Ctx.chart.obst) if (o.kind == "cesto" && !double.IsNaN(o.kick) && sb >= o.kick - 0.25 && sb < o.kick + 0.4) { boi.DanceIdle = "kick"; break; }   // coice no cesto
+            }
+            p.y += jumpY;
+            boi.SetPose(p, f, 0, jumpY, 0);
         }
 
         void UpdateMascarados(double sb)
