@@ -49,6 +49,15 @@ namespace LevantaBoi.Gameplay
             Shot("07_ladeira"); Note(d);
             while (d.Ctx.SbNow < 206 && Time.realtimeSinceStartup - tR < 150) yield return null;
             Shot("08_roda"); Note(d);
+            // o resto da musica no exe: Rodas B e C, Levanta (Morre, Levantada, garupa), Festa e o resultado
+            foreach (var (sbS, n) in new[] { (270.0, "09_roda_b"), (322.0, "10_roda_c"), (362.0, "11_morre"), (382.3, "12_levantada"), (396.0, "13_garupa"), (428.0, "14_festa") })
+            {
+                while (d.Ctx.SbNow < sbS && d.Mode != GamePhase.Results && Time.realtimeSinceStartup - tR < 330) yield return null;
+                Shot(n); Note(d);
+            }
+            while (d.Mode != GamePhase.Results && Time.realtimeSinceStartup - tR < 340) yield return null;
+            yield return Wait(2.5f); Shot("15_resultado"); Note(d);
+            log.AppendLine($"fim: modo={d.Mode} fitas={d.Ctx.st.tied}/24 maior corrente={d.Ctx.st.maxChain}");
             log.AppendLine($"rebobinadas={d.Ctx.st.rewinds} focos={string.Join(",", d.Ctx.st.focusDone.Keys)}");
             log.AppendLine($"tela {Screen.width}x{Screen.height} gpu={SystemInfo.graphicsDeviceName} api={SystemInfo.graphicsDeviceType} fps~{1f / Mathf.Max(1e-4f, Time.smoothDeltaTime):0}");
             File.WriteAllText(Path.Combine(dir, "smoke.txt"), log.ToString());
