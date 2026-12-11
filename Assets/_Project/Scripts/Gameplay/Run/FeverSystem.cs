@@ -11,7 +11,7 @@ namespace LevantaBoi.Gameplay
     /// </summary>
     public sealed class FeverSystem
     {
-        public const int HitsToFever = 16, PerfectsToFever = 8;
+        public const int HitsToFever = 16, PerfectsToFever = 8, ArenaHitsToFever = 8;
         public const double WarnBeats = 8;
 
         readonly GameContext g;
@@ -30,23 +30,27 @@ namespace LevantaBoi.Gameplay
             e.RunJump += a => { if (a.ok) Hit(Judgement.Bom); };
             e.FightJudge += j => { if (j.j == Judgement.Miss || j.wrong) Miss("briga"); else Hit(j.j); };
             e.FocusJudge += j => { if (j.j == Judgement.Miss) Miss("foco"); else Hit(j.j); };
+            g.feverHit = Hit;   // floreio/ENTRADA no tempo nas rodas (V4 C3)
             e.RunMiss += _ => Miss("fita");
             e.RunHit += _ => Off("dano");
             e.CpFail += _ => Off("falha");
         }
 
         bool Counting { get { var m = g.Mode; return m == GamePhase.Run || m == GamePhase.Focus || m == GamePhase.Fight; } }
+        /// <summary>V4 (decisao do lider, opcao b + C3): na roda bastam 8 acertos; na rua continuam 16.</summary>
+        public int Need { get { var m = g.Mode; if (m == GamePhase.Fight) arena = true; else if (m != GamePhase.Focus) arena = false; return arena ? ArenaHitsToFever : HitsToFever; } }
+        bool arena;   // foco dentro da roda herda o limiar da roda
         double NextT => g.cond.NextGridDsp(4);
 
         public void Hit(Judgement j)
         {
             if (!Counting) return;
             Streak++; if (j != Judgement.Espelho) AllPerfect = false;
-            if (!On && (Streak >= HitsToFever || (Streak >= PerfectsToFever && AllPerfect)))
+            if (!On && (Streak >= Need || (Streak >= PerfectsToFever && AllPerfect)))
             {
                 On = true; OnSb = g.SbNow; WarnSb = double.NaN; g.st.fever = true;
                 g.events.RaiseFever(new FeverEvent { kind = "on", sb = g.SbNow, dsp = NextT });
-                g.Pop("BAQUE VIRADO!", g.stage.playerPos + Vector3.up * 3f, "#FFC233");
+                g.Reward("BAQUE VIRADO!", true);
                 g.PublishScore();
             }
         }

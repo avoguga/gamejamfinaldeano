@@ -50,6 +50,7 @@ namespace LevantaBoi.Gameplay
         public double fightEndSb = 224;
         public FinaleSystem Finale { get; private set; }   // Levanta + Festa + Fim (352-456)
         public bool autoPlay;
+        [Tooltip("Bot humano (teste de sensacao): fracao de notas que o piloto erra e o erro de tempo (s).")] public float autoMiss; public double autoSd;
         public bool startOnPress = true;
 
         public GameContext Ctx { get; private set; }
@@ -107,7 +108,7 @@ namespace LevantaBoi.Gameplay
             {
                 cond = cond, sched = sched, events = events, stage = stage, chart = chart, track = sampler, beatMap = beat, tl = timeline, song = song, clips = clips,
                 melody = new Melody(song), notes = noteBank, sfx = sfxBank, input = input, tonho = tonho, boi = boi,
-                getMode = () => Mode, setMode = SetMode, auto = autoPlay,
+                getMode = () => Mode, setMode = SetMode, auto = autoPlay, autoMiss = autoMiss, autoSd = autoSd,
             };
             Ctx.fail = r => Cp.Fail(r);
             Ctx.st.startSb = startSb;
@@ -121,6 +122,7 @@ namespace LevantaBoi.Gameplay
             Grades = new ClipGrades(Ctx);
             Cp.onCarried = sb => { Grades.MarkCarried(sb); Ctx.Caption("O POVO CARREGOU"); };
             events.Fever += OnFever;
+            events.CpRewind += _ => Ctx.BotForget();   // bot humano: decide de novo a cada tentativa
             events.RunMiss += e => { double s = cond.Sb; if (s >= 128 && s < 158) boiGap = Math.Max(6f, boiGap - 1); };   // protoF: cada fita perdida traz o Boi 1 u
             fight = Services.Get<IFightMode>();
             fight?.Build(Ctx);

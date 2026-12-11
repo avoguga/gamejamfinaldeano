@@ -17,7 +17,7 @@ namespace LevantaBoi.Gameplay
         public sealed class Live
         {
             public FocusDef def; public List<Prompt> prompts = new(); public List<PromptDef> prompts0 = new(); public double bar, end; public bool simple;
-            public bool antic, enterEmitted; public int errors; public GamePhase prev;
+            public bool antic, enterEmitted, firstTry; public int errors; public GamePhase prev;
             public string id => def.id;
         }
 
@@ -25,6 +25,8 @@ namespace LevantaBoi.Gameplay
         public readonly List<Live> defs = new();
         public Live Cur { get; private set; }
         public Action<string, double> onSuccess;
+        /// <summary>Tentativas por foco nesta partida (sobrevive ao rebobinar): a 1a e mais branda (V4, protoF focus.js).</summary>
+        public readonly Dictionary<string, int> tries = new();
 
         public FocusSystem(GameContext ctx) { g = ctx; }
 
@@ -155,6 +157,7 @@ namespace LevantaBoi.Gameplay
         void Enter(Live d)
         {
             Cur = d; d.errors = 0; d.prev = g.Mode == GamePhase.Focus ? GamePhase.Run : g.Mode;
+            tries[d.id] = (tries.TryGetValue(d.id, out var n) ? n : 0) + 1; d.firstTry = tries[d.id] == 1;
             foreach (var p in d.prompts) { p.state = null; }
             if (!d.enterEmitted) { d.enterEmitted = true; EmitEnter(d, g.cond.NextGridDsp(4)); }
             g.stage.focusActive = true; g.stage.focusId = d.id; g.stage.focusWhere = d.def.where; g.stage.focusBar = d.bar;
@@ -181,11 +184,14 @@ namespace LevantaBoi.Gameplay
             var p = d.prompts[i]; p.j = Judgement.Miss;
             g.events.RaiseFocusJudge(new JudgeEvent { source = "focus", id = d.id, index = i, j = Judgement.Miss, sb = sb, dsp = AudioSettings.dspTime, act = p.act, pos = g.stage.playerPos + Vector3.up * 1.2f });
             g.Sfx("tum", AudioSettings.dspTime + 0.01, 0.4f);
-            g.Pop(JudgementText.Name(Judgement.Miss), g.stage.playerPos + Vector3.up * 2.2f, "#E8879C");
+            g.JudgePop(Judgement.Miss, g.stage.playerPos + Vector3.up * 2.2f, "#E8879C");
             if (d.def.where == "cine") return;
             g.tonho?.SetMove("tropeco", sb, 1);
             bool dead = g.Hurt(d.def.damage, "foco:" + why);
-            if (d.errors > d.def.tolerance || dead)
+            // V4 (lider, protoF): na 1a tentativa de cada foco a tolerancia e 2 e o folego baixo nunca encerra no 1o erro (fica com 1)
+            int tol = d.firstTry ? Math.Max(2, d.def.tolerance) : d.def.tolerance;
+            if (d.firstTry && d.errors == 1 && dead) { dead = false; g.Heal(1); }
+            if (d.errors > tol || dead)
             {
                 Cur = null; g.stage.focusActive = false; g.stage.focusId = null;
                 g.events.RaiseFocusExit(new FocusEvent { id = d.id, sb = sb, ok = false, where = d.def.where, pos = g.stage.playerPos });
@@ -221,7 +227,7 @@ namespace LevantaBoi.Gameplay
             g.tonho?.SetMove(mv, best.b, best.hold > 0 ? best.hold + 0.5f : 1, bi % 2);
             g.events.RaiseFocusJudge(new JudgeEvent { source = "focus", id = d.id, index = bi, j = j, sb = sb, dsp = s.dsp, midi = m, act = act, pos = g.stage.playerPos + Vector3.up * 1.2f });
             var pp = g.stage.playerPos + Vector3.up * 2.2f;
-            g.At(s.dsp, () => g.Pop(JudgementText.Name(j), pp, j == Judgement.Espelho ? "#E8F7FF" : "#F2E2C4"));
+            g.At(s.dsp, () => g.JudgePop(j, pp, "#F2E2C4"));
             return true;
         }
 
@@ -234,7 +240,7 @@ namespace LevantaBoi.Gameplay
                 if (p.state != null || p.autoDone) continue;
                 double hb = g.HeardOf(p.b);
                 if (heard < hb - 0.005) break;
-                p.autoDone = true; Press(p.act, hb);
+                p.autoDone = true; if (g.BotSkip(p)) continue; Press(p.act, hb + g.BotErr());
             }
         }
     }

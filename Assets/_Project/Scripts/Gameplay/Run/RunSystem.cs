@@ -14,13 +14,16 @@ namespace LevantaBoi.Gameplay
         public const float XMAX = 3.5f, TON_W = 0.28f, RAD = 0.62f;
         readonly GameContext g;
         double lastLook = -1e9;
-        float swoopX; double swoopSb;
+        float swoopX; double swoopSb, lastSwoop = double.NegativeInfinity; string swoopClip;
         public Vector3 Pos, Fwd = Vector3.right, Side = Vector3.back;
         public float Lean, JumpY, Bank;
 
         public RunSystem(GameContext ctx) { g = ctx; }
 
         public void Reset(double sb) { lastLook = sb - 0.25; swoopX = g.st.x; swoopSb = sb; }
+
+        /// <summary>V4 (C6): no Cortejo (1o clipe, sb &lt; 48) a fita pega com 0,8 u.</summary>
+        static float Rad(Fita f) => f.b < 48 ? 0.8f : RAD;
 
         float PredictX(double dt) => Mathf.Clamp(g.st.x + g.st.v * (float)dt, -XMAX, XMAX);
 
@@ -35,7 +38,7 @@ namespace LevantaBoi.Gameplay
                 if (f.b < sb - 1e-6) continue; if (f.b > sb + 1e-6) break;
                 if (f.state != ItemState.None || f.sched || g.Mode != GamePhase.Run) continue;
                 float xp = PredictX(Math.Max(0, dsp - now));
-                if (Mathf.Abs(xp - f.x) < RAD + (f.gold ? 0.1f : 0)) { f.sched = true; Collect(f, dsp, true); }
+                if (Mathf.Abs(xp - f.x) < Rad(f) + (f.gold ? 0.1f : 0)) { f.sched = true; Collect(f, dsp, true); }
             }
             foreach (var o in ch.obst)
             {
@@ -56,18 +59,17 @@ namespace LevantaBoi.Gameplay
         {
             var st = g.st;
             f.state = ItemState.Got; st.chain++; st.maxChain = Math.Max(st.maxChain, st.chain); st.mult = GameState.MultOf(st.chain);
-            if (st.chain % 8 == 0) g.At(dsp, () => { g.stage.Kick(3); if (g.Mode != GamePhase.Focus) g.tonho?.SetMove("giro", f.b, 1); });
+            if (st.chain % 8 == 0) g.At(dsp, () => { g.Reward("LINHA!"); g.stage.Kick(3); if (g.Mode != GamePhase.Focus) g.tonho?.SetMove("giro", f.b, 1); });
             g.AddScore(f.gold ? 500 : 10 * st.mult);
             var pos = g.track.Lateral((float)g.beatMap.TB(f.b), f.x) + Vector3.up * 0.8f;
             g.PlayNote(f.b, dsp, honest ? (f.gold ? 1f : 0.85f) : 0.5f, f.m);
             if (f.gold) g.Sfx("triangulo", dsp, 0.5f, 1.5f);
             g.events.RaiseRunCollect(new NoteEvent { sb = f.b, dsp = dsp, midi = f.m, vel = honest ? 0.85f : 0.5f, gold = f.gold, pos = pos, line = f.line });
-            if (f.gold) g.At(dsp, () => g.Pop("OURO!", pos, "#FFC233"));
             if (f.line >= 0 && g.chart.LineComplete(f.line))
             {
                 g.AddScore(200);
                 g.events.RaiseRunLineFull(new NoteEvent { sb = f.b, dsp = dsp, line = f.line, pos = pos });
-                g.At(dsp, () => { g.Pop("LINHA!", pos + Vector3.up, "#7DBE5A"); g.stage.Kick(10); });
+                g.At(dsp, () => g.stage.Kick(10));   // V4: o grito LINHA! e a cada 8 fitas seguidas
             }
         }
 
@@ -106,7 +108,7 @@ namespace LevantaBoi.Gameplay
                         g.tonho?.SetMove("golpe", q.sb, 1);
                         g.events.RaiseRunGolpe(new ActionEvent { sb = q.sb, dsp = s.dsp, pos = Pos, target = o.id, ok = true });
                         var pp = Pos + Vector3.up * 2.2f;
-                        g.At(s.dsp, () => { g.Pop(JudgementText.Name(j), pp, "#E8F7FF"); g.stage.Kick(7); });
+                        g.At(s.dsp, () => { g.JudgePop(j, pp, "#E8F7FF"); g.stage.Kick(7); HitStop.Freeze(0.05, g.SbNow); });
                         g.AddScore(250);
                         return;
                     }
@@ -118,8 +120,23 @@ namespace LevantaBoi.Gameplay
                 g.events.RaiseRunGolpe(new ActionEvent { sb = q2.sb, dsp = s2.dsp, pos = Pos });
                 return;
             }
-            // ginga = pulo
+            // ginga = pulo; no cesto que cai, CONTRA no impacto (protoF run.js V3/V4 C6: amarra fita, ESTRELA!, conta para o FEVER)
             var qj = g.Quantize(heard); var sj = g.SchedAt(qj.sb);
+            foreach (var o in ch.obst)
+            {
+                if (o.state != ItemState.None || o.kind != "cesto" || !o.hasX) continue;
+                double d = heard - g.HeardOf(o.b);
+                if (Math.Abs(d) > w.contra * 1.6 || Mathf.Abs(st.x - o.x) >= 1.2f) continue;
+                o.state = ItemState.Ok; st.contras++;
+                double cb = Math.Max(o.b, qj.sb); var sc = g.SchedAt(cb);
+                g.Sfx("espadas", sj.dsp, 0.9f); g.PlayNote(o.b, sc.dsp, 1);
+                g.AddScore(300); if (st.tied < 24) st.tied++; g.PublishScore();
+                g.tonho?.SetMove("cruzado", o.b, 1);
+                var op = ObstPos(o) + Vector3.up * 1.5f;
+                g.events.RaiseRunGolpe(new ActionEvent { sb = cb, dsp = sc.dsp, pos = op, target = o.id, ok = true });
+                g.At(sj.dsp, () => { g.Pop("ESTRELA!", op, "#E8F7FF"); g.stage.Kick(7); HitStop.Freeze(0.06, g.SbNow); });
+                return;
+            }
             st.jumpT0 = g.SbOfHeard(heard); st.jumpLen = 0.9f;
             foreach (var o in ch.obst)
             {
@@ -158,10 +175,11 @@ namespace LevantaBoi.Gameplay
                 st.x += st.v * dt;
                 if (Mathf.Abs(st.x) > XMAX) { st.x = Mathf.Sign(st.x) * XMAX; st.v = 0; }
                 if (Mathf.Sign(st.v) != Mathf.Sign(st.x - swoopX) || Mathf.Abs(st.v) < 0.5f) { swoopX = st.x; swoopSb = sb; }
-                else if (Mathf.Abs(st.x - swoopX) > 2.5f && sb - swoopSb < 1.2)
-                {
-                    g.AddScore(50); g.stage.Kick(8); g.Pop("BALANCO!", Pos + Vector3.up * 2.4f, "#F2E2C4");
-                    swoopX = st.x; swoopSb = sb + 9;
+                else if (Mathf.Abs(st.x - swoopX) > 4.5f && sb - swoopSb < 1 && sb - lastSwoop >= 8)
+                {   // V4 (C6, protoF): balanco = 4,5 u em 1 batida, recarga de 8 batidas, grito so na 1a vez de cada clipe
+                    lastSwoop = sb; g.AddScore(50); g.stage.Kick(3);
+                    if (g.stage.clipId != swoopClip) { swoopClip = g.stage.clipId; g.Reward("BALANÇO!"); }
+                    swoopX = st.x; swoopSb = sb;
                 }
             }
             var fr = g.track.Sample(tb);
@@ -176,7 +194,7 @@ namespace LevantaBoi.Gameplay
             {
                 if (f.b > sb) break; if (f.state != ItemState.None) continue;
                 if (sb - f.b > 0.6) { f.state = ItemState.Miss; continue; }
-                if (Mathf.Abs(st.x - f.x) < RAD + 0.15f) { double q = Math.Ceiling(sb * 4 + 1e-6) / 4; f.sched = true; Collect(f, g.SchedAt(q).dsp, false); }
+                if (Mathf.Abs(st.x - f.x) < Rad(f) + 0.15f) { double q = Math.Ceiling(sb * 4 + 1e-6) / 4; f.sched = true; Collect(f, g.SchedAt(q).dsp, false); }
                 else
                 {
                     f.state = ItemState.Miss; st.chain = 0; st.mult = 1; g.PublishScore();
@@ -192,7 +210,7 @@ namespace LevantaBoi.Gameplay
                 if (sb < o.b + (w.dodgeLate + 0.06) / spb) continue;
                 bool over = Mathf.Abs(st.x - o.x) < o.w + TON_W;
                 if (o.golpe && o.struck) { o.state = ItemState.Ok; Unmask(o, false); continue; }
-                if (o.jumpable && o.jumped) { o.state = ItemState.Ok; g.AddScore(100); g.Pop("OPA!", Pos + Vector3.up * 2.4f, "#F2E2C4"); continue; }
+                if (o.jumpable && o.jumped) { o.state = ItemState.Ok; g.AddScore(100); continue; }   // V4: sem OPA! por pulo
                 if (over)
                 {
                     o.state = ItemState.Hit; g.tonho?.SetMove("tropeco", sb, 2);
@@ -217,7 +235,7 @@ namespace LevantaBoi.Gameplay
         void AutoSteer(double sb)
         {
             var st = g.st; float tgt = st.x;
-            foreach (var f in g.chart.fitas) { if (f.state != ItemState.None || f.b <= sb - 0.05) continue; if (f.b >= sb + 2.5) break; tgt = f.x; break; }
+            foreach (var f in g.chart.fitas) { if (f.state != ItemState.None || f.b <= sb - 0.05) continue; if (f.b >= sb + 2.5) break; tgt = g.BotSkip(f) ? f.x + (f.x > 0 ? -1.6f : 1.6f) : f.x; break; }
             foreach (var o in g.chart.obst)
             {
                 if (o.state != ItemState.None || o.b < sb - 0.5 || o.b > sb + 1.6 || o.jumpable || o.golpe) continue;
@@ -236,7 +254,7 @@ namespace LevantaBoi.Gameplay
             {
                 if (o.state != ItemState.None || o.struck || o.jumped) continue;
                 double hb = g.HeardOf(o.b);
-                if (heard >= hb - 0.02 && heard < hb + 0.05) { Press(o.golpe ? "golpe" : "ginga", hb); }
+                if (heard >= hb - 0.02 && heard < hb + 0.05) { if (g.BotSkip(o) || !g.BotOnce(o)) continue; Press(o.golpe ? "golpe" : "ginga", hb + g.BotErr()); }
             }
         }
     }

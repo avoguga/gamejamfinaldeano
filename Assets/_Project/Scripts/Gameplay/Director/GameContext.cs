@@ -65,6 +65,28 @@ namespace LevantaBoi.Gameplay
         public Action<string> fail;
         public bool oneButton = true;      // V3: Espaco/qualquer botao e contextual (GM.ONE)
         public bool auto;                  // piloto automatico (teste)
+        /// <summary>Bot "humano" (REV_GAMEPLAY_UNITY): com o piloto, erra esta fracao das notas (decisao fixa por item ate o proximo rebobinar)
+        /// e aperta com erro gaussiano de autoSd segundos. 0 = piloto perfeito.</summary>
+        public float autoMiss; public double autoSd; public int autoSeed = 7;
+        System.Random botRng; readonly Dictionary<object, bool> botSkip = new();
+        public bool BotSkip(object key)
+        {
+            if (!auto || autoMiss <= 0 || key == null) return false;
+            botRng ??= new System.Random(autoSeed);
+            if (!botSkip.TryGetValue(key, out var v)) { v = botRng.NextDouble() < autoMiss; botSkip[key] = v; }
+            return v;
+        }
+        public double BotErr()
+        {
+            if (!auto || autoSd <= 0) return 0;
+            botRng ??= new System.Random(autoSeed);
+            double u1 = 1 - botRng.NextDouble(), u2 = botRng.NextDouble();
+            return autoSd * Math.Sqrt(-2 * Math.Log(u1)) * Math.Cos(2 * Math.PI * u2);
+        }
+        readonly HashSet<object> botDone = new();
+        /// <summary>true so na 1a vez por item (o piloto aperta uma vez so, mesmo errando a janela).</summary>
+        public bool BotOnce(object key) => botDone.Add(key);
+        public void BotForget() { botSkip.Clear(); botDone.Clear(); }
 
         public GamePhase Mode => getMode();
         public bool Playing { get { var m = Mode; return m == GamePhase.Run || m == GamePhase.Focus || m == GamePhase.Fight || m == GamePhase.Cine; } }
@@ -120,6 +142,26 @@ namespace LevantaBoi.Gameplay
         public double Spb(double sb) => cond.SpbAt(sb);
         public void Caption(string text) => events.RaiseCaption(text);
         public void Pop(string text, Vector3 pos, string hex = "#FFFFFF") => events.RaisePop(text, pos, LBMath.Hex(hex));
+
+        // ------------------------------------------------------------ recompensa != instrucao (porte do protoF V4, REV_GAMEPLAY_UNITY)
+        /// <summary>V4 C3: acertos fora do barramento (floreio/ENTRADA da roda) que contam pra corrente do FEVER. FeverSystem liga.</summary>
+        public Action<Judgement> feverHit;
+        double lastRewardSb = double.NegativeInfinity;
+        public int pStreak;   // perfeitos seguidos nos julgamentos (pulo/golpe, foco, briga)
+        /// <summary>Marco (LINHA a cada 8 fitas, ESPELHO na 4a perfeita seguida, BAQUE VIRADO, floreio/figura): no maximo 1 a cada 2 batidas.</summary>
+        public bool Reward(string text, bool force = false)
+        {
+            double sb = SbNow;
+            if (!force && sb - lastRewardSb < 2 && sb >= lastRewardSb) return false;
+            lastRewardSb = sb; events.RaiseReward(text); return true;
+        }
+        /// <summary>Julgamento de acerto: ESPELHO! so vira grito na 4a perfeita seguida (e a cada 4); BOM/RASPOU/XI seguem pequenos.</summary>
+        public void JudgePop(Judgement j, Vector3 pos, string hex)
+        {
+            pStreak = j == Judgement.Espelho ? pStreak + 1 : 0;
+            if (j == Judgement.Espelho) { if (pStreak >= 4 && pStreak % 4 == 0) Reward("ESPELHO!"); return; }
+            Pop(JudgementText.Name(j), pos, hex);
+        }
 
         // ------------------------------------------------------------ A.at do protoF: efeito visual quando o som SOA
         readonly System.Collections.Generic.List<(double dsp, Action a)> timed = new();

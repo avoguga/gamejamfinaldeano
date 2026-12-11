@@ -273,7 +273,7 @@ namespace LevantaBoi.Fight
                 double rel = sbP - ph.P; var jj = g.Win.Judge(q.err);
                 if (rel >= -0.25 && rel < 4 && (jj == Judgement.Espelho || jj == Judgement.Bom) && Math.Abs(q.sb - Math.Round(q.sb)) < 0.01)
                 {
-                    g.AddScore(20); Meter(0.12f);
+                    g.AddScore(20); Meter(0.12f); g.feverHit?.Invoke(jj);   // V4 C3: pisada no tempo na ENTRADA conta pra corrente do FEVER
                     ph.entN = ph.lastEnt == q.sb - 1 ? ph.entN + 1 : 1; ph.lastEnt = q.sb;
                     if (ph.entN % 4 == 0) { g.AddScore(80); g.st.povo++; var pp = g.stage.tonPos + Vector3.up * 2.4f; g.At(s2.dsp, () => g.Reward("FLOREIO!")); }
                 }
@@ -295,6 +295,7 @@ namespace LevantaBoi.Fight
             var j = g.Win.Judge(q.err); if (j == Judgement.Miss) j = Judgement.Raspou;
             g.PlayNote(q.sb, s.dsp, 0.8f); g.Sfx(act == "golpe" ? "alfaia" : "ganza", s.dsp, 0.5f);
             g.AddScore(j == Judgement.Espelho ? 60 : 30);
+            if (j == Judgement.Espelho || j == Judgement.Bom) g.feverHit?.Invoke(j);   // V4 C3: floreio no tempo conta pro FEVER
             ph.flo.Add(q.sb);
             string fig = null; int n = ph.flo.Count;
             if (n >= 4) { bool ok = true; for (int i = n - 3; i < n; i++) if (Math.Abs(ph.flo[i] - ph.flo[i - 1] - 0.5) > 0.01) ok = false; if (ok) fig = "BALANCO"; }
@@ -352,6 +353,7 @@ namespace LevantaBoi.Fight
             Stage(sb);
             var ph = At(sb); if (ph == null) return;
             double rel = sb - ph.P;
+            if (g.auto) AutoFloreio(ph, rel);
             foreach (var r in ph.resp)
             {
                 if (r.state == "holding")
@@ -367,6 +369,18 @@ namespace LevantaBoi.Fight
                 }
             }
             if (rel >= 14 && !ph.posed && ph.focus == null) Pose(ph);
+        }
+
+        /// <summary>Bot humano (autoMiss/autoSd): pisa no tempo na ENTRADA (rel 0..3) e floreia no improviso (rel 12..14).</summary>
+        void AutoFloreio(Phrase ph, double rel)
+        {
+            int k = (int)Math.Floor(rel + 0.05);
+            bool ent = k >= 0 && k < 4, flo = k >= 12 && k <= 14 && ph.focus == null;
+            if (!ent && !flo) return;
+            double b = ph.P + k; if (g.Heard < g.HeardOf(b) - 0.005) return;
+            string key = "flo:" + ph.P + ":" + k;
+            if (g.BotSkip(key) || !g.BotOnce(key)) return;
+            Press("golpe", g.HeardOf(b) + g.BotErr());
         }
 
         void Pose(Phrase ph)

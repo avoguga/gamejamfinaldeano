@@ -306,7 +306,7 @@ namespace LevantaBoi.Gameplay
 
         void LateUpdate()
         {
-            double sb = cond ? cond.Sb : Time.time * 1.6;
+            double sb = cond ? HitStop.Sb(cond.Sb) : Time.time * 1.6;   // V4: hitstop segura a pose
             transform.SetPositionAndRotation(pos + Vector3.up * jumpY, Quaternion.LookRotation(fwd, Vector3.up) * Quaternion.Euler(0, yawJitter, 0));
             NearLens();
             if (player != null) { AnimateModel(sb); return; }
@@ -318,7 +318,7 @@ namespace LevantaBoi.Gameplay
 
         void AnimateModel(double sb)
         {
-            float dt = Time.deltaTime;
+            float dt = HitStop.Active ? 0 : Time.deltaTime;
             if (!hasLastPos) { lastPos = pos; hasLastPos = true; }
             float sp = dt > 1e-5f ? Vector3.Distance(new Vector3(pos.x, 0, pos.z), new Vector3(lastPos.x, 0, lastPos.z)) / dt : 0;
             lastPos = pos; measuredSpeed = Mathf.Lerp(measuredSpeed, Mathf.Min(sp, 30), 1 - Mathf.Exp(-dt * 6));
