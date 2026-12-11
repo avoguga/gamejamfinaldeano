@@ -157,7 +157,7 @@ namespace LevantaBoi.Gameplay
             {
                 Cur = null; g.stage.focusActive = false; g.stage.focusId = null;
                 g.events.RaiseFocusExit(new FocusEvent { id = d.id, sb = sb, ok = false, where = d.def.where });
-                g.fail("focus");
+                g.fail("focus:" + why);   // focus:perdeu | focus:soltou | focus:tecla
             }
         }
 

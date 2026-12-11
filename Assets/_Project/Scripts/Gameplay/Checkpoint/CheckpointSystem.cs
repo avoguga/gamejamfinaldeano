@@ -33,6 +33,9 @@ namespace LevantaBoi.Gameplay
 
         public CheckpointSystem(GameContext ctx) { g = ctx; }
 
+        /// <summary>Batidas de contagem depois do rebobinar (REV_UX P0-6: pelo menos 1).</summary>
+        public double CountInBeats = 1;
+
         public void Build(IEnumerable<CpDef> extra = null)
         {
             list.Clear(); list.AddRange(g.chart.cps);
@@ -107,13 +110,16 @@ namespace LevantaBoi.Gameplay
             float tbFrom = (float)g.beatMap.TB(g.SbNow);
             g.ClearTimed();
             Restore(snap, sbTarget);
+            // a musica volta 1 batida ANTES do checkpoint: essa batida e a contagem ("UM"), o jogo retoma no checkpoint
             double dsp1 = now + 0.65;
-            g.cond.SeekAt(dsp1, sbTarget);
-            double spb = g.Spb(sbTarget);
+            double sbSeek = sbTarget - CountInBeats;
+            g.cond.SeekAt(dsp1, sbSeek);
+            double spb = g.Spb(sbSeek);
             g.Sfx("prato", now + 0.02, 0.25f, 0.6f);
             g.Sfx("rufo", Math.Max(now + 0.25, dsp1 - spb), 0.6f);
             g.Sfx("zab", dsp1, 0.9f);
-            Rw = new Rewind { snap = snap, sbTarget = sbTarget, dsp0 = now, dsp1 = dsp1, tbFrom = tbFrom, tbTo = (float)g.beatMap.TB(sbTarget) };
+            g.Sfx("zab", dsp1 + spb * CountInBeats, 0.9f, 1.12f);
+            Rw = new Rewind { snap = snap, sbTarget = sbTarget, dsp0 = now, dsp1 = dsp1, tbFrom = tbFrom, tbTo = (float)g.beatMap.TB(sbSeek) };
             g.events.RaiseCpRewind(new CheckpointEvent { id = snap.id, sb = g.SbNow, targetSb = sbTarget, dsp = dsp1, offerSkip = cpFails[snap.id] >= (g.cond.Latency.brincante ? 1 : 3) });
             g.setMode(GamePhase.Rewind);
         }

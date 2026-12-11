@@ -195,6 +195,7 @@ namespace LevantaBoi.UI
 
         void OnWarn(ObstacleWarnEvent e)
         {
+            if (!e.press) return;   // varal alto etc.: desvia pela direcao, sem tecla
             if (e.kind == null || !RunVerbs.TryGetValue(e.kind, out var verb)) return;
             foreach (var c in runCues) if (c.kind == e.kind && Math.Abs(c.hitSb - e.hitSb) < 0.01) return;
             int n = verbShown.TryGetValue(e.kind, out var v) ? v : 0;
@@ -272,12 +273,13 @@ namespace LevantaBoi.UI
         void OnCpFail(CheckpointEvent e)
         {
             failInFight = stage != null && (stage.inFight || stage.mode == StageContext.Mode.Fight);
-            string cause = e.reason == "focus" ? (lastMissWasHold ? "SOLTOU CEDO" : "PERDEU O TEMPO")
+            bool foc = e.reason != null && e.reason.StartsWith("focus");
+            string cause = foc ? (e.reason == "focus:soltou" ? "SOLTOU CEDO" : e.reason == "focus:tecla" ? "OUTRA TECLA" : e.reason == "focus:perdeu" ? "PERDEU O TEMPO" : lastMissWasHold ? "SOLTOU CEDO" : "PERDEU O TEMPO")
                          : e.reason == "folego" ? (failInFight ? "O BOI PEGOU" : "SEM FÔLEGO")
                          : "PERDEU O TEMPO";
             double back = e.sb - e.targetSb;
             string l2 = back >= 1 ? "VOLTA " + Mathf.RoundToInt((float)back) + " TEMPOS" : null;
-            failPromptValid = e.reason == "focus" && havePromptPos; failPos = promptPos;
+            failPromptValid = foc && havePromptPos; failPos = promptPos;
             int n = (cpFails.TryGetValue(e.id ?? "", out var k) ? k : 0) + 1; cpFails[e.id ?? ""] = n;
             bool br = cond != null && cond.Latency.brincante;
             offerBrincante = !br && (n == 2 || n == 4) && brOffers < 2;   // oferta de 1 vez, explicada (fix 9)

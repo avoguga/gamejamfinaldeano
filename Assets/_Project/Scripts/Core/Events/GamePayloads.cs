@@ -25,7 +25,7 @@ namespace LevantaBoi.Core
 
     public struct ActionEvent { public double sb, dsp; public Vector3 pos; public string target; public bool ok; }
 
-    public struct ObstacleWarnEvent { public double sb, dsp, hitSb; public string kind; public int side; }
+    public struct ObstacleWarnEvent { public double sb, dsp, hitSb; public string kind; public int side; public Vector3 pos; public bool press; }
 
     public struct JudgeEvent { public string source, id, act; public int index; public Judgement j; public double sb, dsp; public int midi; public Vector3 pos; }
 

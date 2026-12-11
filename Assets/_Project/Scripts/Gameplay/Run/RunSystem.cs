@@ -41,12 +41,12 @@ namespace LevantaBoi.Gameplay
             {
                 if (o.state != ItemState.None) continue;
                 double d = o.b - sb;
-                if (o.kind == "cesto" && Math.Abs(sb - o.kick) < 1e-6) { g.Sfx("casco", dsp, 0.8f); g.events.RaiseRunObstacleWarn(new ObstacleWarnEvent { sb = sb, dsp = dsp, kind = o.kind, hitSb = o.b }); }
+                if (o.kind == "cesto" && Math.Abs(sb - o.kick) < 1e-6) { g.Sfx("casco", dsp, 0.8f); g.events.RaiseRunObstacleWarn(new ObstacleWarnEvent { sb = sb, dsp = dsp, kind = o.kind, hitSb = o.b, press = true, pos = ObstPos(o) }); }
                 else if ((Math.Abs(d - 2) < 1e-6 || Math.Abs(d - 1) < 1e-6) && o.kind != "cesto")
                 {
                     bool one = Math.Abs(d - 1) < 1e-6;
                     g.Sfx("zab", dsp, one ? 0.55f : 0.4f, one ? 1.12f : 1f);
-                    if (!one) g.events.RaiseRunObstacleWarn(new ObstacleWarnEvent { sb = sb, dsp = dsp, kind = o.kind, side = Math.Sign(o.x), hitSb = o.b });
+                    if (!one) g.events.RaiseRunObstacleWarn(new ObstacleWarnEvent { sb = sb, dsp = dsp, kind = o.kind, side = Math.Sign(o.x), hitSb = o.b, press = o.jumpable || o.golpe, pos = ObstPos(o) });
                 }
                 if (o.kind == "cesto" && (Math.Abs(d - 2) < 1e-6 || Math.Abs(d - 1) < 1e-6)) g.Sfx("chocalho", dsp, 0.6f, Math.Abs(d - 1) < 1e-6 ? 1.26f : 1f);
             }
@@ -83,6 +83,8 @@ namespace LevantaBoi.Gameplay
             }
             return "ginga";
         }
+
+        Vector3 ObstPos(Obstacle o) => g.track.Sample((float)g.beatMap.TB(o.b)).Lateral(o.hasX ? o.x : 0);
 
         public void Press(string act, double heard)
         {
