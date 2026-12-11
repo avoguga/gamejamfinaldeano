@@ -206,6 +206,7 @@ namespace LevantaBoi.Gameplay
             DebugKeys();
             if (Mode == GamePhase.Title) { PublishStage(startSb); tonho.SetPose(Run.Pos, Run.Fwd, 0, 0, 0); tonho.Speed01 = 0; return; }
             Ctx.PumpTimed();
+            Ctx.cond.SetLayers(Ctx.st.chain, false);   // agbe 8, gongue 16, sanfona8va 32 (song.json chainMin)
             float dt = Mathf.Min(0.05f, Time.unscaledDeltaTime);
             double sb = cond.Sb;
             float tb = (float)cond.Tb;

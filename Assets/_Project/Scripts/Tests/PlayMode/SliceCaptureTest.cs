@@ -31,6 +31,12 @@ namespace LevantaBoi.Tests
                 while (dir.Ctx.SbNow < sb && dir.Mode != GamePhase.Results && Time.realtimeSinceStartup - t0 < 240) yield return null;
                 yield return null;
                 var camT = Camera.main.transform;
+                foreach (var ar in Object.FindObjectsByType<LevantaBoi.Gameplay.ActorRig>(FindObjectsSortMode.None))
+                {
+                    float d = Vector3.Distance(ar.transform.position + Vector3.up, camT.position);
+                    var vis = ar.transform.Find("Visual");
+                    if (d < 8) Debug.Log($"[PertoRig] sb{sb} {ar.name} kind={ar.kind} d={d:0.0} vis={(vis ? vis.gameObject.activeSelf + " s=" + vis.localScale.x.ToString("0.00") : "-")}");
+                }
                 foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
                     if (r.enabled && r.gameObject.activeInHierarchy && r.bounds.SqrDistance(camT.position) < 16 && r.bounds.size.magnitude > 1.5f)
                         Debug.Log($"[Perto] sb{sb} {r.transform.parent?.parent?.name}/{r.transform.parent?.name}/{r.name} size={r.bounds.size} d={Mathf.Sqrt(r.bounds.SqrDistance(camT.position)):0.0}");

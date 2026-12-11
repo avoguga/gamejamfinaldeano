@@ -29,6 +29,9 @@ namespace LevantaBoi.EditorTools
         const string MatDir = "Assets/_Project/Settings/Materials";
         static readonly string[] PsxShaders = { "LevantaBoi/PSX Lit", "LevantaBoi/PSX Char", "LevantaBoi/PSX Sky", "LevantaBoi/PSX Upscale", "Hidden/LevantaBoi/PSX Post", "Universal Render Pipeline/Particles/Unlit" };
 
+        /// <summary>Batch: monta a cena e roda a verificacao de modelos do unity-assets numa abertura so.</summary>
+        public static void BuildAllAndCheck() { BuildAll(); LevantaBoi.EditorTools.ArtImportCheck.Run(); }
+
         [MenuItem("LevantaBoi/Montar cena da Fatia")]
         public static void BuildAll()
         {
@@ -165,7 +168,7 @@ namespace LevantaBoi.EditorTools
             var cam = camGo.AddComponent<Camera>();
             cam.nearClipPlane = 0.3f; cam.farClipPlane = 260; cam.fieldOfView = 60; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = LBMath.Hex("#2E2A55");
             var acd = camGo.AddComponent<UniversalAdditionalCameraData>(); acd.renderPostProcessing = false; acd.antialiasing = AntialiasingMode.None;
-            camGo.AddComponent<AudioListener>();
+            camGo.AddComponent<AudioListener>(); camGo.AddComponent<MasterLimiter>();
             var rig = camGo.AddComponent<CameraRig>(); rig.cam = cam; rig.clips = d.clips; rig.events = d.events;
             camGo.transform.position = new Vector3(0, 4, -10);
 

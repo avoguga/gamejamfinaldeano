@@ -3021,37 +3021,143 @@ MonoBehaviour:
   stems:
   - id: alfaias
     file: Music/Stems/MUS_alfaias.wav
+    mixerGroup: Stems
     clip: {fileID: 8300000, guid: ddd96253aaf1a1648ac4acf8cac97f88, type: 3}
+    chainMin: 0
+    fever: 0
+    duckOnHand: 0
+    chainSections: []
   - id: caixas
     file: Music/Stems/MUS_caixas.wav
+    mixerGroup: Stems
     clip: {fileID: 8300000, guid: 58f276b324ddc6d43a8718a14ccc6d49, type: 3}
+    chainMin: 0
+    fever: 0
+    duckOnHand: 0
+    chainSections: []
   - id: base
     file: Music/Stems/MUS_base.wav
+    mixerGroup: Stems
     clip: {fileID: 8300000, guid: 4f87af135eb40e540a5e81a6ea63b5a6, type: 3}
+    chainMin: 0
+    fever: 0
+    duckOnHand: 0
+    chainSections: []
   - id: guia
     file: Music/Stems/MUS_guia.wav
+    mixerGroup: Stems
     clip: {fileID: 8300000, guid: 19d2fb796bef49745814d2753a0e39ca, type: 3}
+    chainMin: 0
+    fever: 0
+    duckOnHand: 1
+    chainSections: []
   - id: coro
     file: Music/Stems/MUS_coro.wav
+    mixerGroup: Stems
     clip: {fileID: 8300000, guid: 852ef1f2c18e67043af533350d7399f9, type: 3}
+    chainMin: 0
+    fever: 0
+    duckOnHand: 0
+    chainSections: []
   - id: boi
     file: Music/Stems/MUS_boi.wav
+    mixerGroup: Stems
     clip: {fileID: 8300000, guid: fc0a73e004354454bb5dd843382e02a0, type: 3}
+    chainMin: 0
+    fever: 0
+    duckOnHand: 0
+    chainSections: []
   - id: agbe
     file: Music/Stems/MUS_agbe.wav
+    mixerGroup: Stems
     clip: {fileID: 8300000, guid: 46342a47394872940a403568f2e6ae3f, type: 3}
+    chainMin: 8
+    fever: 0
+    duckOnHand: 0
+    chainSections:
+    - rua
+    - boi
+    - ladeira
+    - bossA
+    - bossB
+    - bossC
   - id: gongue
     file: Music/Stems/MUS_gongue.wav
+    mixerGroup: Stems
     clip: {fileID: 8300000, guid: 963ca590fd718c54a839daf8880c8a57, type: 3}
+    chainMin: 16
+    fever: 0
+    duckOnHand: 0
+    chainSections:
+    - rua
+    - boi
+    - ladeira
+    - bossA
+    - bossB
+    - bossC
   - id: sanfona8va
     file: Music/Stems/MUS_sanfona8va.wav
+    mixerGroup: Stems
     clip: {fileID: 8300000, guid: 7467cac298d230f4688d797254ac3686, type: 3}
+    chainMin: 32
+    fever: 0
+    duckOnHand: 0
+    chainSections:
+    - rua
+    - boi
+    - ladeira
+    - bossA
+    - bossB
+    - bossC
   - id: apitoBanda
     file: Music/Stems/MUS_apitoBanda.wav
+    mixerGroup: Stems
     clip: {fileID: 8300000, guid: 0e841eaca53c7bd4b9c74d38245c45b8, type: 3}
+    chainMin: 0
+    fever: 0
+    duckOnHand: 0
+    chainSections: []
   - id: fx
     file: Music/Stems/MUS_fx.wav
+    mixerGroup: Stingers
     clip: {fileID: 8300000, guid: f52fbcd13a4b24c4b9bdacd1a1962a61, type: 3}
+    chainMin: 0
+    fever: 0
+    duckOnHand: 0
+    chainSections: []
   - id: amb
     file: Music/Stems/MUS_amb.wav
+    mixerGroup: Povo
     clip: {fileID: 8300000, guid: 10f72bfb32e13404e8e0fa105c3b108d, type: 3}
+    chainMin: 0
+    fever: 0
+    duckOnHand: 0
+    chainSections: []
+  - id: baqueVirado
+    file: Music/Stems/MUS_baqueVirado.wav
+    mixerGroup: Stems
+    clip: {fileID: 8300000, guid: 3d9fbabae3a88de449545dbbc163d22f, type: 3}
+    chainMin: 0
+    fever: 1
+    duckOnHand: 0
+    chainSections:
+    - rua
+    - boi
+    - ladeira
+    - bossA
+    - bossB
+    - bossC
+  - id: coroFever
+    file: Music/Stems/MUS_coroFever.wav
+    mixerGroup: Stems
+    clip: {fileID: 8300000, guid: 59b5e739987d8474390fd390feba9a34, type: 3}
+    chainMin: 0
+    fever: 1
+    duckOnHand: 0
+    chainSections:
+    - rua
+    - boi
+    - ladeira
+    - bossA
+    - bossB
+    - bossC

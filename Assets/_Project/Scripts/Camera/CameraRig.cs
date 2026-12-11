@@ -110,7 +110,7 @@ namespace LevantaBoi.CameraSystem
             var r = clips ? clips.CamAt(sbK) : (null, null, 1);
             var key = r.key ?? new CameraKey { mode = "chase", b = 0 };
             // a briga sempre em duelo; a corrida nunca em duelo (fatia pula da rua para a roda)
-            if (stage.inFight && key.mode != "duel" && key.mode != "ring") key = new CameraKey { mode = "duel", b = sb, cut = true, yaw = 0.55f, elev = 0.3f, fov = 40, drift = 0.012f, flip = true, uid = "duel_fatia" };
+            if (stage.inFight && key.mode != "duel" && key.mode != "ring") key = new CameraKey { mode = "duel", b = sb, cut = true, yaw = 0.55f, elev = 0.17f, fov = 40, drift = 0.012f, flip = true, uid = "duel_fatia" };
             if (!stage.inFight && (key.mode == "duel" || key.mode == "ring")) key = new CameraKey { mode = "chase", b = sb, cut = true, uid = "chase_fatia" };
             return (key, r.prev, r.k, key.uid ?? key.mode + key.b, false);
         }
@@ -193,7 +193,7 @@ namespace LevantaBoi.CameraSystem
             float rel = (float)Math.Max(0, sb - key.b);
             float yaw = Mathf.Atan2(u.x, u.z) + CameraKey.Or(key.yaw, 0.55f) + key.drift * rel;
             if (key.flip) { int n = Mathf.FloorToInt(rel / 16); float r = rel % 16; yaw += Mathf.PI * (n + LBMath.Smoother(Mathf.Clamp01((r - 14) / 2))); }
-            float fov = CameraKey.Or(key.fov, 40), e = CameraKey.Or(key.elev, 0.3f);
+            float fov = CameraKey.Or(key.fov, 40), e = CameraKey.Or(key.elev, 0.17f);   // mais baixa (lead): Boi e Tonho maiores, povo atras
             float th = Mathf.Tan(fov * Mathf.Deg2Rad / 2), tw = th * cam.aspect;
             var M = (stage.tonPos + stage.boiPos) * 0.5f; M.y = C.y;
             var dir = YawDir(yaw) * Mathf.Cos(e) + Vector3.up * Mathf.Sin(e);
@@ -206,11 +206,11 @@ namespace LevantaBoi.CameraSystem
                     var bse = p.boi == 1 ? stage.boiPos : stage.tonPos; float R0 = p.boi == 1 ? 1.8f : 0.7f;
                     var q = new Vector3(bse.x, M.y + p.h, bse.z) + rt * (R0 * p.s) - cp;
                     float z = Vector3.Dot(q, fw); if (z < 1) return false;
-                    if (Mathf.Abs(Vector3.Dot(q, rt) / z) > tw * 0.82f || Mathf.Abs(Vector3.Dot(q, up) / z) > th * 0.82f) return false;
+                    if (Mathf.Abs(Vector3.Dot(q, rt) / z) > tw * 0.92f || Mathf.Abs(Vector3.Dot(q, up) / z) > th * 0.9f) return false;
                 }
                 return true;
             }
-            float dd = 6; while (dd < 34 && !Fit(dd)) dd += 0.5f;
+            float dd = 5; while (dd < 34 && !Fit(dd)) dd += 0.25f;
             if (live) duelD = snap ? dd : LBMath.Damp(duelD, dd, dd > duelD ? 0.25f : 0.9f, dt);
             o.pos = M + Vector3.up * 1.0f + dir * duelD; o.look = M + Vector3.up * 1.15f; o.fov = fov; o.phi = e;
         }

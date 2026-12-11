@@ -85,7 +85,14 @@ namespace LevantaBoi.Rhythm
             }
             notes.Clear(); foreach (var o in root.Get("notes").AsList()) { var d = o.AsObj(); notes.Add(new SongNote { b = d.Num("b"), dur = (float)d.Num("dur", 0.5), m = (int)d.Num("m", 74), who = (d.Str("who", "M") + "M")[0] }); }
             notes.Sort((a, b) => a.b.CompareTo(b.b));
-            stems.Clear(); foreach (var o in root.Get("stems").AsList()) { var d = o.AsObj(); stems.Add(new StemDef { id = d.Str("id"), file = d.Str("file") }); }
+            stems.Clear();
+            foreach (var o in root.Get("stems").AsList())
+            {
+                var d = o.AsObj();
+                var st = new StemDef { id = d.Str("id"), file = d.Str("file"), mixerGroup = d.Str("mixerGroup", "Stems"), chainMin = (int)d.Num("chainMin", 0), fever = d.Bool("fever"), duckOnHand = d.Bool("duckOnHand") };
+                foreach (var c in d.Get("chainSections").AsList()) if (c is string cs) st.chainSections.Add(cs);
+                stems.Add(st);
+            }
             tempo = null;
         }
     }
@@ -93,5 +100,11 @@ namespace LevantaBoi.Rhythm
     [Serializable] public sealed class SectionDef { public string id, name; public double b0, b1; }
     [Serializable] public sealed class TuneDef { public string id; public int root = 55; public List<int> scale = new(); public string who; }
     [Serializable] public struct SongNote { public double b; public float dur; public int m; public char who; }
-    [Serializable] public sealed class StemDef { public string id, file; public AudioClip clip; }
+    [Serializable] public sealed class StemDef
+    {
+        public string id, file, mixerGroup = "Stems"; public AudioClip clip;
+        /// <summary>Camada de corrente: muda ate a corrente chegar a chainMin (so nas chainSections).</summary>
+        public int chainMin; public bool fever, duckOnHand; public List<string> chainSections = new();
+        public bool IsLayer => chainMin > 0 || fever;
+    }
 }

@@ -98,7 +98,8 @@ namespace LevantaBoi.Gameplay
             float outline = kind == Kind.Povo ? 0 : 0.012f;
             var faces = new List<(Renderer r, int i, Vector4 st)>();
             MaterialPropertyBlock tintBlock = null;
-            if (kind == Kind.Povo && tint != Color.white) { tintBlock = new MaterialPropertyBlock(); tintBlock.SetColor("_BaseColor", tint); }
+            // povo: ramo de meio-tom quente do PSX Char (arte); a variedade de cor vem das cores de vertice por papel
+            if (kind == Kind.Povo) { tintBlock = new MaterialPropertyBlock(); tintBlock.SetFloat("_CrowdK", 1); }
             foreach (var r in m.GetComponentsInChildren<Renderer>(true))
             {
                 var src = r.sharedMaterials; var dst = new Material[src.Length];
@@ -123,9 +124,11 @@ namespace LevantaBoi.Gameplay
                 for (int i = 0; i < hats.Count; i++) hats[i].gameObject.SetActive(i == pick);
             }
 
+            if (kind == Kind.Povo) VaryCrowd(m);
+
             player = new DancePlayer(dance, nodes);
             foreach (var f in faces) player.AddFace(f.r, f.i, f.st);
-            if (kind == Kind.Povo) { int h = 0; foreach (char ch in name) h = h * 17 + ch; player.phase = ((uint)h % 3u) == 0 ? 1f / 6 : 0; }
+            if (kind == Kind.Povo) player.phase = new[] { 0f, 0f, 1f / 12, -1f / 12, 1f / 6 }[Hash(3) % 5];   // palma no tempo, com folga humana
             if (kind == Kind.Boi) player.exprBase = 0;
 
             BuildRibbons();
@@ -138,7 +141,11 @@ namespace LevantaBoi.Gameplay
         void BuildRibbons()
         {
             var anchors = new List<Transform>();
-            foreach (var kv in nodes) if (kv.Key.StartsWith("ribbon_") || kv.Key.StartsWith("tailRibbon")) anchors.Add(kv.Value);
+            foreach (var kv in nodes)
+            {
+                if (kv.Key.EndsWith("_strip")) { kv.Value.gameObject.SetActive(false); continue; }   // tira estatica do .glb: o verlet substitui
+                if (kv.Key.StartsWith("ribbon_") || kv.Key.StartsWith("tailRibbon")) anchors.Add(kv.Value);
+            }
             if (anchors.Count == 0) return;
             anchors.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
             if (!ribbonMat)
@@ -156,7 +163,7 @@ namespace LevantaBoi.Gameplay
             foreach (var a in anchors)
             {
                 int idx = -1;
-                if (a.name.StartsWith("ribbon_")) int.TryParse(a.name.Substring(7), out idx);
+                if (a.name.StartsWith("ribbon_")) int.TryParse(a.name.Substring(7).Split('_')[0], out idx);
                 var spec = dance ? dance.FindRibbon(modelId, a.name) : null;
                 if (spec != null) ribbons.Add(a, idx, spec.len, spec.width, spec.stiff, spec.dir, spec.colors);
                 else
@@ -222,10 +229,74 @@ namespace LevantaBoi.Gameplay
         }
 
         // ------------------------------------------------------------ animacao
+        float yawJitter, baseScale = 1;
+        static Camera s_Cam;
+
+        /// <summary>
+        /// Regra de perto da lente (protoF): obstaculos e figurantes encolhem ate sumir a menos de ~4.5 u da camera,
+        /// para nao virar parede na cara do jogador. Tonho e Boi nunca.
+        /// </summary>
+        void NearLens()
+        {
+            if (kind == Kind.Tonho || kind == Kind.Boi || !visual) return;
+            if (!s_Cam || !s_Cam.isActiveAndEnabled) s_Cam = Camera.main;
+            float k = 1;
+            if (s_Cam) { float d = Vector3.Distance(s_Cam.transform.position, transform.position + Vector3.up); k = Mathf.Clamp01((d - NearHide) / (NearFull - NearHide)); k = k * k * (3 - 2 * k); }
+            visual.localScale = Vector3.one * (baseScale * k);
+            bool on = k > 0.02f; if (visual.gameObject.activeSelf != on) visual.gameObject.SetActive(on);
+        }
+        public const float NearHide = 2.5f, NearFull = 4.5f;
+        static bool s_WarnRead;
+
+        int Hash(int salt)
+        {
+            unchecked { int h = 17 + salt * 7919; foreach (char ch in name) h = h * 31 + ch; h ^= h >> 13; h *= 0x5bd1e995; h ^= h >> 15; return h & 0x7fffffff; }
+        }
+
+        static readonly string[] CrowdShirt = { "#C21E3A", "#F2B822", "#2457D6", "#138A4A", "#E8409A", "#FF7A1A", "#F1E6CC", "#7B2CBF", "#2E7480", "#FFE58A", "#6FA8FF" };
+        static readonly string[] CrowdPants = { "#3A1E16", "#1F3B32", "#4A4778", "#8F7A6E", "#F1E6CC", "#2E2A55", "#5A3424" };
+        static readonly string[] CrowdSkin = { "#7A4A30", "#B47A52", "#5C3A28", "#D09870", "#8E5A3A", "#A0684A" };
+        static readonly string[] CrowdHair = { "#0E0B1F", "#3A1E16", "#1D1838", "#5A3424", "#2A1A14" };
+
+        /// <summary>
+        /// Povo variado (pedido do lead): cor de camisa/calca/pele/cabelo por instancia trocando as cores de vertice pelo
+        /// papel do pano (uv1.y*255: 0 pele, 1 roupa, 2 cabelo, 3 calca, 4 detalhe), altura +-10% e giro solto.
+        /// </summary>
+        void VaryCrowd(GameObject m)
+        {
+            Color Pick(string[] set, int salt) => H(set[Hash(salt) % set.Length]).linear;
+            var role = new[] { Pick(CrowdSkin, 11), Pick(CrowdShirt, 12), Pick(CrowdHair, 13), Pick(CrowdPants, 14), Pick(CrowdShirt, 15) };
+            var uv = new List<Vector2>(); var cols = new List<Color>();
+            foreach (var mf in m.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var src = mf.sharedMesh; if (!src) continue;
+                if (!src.isReadable) { if (!s_WarnRead) { s_WarnRead = true; Debug.LogWarning("[Povo] malha sem Read/Write, sem variedade de cor: " + src.name); } continue; }
+                src.GetUVs(1, uv); src.GetColors(cols);
+                if (uv.Count != src.vertexCount) continue;
+                if (cols.Count != src.vertexCount) { cols.Clear(); for (int i = 0; i < src.vertexCount; i++) cols.Add(Color.white); }
+                var sum = new float[role.Length]; var cnt = new int[role.Length];
+                for (int i = 0; i < cols.Count; i++) { int r = Mathf.RoundToInt(uv[i].y * 255f); if (r >= 0 && r < role.Length) { sum[r] += cols[i].maxColorComponent; cnt[r]++; } }
+                for (int i = 0; i < cols.Count; i++)
+                {
+                    int r = Mathf.RoundToInt(uv[i].y * 255f);
+                    if (r < 0 || r >= role.Length) continue;
+                    var o = cols[i]; float mean = sum[r] / Mathf.Max(1, cnt[r]);
+                    float lum = mean > 1e-4f ? Mathf.Clamp(o.maxColorComponent / mean, 0.6f, 1.3f) : 1;   // guarda o sombreado assado relativo ao pano
+                    var c = role[r] * lum; c.a = o.a; cols[i] = c;
+                }
+                var mesh = Instantiate(src); mesh.name = src.name + "_var"; mesh.SetColors(cols);
+                mf.sharedMesh = mesh;
+            }
+            float hgt = 0.9f + (Hash(21) % 1000) / 1000f * 0.2f;
+            baseScale = hgt; visual.localScale = Vector3.one * hgt;
+            yawJitter = ((Hash(22) % 1000) / 1000f - 0.5f) * 40f;
+        }
+
         void LateUpdate()
         {
             double sb = cond ? cond.Sb : Time.time * 1.6;
-            transform.SetPositionAndRotation(pos + Vector3.up * jumpY, Quaternion.LookRotation(fwd, Vector3.up));
+            transform.SetPositionAndRotation(pos + Vector3.up * jumpY, Quaternion.LookRotation(fwd, Vector3.up) * Quaternion.Euler(0, yawJitter, 0));
+            NearLens();
             if (player != null) { AnimateModel(sb); return; }
             float k = (float)((sb - moveStart) / moveLen);
             bool active = move != DanceIdle && k >= 0 && k < 1;

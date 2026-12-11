@@ -71,21 +71,68 @@ namespace LevantaBoi.Rhythm
             int n = 0; foreach (var st in song.stems) if (st.clip) n++;
             deckA = new AudioSource[n]; deckB = new AudioSource[n];
             int i = 0;
+            deckStem = new StemDef[n]; gain = new float[n]; gainTarget = new float[n];
             foreach (var st in song.stems)
             {
                 if (!st.clip) continue;
-                deckA[i] = MakeSource("Stem_A_" + st.id, st.clip);
-                deckB[i] = MakeSource("Stem_B_" + st.id, st.clip);
+                var grp = GroupFor(st.mixerGroup);
+                deckA[i] = MakeSource("Stem_A_" + st.id, st.clip, grp);
+                deckB[i] = MakeSource("Stem_B_" + st.id, st.clip, grp);
+                deckStem[i] = st; gain[i] = gainTarget[i] = st.IsLayer ? 0 : 1;
+                deckA[i].volume = deckB[i].volume = gain[i];
                 i++;
             }
         }
 
-        AudioSource MakeSource(string name, AudioClip clip)
+        AudioMixerGroup GroupFor(string name)
+        {
+            if (string.IsNullOrEmpty(name) || !stemsGroup || !stemsGroup.audioMixer) return stemsGroup;
+            var g = stemsGroup.audioMixer.FindMatchingGroups(name);
+            foreach (var x in g) if (x.name == name) return x;
+            return stemsGroup;
+        }
+
+        AudioSource MakeSource(string name, AudioClip clip, AudioMixerGroup grp)
         {
             var go = new GameObject(name); go.transform.SetParent(transform, false);
             var s = go.AddComponent<AudioSource>();
-            s.clip = clip; s.playOnAwake = false; s.loop = false; s.spatialBlend = 0; s.outputAudioMixerGroup = stemsGroup;
+            s.clip = clip; s.playOnAwake = false; s.loop = false; s.spatialBlend = 0; s.outputAudioMixerGroup = grp;
             return s;
+        }
+
+        // ------------------------------------------------------------ camadas (corrente / fever)
+        StemDef[] deckStem = Array.Empty<StemDef>();
+        float[] gain = Array.Empty<float>(), gainTarget = Array.Empty<float>();
+        /// <summary>Segundos para uma camada entrar/sair (rampa linear de volume).</summary>
+        public float layerFade = 0.12f;
+
+        /// <summary>Quantos stems tem clip (tocando nos decks).</summary>
+        public int StemCount => deckStem.Length;
+        public float StemGain(string id) { for (int i = 0; i < deckStem.Length; i++) if (deckStem[i].id == id) return gain[i]; return -1; }
+
+        /// <summary>Liga as camadas pela corrente atual: chainMin em chainSections; fever so com fever ligado.</summary>
+        public void SetLayers(int chain, bool fever)
+        {
+            var sec = song ? song.SectionAt(Sb) : null;
+            for (int i = 0; i < deckStem.Length; i++)
+            {
+                var st = deckStem[i];
+                if (!st.IsLayer) continue;
+                bool inSec = st.chainSections.Count == 0 || (sec != null && st.chainSections.Contains(sec.id));
+                gainTarget[i] = st.fever ? (fever && inSec ? 1 : 0) : (!inSec || chain >= st.chainMin ? 1 : 0);
+            }
+        }
+
+        void RampLayers(float dt)
+        {
+            float step = layerFade > 0 ? dt / layerFade : 1;
+            for (int i = 0; i < gain.Length; i++)
+            {
+                if (gain[i] == gainTarget[i]) continue;
+                gain[i] = Mathf.MoveTowards(gain[i], gainTarget[i], step);
+                if (deckA[i]) deckA[i].volume = gain[i];
+                if (deckB[i]) deckB[i].volume = gain[i];
+            }
         }
 
         double RecomputeLatency()
@@ -152,7 +199,7 @@ namespace LevantaBoi.Rhythm
         public void Pause(bool on) { AudioListener.pause = on; }
 
         // ------------------------------------------------------------ relogio
-        void Update() => Tick();
+        void Update() { Tick(); RampLayers(Time.unscaledDeltaTime); }
 
         void Tick()
         {
