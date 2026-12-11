@@ -1620,8 +1620,81 @@ namespace LevantaBoi.Gameplay
                     if (row > 0) back.Add(rig);
                 }
             }
+            TimedProps(arena, c);
             SetLayer(arena);
             QueueBake(arena, back, crowd);   // 1a fileira continua animada (perto da camera do duelo)
+        }
+
+        // ---- pecas da Levanta/Festa na roda, ligadas pelo tempo (unity-setup: Boi no chao 352-382, Levantada 382, garupa 384-416, Festa 416-456)
+        readonly List<(GameObject go, double b0, double b1, float blink)> timed = new();
+
+        void TimedProps(Transform arena, Vector3 c)
+        {
+            timed.Clear();
+            GameObject Group(string name, Action<Chunk> fill)
+            {
+                var root = new GameObject(name).transform; root.SetParent(arena, false);
+                var ch = new Chunk { root = root }; fill(ch);
+                if (ch.pending.Count == 0) { Destroy(root.gameObject); return null; }
+                Finish(ch, FloorMat(), FacadeMat()); root.gameObject.SetActive(false); return root.gameObject;
+            }
+            void Add(GameObject go, double b0, double b1, float blink = 0) { if (go) timed.Add((go, b0, b1, blink)); }
+            var rnd = new Mulberry(3810);
+            // anel de 16 velas em volta do Boi caido (r 2,4)
+            Add(Group("Levanta_Velas", ch => Put(ch, kit.Get("roda_velas"), Matrix4x4.TRS(c + Vector3.up * 0.14f, Quaternion.identity, Vector3.one))), 352, 416);
+            // fitas-vaga-lume subindo entre a roda e o povo
+            {   // fitas-vaga-lume subindo entre a roda e o povo: material proprio com luz rolando no tempo (ARTE: _UVScroll + _BeatPhase)
+                var e = kit.Get("vagalumes_fita");
+                if (e != null)
+                {
+                    var root = new GameObject("Levanta_Vagalumes").transform; root.SetParent(arena, false);
+                    var mat = VagalumeMat();
+                    for (int i = 0; i < 4; i++)
+                    {
+                        float a = i * Mathf.PI / 2 + 0.4f;
+                        var go = Spawn(e, root, Matrix4x4.TRS(c + new Vector3(Mathf.Cos(a) * 10.5f, 0.2f, Mathf.Sin(a) * 10.5f), Quaternion.Euler(0, a * Mathf.Rad2Deg, 0), Vector3.one));
+                        foreach (var r in go.GetComponentsInChildren<Renderer>(true)) { var arr = r.sharedMaterials; for (int k = 0; k < arr.Length; k++) arr[k] = mat; r.sharedMaterials = arr; r.shadowCastingMode = ShadowCastingMode.Off; }
+                    }
+                    root.gameObject.SetActive(false); Add(root.gameObject, 352, 384);
+                }
+            }
+            // fogos: estouros altos em volta + 2 choroes; piscam no compasso
+            GameObject Fogos(string n) => Group(n, ch =>
+            {
+                for (int i = 0; i < 7; i++) { float a = rnd.Next() * Mathf.PI * 2, r = 8 + rnd.Next() * 12; Put(ch, kit.Get("fogos_estouro"), Matrix4x4.TRS(c + new Vector3(Mathf.Cos(a) * r, 14 + rnd.Next() * 7, Mathf.Sin(a) * r), Quaternion.Euler(rnd.Next() * 360, rnd.Next() * 360, 0), Vector3.one * (3 + rnd.Next() * 1.5f)), flag: i % 5); }
+                for (int i = 0; i < 2; i++) { float a = i * Mathf.PI + 1; Put(ch, kit.Get("fogos_chuveiro"), Matrix4x4.TRS(c + new Vector3(Mathf.Cos(a) * 14, 17, Mathf.Sin(a) * 14), Quaternion.identity, Vector3.one * 3)); }
+            });
+            Add(Fogos("Festa_Fogos_Levantada"), 382, 388, 2);
+            Add(Fogos("Festa_Fogos"), 416, 456, 2);
+            // serpentinas caindo sobre o povo
+            Add(Group("Festa_Serpentinas", ch => { for (int i = 0; i < 14; i++) { float a = rnd.Next() * Mathf.PI * 2, r = 10.5f + rnd.Next() * 3; Put(ch, kit.Get("serpentinas"), Matrix4x4.TRS(c + new Vector3(Mathf.Cos(a) * r, 2.5f + rnd.Next() * 3.5f, Mathf.Sin(a) * r), Quaternion.Euler(0, rnd.Next() * 360, 0), Vector3.one * 1.5f), flag: i % 5); } }), 382, 456);
+            if (timed.Count > 0) Debug.Log($"[WorldBuilder] pecas da Levanta/Festa na roda: {timed.Count} grupos");
+        }
+
+        Material VagalumeMat() => CachedMat("env_vagalume", () =>
+        {
+            // tira de 64x4: pontos de luz a cada 8 px sobre 15% (cinza: a cor vem do vertice da fita)
+            var t = new Texture2D(64, 4, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat, name = "T_Vagalume" };
+            var px = new Color32[64 * 4];
+            for (int x = 0; x < 64; x++) { byte v = (byte)(x % 8 == 0 ? 255 : x % 8 == 1 ? 140 : 38); for (int y = 0; y < 4; y++) px[y * 64 + x] = new Color32(v, v, v, 255); }
+            t.SetPixels32(px); t.Apply(false, true);
+            var m = new Material(PsxMaterials.VertexLit(0, 1)) { name = "PSX_Env_Vagalume" };
+            m.SetTexture("_BaseMap", t); m.SetFloat("_Unlit", 1); m.SetFloat("_Emission", 1); m.SetFloat("_Cull", 0);
+            m.SetVector("_UVScroll", new Vector4(0.25f, 4, 0, 0));
+            return m;
+        });
+
+        void UpdateTimed()
+        {
+            if (timed.Count == 0) return;
+            var st = Services.Get<StageContext>(); if (st == null) return;
+            double sb = st.sb;
+            foreach (var (go, b0, b1, blink) in timed)
+            {
+                if (!go) continue;
+                bool on = sb >= b0 && sb < b1 && (blink <= 0 || (sb - b0) % blink < blink * 0.6);
+                if (go.activeSelf != on) go.SetActive(on);
+            }
         }
 
         // povo perto da lente some (camera do duelo/grua passa por cima da roda): < nearHideR da camera ou entre a camera e o centro
@@ -1644,6 +1717,7 @@ namespace LevantaBoi.Gameplay
             if (logFrameTime) FrameStats();
             var cam = Camera.main; if (!cam) return;
             UpdateHorizon(cam);
+            UpdateTimed();
             if (nearHide.Count == 0) return;
             var cp = cam.transform.position;
             for (int i = 0; i < nearHide.Count; i++)

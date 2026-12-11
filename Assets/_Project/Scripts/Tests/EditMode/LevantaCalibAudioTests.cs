@@ -39,6 +39,22 @@ namespace LevantaBoi.Tests
             Assert.AreEqual(2, ees);
         }
 
+        [Test] public void AssinaLevantaPalmaEConta()
+        {
+            var ev = UnityEngine.ScriptableObject.CreateInstance<GameEventsSO>();
+            var go = new UnityEngine.GameObject("clap"); var clap = go.AddComponent<LevantaClap>(); clap.events = ev;
+            try
+            {
+                clap.Hook(true);
+                ev.RaiseLevantaPalma(new JudgeEvent { source = "levanta", act = "palma", j = Judgement.Bom, sb = 370, dsp = 0 });
+                ev.RaiseLevantaPalma(new JudgeEvent { source = "levanta", act = "palma", j = Judgement.Espelho, sb = 371, dsp = 0 });
+                Assert.AreEqual(2, clap.Run, "o evento chega no LevantaClap (sem banco: nao toca, mas conta)");
+                ev.RaiseCpRewind(new CheckpointEvent()); Assert.AreEqual(0, clap.Run, "rebobinar zera");
+                clap.Hook(false); ev.RaiseLevantaPalma(new JudgeEvent { j = Judgement.Bom }); Assert.AreEqual(0, clap.Run, "desassina");
+            }
+            finally { UnityEngine.Object.DestroyImmediate(go); UnityEngine.Object.DestroyImmediate(ev); }
+        }
+
         [Test] public void MetronomoNoGrid()
         {
             var P = CalibrationAudio.Plan(100.0, 0.5, 4, 8);

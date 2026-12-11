@@ -20,6 +20,10 @@ Shader "Hidden/LevantaBoi/PSX Post"
             float4 _PSX_PalLab[32];   // OKLab
             float4 _PSX_PostParams;   // x gradeK, y ditherK, z n cores, w dither liga
             float4 _PSX_PostParams2;  // x saturacao do cenario exato + ceu (paridade com o protoF PSX, que chega mais pastel)
+            float4 _PSX_PalB[32];     // paleta do clipe anterior (linear) durante o blend
+            float4 _PSX_PalLabB[32];
+            float4 _PSX_Wipe;         // x progresso 0..1 (1 = so a nova), y n cores da anterior
+            static const float BAYER4[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
             float4 _PSX_Flash;        // rgb linear, a opacidade (flash de corte: <= 0,35, 2 quadros, so no miolo; REV_UX 19)
 
             static const float PSX_DITHER[16] = { -4, 0, -3, 1, 2, -2, 3, -1, -3, 1, -4, 0, 3, -1, 2, -2 };
@@ -41,6 +45,10 @@ Shader "Hidden/LevantaBoi/PSX Post"
                 float3 c = src.rgb;
                 bool exact = src.a < 0.5;   // cenario de cor exata (PSX Lit com _Unlit >= 0,5): sem gradacao, so o dither (protoF tinta 9)
                 int n = (int)_PSX_PostParams.z;
+                // REV_ARTE #21: troca de paleta do clipe em dissolve ordenado (Bayer 4x4 no pixel do RT), como o wipe do protoF
+                uint2 bp = uint2(i.positionCS.xy) & 3;
+                bool useB = (BAYER4[bp.y * 4 + bp.x] + 0.5) / 16.0 >= _PSX_Wipe.x;
+                if (useB) n = (int)_PSX_Wipe.y;
                 if (n > 1 && _PSX_PostParams.x > 0 && !exact)
                 {
                     float3 lab = OKLab(c);
@@ -48,12 +56,12 @@ Shader "Hidden/LevantaBoi/PSX Post"
                     for (int k = 0; k < 32; k++)
                     {
                         if (k >= n) break;
-                        float3 e = lab - _PSX_PalLab[k].xyz; float d = dot(e, e);
+                        float3 e = lab - (useB ? _PSX_PalLabB[k].xyz : _PSX_PalLab[k].xyz); float d = dot(e, e);
                         if (d < d1) { d2 = d1; i2 = i1; d1 = d; i1 = k; } else if (d < d2) { d2 = d; i2 = k; }
                     }
                     float a = sqrt(d1), b = sqrt(d2);
                     float t = a / max(1e-5, a + b);
-                    float3 graded = lerp(_PSX_Pal[i1].rgb, _PSX_Pal[i2].rgb, t);
+                    float3 graded = useB ? lerp(_PSX_PalB[i1].rgb, _PSX_PalB[i2].rgb, t) : lerp(_PSX_Pal[i1].rgb, _PSX_Pal[i2].rgb, t);
                     c = lerp(c, graded, _PSX_PostParams.x);
                 }
                 if (exact && _PSX_PostParams2.x < 0.999 && _PSX_PostParams2.y < 0.5)

@@ -11,13 +11,15 @@ namespace LevantaBoi.Rhythm
     /// acha a do jogador primeiro); ESPELHO = palma dobrada (2a mao 16 ms depois, pitch 1,08) + brilho de triangulo; a cada 4 boas seguidas
     /// o povo responde "e!" no contratempo. A banda abre espaco no toque: HitDuck com profundidade 0,75 e o stem "base" (onde estao as
     /// palmas da banda) a 0,55 por 60 ms. Miss nao toca e zera a sequencia; RASPOU toca fraco e zera.
-    /// Ligacao: events.LevantaPalma += clap.Palma  (evento do GAMEPLAY/unity-setup, JudgeEvent com dsp no grid).
+    /// Ligacao: assina sozinho GameEventsSO.LevantaPalma (84a8b44) e Finale (rideCollect = brilho de triangulo, como o protoF ride:collect).
+    /// Se nao estiver na cena, se instala no SongConductor depois de carregar a cena e acha banco/eventos/grupo 'Jogador' sozinho.
     /// </summary>
     public sealed class LevantaClap : MonoBehaviour
     {
         public SfxBankSO bank;
         public AudioMixerGroup group;
         public HitDuck duck;
+        public GameEventsSO events;
         [Range(0, 2)] public float volume = 1f;
 
         public struct Layer { public string id; public double offset; public float vol, pitch; }
@@ -45,6 +47,47 @@ namespace LevantaBoi.Rhythm
         }
 
         public void ResetRun() => run = 0;
+
+        // ------------------------------------------------------------ ligacao (GameDirector.Awake limpa os eventos: assina no Start)
+        bool hooked;
+        void OnEnable() => Hook(true);
+        void OnDisable() => Hook(false);
+        internal void Hook(bool on)
+        {
+            if (events == null || hooked == on) return;
+            hooked = on;
+            if (on) { events.LevantaPalma += Palma; events.Finale += OnFinale; events.CpRewind += OnRewind; }
+            else { events.LevantaPalma -= Palma; events.Finale -= OnFinale; events.CpRewind -= OnRewind; }
+        }
+        void OnRewind(CheckpointEvent e) => run = 0;
+
+        void Start()
+        {
+            if (!bank) { var b = Resources.FindObjectsOfTypeAll<SfxBankSO>(); if (b.Length > 0) bank = b[0]; }
+            if (!events) { var ev = Resources.FindObjectsOfTypeAll<GameEventsSO>(); if (ev.Length > 0) events = ev[0]; }
+            if (!group)
+            {
+                var cond = Services.Get<SongConductor>() ?? (SongConductor)FindFirstObjectByType(typeof(SongConductor));
+                if (cond) foreach (var s in cond.GetComponentsInChildren<AudioSource>(true)) { var g = s.outputAudioMixerGroup; if (g && g.audioMixer) { var m = g.audioMixer.FindMatchingGroups("Jogador"); if (m.Length > 0) { group = m[0]; break; } } }
+            }
+            Hook(true);
+        }
+
+        /// <summary>Garupa (LV34-60): fita pega = brilho de triangulo subindo com a contagem (protoF ride:collect); a nota ja e do gameplay.</summary>
+        void OnFinale(FightEvent e)
+        {
+            if (e.kind != "rideCollect") return;
+            double now = AudioSettings.dspTime;
+            Play("triangulo", e.dsp > now + 0.002 ? e.dsp : now + 0.005, 0.3f * volume, 1f + (e.index % 5) * 0.06f);
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Boot()
+        {
+            if (FindFirstObjectByType<LevantaClap>()) return;
+            var c = FindFirstObjectByType<SongConductor>();
+            if (c) c.gameObject.AddComponent<LevantaClap>();
+        }
 
         public void Palma(JudgeEvent e)
         {

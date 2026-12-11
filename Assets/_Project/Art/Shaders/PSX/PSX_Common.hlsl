@@ -16,6 +16,7 @@ CBUFFER_START(UnityPerMaterial)
     float4 _PatTileA, _PatTileB, _PatTileC;   // u de mundo por ladrilho: A = id1.xy id2.zw, B = id3 id4, C = id5
     float4 _PatKA, _PatKB, _PatKC;            // contraste por id (0 = liso, 1 = cinza/media cheio)
     half _PatFlipV;
+    float4 _UVScroll;    // fita de vagalumes (CENARIO): x = u de uv0 por batida, y = degraus por batida (0 = continuo), z = fase
     half _CrowdWobble;   // povo assado (CENARIO): 1 = balanco + palma pela batida (uv3 = pivo do pe xyz + mascara de braco w)
 CBUFFER_END
 
@@ -128,6 +129,7 @@ PSXVaryings PSXVert(PSXAttributes v)
     float4 cs = PSXSnap(TransformWorldToHClip(pW), _SnapK);
     o.positionCS = cs;
     o.uv = TRANSFORM_TEX(v.uv, _BaseMap);
+    if (_UVScroll.x != 0) { float b = _BeatPhase + _UVScroll.z; if (_UVScroll.y > 0.5) b = floor(b * _UVScroll.y) / _UVScroll.y; o.uv.x += frac(b * _UVScroll.x); }   // rolagem em degraus na batida (PSX)
     o.uvAff = o.uv;
     o.color = v.color;
     o.light = PSXGouraud(nW);

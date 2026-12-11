@@ -37,6 +37,7 @@ Shader "LevantaBoi/PSX Lit"
         _PatKB ("Contraste 5-8", Vector) = (0.12,1,1,1)
         _PatKC ("Contraste 9", Vector) = (1,1,1,1)
         _PatFlipV ("Pecas: v invertido (glTFast)", Float) = 1
+        _UVScroll ("Rolagem uv0.x: u/batida, degraus/batida, fase", Vector) = (0,4,0,0)
     }
     SubShader
     {

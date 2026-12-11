@@ -25,6 +25,8 @@ namespace LevantaBoi.Rendering
         [Tooltip("Tinta por altura: sombra lilas embaixo (a fachada fica contra o sol) e pessego no alto.")]
         public Color shadeLow = new(0.6f, 0.5f, 0.7f), shadeHigh = new(0.96f, 0.76f, 0.68f);
         public float shadeHeight = 14f;
+        [Tooltip("Meio da poca de luz, somada ao chao (valor linear). Verde alto: ambar sobre o chao lilas (so vermelho virava rosa).")]
+        public Color poolWarm = new(0.42f, 0.27f, 0.05f);
         public Color sunColor = new(1f, 0.949f, 0.769f), glowColor = new(0.5f, 0.2f, 0.08f), poolColor = new(0.62f, 0.36f, 0.08f);
         const int RoleLantern = 47, RoleChurchW = 52, RoleChurchT = 53;   // env.js R (papel em uv1, V invertido pelo glTFast)
 
@@ -126,13 +128,14 @@ namespace LevantaBoi.Rendering
             var groups = new Dictionary<Vector2Int, (Vector3 sum, int n)>();
             foreach (var p in lanterns) { var key = new Vector2Int(Mathf.RoundToInt(p.x / 1.5f), Mathf.RoundToInt(p.z / 1.5f)); groups.TryGetValue(key, out var g); groups[key] = (g.sum + p, g.n + 1); }
             var addM = Mat(true); int li = 0;
+            float groundY = Find("spawn_tonho", new Vector3(0, 0, 5)).y;   // o Tonho pisa no chao do largo (yMin pegava a base da malha, abaixo do piso)
             foreach (var g in groups.Values)
             {
                 var c = g.sum / g.n; if (li++ > 4) break;
-                Disc("poca_lanterna", new Vector3(c.x, yMin + 0.03f, c.z), Vector3.up, 3.2f, poolColor.linear, Color.black, addM, 16);
+                Disc("poca_lanterna", new Vector3(c.x, groundY + 0.04f, c.z), Vector3.up, 3.4f, poolWarm, Color.black, addM, 16);
                 Disc("brilho_lanterna", c, (camPos - c).normalized, 0.55f, poolColor.linear * 1.2f, Color.black, addM, 10);
             }
-            Debug.Log($"[Titulo] entardecer: igreja={hasChurch} {church.center} lanternas={groups.Count}");
+            Debug.Log($"[Titulo] entardecer: igreja={hasChurch} {church.center} lanternas={groups.Count} yMin={yMin:0.00} chao={groundY:0.00}");
         }
 
         void Disc(string name, Vector3 pos, Vector3 normal, float r, Color center, Color edge, Material mat, int seg)

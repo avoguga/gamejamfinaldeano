@@ -112,6 +112,42 @@ MonoBehaviour:
     boundsMin: {x: -0.6739539, y: 0, z: -0.04}
     boundsMax: {x: 0.66999996, y: 3.06, z: 0.083}
     weight: 1
+  - id: vagalumes_fita
+    prefab: {fileID: 5504910523832726714, guid: 4853294072a8a00459e9285d80811f9a, type: 3}
+    width: 3.0225494
+    depth: 1.3279648
+    height: 5.424632
+    yawOffset: 0
+    boundsMin: {x: -1.6029192, y: 0.26, z: -1.3279648}
+    boundsMax: {x: 1.4196302, y: 5.424632, z: 1.5112958}
+    weight: 1
+  - id: fogos_estouro
+    prefab: {fileID: 5023096981060657339, guid: eabad15ec4be1d14ca43a3f48576d0cd, type: 3}
+    width: 2.3363779
+    depth: 1.0716954
+    height: 1.0111113
+    yawOffset: 0
+    boundsMin: {x: -1.3130312, y: -1.3222222, z: -1.0716954}
+    boundsMax: {x: 1.0233467, y: 1.0111113, z: 1.2832445}
+    weight: 1
+  - id: fogos_chuveiro
+    prefab: {fileID: 4923227721466782642, guid: fd4b585797060c84890f9e4e24d23df6, type: 3}
+    width: 2.6052122
+    depth: 1.2450324
+    height: 0.05893278
+    yawOffset: 0
+    boundsMin: {x: -1.3026061, y: -1, z: -1.2450324}
+    boundsMax: {x: 1.3026061, y: 0.05893278, z: 1.2450324}
+    weight: 1
+  - id: serpentinas
+    prefab: {fileID: -7679433891728789823, guid: e2668e8c1b8bc6c459fd4bc17e8b3b28, type: 3}
+    width: 0.31671438
+    depth: 0.0991769
+    height: 0.029999971
+    yawOffset: 0
+    boundsMin: {x: -0.2599344, y: -1.33, z: -0.0991769}
+    boundsMax: {x: 0.05677998, y: 0.029999971, z: 0.10203193}
+    weight: 1
   - id: sobrado3
     prefab: {fileID: 3126369086070763506, guid: ee462765cc48d304b9161980166fdc4c, type: 3}
     width: 6.9

@@ -166,7 +166,7 @@ namespace LevantaBoi.Rendering
                 float s2 = sb + i * 0.37f + 0.11f, ph = s2 - Mathf.Floor(s2); if ((((int)Mathf.Floor(s2)) + i) % 2 != 0 || ph >= 0.25f) continue;
                 var wp = t.TransformPoint(local); var toCam = cam.transform.position - wp; float d = Vector3.Dot(-toCam, cam.transform.forward); if (d <= cam.nearClipPlane) continue;
                 wp += toCam.normalized * 0.08f;
-                float pxs = ph < 0.125f ? 7f : 4f;   // celula de 16 px do atlas: a cruz ocupa ~15 -> ~5 / ~3 px na tela
+                float pxs = ph < 0.125f ? 5.5f : 3.5f;   // celula de 16 px do atlas: a cruz ocupa ~15 -> ~5 / ~3 px na tela
                 float size = pxs * h * d / px;
                 Add(new P { pos = wp, shape = Shape.Sparkle, size = size, size1 = size, max = 0.0001f, col = ph < 0.125f ? Branco : OuroL, add = false });
             }
