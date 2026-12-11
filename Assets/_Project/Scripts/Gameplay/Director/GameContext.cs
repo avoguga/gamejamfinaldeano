@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace LevantaBoi.Gameplay
 {
-    public enum GamePhase { Title, Run, Focus, Fight, Rewind, CountIn, Transition, Results }
+    public enum GamePhase { Title, Run, Focus, Fight, Rewind, CountIn, Transition, Results, Cine }
 
     /// <summary>Uma modalidade de jogo plugavel (a briga mora em outro assembly e se registra como IFightMode).</summary>
     public interface IFightMode
@@ -65,7 +65,7 @@ namespace LevantaBoi.Gameplay
         public bool auto;                  // piloto automatico (teste)
 
         public GamePhase Mode => getMode();
-        public bool Playing { get { var m = Mode; return m == GamePhase.Run || m == GamePhase.Focus || m == GamePhase.Fight; } }
+        public bool Playing { get { var m = Mode; return m == GamePhase.Run || m == GamePhase.Focus || m == GamePhase.Fight || m == GamePhase.Cine; } }
         /// <summary>V4 (REV_GAMEPLAY C1): escada de assistencia do cp atual, 0..3 (2 falhas, 3, 5). Ligado pelo GameDirector.</summary>
         public Func<int> assistLevel = () => 0;
         public int Assist => assistLevel();

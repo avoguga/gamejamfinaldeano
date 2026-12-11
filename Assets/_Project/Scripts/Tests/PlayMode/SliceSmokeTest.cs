@@ -29,10 +29,11 @@ namespace LevantaBoi.Tests
             ev.FightJudge += j => { if (j.j != Judgement.Miss) judged = true; };
             ev.RunCollect += _ => collected++;
             float t0 = Time.realtimeSinceStartup;
-            while (dir.Mode != GamePhase.Results && Time.realtimeSinceStartup - t0 < 150) yield return null;
+            // o duelo inteiro ate o fim da Roda C (352): dali em diante e o final sem falha (modo Cine, FullSongTest)
+            while (dir.Mode != GamePhase.Results && dir.Mode != GamePhase.Cine && Time.realtimeSinceStartup - t0 < 150) yield return null;
             GameDirector.BeforeStart = null;
             Debug.Log($"[Fumaca] modo={dir.Mode} sb={dir.Ctx.SbNow:0.00} pontos={dir.Ctx.st.score} fitas={collected} foco={focus} briga={fight} acerto={judged} rebobinadas={dir.Ctx.st.rewinds}");
-            Assert.AreEqual(GamePhase.Results, dir.Mode, "nao chegou ao resultado");
+            Assert.That(dir.Mode == GamePhase.Cine || dir.Mode == GamePhase.Results, "nao chegou ao fim da briga: " + dir.Mode);
             Assert.IsTrue(focus, "nao entrou no foco");
             Assert.IsTrue(fight, "nao houve duelo");
             Assert.IsTrue(judged, "piloto nao acertou nenhuma resposta do duelo");
@@ -83,9 +84,9 @@ namespace LevantaBoi.Tests
             Assert.That(dir.Mode == GamePhase.Run || dir.Mode == GamePhase.Focus, "modo depois de retomar: " + dir.Mode);
             dir.Ctx.auto = true;
             t0 = Time.realtimeSinceStartup;
-            while (dir.Mode != GamePhase.Results && Time.realtimeSinceStartup - t0 < 120) yield return null;
+            while (dir.Mode != GamePhase.Results && dir.Mode != GamePhase.Cine && Time.realtimeSinceStartup - t0 < 150) yield return null;
             GameDirector.BeforeStart = null;
-            Assert.AreEqual(GamePhase.Results, dir.Mode);
+            Assert.That(dir.Mode == GamePhase.Cine || dir.Mode == GamePhase.Results, "nao chegou ao fim da briga: " + dir.Mode);
         }
     }
 }

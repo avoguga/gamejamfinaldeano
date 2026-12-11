@@ -33,6 +33,7 @@ MonoBehaviour:
       craneB0: NaN
       craneB1: 0
       craneStep: 0
+      h1: NaN
       dist: 5.2
       h: 0.55
       fov: 30
@@ -67,6 +68,7 @@ MonoBehaviour:
       craneB0: NaN
       craneB1: 0
       craneStep: 0
+      h1: NaN
       dist: 6.5
       h: 0.9
       fov: 32
@@ -101,6 +103,7 @@ MonoBehaviour:
       craneB0: NaN
       craneB1: 0
       craneStep: 0
+      h1: NaN
       dist: 8
       h: 1.6
       fov: 34
@@ -135,6 +138,7 @@ MonoBehaviour:
       craneB0: NaN
       craneB1: 0
       craneStep: 0
+      h1: NaN
       dist: NaN
       h: NaN
       fov: NaN
@@ -182,6 +186,7 @@ MonoBehaviour:
       craneB0: 40
       craneB1: 48
       craneStep: 0.05
+      h1: NaN
       dist: NaN
       h: NaN
       fov: NaN
@@ -227,6 +232,7 @@ MonoBehaviour:
       craneB0: NaN
       craneB1: 0
       craneStep: 0
+      h1: NaN
       dist: 8.5
       h: 1
       fov: 56
@@ -264,6 +270,7 @@ MonoBehaviour:
       craneB0: NaN
       craneB1: 0
       craneStep: 0
+      h1: NaN
       dist: NaN
       h: NaN
       fov: NaN
@@ -340,6 +347,7 @@ MonoBehaviour:
       craneB0: NaN
       craneB1: 0
       craneStep: 0
+      h1: NaN
       dist: NaN
       h: NaN
       fov: NaN
@@ -385,6 +393,7 @@ MonoBehaviour:
       craneB0: NaN
       craneB1: 0
       craneStep: 0
+      h1: NaN
       dist: NaN
       h: NaN
       fov: NaN
@@ -419,6 +428,7 @@ MonoBehaviour:
       craneB0: NaN
       craneB1: 0
       craneStep: 0
+      h1: NaN
       dist: NaN
       h: NaN
       fov: 40
@@ -454,6 +464,7 @@ MonoBehaviour:
       craneB0: NaN
       craneB1: 0
       craneStep: 0
+      h1: NaN
       dist: NaN
       h: NaN
       fov: NaN
@@ -498,6 +509,7 @@ MonoBehaviour:
       craneB0: NaN
       craneB1: 0
       craneStep: 0
+      h1: NaN
       dist: 9
       h: 4.2
       fov: 58
@@ -546,6 +558,7 @@ MonoBehaviour:
       craneB0: NaN
       craneB1: 0
       craneStep: 0
+      h1: NaN
       dist: NaN
       h: NaN
       fov: NaN
@@ -580,6 +593,7 @@ MonoBehaviour:
       craneB0: NaN
       craneB1: 0
       craneStep: 0
+      h1: NaN
       dist: NaN
       h: NaN
       fov: NaN
@@ -626,6 +640,7 @@ MonoBehaviour:
       craneB0: NaN
       craneB1: 0
       craneStep: 0
+      h1: NaN
       dist: NaN
       h: NaN
       fov: 40
@@ -669,6 +684,7 @@ MonoBehaviour:
       craneB0: NaN
       craneB1: 0
       craneStep: 0
+      h1: NaN
       dist: NaN
       h: 11
       fov: 46
@@ -712,6 +728,7 @@ MonoBehaviour:
       craneB0: NaN
       craneB1: 0
       craneStep: 0
+      h1: NaN
       dist: NaN
       h: NaN
       fov: 42
@@ -733,5 +750,163 @@ MonoBehaviour:
       flip: 1
       center: 
       bEnd: 352
+    check: []
+    eventos: []
+  - id: levanta
+    title: LEVANTA, BOI!
+    mec: levanta
+    pal: levanta
+    b0: 352
+    b1: 416
+    cam:
+    - b: 352
+      mode: orbit
+      cut: 0
+      blend: 0
+      via: 
+      side: 1
+      poses:
+      - default
+      swayDeg: 0
+      swayBeats: 0
+      craneB0: NaN
+      craneB1: 0
+      craneStep: 0
+      h1: NaN
+      dist: 11
+      h: 2.2
+      fov: 44
+      fov2: NaN
+      ty: NaN
+      look: 1.6
+      lead: 0
+      dir: 1
+      yaw: NaN
+      yaw2: NaN
+      elev: NaN
+      elev2: NaN
+      drift: 0
+      ringStep: 22.5
+      bob: 0
+      yawRate: 0.19634955
+      dolly0: 0
+      dolly1: 0
+      flip: 0
+      center: boi
+      bEnd: 382
+    - b: 382
+      mode: hero
+      cut: 1
+      blend: 0
+      via: 
+      side: 1
+      poses:
+      - default
+      swayDeg: 0
+      swayBeats: 0
+      craneB0: NaN
+      craneB1: 0
+      craneStep: 0
+      h1: NaN
+      dist: 6.2
+      h: -0.4
+      fov: 40
+      fov2: NaN
+      ty: NaN
+      look: 2
+      lead: 0
+      dir: 1
+      yaw: 0.3
+      yaw2: NaN
+      elev: NaN
+      elev2: NaN
+      drift: 0
+      ringStep: 22.5
+      bob: 0
+      yawRate: 0
+      dolly0: 0
+      dolly1: 0
+      flip: 0
+      center: boi
+      bEnd: 416
+    - b: 384
+      mode: ride
+      cut: 1
+      blend: 0
+      via: 
+      side: 1
+      poses:
+      - default
+      swayDeg: 0
+      swayBeats: 0
+      craneB0: NaN
+      craneB1: 0
+      craneStep: 0
+      h1: 3
+      dist: 7
+      h: 2.6
+      fov: 58
+      fov2: NaN
+      ty: NaN
+      look: NaN
+      lead: 0
+      dir: 1
+      yaw: NaN
+      yaw2: NaN
+      elev: NaN
+      elev2: NaN
+      drift: 0
+      ringStep: 22.5
+      bob: 0
+      yawRate: 0
+      dolly0: 0
+      dolly1: 0
+      flip: 0
+      center: 
+      bEnd: 416
+    check: []
+    eventos: []
+  - id: festa
+    title: ACABOU? NAO!
+    mec: festa
+    pal: festa
+    b0: 416
+    b1: 9999
+    cam:
+    - b: 416
+      mode: orbit
+      cut: 1
+      blend: 0
+      via: 
+      side: 1
+      poses:
+      - default
+      swayDeg: 0
+      swayBeats: 0
+      craneB0: NaN
+      craneB1: 0
+      craneStep: 0
+      h1: NaN
+      dist: 10.5
+      h: 2.8
+      fov: 48
+      fov2: NaN
+      ty: NaN
+      look: 1.4
+      lead: 0
+      dir: 1
+      yaw: NaN
+      yaw2: NaN
+      elev: NaN
+      elev2: NaN
+      drift: 0
+      ringStep: 22.5
+      bob: 0
+      yawRate: 0.19634955
+      dolly0: 0
+      dolly1: 0
+      flip: 0
+      center: arena
+      bEnd: 9999
     check: []
     eventos: []

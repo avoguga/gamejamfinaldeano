@@ -152,23 +152,56 @@ namespace LevantaBoi.CameraSystem
                 case "qte": Qte(o); break;
                 case "hero":
                     {
-                        var P = stage.playerPos; float k = Mathf.Clamp01((float)((sb - key.b) / Math.Max(1, (double.IsNaN(key.bEnd) ? key.b + 8 : key.bEnd) - key.b)));
-                        float baseY = Mathf.Atan2(-stage.playerFwd.z, stage.playerFwd.x);
-                        float yaw = baseY + CameraKey.Or(key.yaw, 0), d = CameraKey.Or(key.dist, 6) + Mathf.Lerp(key.dolly0, key.dolly1, k);
-                        o.pos = P + YawDir(yaw) * d + Vector3.up * (CameraKey.Or(key.h, 0.5f) + 0.12f); o.look = P + Vector3.up * CameraKey.Or(key.look, 1.2f); o.fov = Arr(CameraKey.Or(key.fov, 34), key.fov2, k);
+                        var P = Subject(key); float k = Mathf.Clamp01((float)((sb - key.b) / Math.Max(1, (double.IsNaN(key.bEnd) ? key.b + 8 : key.bEnd) - key.b)));
+                        float baseY = string.IsNullOrEmpty(key.center) ? Mathf.Atan2(-stage.playerFwd.z, stage.playerFwd.x) : ArenaYaw();
+                        float yaw = baseY + CameraKey.Or(key.yaw, 0), d = (CameraKey.Or(key.dist, 6) + Mathf.Lerp(key.dolly0, key.dolly1, k)) * ArenaK(key);
+                        o.pos = InRoda(key, P + YawDir(yaw) * d + Vector3.up * Mathf.Max(CameraKey.Or(key.h, 0.5f) + 0.12f, string.IsNullOrEmpty(key.center) ? -9 : 0.35f));   // contra-plongee rente ao chao, sem entrar nele o.look = P + Vector3.up * CameraKey.Or(key.look, 1.2f); o.fov = Arr(CameraKey.Or(key.fov, 34), key.fov2, k);
                         break;
                     }
                 case "orbit":
                     {
-                        var P = stage.playerPos; float k = Mathf.Clamp01((float)(sb - key.b) / 2);
-                        float baseY = Mathf.Atan2(-stage.playerFwd.z, stage.playerFwd.x);
+                        var P = Subject(key); float k = Mathf.Clamp01((float)(sb - key.b) / 2);
+                        float baseY = string.IsNullOrEmpty(key.center) ? Mathf.Atan2(-stage.playerFwd.z, stage.playerFwd.x) : ArenaYaw();
                         float yaw = baseY + (key.yawRate != 0 ? key.yawRate * (float)(sb - key.b) : Arr(CameraKey.Or(key.yaw, 0), key.yaw2, k));
-                        o.pos = P + YawDir(yaw) * CameraKey.Or(key.dist, 8) + Vector3.up * CameraKey.Or(key.h, 1.5f); o.look = P + Vector3.up * CameraKey.Or(key.look, 1); o.fov = Arr(CameraKey.Or(key.fov, 40), key.fov2, k);
+                        o.pos = InRoda(key, P + YawDir(yaw) * (CameraKey.Or(key.dist, 8) * ArenaK(key)) + Vector3.up * CameraKey.Or(key.h, 1.5f)); o.look = P + Vector3.up * CameraKey.Or(key.look, 1); o.fov = Arr(CameraKey.Or(key.fov, 40), key.fov2, k);
+                        break;
+                    }
+                case "ride":
+                    {   // protoF camera.js ride (V4): atras do Boi na propria roda, por dentro e acima, olhando o arco a frente
+                        if (!stage.rideOn) goto case "orbit";
+                        var C = stage.fightCenter; C.y = stage.ridePos.y;
+                        float k = Mathf.Clamp01((float)((sb - key.b) / Math.Max(1, (double.IsNaN(key.bEnd) ? key.b + 32 : key.bEnd) - key.b)));
+                        var rp = stage.ridePos; var rel = rp - C; rel.y = 0;
+                        float rr = Mathf.Max(2.6f, rel.magnitude);
+                        // o ponto do arco 0,7 rad a frente, no sentido da garupa
+                        var aheadDir = Quaternion.AngleAxis(40f, Vector3.up) * rel.normalized;
+                        if (Vector3.Dot(aheadDir * rr + C - rp, stage.rideFwd) < 0) aheadDir = Quaternion.AngleAxis(-40f, Vector3.up) * rel.normalized;
+                        var pos = rp - stage.rideFwd * (CameraKey.Or(key.dist, 8.5f) * 1.2f) + Vector3.up * Mathf.Lerp(CameraKey.Or(key.h, 2.6f), CameraKey.Or(key.h1, 3.0f), k) * 1.2f;
+                        var toC = C - pos; toC.y = 0; float dC = Mathf.Max(0.01f, toC.magnitude); pos += toC * (Mathf.Min(2.6f * 1.33f, dC * 0.5f) / dC);
+                        var ahead = C + aheadDir * rr + Vector3.up * 1.2f;
+                        o.pos = InRoda(key, pos); o.look = Vector3.Lerp(ahead, rp + Vector3.up * 1.2f, 0.35f); o.fov = CameraKey.Or(key.fov, 54);
                         break;
                     }
                 default: Chase(key, sb, tb, dt, o, live); break;
             }
         }
+
+        // centro dos modos de roda (protoF camera.js subject): boi | arena | tonho (padrao: o jogador)
+        Vector3 Subject(CameraKey key) => key.center switch
+        {
+            "boi" => stage.boiPos, "arena" => stage.fightCenter, "tonho" => stage.tonPos, _ => stage.playerPos,
+        };
+        float ArenaYaw() => Mathf.Atan2(-stage.fightAxis.z, stage.fightAxis.x) + Mathf.PI;   // de frente para o eixo da roda: o Tonho no lado de la
+        // a camera da roda fica por dentro dos postes e do povo (povo a partir de 13,6 u do centro)
+        public float rodaCamMaxR = 10.5f;
+        Vector3 InRoda(CameraKey key, Vector3 p)
+        {
+            if (string.IsNullOrEmpty(key.center) && key.mode != "ride") return p;
+            var c = stage.fightCenter; var d = new Vector2(p.x - c.x, p.z - c.z);
+            if (d.magnitude > rodaCamMaxR) { d = d.normalized * rodaCamMaxR; p.x = c.x + d.x; p.z = c.z + d.y; }
+            return p;
+        }
+        static float ArenaK(CameraKey key) => string.IsNullOrEmpty(key.center) ? 1 : 1.33f;   // a roda da Unity e 1,33x a do protoF
 
         void Chase(CameraKey key, double sb, float tb, float dt, W o, bool live)
         {

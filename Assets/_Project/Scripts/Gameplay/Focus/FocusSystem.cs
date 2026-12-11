@@ -172,7 +172,7 @@ namespace LevantaBoi.Gameplay
             g.Sfx("prato", AudioSettings.dspTime + 0.02, 0.7f);
             g.Pop(d.def.title ?? "BOA!", g.stage.playerPos + Vector3.up * 2.6f, "#FFC233");
             onSuccess?.Invoke(d.def.onSuccess, sb);
-            g.setMode(d.def.where == "fight" || d.prev == GamePhase.Fight ? GamePhase.Fight : GamePhase.Run);
+            g.setMode(d.def.where == "fight" || d.prev == GamePhase.Fight ? GamePhase.Fight : d.def.where == "cine" || d.prev == GamePhase.Cine ? GamePhase.Cine : GamePhase.Run);
         }
 
         void Error(Live d, int i, double sb, string why)

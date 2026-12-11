@@ -48,6 +48,7 @@ namespace LevantaBoi.Gameplay
         public double fightJumpSb = 190;
         public double fightStartSb = 192;
         public double fightEndSb = 224;
+        public FinaleSystem Finale { get; private set; }   // Levanta + Festa + Fim (352-456)
         public bool autoPlay;
         public bool startOnPress = true;
 
@@ -132,6 +133,19 @@ namespace LevantaBoi.Gameplay
                     Focus.Register(f, P + 12, pr);
                 }
             }
+            // o fim da musica (sem falha): Morre, palmas, Levantada, garupa, festa com a MESURA
+            Finale = new FinaleSystem(Ctx, world.transform, (p, n) => { if (visuals) visuals.Burst(p, n); });
+            {
+                var endS = sampler.Sample(sampler.TbEnd - 4);
+                Finale.Build(sampler.ArenaCenter, fight != null ? stage.fightAxis : new Vector3(endS.tangent.x, 0, endS.tangent.z));
+                var fm = timeline.focus.Find(x => x.where == "cine" && x.onSuccess == "mesura");
+                if (fm != null)
+                {
+                    var pr = new List<PromptDef>(); foreach (var rr in fm.rel) pr.Add(new PromptDef { b = FinaleSystem.Festa + rr.b, act = rr.act, hold = rr.hold });
+                    Focus.Register(fm, FinaleSystem.Festa + (fm.barRel > 0 ? fm.barRel : 24), pr);
+                }
+                else Debug.LogWarning("[Foco] sem definicao da MESURA (cine)");
+            }
             Cp.Build(fight != null ? fight.Cps() : FightCps());
             world.Build(sampler, beat, chart, startSb - 4, runEndSb + 6, timeline.setPieces);
             world.BuildArena(sampler.ArenaCenter, out _);
@@ -186,9 +200,10 @@ namespace LevantaBoi.Gameplay
             foreach (var o in Ctx.chart.obst) if (o.b < startSb - 1e-6) o.state = ItemState.Skip;
             Focus.MarkSkipped(-1e9, startSb - 0.01);
             // comecando numa secao adiantada: as fitas que uma run boa ja teria amarrado (protoF main.js preTie)
-            int preTie = startSb >= 416 ? 24 : startSb >= 352 ? 23 : startSb >= 304 ? 18 : startSb >= 256 ? 12 : startSb >= 192 ? 6 : startSb >= 128 ? 2 : 0;
+            int preTie = startSb >= 416 ? 24 : startSb >= 352 ? 21 : startSb >= 304 ? 18 : startSb >= 256 ? 12 : startSb >= 192 ? 6 : startSb >= 128 ? 2 : 0;
             Ctx.st.tied = Math.Max(Ctx.st.tied, preTie);
-            if (startSb >= 352) { Ctx.st.boiDown = true; Ctx.st.boiDownSb = startSb - 4; }   // foco que ja comecou antes do inicio nao cobra (o sb da largada vem um pouco antes)
+            if (startSb >= 352) { Ctx.st.boiDown = startSb < 383; Ctx.st.boiUp = !Ctx.st.boiDown; Ctx.st.boiDownSb = startSb - 4; }
+            Finale?.ResetFrom(startSb);
             Focus.ResetFrom(startSb);
             Run.Reset(startSb);
             Cp.TakeStart(startSb);
@@ -201,7 +216,7 @@ namespace LevantaBoi.Gameplay
         }
 
         GamePhase PlaymodeOrRun(double sb) => PlayModeFor(sb);
-        GamePhase PlayModeFor(double sb) => fight != null && fight.InFight(sb) ? GamePhase.Fight : GamePhase.Run;
+        GamePhase PlayModeFor(double sb) => Finale != null && FinaleSystem.Owns(sb) ? GamePhase.Cine : fight != null && fight.InFight(sb) ? GamePhase.Fight : GamePhase.Run;
 
         void SetMode(GamePhase m)
         {
@@ -211,7 +226,7 @@ namespace LevantaBoi.Gameplay
             {
                 GamePhase.Run => StageContext.Mode.Run, GamePhase.Focus => StageContext.Mode.Focus, GamePhase.Fight => StageContext.Mode.Fight,
                 GamePhase.Rewind => StageContext.Mode.Rewind, GamePhase.CountIn => StageContext.Mode.CountIn, GamePhase.Results => StageContext.Mode.Results,
-                GamePhase.Transition => StageContext.Mode.Cine, _ => StageContext.Mode.Title,
+                GamePhase.Transition or GamePhase.Cine => StageContext.Mode.Cine, _ => StageContext.Mode.Title,
             };
             tonho.DanceIdle = m == GamePhase.Fight ? "pisada" : "run";
         }
@@ -222,7 +237,7 @@ namespace LevantaBoi.Gameplay
             if (Ctx == null) return;
             var m = Mode;
             if (m == GamePhase.Run || m == GamePhase.Focus) { Run.Lookahead(sb, dsp); }
-            if (m == GamePhase.Run || m == GamePhase.Focus || m == GamePhase.Fight) Focus.Lookahead(sb, dsp);
+            if (m == GamePhase.Run || m == GamePhase.Focus || m == GamePhase.Fight || m == GamePhase.Cine) Focus.Lookahead(sb, dsp);
             if (fight != null && (m == GamePhase.Fight || m == GamePhase.Focus) && fight.InFight(sb)) fight.Lookahead(sb, dsp);
             if (m != GamePhase.Rewind && m != GamePhase.CountIn && clips != null)
             {
@@ -251,6 +266,7 @@ namespace LevantaBoi.Gameplay
                 case GamePhase.Focus: Focus.Press(act, heard); break;
                 case GamePhase.Run: Run.Press(act, heard); break;
                 case GamePhase.Fight: fight?.Press(act, heard); break;
+                case GamePhase.Cine: Finale?.Press(act, heard); break;
             }
         }
 
@@ -287,13 +303,19 @@ namespace LevantaBoi.Gameplay
                     Focus.Update(sb); Focus.AutoStep();
                     Cp.Update(sb);
                     if (stage.focusWhere == "run" || Mode == GamePhase.Run) Run.Update(dt, sb, tb, false);
+                    else if (stage.focusWhere == "cine" || Mode == GamePhase.Cine) Finale?.Update(dt, sb);
                     else fight?.Tick(dt, sb);
                     break;
                 case GamePhase.Fight:
                     if (fadePending && sb >= fightStartSb - 0.3) { fadePending = false; events.RaiseFade(0, 0.35f); }
                     Focus.Update(sb); Cp.Update(sb);
                     fight?.Tick(dt, sb);
-                    if (sb >= fightEndSb) Results();
+                    if (sb >= fightEndSb) { if (Finale != null && sb < FinaleSystem.Fim) SetMode(GamePhase.Cine); else Results(); }
+                    break;
+                case GamePhase.Cine:
+                    Focus.Update(sb); if (Mode == GamePhase.Focus) break;
+                    Finale.Update(dt, sb);
+                    if (sb >= FinaleSystem.Fim) Results();
                     break;
                 case GamePhase.Rewind:
                 case GamePhase.CountIn:
@@ -315,6 +337,7 @@ namespace LevantaBoi.Gameplay
                 tonho.Speed01 = Mathf.Clamp01((float)(Ctx.beatMap.BaseSpeed(sb) * Ctx.beatMap.FocusMul(sb)) * 1.2f);
                 tonho.SetPose(Run.Pos, Run.Fwd, Run.Lean, Run.JumpY, Run.Bank);
             }
+            else if (Mode == GamePhase.Cine || (Mode == GamePhase.Focus && stage.focusWhere == "cine")) tonho.Speed01 = stage.rideOn ? 1f : 0.7f;
             else if (Mode == GamePhase.Fight || Mode == GamePhase.Focus) { tonho.Speed01 = stage.ringRun ? 1f : 0.6f; tonho.DanceIdle = stage.ringRun ? "run" : "pisada"; }
             stage.tb = Mode == GamePhase.Rewind && Cp.TbOverride.HasValue ? Cp.TbOverride.Value : tb;
             PublishStage(sb);
@@ -325,7 +348,7 @@ namespace LevantaBoi.Gameplay
         {
             stage.sb = (float)sb;
             if (boi && Ctx != null) boi.boiRibbonsTied = Ctx.st.tied;   // as fitas do Boi enchem de cor
-            stage.playerPos = Mode == GamePhase.Fight || (Mode == GamePhase.Focus && stage.focusWhere == "fight") ? stage.tonPos : Run.Pos;
+            stage.playerPos = Mode == GamePhase.Fight || Mode == GamePhase.Cine || (Mode == GamePhase.Focus && stage.focusWhere != "run") ? stage.tonPos : Run.Pos;
             stage.playerFwd = Run.Fwd; stage.playerSide = Run.Side; stage.playerX = Ctx.st.x; stage.playerV = Ctx.st.v; stage.jumpY = Run.JumpY; stage.lean = Run.Lean;
             stage.inFight = Mode == GamePhase.Fight || (Mode == GamePhase.Focus && stage.focusWhere == "fight") || (Mode == GamePhase.Transition && fightJumped);
             stage.clipId = lastClip;
@@ -351,6 +374,14 @@ namespace LevantaBoi.Gameplay
         void OnFocusSuccess(string what, double sb)
         {
             if (what == "abreAlas") { Ctx.Caption("ABRE ALAS!"); visuals.Burst(Run.Pos + Vector3.up * 2, 80); return; }
+            if (what == "mesura")
+            {   // festa (protoF fight.js finisher mesura): Tonho e Boi se curvam juntos, o povo explode
+                double b0 = Math.Round(sb / 2) * 2;
+                tonho.SetMove("mesura", b0, 2); if (boi) boi.SetMove("mesura", b0, 2);
+                Ctx.Caption("MESURA!"); visuals.Burst(stage.fightCenter + Vector3.up * 2.4f, 120); stage.Kick(6);
+                events.RaiseFinale(new FightEvent { kind = "mesura", sb = sb, dsp = cond.DspOfSb(b0) });
+                return;
+            }
             if (fight != null && fight.OnFocusSuccess(what, sb)) visuals.Burst(stage.fightCenter + Vector3.up * 2.2f, 80);
         }
 
@@ -359,6 +390,7 @@ namespace LevantaBoi.Gameplay
             Run.Reset(sbT);
             Focus.ResetFrom(sbT);
             fight?.ResetFrom(sbT);
+            Finale?.ResetFrom(sbT);
             lastClip = clips?.At(sbT)?.id;
             if (sbT < runEndSb) { transitionArmed = false; fightJumped = false; }
         }
@@ -410,7 +442,7 @@ namespace LevantaBoi.Gameplay
             Fever.Off("fim");
             Grades.Final(cond.Sb);
             string grades = string.Join("\n", Grades.Lines());
-            events.RaiseResults($"FIM DA FATIA\n\nPONTOS  {st.score}\nMAIOR CORRENTE  {st.maxChain}\nREBOBINADAS  {st.rewinds}\n\n{grades}\n\naperte ESPACO para jogar de novo");
+            events.RaiseResults($"{(cond.Sb >= FinaleSystem.Fim - 0.5 ? "FIM DA BRINCADEIRA" : "FIM DA FATIA")}\n\nPONTOS  {st.score}\nMAIOR CORRENTE  {st.maxChain}\nREBOBINADAS  {st.rewinds}\n\n{grades}\n\naperte ESPACO para jogar de novo");
             double t = cond.DspOfSb(Quantizer.NextBar(cond.Sb + 2));
             Ctx.At(t, () => cond.Stop());
         }

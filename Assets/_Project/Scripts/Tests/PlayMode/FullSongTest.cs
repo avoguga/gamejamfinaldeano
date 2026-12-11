@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections;
 using System.Collections.Generic;
 using LevantaBoi.Core;
@@ -21,6 +22,8 @@ namespace LevantaBoi.Tests
             public int judgedOk, misses, rewinds;
             public string why = "";
             public bool ringSeen;
+            public readonly Dictionary<string, int> finale = new();
+            public int palmasOk, palmasMiss;
         }
 
         static IEnumerator Run(double startSb, double untilSb, Probe pr, string shotPrefix, double[] shots, float maxSec)
@@ -32,6 +35,8 @@ namespace LevantaBoi.Tests
                 d.events.Fight += e => { if (e.kind == "finisher") pr.finishers.Add(e.move); };
                 d.events.FightJudge += j => { if (j.j == Judgement.Miss) pr.misses++; else pr.judgedOk++; };
                 d.events.CpRewind += _ => pr.rewinds++;
+                d.events.Finale += e => pr.finale[e.kind] = (pr.finale.TryGetValue(e.kind, out var n) ? n : 0) + 1;
+                d.events.LevantaPalma += j => { if (j.j == Judgement.Miss) pr.palmasMiss++; else pr.palmasOk++; };
                 d.events.CpFail += e => pr.why += $"[{e.reason} em {e.sb:0.0}]";
             };
             yield return SceneManager.LoadSceneAsync("Fatia");
@@ -95,6 +100,40 @@ namespace LevantaBoi.Tests
             Assert.GreaterOrEqual(pr.judgedOk, 9, "TOADA 4 + CANTORIA 5 (a 3a frase e a frase-foco)");
             Assert.GreaterOrEqual(dir.Ctx.st.tied, 19);
             Assert.GreaterOrEqual(dir.Ctx.SbNow, 351.5, "a Roda C nao chegou ao fim");
+        }
+
+        static int F(Probe pr, string k) => pr.finale.TryGetValue(k, out var n) ? n : 0;
+
+        [UnityTest, Explicit, Timeout(200000)]
+        public IEnumerator Secao_Levanta()
+        {
+            var pr = new Probe();
+            yield return Run(352, 417, pr, "levanta", new[] { 356.0, 362.0, 366.5, 372.0, 380.0, 382.3, 383.0, 386.0, 392.0, 398.0, 404.0, 412.0 }, 170);
+            var dir = Object.FindFirstObjectByType<GameDirector>();
+            var fin = dir.Finale;
+            Debug.Log($"[Secao] levanta extra: velas={fin.Velas} palmas={fin.Palmas} (eventos ok={pr.palmasOk} miss={pr.palmasMiss}) garupa={fin.RideOk} fitas={dir.Ctx.st.tied} eventos=[{string.Join(",", pr.finale.Select(kv => kv.Key + ":" + kv.Value))}]");
+            Assert.AreEqual(GamePhase.Cine, dir.Mode, "do 352 ao 416 o jogo fica no modo cine (sem falha)");
+            Assert.GreaterOrEqual(fin.Velas, 3, "o vagalume do piloto deveria acender as velas do Morre");
+            Assert.GreaterOrEqual(pr.palmasOk, 12, "palmas LV16-30 no tempo");
+            Assert.AreEqual(1, F(pr, "levantada"), "a Levantada sai uma vez");
+            Assert.IsTrue(dir.Ctx.st.boiUp);
+            Assert.GreaterOrEqual(fin.RideOk, 3, "a garupa pega as 3 fitas que faltaram (21 -> 24)");
+            Assert.AreEqual(24, dir.Ctx.st.tied);
+            Assert.AreEqual(0, pr.rewinds, pr.why);
+        }
+
+        [UnityTest, Explicit, Timeout(200000)]
+        public IEnumerator Secao_Festa()
+        {
+            var pr = new Probe();
+            yield return Run(416, 460, pr, "festa", new[] { 420.0, 428.0, 436.0, 439.0, 441.2, 443.6, 446.0, 448.5 }, 120);
+            var dir = Object.FindFirstObjectByType<GameDirector>();
+            Debug.Log($"[Secao] festa extra: eventos=[{string.Join(",", pr.finale.Select(kv => kv.Key + ":" + kv.Value))}] pontos={dir.Ctx.st.score}");
+            Assert.Contains("mesura", pr.focusOk, "o foco MESURA (cine) deveria sair ok");
+            Assert.AreEqual(1, F(pr, "mesura"));
+            Assert.AreEqual(GamePhase.Results, dir.Mode, "no 448 a musica termina no resultado");
+            Assert.IsNotNull(GameObject.Find("Estandarte_Resultado"), "o Estandarte fincado no resultado");
+            Assert.AreEqual(0, pr.rewinds, pr.why);
         }
     }
 }

@@ -26,6 +26,8 @@ namespace LevantaBoi.Core
         public double fightPhrase0 = double.NaN;
         /// <summary>Ciranda (Roda B): o Tonho corre no anel em volta do Boi.</summary>
         public bool ringRun;
+        /// <summary>Garupa do Levanta (LV32-64): o Boi galopa em volta da roda com o Tonho montado.</summary>
+        public bool rideOn; public Vector3 ridePos, rideFwd = Vector3.forward;
         // titulo: o largo ao entardecer (TitleSet): camera e lugar do Tonho vindos dos sockets do env_largo_titulo
         public bool titleOn;
         public Vector3 titleCamPos, titleCamLook, titleSpawn, titleFacing = Vector3.back;

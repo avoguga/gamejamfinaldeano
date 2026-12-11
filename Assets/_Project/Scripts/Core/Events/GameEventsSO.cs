@@ -52,6 +52,12 @@ namespace LevantaBoi.Core
         /// <summary>Flash chapado de corte de camera (s).</summary>
         public event Action<float> CutFlash;
         public event Action<string> Results;
+        /// <summary>Palma do Levanta (LV15-32): JudgeEvent com dsp no grid (AUDIO: LevantaClap.Palma). j = Miss quando fora do tempo.</summary>
+        public event Action<JudgeEvent> LevantaPalma;
+        /// <summary>Finale (Morre / Levantada / garupa / festa): kind = vela | levantada | rideCollect | rideMiss | mesura, sb, dsp.</summary>
+        public event Action<FightEvent> Finale;
+        public void RaiseLevantaPalma(JudgeEvent e) => LevantaPalma?.Invoke(e);
+        public void RaiseFinale(FightEvent e) => Finale?.Invoke(e);
 
         public void RaiseRunCollect(NoteEvent e) => RunCollect?.Invoke(e);
         public void RaiseRunMiss(NoteEvent e) => RunMiss?.Invoke(e);
@@ -91,7 +97,7 @@ namespace LevantaBoi.Core
             RunCollect = RunMiss = RunLineFull = null; RunHit = null; RunJump = RunGolpe = RunGraze = null; RunObstacleWarn = null;
             FocusAnticipa = FocusEnter = FocusExit = null; FocusPrompt = null; FocusJudge = null;
             CpReached = CpFail = CpRewind = CpCountIn = CpResume = CpSkip = null; Fever = null; ClipGrade = null; ClipEnter = null; Fight = null; FightJudge = null;
-            ScoreChanged = null; Caption = null; Pop = null; TitleCard = null; Fade = null; CutFlash = null; Results = null;
+            ScoreChanged = null; Caption = null; Pop = null; TitleCard = null; Fade = null; CutFlash = null; Results = null; LevantaPalma = null; Finale = null;
         }
 
         void OnDisable() => ClearAll();

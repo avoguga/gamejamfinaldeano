@@ -32,7 +32,10 @@ namespace LevantaBoi.Tests
             Assert.AreEqual(15f, cortejo.cam[0].swayDeg, 1e-4); Assert.AreEqual(40f, cortejo.cam[0].craneB0, 1e-4);
             var orbit = clips.ById("apito").cam.First(k => k.mode == "orbit");
             Assert.AreEqual(0.9f, orbit.yaw, 1e-4); Assert.AreEqual(-1.2f, orbit.yaw2, 1e-4);
-            Assert.IsNull(clips.ById("levanta"), "clipes em lv ficam de fora");
+            var lv = clips.ById("levanta");   // clipes em lv (protoF GM.LV) entram em batidas absolutas: LV = 352
+            Assert.IsNotNull(lv, "o Levanta entra"); Assert.AreEqual(352, lv.b0); Assert.AreEqual(416, lv.b1);
+            Assert.AreEqual("ride", lv.cam[2].mode); Assert.AreEqual(384, lv.cam[2].b); Assert.AreEqual(416, lv.cam[2].bEnd);
+            Assert.AreEqual(416, clips.ById("festa").b0);
             var (key, _, _) = clips.CamAt(20);
             Assert.AreEqual("chase", key.mode);
         }

@@ -45,22 +45,29 @@ namespace LevantaBoi.Core
 
 
         /// <summary>Le o clips.json exportado do protoF (js/data/clips.js). Clipes sem b0 (o LEVANTA, em lv) ficam de fora.</summary>
+        public const double LV = 352;
+
         public void LoadJson(string json)
         {
             clips.Clear();
             foreach (var o in MiniJson.Parse(json).AsList())
             {
                 var d = o.AsObj();
-                if (!d.Has("b0") || !(d.Get("b0") is double)) continue;
-                var c = new ClipDef { id = d.Str("id"), title = d.Str("title"), mec = d.Str("mec"), pal = d.Str("pal"), b0 = d.Num("b0"), b1 = d.Has("b1") && d.Get("b1") is double ? d.Num("b1") : 1e5 };
+                // o Levanta e a Festa vem em batidas relativas ao LV (protoF GM.LV: 352)
+                bool lvClip = !(d.Get("b0") is double) && d.Get("lv0") is double;
+                if (!lvClip && !(d.Get("b0") is double)) continue;
+                double b0 = lvClip ? LV + d.Num("lv0") : d.Num("b0");
+                double b1 = d.Get("b1") is double ? d.Num("b1") : d.Get("lv1") is double ? LV + d.Num("lv1") : 1e5;
+                var c = new ClipDef { id = d.Str("id"), title = d.Str("title"), mec = d.Str("mec"), pal = d.Str("pal"), b0 = b0, b1 = b1 };
                 foreach (var k in d.Get("check").AsList()) c.check.Add(k.ToNum());
                 foreach (var e in d.Get("eventos").AsList()) { var ed = e.AsObj(); c.eventos.Add(new ClipEventDef { b = ed.Num("b"), tipo = ed.Str("tipo"), id = ed.Str("id"), side = (int)ed.Num("side") }); }
                 foreach (var k in d.Get("cam").AsList())
                 {
-                    var q = k.AsObj(); if (!q.Has("b")) continue;
-                    var key = new CameraKey { b = q.Num("b"), mode = q.Str("mode", "chase"), cut = q.Bool("cut"), blend = (float)q.Num("blend"), via = q.Str("via"), side = q.Has("side") ? (int)q.Num("side") : 1, center = q.Str("center") };
+                    var q = k.AsObj(); bool lvKey = !q.Has("b") && q.Get("lv") is double; if (!q.Has("b") && !lvKey) continue;
+                    var key = new CameraKey { b = lvKey ? LV + q.Num("lv") : q.Num("b"), mode = q.Str("mode", "chase"), cut = q.Bool("cut"), blend = (float)q.Num("blend"), via = q.Str("via"), side = q.Has("side") ? (int)q.Num("side") : 1, center = q.Str("center") };
                     float F(string n) => q.Has(n) && q[n] is double v ? (float)v : float.NaN;
-                    key.dist = F("dist"); key.h = F("h"); key.fov = F("fov"); key.ty = F("ty"); key.look = F("look"); key.elev = F("elev");
+                    key.dist = F("dist"); key.h = q.Has("h0") ? F("h0") : F("h"); key.h1 = F("h1");
+                    if (q.Get("lvEnd") is double) key.bEnd = LV + q.Num("lvEnd"); else if (q.Get("bEnd") is double) key.bEnd = q.Num("bEnd"); key.fov = F("fov"); key.ty = F("ty"); key.look = F("look"); key.elev = F("elev");
                     key.drift = q.Has("drift") ? (float)q.Num("drift") : 0; key.bob = q.Has("bob") ? (float)q.Num("bob") : 0; key.yawRate = q.Has("yawRate") ? (float)q.Num("yawRate") : 0;
                     key.flip = q.Bool("flip"); if (q.Has("step")) key.ringStep = (float)q.Num("step"); if (q.Has("lead")) key.lead = (float)q.Num("lead"); if (q.Has("dir")) key.dir = (float)q.Num("dir");
                     if (q.Has("yaw")) { if (q.Get("yaw") is List<object> ya) { key.yaw = (float)ya[0].ToNum(); key.yaw2 = (float)ya[1].ToNum(); } else key.yaw = F("yaw"); }
@@ -111,6 +118,7 @@ namespace LevantaBoi.Core
         public string[] poses = { "default" };
         public float swayDeg, swayBeats;
         public float craneB0 = float.NaN, craneB1, craneStep;
+        public float h1 = float.NaN;   // ride: altura no fim (h e a do comeco)
         public float dist = float.NaN, h = float.NaN, fov = float.NaN, fov2 = float.NaN, ty = float.NaN, look = float.NaN;
         public float lead, dir = 1, yaw = float.NaN, yaw2 = float.NaN, elev = float.NaN, elev2 = float.NaN;
         public float drift, ringStep = 22.5f, bob, yawRate, dolly0, dolly1;
