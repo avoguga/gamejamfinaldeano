@@ -259,23 +259,46 @@ namespace LevantaBoi.Rhythm
         public void Pause(bool on)
         {
             if (on == Paused) return;
-            if (on) { pauseDsp = AudioSettings.dspTime; AudioListener.pause = true; Paused = true; return; }
+            if (on) { pauseDsp = AudioSettings.dspTime; AudioListener.pause = true; Paused = true; if (LogPause) Debug.Log($"[PausaDbg] pausa dsp={pauseDsp:0.000} dspNow={DspNow:0.000} sb={Sb:0.000}"); return; }
             AudioListener.pause = false; Paused = false;
-            double d = AudioSettings.dspTime - pauseDsp;
-            if (d < 0.005 || Timeline == null) return;
+            if (LogPause) Debug.Log($"[PausaDbg] despausa dsp={AudioSettings.dspTime:0.000} (andou {AudioSettings.dspTime - pauseDsp:0.000}) dspNow={DspNow:0.000} sb={Sb:0.000}");
+            // o DspClock extrapola pelo tempo real enquanto o dsp lido nao muda: no 1o quadro depois da pausa ele "andaria" a pausa
+            // inteira (achado no MenuPauseTest com Repeat). Reancora no dsp cru.
+            Clock.Reset();
+            resumeReal = Time.realtimeSinceStartupAsDouble; resumeWatch = true;
+            CheckResumeJump();
+        }
+
+        // depois da pausa o dspTime pode ja ter andado ou "pular" alguns quadros depois (o mixer acorda atrasado): vigia 1,5 s
+        // e desloca tudo pelo excesso sobre o tempo real decorrido desde o despausar
+        bool resumeWatch; double resumeReal;
+        public static bool LogPause;
+        void CheckResumeJump()
+        {
+            if (!resumeWatch) return;
+            double real = Time.realtimeSinceStartupAsDouble - resumeReal;
+            double excess = AudioSettings.dspTime - (pauseDsp + real);
+            if (excess > 0.03 && Timeline != null) { if (LogPause) Debug.Log($"[PausaDbg] desloca {excess:0.000} s apos {real:0.000} s"); ShiftAll(pauseDsp, excess); pauseDsp += excess; }
+            if (real > 1.5) resumeWatch = false;
+        }
+
+        void ShiftAll(double from, double d)
+        {
             Timeline.Shift(d);
-            for (int i = 0; i < muteFrom.Length; i++) { if (muteTo[i] > pauseDsp) { muteFrom[i] += d; muteTo[i] += d; } if (duckTo[i] > pauseDsp) duckTo[i] += d; }
-            if (Playing && pendingSeekDsp > pauseDsp)
+            for (int i = 0; i < muteFrom.Length; i++) { if (muteTo[i] > from) { muteFrom[i] += d; muteTo[i] += d; } if (duckTo[i] > from) duckTo[i] += d; }
+            if (Playing && pendingSeekDsp > from)
             {   // seek agendado que nao tinha soado: o deck novo entra d depois, o velho sai junto
                 pendingSeekDsp += d;
                 var pend = onA ? deckA : deckB; var old = onA ? deckB : deckA;
                 foreach (var s in old) if (s) s.SetScheduledEndTime(pendingSeekDsp);
                 ScheduleDeck(pend, pendingSeekDsp, Timeline.Last.sb);
             }
-            Resumed?.Invoke(pauseDsp, d);
+            Clock.Reset();
+            Resumed?.Invoke(from, d);
         }
         public bool Paused { get; private set; }
         double pauseDsp;
+        static readonly int BeatPhaseId = Shader.PropertyToID("_BeatPhase");
         /// <summary>(dsp em que pausou, quanto o dsp andou na pausa). So dispara se andou.</summary>
         public event Action<double, double> Resumed;
 
@@ -285,11 +308,13 @@ namespace LevantaBoi.Rhythm
         void Tick()
         {
             if (Timeline == null || Paused) return;
+            CheckResumeJump();
             OutputLatency = RecomputeLatency();
             DspNow = Clock.Update(AudioSettings.dspTime, Time.realtimeSinceStartupAsDouble);
             DspHeard = DspNow - OutputLatency - Latency.audioOffset;
-            if (!Playing) return;
+            if (!Playing) { Shader.SetGlobalFloat(BeatPhaseId, 0); return; }
             Sb = Timeline.SbAt(DspHeard);
+            Shader.SetGlobalFloat(BeatPhaseId, (float)(Sb % 4096.0));   // ARTE: povo assado balanca no tempo (PSX_Char); sb em batidas (seminima)
             Tb = TrackMap.TB(Sb);
             TimeScaleWorld = TrackMap.TS(Sb);
         }

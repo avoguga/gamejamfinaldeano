@@ -304,7 +304,7 @@ namespace LevantaBoi.Fight
             var side = new Vector3(axis.z, 0, -axis.x);
             var ton = C - axis * spacing + side * dodge;
             var boi = C + axis * spacing;
-            g.stage.tonPos = ton; g.stage.boiPos = boi; g.stage.fightCenter = C; g.stage.fightAxis = axis;
+            g.stage.tonPos = ton; g.stage.boiPos = boi; g.stage.fightCenter = C; g.stage.fightAxis = axis; g.stage.fightPhrase0 = firstPhraseSb;
             g.tonho?.SetPose(ton, axis, 0, 0, 0);
             g.boi?.SetPose(boi, -axis, 0, 0, 0);
         }

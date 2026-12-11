@@ -22,6 +22,12 @@ namespace LevantaBoi.Core
         // briga
         public bool inFight;
         public Vector3 fightCenter, fightAxis = Vector3.right, tonPos, boiPos;
+        /// <summary>sb da 1a frase do duelo (frases de 16 batidas): a camera fecha o two-shot na CHAMA/RESPONDE.</summary>
+        public double fightPhrase0 = double.NaN;
+        // titulo: o largo ao entardecer (TitleSet): camera e lugar do Tonho vindos dos sockets do env_largo_titulo
+        public bool titleOn;
+        public Vector3 titleCamPos, titleCamLook, titleSpawn, titleFacing = Vector3.back;
+        public float titleCamFov = 40;
         // camera -> gameplay
         public float steerSign = 1f;
         public float fovKickRequest;

@@ -23,7 +23,11 @@ namespace LevantaBoi.CameraSystem
         public bool reduceFlash;
 
         struct Pose { public float back, up, fov; public Pose(float b, float u, float f) { back = b; up = u; fov = f; } }
-        static Pose PoseOf(string n) => n switch { "close" => new Pose(9.5f, 2.7f, 62), "wide" => new Pose(14, 5.2f, 57), _ => new Pose(11.5f, 3.6f, 60) };
+        // POSES V4 do protoF (REV_ARTE 15): Tonho com 18-21% da altura da tela (chapeu incluido), respiracao estreita
+        static Pose PoseOf(string n) => n switch { "close" => new Pose(9.0f, 2.7f, 60), "wide" => new Pose(10.9f, 3.2f, 57), _ => new Pose(10.2f, 3.0f, 58) };
+        /// <summary>Fracao da altura da tela que o Tonho (2,26 u, pes ao chapeu) ocupa em cada pose da perseguicao.</summary>
+        public static float PoseHeightFrac(string n) => n == "close" ? 0.21f : n == "wide" ? 0.18f : 0.195f;
+        public const float TonH = 2.26f;
 
         sealed class W { public Vector3 pos, look; public float fov = 60, ty = -0.45f, tx, dead = 0.2f, phi = 0.3f; public bool rail, hasSubj; public Vector3 subj; public Vector3? up; public void Reset() { up = null; hasSubj = false; ty = -0.45f; tx = 0; dead = 0.2f; rail = false; phi = 0.3f; } }
         readonly W w = new(), w0 = new();
@@ -46,6 +50,14 @@ namespace LevantaBoi.CameraSystem
             stage ??= Services.Get<StageContext>(); track ??= Services.Get<ITrack>(); cond ??= Services.Get<SongConductor>();
             if (stage == null || track == null || !track.Ready || cond == null) return;
             float dt = Mathf.Min(0.05f, Time.unscaledDeltaTime);
+            if (stage.mode == StageContext.Mode.Title && stage.titleOn)
+            {   // titulo: plano fixo do largo (socket camera_titulo), respiracao lenta; no JOGAR o primeiro plano do clipe entra em corte
+                float br = Mathf.Sin(Time.unscaledTime * 0.4f) * 0.15f;
+                cam.transform.position = stage.titleCamPos + Vector3.up * br;
+                cam.transform.rotation = Quaternion.LookRotation(stage.titleCamLook - cam.transform.position, Vector3.up);
+                cam.fieldOfView = stage.titleCamFov; lastId = null;
+                return;
+            }
             double sb = stage.mode == StageContext.Mode.Title ? stage.sb : (cond.Playing ? cond.Sb : stage.sb);
             float tb = stage.tb;
             lat = LBMath.Damp(lat, stage.playerX, 0.22f, dt);
@@ -111,7 +123,7 @@ namespace LevantaBoi.CameraSystem
             var r = clips ? clips.CamAt(sbK) : (null, null, 1);
             var key = r.key ?? new CameraKey { mode = "chase", b = 0 };
             // a briga sempre em duelo; a corrida nunca em duelo (fatia pula da rua para a roda)
-            if (stage.inFight && key.mode != "duel" && key.mode != "ring") key = new CameraKey { mode = "duel", b = sb, cut = true, yaw = 0.55f, elev = 0.17f, fov = 40, drift = 0.012f, flip = true, uid = "duel_fatia" };
+            if (stage.inFight && key.mode != "duel" && key.mode != "ring") key = new CameraKey { mode = "duel", b = sb, cut = true, yaw = 0.55f, elev = 0.3f, fov = 40, drift = 0.012f, flip = true, uid = "duel_fatia" };
             if (!stage.inFight && (key.mode == "duel" || key.mode == "ring")) key = new CameraKey { mode = "chase", b = sb, cut = true, uid = "chase_fatia" };
             return (key, r.prev, r.k, key.uid ?? key.mode + key.b, false);
         }
@@ -163,17 +175,25 @@ namespace LevantaBoi.CameraSystem
             var poses = key.poses != null && key.poses.Length > 0 ? key.poses : new[] { "default" };
             int idx = (int)Math.Floor(Math.Max(0, sb - key.b) / 4 + 1e-6) % poses.Length;
             var P = PoseOf(poses[idx]);
-            float back = P.back, up = P.up, fov = P.fov;
+            float back = P.back, up = P.up, fov = P.fov, frac = PoseHeightFrac(poses[idx]);
             if (!float.IsNaN(key.craneB0) && sb >= key.craneB0) { float n = Mathf.Min((float)(sb - key.craneB0) / 2, (key.craneB1 - key.craneB0) / 2); up += key.craneStep * back * (Mathf.Floor(n) + LBMath.Smooth((n % 1) * 4)); }
             if (live) { back = LBMath.Critical(ref backX, ref backV, back, 3, dt); up = LBMath.Critical(ref upX, ref upV, up, 3, dt); fov = LBMath.Critical(ref fovX, ref fovV, fov, 3, dt); }
             else { back = backX; up = upX; fov = fovX; }
             float sway = key.swayDeg != 0 ? key.swayDeg * Mathf.Deg2Rad * Mathf.Cos(2 * Mathf.PI * (float)(sb - key.b) / Mathf.Max(1, key.swayBeats)) : 0;
             float l = lat * 0.25f;
-            var a = track.Sample(tb - back / 4);
+            // o "back" do protoF e em batidas de pista (back/4): a distancia em metros muda com a velocidade da pista (telhados
+            // corre mais e o Tonho encolhia para ~9%). Aqui o recuo e corrigido para a distancia que da 'frac' da altura com este FOV.
+            float D = TonH / (2 * frac * Mathf.Tan(fov * Mathf.Deg2Rad / 2));
+            float horiz = Mathf.Sqrt(Mathf.Max(1, D * D - (up - 1.1f) * (up - 1.1f)));
+            var t0 = track.Sample(tb); float tbBack = back / 4;
+            var a = track.Sample(tb - tbBack); float d0 = Vector3.Distance(Flat(a.pos), Flat(t0.pos));
+            if (d0 > 0.1f) { tbBack *= horiz / d0; a = track.Sample(tb - tbBack); }
             o.pos = a.pos + a.side * (l + Mathf.Sin(sway) * back) + Vector3.up * up;
             var b = track.Sample(tb + 3); o.look = b.pos + b.side * l + Vector3.up * 0.8f;
             o.fov = fov; o.subj = TonhoCenter(); o.hasSubj = true; o.ty = -0.45f; o.tx = 0; o.dead = 0.2f; o.rail = true; o.phi = Mathf.Atan2(up, back);
         }
+
+        static Vector3 Flat(Vector3 v) => new(v.x, 0, v.z);
 
         void Front(CameraKey key, double sb, float tb, W o)
         {
@@ -188,15 +208,40 @@ namespace LevantaBoi.CameraSystem
 
         static readonly (int boi, int s, float h)[] DuelPts = { (0, -1, 0), (0, 1, 2.4f), (1, -1, 0), (1, 1, 0), (1, -1, 2.6f), (1, 1, 2.6f), (0, 1, 0), (0, -1, 2.4f) };
 
+        // DUELO (porte fiel do camera.js V4 do protoF): two-shot 3/4 com deriva e flip; os DOIS inteiros com margem
+        // (Boi raio 2,6, Tonho 0,8), distancia minima 9 u (6 na CHAMA/RESPONDE, que fecha em FOV 32), o Boi nunca tapa o Tonho
+        // (guinada desliza +-0,15 rad para o lado livre), mola assimetrica (abre rapido, fecha devagar)
+        float duelOcc;
         void Duel(CameraKey key, double sb, float dt, W o, bool live)
         {
             var C = stage.fightCenter; var u = stage.fightAxis;
             float rel = (float)Math.Max(0, sb - key.b);
-            float yaw = Mathf.Atan2(u.x, u.z) + CameraKey.Or(key.yaw, 0.55f) + key.drift * rel;
+            float yaw = Mathf.Atan2(u.x, u.z) + CameraKey.Or(key.yaw, 0) + key.drift * rel;
             if (key.flip) { int n = Mathf.FloorToInt(rel / 16); float r = rel % 16; yaw += Mathf.PI * (n + LBMath.Smoother(Mathf.Clamp01((r - 14) / 2))); }
-            float fov = CameraKey.Or(key.fov, 40), e = CameraKey.Or(key.elev, 0.17f);   // mais baixa (lead): Boi e Tonho maiores, povo atras
+            float fov = CameraKey.Or(key.fov, 40), e = CameraKey.Or(key.elev, 0.3f);
+            float tk = 0;
+            if (!double.IsNaN(stage.fightPhrase0) && sb >= stage.fightPhrase0)
+            {
+                float prl = (float)((sb - stage.fightPhrase0) % 16);
+                tk = LBMath.Smoother(Mathf.Clamp01((prl - 3.25f) / 0.75f)) * (1 - LBMath.Smoother(Mathf.Clamp01((prl - 12) / 0.75f)));
+            }
+            fov = Mathf.Lerp(fov, 32, tk); float mW = Mathf.Lerp(0.72f, 0.9f, tk), mH = Mathf.Lerp(0.75f, 0.92f, tk), dMin = Mathf.Lerp(9, 6, tk);
+            Vector3 bp = stage.boiPos, tp = stage.tonPos;
+            var M = (tp + bp) * 0.5f; M.y = C.y;
+            float dd0 = duelD > 0 ? duelD : 10;
+            bool Occluded(float yw)
+            {
+                var cp = M + YawDir(yw) * (Mathf.Cos(e) * dd0);
+                Vector2 t = new(tp.x - cp.x, tp.z - cp.z), b = new(bp.x - cp.x, bp.z - cp.z); float dT = t.magnitude, dB = b.magnitude;
+                if (dB >= dT || dB < 0.5f) return false;
+                float ang = Mathf.Acos(Mathf.Clamp(Vector2.Dot(t, b) / (dT * dB), -1, 1));
+                return ang < Mathf.Asin(Mathf.Min(1, 2.4f / dB)) + 0.6f * Mathf.Asin(Mathf.Min(1, 0.5f / dT));
+            }
+            float want = 0;
+            if (Occluded(yaw)) for (int k = 1; k <= 8; k++) { float of = 0.15f * k; if (!Occluded(yaw + of)) { want = of; break; } if (!Occluded(yaw - of)) { want = -of; break; } }
+            if (live) duelOcc = snap ? want : LBMath.Damp(duelOcc, want, 0.35f, dt);
+            yaw += duelOcc;
             float th = Mathf.Tan(fov * Mathf.Deg2Rad / 2), tw = th * cam.aspect;
-            var M = (stage.tonPos + stage.boiPos) * 0.5f; M.y = C.y;
             var dir = YawDir(yaw) * Mathf.Cos(e) + Vector3.up * Mathf.Sin(e);
             bool Fit(float d)
             {
@@ -204,17 +249,23 @@ namespace LevantaBoi.CameraSystem
                 var fw = (M + Vector3.up * 1.15f - cp).normalized; var rt = Vector3.Cross(Vector3.up, fw).normalized; var up = Vector3.Cross(fw, rt);
                 foreach (var p in DuelPts)
                 {
-                    var bse = p.boi == 1 ? stage.boiPos : stage.tonPos; float R0 = p.boi == 1 ? 1.8f : 0.7f;
+                    var bse = p.boi == 1 ? bp : tp; float R0 = p.boi == 1 ? 2.6f : 0.8f;
                     var q = new Vector3(bse.x, M.y + p.h, bse.z) + rt * (R0 * p.s) - cp;
                     float z = Vector3.Dot(q, fw); if (z < 1) return false;
-                    if (Mathf.Abs(Vector3.Dot(q, rt) / z) > tw * 0.92f || Mathf.Abs(Vector3.Dot(q, up) / z) > th * 0.9f) return false;
+                    if (Mathf.Abs(Vector3.Dot(q, rt) / z) > tw * mW || Mathf.Abs(Vector3.Dot(q, up) / z) > th * mH) return false;
                 }
                 return true;
             }
-            float dd = 5; while (dd < 34 && !Fit(dd)) dd += 0.25f;
+            float dd = dMin; while (dd < 34 && !Fit(dd)) dd += 0.5f;
             if (live) duelD = snap ? dd : LBMath.Damp(duelD, dd, dd > duelD ? 0.25f : 0.9f, dt);
-            o.pos = M + Vector3.up * 1.0f + dir * duelD; o.look = M + Vector3.up * 1.15f; o.fov = fov; o.phi = e;
+            // o povo da roda comeca a 13,6 u do centro: quando a camera passa do raio, sobe um pouco (o resto e a regra de perto da lente do povo)
+            var pos = M + Vector3.up * 1.0f + dir * duelD;
+            for (int i = 0; i < 3 && Flat(pos - C).magnitude > duelMaxR; i++)   // no maximo +0,15 rad: mais que isso vira plongee e perde o povo
+            { e += 0.05f; dir = YawDir(yaw) * Mathf.Cos(e) + Vector3.up * Mathf.Sin(e); pos = M + Vector3.up * 1.0f + dir * duelD; }
+            o.pos = pos; o.look = M + Vector3.up * 1.15f; o.fov = fov; o.phi = e;
         }
+        [Tooltip("Raio maximo (no chao) da camera do duelo a partir do centro da roda: povo a 13,6 u menos 4,6 u de folga.")]
+        public float duelMaxR = 9.0f;
 
         void Qte(W o)
         {

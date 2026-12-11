@@ -24,7 +24,7 @@ namespace LevantaBoi.Tests
             var dir = Object.FindFirstObjectByType<GameDirector>();
             string outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../Docs/previa"));
             Directory.CreateDirectory(outDir);
-            double[] at = { 24, 40, 60, 88, 97.2, 98.5, 196, 200.5, 205, 209 };
+            double[] at = { 24, 40, 60, 84, 88, 92, 97.2, 98.5, 196, 200.5, 205, 209 };
             float t0 = Time.realtimeSinceStartup;
             var povo = new System.Collections.Generic.List<Transform>();
             foreach (var ar in Object.FindObjectsByType<LevantaBoi.Gameplay.ActorRig>(FindObjectsSortMode.None)) if (ar.kind == LevantaBoi.Gameplay.ActorRig.Kind.Povo) povo.Add(ar.transform);
@@ -42,6 +42,12 @@ namespace LevantaBoi.Tests
                 }
                 yield return null;
                 var camT = Camera.main.transform;
+                var stc = LevantaBoi.Core.Services.Get<LevantaBoi.Core.StageContext>();
+                if (stc != null && dir.Mode == GamePhase.Run)
+                {   // REV_ARTE 15: Tonho com 18-21% da altura da tela nas perseguicoes
+                    var a0 = Camera.main.WorldToViewportPoint(stc.playerPos); var a1 = Camera.main.WorldToViewportPoint(stc.playerPos + Vector3.up * 2.26f);
+                    Debug.Log($"[Tonho] sb{sb} altura={(a1.y - a0.y) * 100:0.0}% centro=({(a0.x + a1.x) * 50:0},{(a0.y + a1.y) * 50:0})");
+                }
                 if (sb == 60) LogCovering(Camera.main, new Vector2(0.4f, 0.5f), sb);
                 foreach (var ar in Object.FindObjectsByType<LevantaBoi.Gameplay.ActorRig>(FindObjectsSortMode.None))
                 {
@@ -54,6 +60,9 @@ namespace LevantaBoi.Tests
                         Debug.Log($"[Perto] sb{sb} {r.transform.parent?.parent?.name}/{r.transform.parent?.name}/{r.name} size={r.bounds.size} d={Mathf.Sqrt(r.bounds.SqrDistance(camT.position)):0.0}");
                 Save(Path.Combine(outDir, $"jogo_sb{sb:000.0}.png".Replace(',', '_')));
             }
+            while (dir.Mode != GamePhase.Results && Time.realtimeSinceStartup - t0 < 270) yield return null;
+            float tr = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - tr < 1.5f) yield return null;   // estandarte desenrola
+            Save(Path.Combine(outDir, "jogo_resultado.png"));
             GameDirector.BeforeStart = null;
             Debug.Log($"[Duelo] povo={povo.Count} quadros={duelFrames} menor distancia camera-povo={duelMin:0.00} u em sb{duelMinSb:0.0} ({duelMinWho})");
             Assert.Pass();

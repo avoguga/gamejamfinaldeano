@@ -162,6 +162,8 @@ namespace LevantaBoi.EditorTools
             var dir = dirGo.AddComponent<GameDirector>();
             dir.song = d.song; dir.timeline = d.timeline; dir.clips = d.clips; dir.events = d.events; dir.noteBank = d.notes; dir.sfxBank = d.sfx;
             dir.track = track; dir.world = world; dir.visuals = visuals; dir.tonho = tonho; dir.boi = boi;
+            dir.menuAudio = BuildMenuAudio(sys);
+            dir.estandartePrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Art/Models/Env/env_estandarte.glb");
 
             // camera
             var camGo = new GameObject("CameraJogo") { tag = "MainCamera" };
@@ -187,6 +189,8 @@ namespace LevantaBoi.EditorTools
             // VFX PSX e opcao "FILTRO PSX" ja na cena (o Boot por RuntimeInitializeOnLoad so roda no 1o carregamento: voltar ao titulo recarrega a cena)
             var fx = vis.AddComponent<PSXVfx>(); fx.events = d.events; fx.fxShader = Shader.Find("LevantaBoi/PSX FX");
             vis.AddComponent<PSXOptionBridge>();
+            var title = vis.AddComponent<TitleSet>(); title.look = look; title.setPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Art/Models/Env/env_largo_titulo.glb");
+            if (!title.setPrefab) Debug.LogWarning("[Fatia] env_largo_titulo.glb nao achado");
 
             // HUD
             var hud = new GameObject("HUD", typeof(RectTransform)).AddComponent<Hud>(); hud.events = d.events; hud.worldCamera = cam;
@@ -196,6 +200,23 @@ namespace LevantaBoi.EditorTools
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
             Debug.Log($"[Fatia] refs: song={(cond.Song ? cond.Song.name : "NULO")}");
+        }
+
+        // sons de menu do AUDIO (Audio/SFX/UI) + musica do titulo, nos grupos UI e Stems do mixer
+        static MenuAudio BuildMenuAudio(GameObject parent)
+        {
+            var ma = parent.AddComponent<MenuAudio>();
+            const string ui = "Assets/_Project/Audio/SFX/UI/";
+            AudioClip C(string n) { var c = AssetDatabase.LoadAssetAtPath<AudioClip>(ui + n + ".wav"); if (!c) Debug.LogWarning("[Fatia] som de menu faltando: " + n); return c; }
+            for (int i = 0; i < 8; i++) ma.mover[i] = C("UI_Mover_" + i);
+            ma.selecionar = C("UI_Selecionar"); ma.voltar = C("UI_Voltar"); ma.negar = C("UI_Negar");
+            ma.opcaoLiga = C("UI_OpcaoLiga"); ma.opcaoDesliga = C("UI_OpcaoDesliga"); ma.jogar = C("UI_Jogar");
+            ma.pausa = C("UI_Pausa"); ma.despausa = C("UI_Despausa"); ma.pausaCama = C("UI_PausaCama_loop");
+            ma.tituloMusica = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/Music/Stems/MUS_titulo_96.wav");
+            foreach (var o in AssetDatabase.LoadAllAssetsAtPath("Assets/_Project/Audio/Mixers/LevantaBoi_Mixer.mixer"))
+                if (o is UnityEngine.Audio.AudioMixerGroup g) { if (g.name == "UI") ma.uiGroup = g; else if (g.name == "Stems") ma.musicGroup = g; }
+            if (!ma.uiGroup) Debug.LogWarning("[Fatia] grupo UI do mixer nao achado");
+            return ma;
         }
 
         static void SetPrivate(Object target, string field, Object value)

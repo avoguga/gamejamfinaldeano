@@ -31,6 +31,16 @@ namespace LevantaBoi.Gameplay
         public RunVisuals visuals;
         public ActorRig tonho, boi;
         public ActorRig mascaradoPrefab;
+        public MenuAudio menuAudio;
+        public GameObject estandartePrefab;
+
+        static Material PsxFromGltf(Material src)
+        {
+            var c = src && src.HasProperty("baseColorFactor") ? src.GetColor("baseColorFactor") : Color.white;
+            var m = new Material(PsxMaterials.Lit(c)); var tex = src && src.HasProperty("baseColorTexture") ? src.GetTexture("baseColorTexture") : null;
+            if (tex) m.SetTexture("_BaseMap", tex);
+            m.SetFloat("_Cull", 0); return m;
+        }
 
         [Header("Fatia")]
         public double startSb = 12;
@@ -127,7 +137,7 @@ namespace LevantaBoi.Gameplay
                 if (Mode == GamePhase.Run || Mode == GamePhase.Focus) JumpToFight();
             };
             PlaceAtStart();
-            if (!startOnPress) Begin(); else { SetMode(GamePhase.Title); OpenMenu(MenuState.Page.Main); }
+            if (!startOnPress) Begin(); else { SetMode(GamePhase.Title); OpenMenu(MenuState.Page.Main); if (menuAudio) menuAudio.TituloMusica(true); }
         }
 
         IEnumerable<CpDef> FightCps()
@@ -236,7 +246,13 @@ namespace LevantaBoi.Gameplay
             if (Menu.Open) MenuInput();
             if (Paused) return;
             DebugKeys();
-            if (Mode == GamePhase.Title) { PublishStage(startSb); tonho.SetPose(Run.Pos, Run.Fwd, 0, 0, 0); tonho.Speed01 = 0; return; }
+            if (Mode == GamePhase.Title)
+            {
+                PublishStage(startSb);
+                if (stage.titleOn) { tonho.SetPose(stage.titleSpawn, stage.titleFacing, 0, 0, 0); tonho.DanceIdle = "pisada"; }   // no largo do titulo, de frente
+                else tonho.SetPose(Run.Pos, Run.Fwd, 0, 0, 0);
+                tonho.Speed01 = 0; return;
+            }
             Ctx.PumpTimed();
             Ctx.cond.SetLayers(Ctx.st.chain, Ctx.st.fever);   // agbe 8, gongue 16, sanfona8va 32, FEVER (song.json chainMin/fever)
             float dt = Mathf.Min(0.05f, Time.unscaledDeltaTime);
@@ -364,6 +380,14 @@ namespace LevantaBoi.Gameplay
         void Results()
         {
             SetMode(GamePhase.Results);
+            if (estandartePrefab)
+            {   // o Estandarte (UNITY-ASSETS env_estandarte) fincado ao lado do Tonho na roda
+                var e = Instantiate(estandartePrefab, world.transform); e.name = "Estandarte_Resultado";
+                var side = new Vector3(stage.fightAxis.z, 0, -stage.fightAxis.x);
+                e.transform.position = stage.tonPos - stage.fightAxis * 1.2f + side * 0.9f;
+                e.transform.rotation = Quaternion.LookRotation(-stage.fightAxis, Vector3.up);
+                foreach (var r in e.GetComponentsInChildren<Renderer>()) r.sharedMaterials = System.Array.ConvertAll(r.sharedMaterials, m => PsxFromGltf(m));
+            }
             events.RaiseFade(0.75f, 1f);
             var st = Ctx.st;
             Fever.Off("fim");
@@ -424,17 +448,25 @@ namespace LevantaBoi.Gameplay
             var M = Menu; int n = M.items.Length;
             if (M.page == MenuState.Page.Como) { if (ok || back) OpenMenu(MenuState.Page.Main, 1); return; }
             if (n == 0) return;
-            if (up || dn) { M.sel = (M.sel + (dn ? 1 : n - 1)) % n; MenuSfx("mover"); return; }
+            if (up || dn) { M.sel = (M.sel + (dn ? 1 : n - 1)) % n; if (menuAudio) menuAudio.Mover(M.sel); return; }
             if (back) { MenuBack(); return; }
             var it = M.items[M.sel];
             if ((lf || rt) && it.key == "atraso")
             {
                 cond.Latency.audioOffset = Math.Round(Math.Clamp(cond.Latency.audioOffset + (rt ? 0.01 : -0.01), -0.3, 0.3), 3);
-                cond.SaveLatency(); RebuildMenu(); MenuSfx("mover"); return;
+                cond.SaveLatency(); RebuildMenu(); if (menuAudio) menuAudio.Mover(M.sel + (rt ? 1 : 0)); return;
             }
             if ((lf || rt) && M.page == MenuState.Page.Opc && it.value != null && !it.slider) ok = true;   // seta tambem liga/desliga
             if (!ok) return;
-            MenuSfx("selecionar");
+            if (menuAudio)
+            {
+                if (it.key == "jogar") menuAudio.Jogar();
+                else if (it.key == "voltar") { }   // MenuBack toca o voltar
+                else if (it.key == "continuar" || it.key == "recomecar") menuAudio.Despausa(true);
+                else if (it.key == "sair") menuAudio.Despausa(false);
+                else if (it.value != null && !it.slider) menuAudio.Opcao(!it.on);
+                else menuAudio.Selecionar();
+            }
             switch (it.key)
             {
                 case "jogar": Begin(); break;
@@ -455,13 +487,12 @@ namespace LevantaBoi.Gameplay
         void MenuBack()
         {
             var M = Menu;
-            if (M.page == MenuState.Page.Opc) { OpenMenu(M.optFrom, 2); MenuSfx("voltar"); }
+            if (menuAudio && M.page != MenuState.Page.Pause) menuAudio.Voltar();
+            if (M.page == MenuState.Page.Opc) OpenMenu(M.optFrom, 2);
             else if (M.page == MenuState.Page.Como) OpenMenu(MenuState.Page.Main, 1);
-            else if (M.page == MenuState.Page.Pause) Resume();
+            else if (M.page == MenuState.Page.Pause) { if (menuAudio) menuAudio.Despausa(true); Resume(); }
         }
 
-        // sons de menu: o AUDIO entrega os ids "mover/selecionar/voltar" no SfxBank; sem eles, silencio (com a pausa o audio esta parado)
-        void MenuSfx(string id) { if (!Paused && Ctx?.sfx != null && Ctx.sfx.entries.Exists(e => e.id == "menu_" + id && e.clip)) Ctx.Sfx("menu_" + id, AudioSettings.dspTime + 0.01, 0.5f); }
 
         void OnPauseKey()
         {
@@ -477,6 +508,7 @@ namespace LevantaBoi.Gameplay
             if (Paused || Ctx == null || Mode == GamePhase.Title || Mode == GamePhase.Results) return;
             Paused = true; cond.Pause(true); Time.timeScale = 0;
             OpenMenu(MenuState.Page.Pause);
+            if (menuAudio) menuAudio.Pausa();
         }
 
         public void Resume()

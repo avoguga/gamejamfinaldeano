@@ -17,7 +17,7 @@ namespace LevantaBoi.Tests
         static string Prev(string n) { var d = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "../Docs/previa")); System.IO.Directory.CreateDirectory(d); return System.IO.Path.Combine(d, n); }
         static IEnumerator Wait(float s) { float t = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t < s) yield return null; }
 
-        [UnityTest, Timeout(90000)]
+        [UnityTest, Timeout(90000), Repeat(2)]
         public IEnumerator Titulo_Pausa_Continuar_Recomecar()
         {
             GameDirector.BeforeStart = d => { d.startSb = 20; d.autoPlay = true; d.startOnPress = true; };
@@ -56,6 +56,7 @@ namespace LevantaBoi.Tests
             double sbRun = dir.Ctx.SbNow; Assert.Greater(sbRun, 20.5, "a musica nao andou depois do JOGAR");
 
             // PAUSA: o sb para
+            LevantaBoi.Rhythm.SongConductor.LogPause = true;
             dir.PauseGame(); yield return null;
             Assert.IsTrue(dir.Paused); Assert.AreEqual(MenuState.Page.Pause, M.page);
             double sbP = dir.Ctx.SbNow; yield return Wait(1.2f); SliceCaptureTest.Save(Prev("menu_pausa.png"));
@@ -67,7 +68,7 @@ namespace LevantaBoi.Tests
             Assert.IsFalse(dir.Paused);
             yield return null; yield return null;
             double sbC = dir.Ctx.SbNow;
-            Debug.Log($"[Pausa] continuou em sb {sbC:0.000}");
+            Debug.Log($"[Pausa] continuou em sb {sbC:0.000} dspNow={dir.Ctx.cond.DspNow:0.000} dsp={AudioSettings.dspTime:0.000}");
             Assert.Less(System.Math.Abs(sbC - sbP), 0.25, "CONTINUAR pulou a musica");
             yield return Wait(1f);
             Assert.Greater(dir.Ctx.SbNow, sbC + 0.5, "a musica nao voltou a andar");
