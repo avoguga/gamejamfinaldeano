@@ -603,6 +603,67 @@ namespace LevantaBoi.Gameplay
             }
             return m;
         }
+        // ---- varal de bandeirinhas de Sao Joao (usuario: "esses varais nao parecem varais"): catenaria de verdade, cordao fino escuro,
+        // bandeirinhas de papel densas (retangulo com bico recortado embaixo + alguns triangulos), tamanho/giro/cor variados.
+        // uv3 = pulso de hype (ponta balanca, borda presa no cordao). twoSided: para materiais com cull (obstaculos).
+        static float CatA(float L, float sag)
+        {   // a de y = a*cosh(x/a) com flecha 'sag' num vao L (bissecao; f decresce com a)
+            if (sag <= 1e-3f) return 1e4f;
+            double lo = 0.02, hi = 1e5;
+            for (int i = 0; i < 60; i++) { double m = Math.Sqrt(lo * hi); double f = m * (Math.Cosh(L / (2 * m)) - 1); if (f > sag) lo = m; else hi = m; }
+            return (float)Math.Sqrt(lo * hi);
+        }
+        static Vector3 CatAt(Vector3 a, Vector3 b, float sag, float ca, float L, float t)
+        {
+            var p = Vector3.Lerp(a, b, t); float x = (t - 0.5f) * L;
+            p.y -= sag - ca * (float)(Math.Cosh(x / ca) - 1); return p;
+        }
+        int Bunting(MeshKit k, Vector3 a, Vector3 b, float sag, uint seed, float fw = 0.42f, bool twoSided = false)
+        {
+            var r = new Mulberry(seed * 2654435761u + 17);
+            var d = b - a; var dh = new Vector3(d.x, 0, d.z); float L = dh.magnitude; if (L < 0.3f) return 0;
+            float ca = CatA(L, sag); var along = dh / L; var up = Vector3.up;
+            Vector3 At(float t) => CatAt(a, b, sag, ca, L, t);
+            // cordao: fita fina escura em cruz (le de baixo e de lado)
+            var cordC = Color.Lerp(Col(R.@string), Color.black, 0.55f);
+            // custo WebGL (lead): ~1 segmento por 0,9 u; face dupla so quando o material tem cull (o chao do cenario e Cull 0)
+            int ns = Mathf.Clamp(Mathf.CeilToInt(L / 0.9f), 4, 24); var side = Vector3.Cross(up, along) * 0.018f; var vt = up * 0.018f;
+            for (int i = 0; i < ns; i++)
+            {
+                var p0 = At(i / (float)ns); var p1 = At((i + 1) / (float)ns);
+                k.Quad(p0 - side, p1 - side, p1 + side, p0 + side, cordC, twoSided);
+                k.Quad(p0 - vt, p1 - vt, p1 + vt, p0 + vt, cordC, twoSided);
+            }
+            // bandeirinhas: cores de chita + papeis de bandeira, brilho com jitter de papel; nunca a mesma cor da vizinha
+            float sp = fw * 1.1f; int nf = Mathf.Max(1, Mathf.FloorToInt((L - fw) / sp));
+            float off = (L - (nf - 1) * sp) * 0.5f / L;
+            int ci = (int)(seed % 7);
+            for (int i = 0; i < nf; i++)
+            {
+                float t = off + i * sp / L; var P = At(t) - up * 0.012f;
+                float w = fw * (0.88f + r.Next() * 0.24f), h = w * (1.12f + r.Next() * 0.22f), yaw = (r.Next() - 0.5f) * 0.8f;
+                var right = Quaternion.AngleAxis(yaw * Mathf.Rad2Deg, up) * along; var nrm = Vector3.Cross(right, up);
+                var dn = -up * h + nrm * ((r.Next() - 0.5f) * 0.16f * h);   // levemente inclinada pelo vento
+                ci = (ci + 1 + (int)(r.Next() * 3)) % 12;
+                Color col = ci < 7 ? Chita[ci] : Col(R.flag + (ci - 7));
+                col *= 0.92f + r.Next() * 0.14f; col.a = 1;
+                var TL = P - right * (w * 0.5f); var TR = P + right * (w * 0.5f);
+                void Tri3(Vector3 v0, float w0, Vector3 v1, float w1, Vector3 v2, float w2)
+                {
+                    int i0 = k.VertexCount; k.Tri(v0, v1, v2, col);
+                    PulseTag(k, i0, new Vector2(1, w0)); PulseTag(k, i0 + 1, new Vector2(1, w1)); PulseTag(k, i0 + 2, new Vector2(1, w2));
+                    if (twoSided) { i0 = k.VertexCount; k.Tri(v0, v2, v1, col * 0.9f); PulseTag(k, i0, new Vector2(1, w0)); PulseTag(k, i0 + 1, new Vector2(1, w2)); PulseTag(k, i0 + 2, new Vector2(1, w1)); }
+                }
+                if (r.Next() < 0.72f)
+                {   // bandeirinha junina: retangulo com bico (V) recortado embaixo
+                    var BL = TL + dn; var BR = TR + dn; var N = P + dn * 0.62f;
+                    Tri3(TL, 0, TR, 0, N, 0.62f); Tri3(TR, 0, BR, 1, N, 0.62f); Tri3(TL, 0, N, 0.62f, BL, 1);
+                }
+                else Tri3(TL, 0, TR, 0, P + dn * 1.05f, 1);   // triangulo
+            }
+            return nf;
+        }
+
         static void PulseAll(Mesh m, Vector2 p) { var uv = new Vector2[m.vertexCount]; for (int i = 0; i < uv.Length; i++) uv[i] = p; m.SetUVs(3, uv); }
 
         // ------------------------------------------------------------ zonas (env.js:356-377)
@@ -810,15 +871,17 @@ namespace LevantaBoi.Gameplay
                 float tb = (float)map.TB(sb); if (tb < 0 || tb > tr.TbEnd) continue;
                 var r = clips ? clips.CamAt(sb) : (null, null, 1f);
                 var key = r.key ?? new CameraKey { mode = "chase", b = 0 };
+                float rk = r.k;   // CameraRig REV_CAMERA 3: mesmo modo sem blend -> blend implicito de 2 batidas; modo diferente -> corte
+                if (r.key != null && r.prev != null && !key.cut && key.blend <= 0) rk = r.prev.mode == key.mode ? Mathf.Clamp01((float)((sb - key.b) / 2.0)) : 1f;
                 A.Clear(); CamSolve(key, sb, tb, A);
                 if (A.Count == 0) continue;
                 var S = Subj(tb);
-                if (r.prev != null && r.k < 1)
+                if (r.prev != null && rk < 1)
                 {
                     B.Clear(); CamSolve(r.prev, sb, tb, B);
                     if (B.Count > 0)
                     {
-                        float kk = LBMath.Smoother(r.k);
+                        float kk = LBMath.Smoother(rk);
                         var a0 = B[B.Count - 1]; var a1 = A[A.Count - 1]; Vector3 pos;
                         if (key.via == "arc")
                         {   // CameraRig: arco alto em volta do Tonho
@@ -827,8 +890,9 @@ namespace LevantaBoi.Gameplay
                             float ElOf(Vector3 p) { var d = p - S; return Mathf.Atan2(d.y, new Vector2(Vector3.Dot(d, f.side), Vector3.Dot(d, f.tangent)).magnitude); }
                             float y0 = YawOf(a0.pos), y1 = YawOf(a1.pos); int side = key.side == 0 ? 1 : key.side;
                             if (side > 0 && y0 < y1) y0 += 2 * Mathf.PI; if (side < 0 && y0 > y1) y0 -= 2 * Mathf.PI;
-                            float yaw = Mathf.Lerp(y0, y1, kk), el = Mathf.Lerp(ElOf(a0.pos), ElOf(a1.pos), kk) + Mathf.Sin(Mathf.PI * kk) * 0.55f;
-                            float rr = Mathf.Lerp((a0.pos - S).magnitude, (a1.pos - S).magnitude, kk);
+                            float bump = Mathf.Sin(Mathf.PI * kk);   // REV_CAMERA 13: sobe mais e fecha o raio no meio do arco
+                            float yaw = Mathf.Lerp(y0, y1, kk), el = Mathf.Lerp(ElOf(a0.pos), ElOf(a1.pos), kk) + bump * 0.75f;
+                            float rr = Mathf.Lerp((a0.pos - S).magnitude, (a1.pos - S).magnitude, kk) * (1 - 0.35f * bump);
                             pos = S + f.tangent * (-Mathf.Cos(yaw) * Mathf.Cos(el) * rr) + f.side * (Mathf.Sin(yaw) * Mathf.Cos(el) * rr) + Vector3.up * (Mathf.Sin(el) * rr);
                         }
                         else pos = Vector3.Lerp(a0.pos, a1.pos, kk);
@@ -1418,6 +1482,8 @@ namespace LevantaBoi.Gameplay
         /// <summary>Guirlanda de bandeirinhas (env_bandeirinhas_seg6: socket_a na origem -> socket_b em -X 6 u) esticada de a ate b.</summary>
         void Garland(Chunk ch, Vector3 a, Vector3 b)
         {
+            Bunting(ch.ground, a, b, 0.55f, (uint)(Mathf.Abs(Mathf.RoundToInt(a.x * 3 + a.z * 7)) + 3), 0.4f);
+            if (ch != null) return;   // a peca seg6 do kit ficou para tras (lia como fita reta)
             var e = kit.Get("bandeirinhas_seg6"); if (e == null) return;
             var d = b - a; d.y = 0; float len = d.magnitude; if (len < 0.5f) return; d /= len;
             float segL = Mathf.Max(0.5f, -e.boundsMin.x);
@@ -1482,7 +1548,8 @@ namespace LevantaBoi.Gameplay
                 if (!InZ(zTun, tb) || k % 2 != 0) continue;   // fora do tunel: sem varais (GAMEPLAY)
                 var s = sp.At(tb);
                 if (NearArena(s.pos, 18)) continue;
-                var e = (k % 4 == 0 ? portal : band) ?? band ?? portal;
+                if (k % 4 != 0 || portal == null) continue;   // os varais do tunel agora sao procedurais (TunnelStrings); o portal fica
+                var e = portal;
                 // corredor da camera: pista (desvio da espinha) +- meia-largura do jogador
                 float dev = Vector3.Dot(tr.Sample(tb).pos - s.pos, s.side);
                 float xmax = Mathf.Min(Mathf.Abs(dev) + TrackSampler.HW, ra - 0.4f), u = xmax / ra;
@@ -1493,6 +1560,100 @@ namespace LevantaBoi.Gameplay
                 Put(ch, e, Matrix4x4.TRS(s.pos, Quaternion.LookRotation(s.tan, Vector3.up) * Quaternion.Euler(0, e.yawOffset, 0), new Vector3(span, sy, 1)), flag: (k >> 1) % 5);
             }
             if (n > 0) Debug.Log($"[WorldBuilder] {n} arcos de bandeirinha; ponto mais baixo no corredor da camera = {minLow:0.0} u acima da rua");
+            TunnelStrings(tb0, tb1);
+        }
+
+        // varais cruzando a rua do tunel: de fachada a fachada, em camadas (reto + diagonal), catenaria; sobe ate sair do caminho da camera
+        // e, acima da beira do telhado, ganha mastro de bambu na fachada (como nas ruas de festa)
+        void TunnelStrings(float tb0, float tb1)
+        {
+            int n = 0, flags = 0, masts = 0, skipped = 0; float hSum = 0;
+            var bamboo = H("#B89A5A"); var bambooS = H("#8C7340");
+            for (float tb = Mathf.Ceil(tb0); tb < tb1; tb += 1)
+            {
+                int k = Mathf.RoundToInt(tb);
+                if (!InZ(zTun, tb, -0.5f)) continue;
+                if (NearArena(sp.At(tb).pos, 20)) continue;
+                for (int j = 0; j < (k % 2 == 0 ? 2 : 1); j++)
+                {
+                    var r = new Mulberry((uint)(k * 131 + j * 17 + 5));
+                    float diag = j == 1 ? ((k & 2) == 0 ? 0.9f : -0.9f) : 0;
+                    float tA = tb + (r.Next() - 0.5f) * 0.3f - diag, tB = tb + (r.Next() - 0.5f) * 0.3f + diag;
+                    var sA = sp.At(tA); var sB = sp.At(tB);
+                    var pA = sA.pos - sA.side * (FrontD(tA, -1) - 0.12f); var pB = sB.pos + sB.side * (FrontD(tB, 1) - 0.12f);
+                    float h = 4.9f + j * 0.75f + r.Next() * 0.45f, sag = 0.85f + r.Next() * 0.55f;
+                    bool ok = false;
+                    for (int tries = 0; tries < 9 && !ok; tries++, h += 0.5f)
+                    {
+                        var a = pA; a.y = sA.g + h; var b = pB; b.y = sB.g + h; float L = new Vector2(b.x - a.x, b.z - a.z).magnitude; float ca = CatA(L, sag);
+                        ok = true;
+                        for (float t = 0.04f; t < 0.97f && ok; t += 0.04f) { var q = CatAt(a, b, sag, ca, L, t); if (NearCamPath(q, 1.3f) || NearCamPath(q - Vector3.up * 0.6f, 1.3f)) ok = false; }
+                    }
+                    if (!ok) { skipped++; continue; }
+                    h -= 0.5f;
+                    var A = pA; A.y = sA.g + h; var B = pB; B.y = sB.g + h;
+                    PalAt(tb); var ch = ChunkOf(tb);
+                    flags += Bunting(ch.ground, A, B, sag, (uint)(k * 7 + j), 0.4f + r.Next() * 0.08f);
+                    n++; hSum += h;
+                    foreach (var (P, g, sd, s2) in new[] { (A, sA.g, -1, sA), (B, sB.g, 1, sB) })
+                    {
+                        var foot = new Vector3(P.x, g, P.z) - s2.side * (sd * 0.1f);
+                        if (h > 5.6f)
+                        {   // mastro de bambu com nos
+                            ch.ground.Box(foot + Vector3.up * ((h + 0.35f) * 0.5f), new Vector3(0.09f, h + 0.35f, 0.09f), bamboo);
+                            for (float yy = 0.9f; yy < h; yy += 1.1f) ch.ground.Box(foot + Vector3.up * yy, new Vector3(0.11f, 0.04f, 0.11f), bambooS);
+                            masts++;
+                        }
+                        else ch.ground.Box(P, new Vector3(0.07f, 0.07f, 0.07f), H("#3A2A20"));   // prego/no na fachada
+                    }
+                }
+            }
+            if (n > 0) Debug.Log($"[WorldBuilder] varais do tunel: {n} cordoes, {flags} bandeirinhas, altura media {hSum / n:0.0} u, {masts} mastros, {skipped} sem folga da camera");
+        }
+
+        // varal de roupa de verdade (obstaculo "varal"): corda clara com flecha, roupas de formas e tamanhos variados presas com pregadores
+        // (camisa em T, lencol, toalha listrada, pano de chita, bermuda); dupla face; a barra (~0,95 u) do pulo continua a mesma
+        void Clothesline(MeshKit k, float hx, uint seed)
+        {
+            var r = new Mulberry(seed + 3); var up = Vector3.up;
+            Vector3 A = new(-hx, 1.0f, 0), Bp = new(hx, 1.0f, 0); float sag = 0.09f, L = 2 * hx, ca = CatA(L, sag);
+            Vector3 At(float x) => CatAt(A, Bp, sag, ca, L, Mathf.Clamp01((x + hx) / L));
+            var rope = H("#F1E6CC"); var vt = up * 0.016f; var zz = new Vector3(0, 0, 0.016f);
+            for (int i = 0; i < 20; i++) { var p0 = At(-hx + L * i / 20f); var p1 = At(-hx + L * (i + 1) / 20f); k.Quad(p0 - vt, p1 - vt, p1 + vt, p0 + vt, rope, true); k.Quad(p0 - zz, p1 - zz, p1 + zz, p0 + zz, rope, true); }
+            var white = H("#EDE6D6"); var peg = H("#C9A86A");
+            void Rect(float x0, float x1, float y0, float y1, Color c, float z)
+                => k.Quad(new Vector3(x0, y1, z), new Vector3(x1, y1, z), new Vector3(x1, y0, z), new Vector3(x0, y0, z), c, true);
+            float x = -hx + 0.35f;
+            while (x < hx - 0.4f)
+            {
+                int kind = (int)(r.Next() * 5); float w;
+                float top = At(x + 0.3f).y - 0.01f, z = (r.Next() - 0.5f) * 0.02f;
+                Color c = Chita[(int)(r.Next() * Chita.Length)];
+                switch (kind)
+                {
+                    case 0:   // camisa em T (mangas nos ombros), gola escura
+                        w = 0.5f; Rect(x + 0.08f, x + w - 0.08f, top - 0.46f, top, c, z);
+                        Rect(x, x + 0.08f, top - 0.16f, top, c * 0.92f, z); Rect(x + w - 0.08f, x + w, top - 0.16f, top, c * 0.92f, z);
+                        Rect(x + 0.2f, x + w - 0.2f, top - 0.05f, top, Color.Lerp(c, Color.black, 0.3f), z - 0.005f);
+                        break;
+                    case 1:   // lencol branco grande com barra colorida
+                        w = 1.0f + r.Next() * 0.2f; Rect(x, x + w, top - 0.5f, top, white, z); Rect(x, x + w, top - 0.5f, top - 0.44f, c, z - 0.005f);
+                        break;
+                    case 2:   // toalha listrada
+                        w = 0.42f; Rect(x, x + w, top - 0.52f, top, c, z);
+                        Rect(x, x + w, top - 0.42f, top - 0.36f, white, z - 0.005f); Rect(x, x + w, top - 0.16f, top - 0.1f, white, z - 0.005f);
+                        break;
+                    case 3:   // pano de chita com pintas
+                        w = 0.66f; Rect(x, x + w, top - 0.42f, top, c, z);
+                        for (int q = 0; q < 5; q++) { float px = x + 0.08f + r.Next() * (w - 0.16f), py = top - 0.06f - r.Next() * 0.32f; Rect(px, px + 0.06f, py - 0.06f, py, Chita[(int)(r.Next() * Chita.Length)], z - 0.006f); }
+                        break;
+                    default:  // bermuda (cos + duas pernas)
+                        w = 0.4f; Rect(x, x + w, top - 0.16f, top, c, z); Rect(x, x + 0.17f, top - 0.36f, top - 0.16f, c, z); Rect(x + w - 0.17f, x + w, top - 0.36f, top - 0.16f, c, z);
+                        break;
+                }
+                foreach (var px in new[] { x + 0.04f, x + w - 0.06f }) k.Box(new Vector3(px + 0.01f, top + 0.01f, z), new Vector3(0.03f, 0.08f, 0.05f), peg);   // pregadores
+                x += w + 0.06f + r.Next() * 0.12f;
+            }
         }
 
         // obstaculos: props .glb quando cabem; varal/platibanda procedurais (env.js:828-844)
@@ -1536,18 +1697,12 @@ namespace LevantaBoi.Gameplay
                 {
                     case "varal" when o.low:   // varal de festa baixo: 2 estacas, corda lima (telegrafia), bandeirinhas
                         foreach (var z in new[] { -4.1f, 4.1f }) k.Box(new Vector3(z, 0.625f, 0), new Vector3(0.18f, 1.25f, 0.18f), Col(R.wood));
-                        for (int i = 0; i < 13; i++)
-                        {
-                            float z = -3.6f + i * 0.6f; var c = Col(R.flag + i % 5);
-                            k.Tri(new Vector3(z - 0.2f, 1.0f, 0), new Vector3(z + 0.2f, 1.0f, 0), new Vector3(z, 0.66f, 0), c);
-                            k.Tri(new Vector3(z + 0.2f, 1.0f, 0), new Vector3(z - 0.2f, 1.0f, 0), new Vector3(z, 0.66f, 0), c * 0.85f);
-                        }
+                        Bunting(k, new Vector3(-4.0f, 1.02f, 0), new Vector3(4.0f, 1.02f, 0), 0.07f, (uint)(o.b * 13), 0.34f, true);
                         kl.Box(new Vector3(0, 1.05f, 0), new Vector3(8.2f, 0.07f, 0.07f), limeC, 1, 1);
                         break;
                     case "varal":
                         foreach (var sd in new[] { -1, 1 }) k.Box(new Vector3(sd * (TrackSampler.HW + 0.5f), 0.6f, 0), new Vector3(0.12f, 1.2f, 0.12f), H("#5A3424"));
-                        k.Box(new Vector3(0, 0.95f, 0), new Vector3(TrackSampler.HW * 2 + 1, 0.04f, 0.04f), H("#F1E6CC"));
-                        for (int i = 0; i < 7; i++) k.Box(new Vector3(-3f + i, 0.7f, 0), new Vector3(0.55f, 0.5f, 0.03f), Chita[i % Chita.Length]);
+                        Clothesline(k, TrackSampler.HW + 0.5f, (uint)(o.b * 29));
                         break;
                     case "platibanda":   // mureta de cal atravessando a laje, cornija, merloes, borda lima
                         k.Box(new Vector3(0, 0.31f, 0), new Vector3(8.2f, 0.62f, 0.34f), Col(R.wall + 1));
@@ -1564,7 +1719,7 @@ namespace LevantaBoi.Gameplay
                         k.Box(new Vector3(0, 0.5f, 0), new Vector3(o.w * 2, 1f, 1f), H("#8F7A6E"));
                         break;
                 }
-                var go = MeshKit.Spawn($"Obst_{o.kind}_{o.b}", k.Build(o.kind), EnvMat(kit.groundAffine), parent);
+                var go = MeshKit.Spawn($"Obst_{o.kind}_{o.b}", BuildPulse(k, o.kind), EnvMat(kit.groundAffine), parent);
                 if (kl.VertexCount > 0) MeshKit.Spawn("Lima", kl.Build(o.kind + "_lima"), lime, go.transform);
             }
         }
@@ -1674,7 +1829,8 @@ namespace LevantaBoi.Gameplay
                 if (kit.Get("lanterna_papel") != null) Lanterna(ch, bp); else glow.Box(bp, new Vector3(0.24f, 0.34f, 0.24f), gc, 1, 1);
                 lights.Add((new Vector3(bp.x, c.y, bp.z), 5.5f));
                 if (cord != null) Cord(ch, cord, Pz(12.2f, a, 4.4f), Pz(12.2f, a1, 4.4f), Mathf.Max(0.5f, cord.boundsMax.z - cord.boundsMin.z), cord.boundsMax.y);
-                FlagLine(B, Pz(12.8f, a, 4.6f), Pz(12.8f, a1, 4.6f), 0.55f, 9, flagCols, 0.5f, i);
+                Bunting(B, Pz(12.8f, a, 4.6f), Pz(12.8f, a1, 4.6f), 0.7f, (uint)(900 + i), 0.44f);
+                Bunting(B, Pz(12.9f, a, 3.9f), Pz(12.9f, a1, 3.9f), 0.5f, (uint)(950 + i), 0.36f);   // 2a camada mais baixa, mais miuda
             }
             Finish(ch, FloorMat(), FacadeMat());
             if (glow.VertexCount > 0) { var gmesh = glow.Build("lanternas"); PulseAll(gmesh, new Vector2(2, 0)); MeshKit.Spawn("Lanternas_Brilho", gmesh, PsxMaterials.Lit(Color.white, 1), arena); }
@@ -1731,18 +1887,18 @@ namespace LevantaBoi.Gameplay
                 B.QuadToward(cc - t - nn, cc + t - nn, cc + t + nn, cc - t + nn, Color.Lerp(g, Color.black, 0.08f), up);
             }
             // cordao: estacas baixas (0,9 u) a cada 15 graus em r 12,9, corda clara com bandeirolas, bem legivel contra o povo
-            const int NP = 24; float rc = 12.9f;
+            const int NP = 24; float rc = 12.9f; const float CordH = 0.6f;
             for (int i = 0; i < NP; i++)
             {
                 float a0 = i * Mathf.PI * 2 / NP, a1 = (i + 1) * Mathf.PI * 2 / NP;
                 var F = Frame(Pz(rc, a0, 0.12f), (c - Pz(rc, a0, 0)).normalized);
-                BoxF(B, F, -0.05f, 0.05f, 0, 0.95f, -0.05f, 0.05f, f: R.wood, b: R.woodS, l: R.woodS, r: R.wood, t: R.wood);
-                FlagLine(B, Pz(rc, a0, 0.95f), Pz(rc, a1, 0.95f), 0.18f, 4, new[] { R.flag, R.flag + 1, R.flag + 2, R.flag + 3, R.flag + 4 }, 0.22f, i);
+                BoxF(B, F, -0.05f, 0.05f, 0, CordH, -0.05f, 0.05f, f: R.wood, b: R.woodS, l: R.woodS, r: R.wood, t: R.wood);
+                // sem bandeirolas no cordao (camera do duelo recuada com o Boi 1,35x: elas cortavam a faixa de baixo do quadro); so estaca + corda baixa
                 // corda clara (trim) por cima do fio escuro do FlagLine
                 for (int k = 0; k < 8; k++)
                 {
                     float t0 = k / 8f, t1 = (k + 1) / 8f;
-                    Vector3 At(float t) { var q = Vector3.Lerp(Pz(rc, a0, 0.95f), Pz(rc, a1, 0.95f), t); q.y -= Mathf.Sin(Mathf.PI * t) * 0.18f; return q; }
+                    Vector3 At(float t) { var q = Vector3.Lerp(Pz(rc, a0, CordH), Pz(rc, a1, CordH), t); q.y -= Mathf.Sin(Mathf.PI * t) * 0.1f; return q; }
                     var q0 = At(t0); var q1 = At(t1); var dn = Vector3.down * 0.045f;
                     B.QuadToward(q0, q1, q1 + dn, q0 + dn, Col(R.trim), (c - q0).normalized);
                 }

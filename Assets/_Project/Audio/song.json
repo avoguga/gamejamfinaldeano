@@ -8783,6 +8783,13 @@
    "samples": 2941,
    "onsetSamples": 24,
    "truePeakDb": -11.91
+  },
+  {
+   "id": "SFX_Rebobina",
+   "file": "SFX/SFX_Rebobina.wav",
+   "mixerGroup": "Jogador",
+   "samples": 21600,
+   "truePeakDb": -6.0
   }
  ],
  "sfxGainDb": -1.58,

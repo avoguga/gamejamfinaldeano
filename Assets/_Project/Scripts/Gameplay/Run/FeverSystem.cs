@@ -41,7 +41,7 @@ namespace LevantaBoi.Gameplay
 
         bool Counting { get { var m = g.Mode; return m == GamePhase.Run || m == GamePhase.Focus || m == GamePhase.Fight; } }
         /// <summary>V4 (decisao do lider, opcao b + C3): na roda bastam 8 acertos; na rua continuam 16.</summary>
-        public int Need { get { var m = g.Mode; if (m == GamePhase.Fight) arena = true; else if (m != GamePhase.Focus) arena = false; return arena ? ArenaHitsToFever : HitsToFever; } }
+        public int Need { get { var m = g.Mode; if (m == GamePhase.Fight) arena = true; else if (m != GamePhase.Focus) arena = false; return arena || g.Facil ? ArenaHitsToFever : HitsToFever; } }   // FACIL: 8 tambem na rua (lider)
         bool arena;   // foco dentro da roda herda o limiar da roda
         double NextT => g.cond.NextGridDsp(4);
 

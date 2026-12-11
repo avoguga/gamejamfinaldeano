@@ -1,0 +1,93 @@
+quadros 2546  mediana 6,0 ms  p95 7,4  max 44,8  >45ms 0  >30ms 3
+
+sb 73,50  dt 40,1 ms  gc0 +0  frame 8426
+      439,6  Idle
+       79,2  Semaphore.WaitForSignal
+       39,9  Main Thread
+       28,9  UpdateScene
+       28,3  PlayerLoop
+       14,1  Update.ScriptRunBehaviourUpdate
+       14,1  BehaviourUpdate
+       13,6  Gfx.CreateTexture
+       13,5  CreateCommittedResourceWithTag
+       10,9  EditorLoop
+       10,5  GfxDeviceD3D12.ExecuteCommandList
+       10,2  PostLateUpdate.BatchModeUpdate
+        3,1  Audio.Thread
+        2,5  RenderLoop.ScheduleDraw
+  [perfil 7581: 6,1 ms]
+     5,1  PlayerLoop
+       5,0  UpdateScene
+  [perfil 7582: 5,4 ms]
+     4,7  PlayerLoop
+       4,6  UpdateScene
+  [perfil 7583: 8,5 ms]
+     6,9  PlayerLoop
+       6,8  UpdateScene
+         3,4  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           3,4  Inl_UniversalRenderTotal
+             3,4  Inl_RenderCameraStack
+sb 73,57  dt 44,8 ms  gc0 +0  frame 8427
+      332,9  Idle
+       88,8  Semaphore.WaitForSignal
+       44,7  Main Thread
+       44,1  UpdateScene
+       43,6  PlayerLoop
+       29,8  Update.ScriptRunBehaviourUpdate
+       29,8  BehaviourUpdate
+       29,2  Gfx.CreateTexture
+       29,2  CreateCommittedResourceWithTag
+        9,0  CoroutinesDelayedCalls
+        9,0  Update.ScriptRunDelayedDynamicFrameRate
+        4,3  Mono.JIT
+        2,8  Audio.Thread
+        2,7  RenderLoop.ScheduleDraw
+  [perfil 7582: 5,4 ms]
+     4,7  PlayerLoop
+       4,6  UpdateScene
+  [perfil 7583: 8,5 ms]
+     6,9  PlayerLoop
+       6,8  UpdateScene
+         3,4  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           3,4  Inl_UniversalRenderTotal
+             3,4  Inl_RenderCameraStack
+  [perfil 7584: 40,1 ms]
+    28,3  PlayerLoop
+      28,1  UpdateScene
+        14,1  Update.ScriptRunBehaviourUpdate
+          14,1  BehaviourUpdate
+            14,1  LevantaBoi.UI.dll!LevantaBoi.UI::Hud.Update() [Invoke]
+              13,6  Gfx.CreateTexture
+                13,5  CreateCommittedResourceWithTag
+        10,2  PostLateUpdate.BatchModeUpdate
+    10,9  EditorLoop
+sb 73,66  dt 35,2 ms  gc0 +0  frame 8430
+      323,7  Idle
+       69,7  Semaphore.WaitForSignal
+       35,1  Main Thread
+       34,5  UpdateScene
+       34,2  PlayerLoop
+       29,3  Update.ScriptRunBehaviourUpdate
+       29,3  BehaviourUpdate
+       28,8  Gfx.CreateTexture
+       28,8  CreateCommittedResourceWithTag
+        2,7  Audio.Thread
+        2,1  RenderLoop.ScheduleDraw
+  [perfil 7585: 44,8 ms]
+    43,6  PlayerLoop
+      43,5  UpdateScene
+        29,8  Update.ScriptRunBehaviourUpdate
+          29,8  BehaviourUpdate
+            29,7  LevantaBoi.UI.dll!LevantaBoi.UI::Hud.Update() [Invoke]
+              29,2  Gfx.CreateTexture
+                29,2  CreateCommittedResourceWithTag
+         9,0  Update.ScriptRunDelayedDynamicFrameRate
+           9,0  CoroutinesDelayedCalls
+             9,0  UnityEngine.TestRunner.dll!UnityEngine.TestTools.TestRunner::PlaymodeTestsController.ExecuteEnumerableAndRecordExceptions() [Coroutine: MoveNext] [Invoke]
+               4,2  Mono.JIT
+  [perfil 7586: 7,7 ms]
+     6,2  PlayerLoop
+       6,1  UpdateScene
+  [perfil 7587: 7,2 ms]
+     6,0  PlayerLoop
+       6,0  UpdateScene

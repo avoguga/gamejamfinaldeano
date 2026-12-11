@@ -10,7 +10,7 @@ _fc = {}
 def font(name, size):
     k=(name,size)
     if k not in _fc:
-        f={'rye':'Rye-Regular.ttf','alfa':'AlfaSlabOne-Regular.ttf','pix':'PixelifySans[wght].ttf','jer':'Jersey10-Regular.ttf'}[name]
+        f={'rye':'Rye-Regular.ttf','alfa':'AlfaSlabOne-Regular.ttf','pix':'PixelifySans[wght].ttf','jer':'Jersey10-Regular.ttf','bun':'Bungee-Regular.ttf','p2p':'PressStart2P-Regular.ttf'}[name]
         _fc[k]=ImageFont.truetype(os.path.join(FD,f),size)
     return _fc[k]
 

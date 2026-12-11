@@ -59,7 +59,22 @@ Os .ttf originais e as licenças ficam em Tools~/ui/fonts/; os textos OFL també
 - Pixelify Sans, Copyright 2021 The Pixelify Sans Project Authors (https://github.com/eifetx/Pixelify-Sans).
   https://fonts.google.com/specimen/Pixelify+Sans  ·  derivado: texto16
 - Jersey 10, Copyright 2023 The Soft Type Project Authors (https://github.com/scfried/soft-type-jersey).
-  https://fonts.google.com/specimen/Jersey+10  ·  derivado: num20
+  https://fonts.google.com/specimen/Jersey+10  ·  derivados: num20, num30
+- Bungee, Copyright 2023 The Bungee Project Authors (https://github.com/djrrb/Bungee).
+  https://fonts.google.com/specimen/Bungee  ·  derivados: jogo14/18/22/28 (palavras de jogo: EXCELENTE!, COMBO, DANCE DANCE!)
 O resto da UI (papel de folheto, chita, bandeirinhas, fita, espelho, teclas, estrelas, carimbo e
 ícones) é desenhado por código (Assets/_Project/Scripts/UI/UiKit.cs, UiIcons.cs). Original, CC0.
 A fonte 5x7 (PixelFont.cs) é própria do projeto.
+
+------------------------------------------------------------
+5. ASSETS DE UI DE TERCEIROS (todos CC0; SPEC_UI_GAME.md §13)
+------------------------------------------------------------
+Preparados por Tools~/ui/prep_assets.py (recorte, alfa de 1 bit, cor em 15 bits) para
+Assets/_Project/Resources/UI/Fx/*.png.bytes, com as licenças ao lado e em Tools~/ui/third_party/.
+- Input Prompts Pixel 1.0, Kenney (www.kenney.nl), CC0 1.0. https://kenney.nl/assets/input-prompts-pixel
+  Usado: teclas ESC, R e setas (normal e apertada) nos rodapés e nas opções. O chip ESPAÇO continua desenhado por código.
+- Free Pixel Effects, North Star Studio (cs5475), CC0. https://cs5475.itch.io/free-pixel-effects
+  Usado: hit-spark-32-a, hit-spark-16, explosion-gold-48 (faísca do EXCELENTE, estouro do aro, medalhas).
+  A página do autor marca o pacote como "AI Assisted"; registrado aqui por transparência.
+- Particle Pack, Kenney (www.kenney.nl), CC0 1.0. https://kenney.nl/assets/particle-pack
+  Usado: star_01 e flare_01 reduzidos a máscaras de 16 px (confete do NOVO RECORDE, brilho da medalha grande).

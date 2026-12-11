@@ -291,6 +291,40 @@ namespace LevantaBoi.UI
         }
 
 
+
+        // ------------------------------------------------------------ medalhas da escada unica (BRONZE / PRATA / OURO / MESTRE)
+        public static readonly string[] Ranks = { "BRONZE", "PRATA", "OURO", "PLATINA" };
+        public static readonly Color32[] RankCol = { HudStyle.Q("#C07A3E"), HudStyle.Q("#C8D0DC"), HudStyle.Q("#FFC233"), HudStyle.Q("#BDF2FF") };
+        /// <summary>Indice do rank pelo nome (o gameplay ainda pode mandar MESTRE no topo: vira PLATINA).</summary>
+        public static int RankIndex(string n) => n == "MESTRE" ? 3 : System.Array.IndexOf(Ranks, n ?? "");
+
+        // paleta ARCADE (feedback em jogo; menus e moldura do resultado seguem no cordel)
+        public static readonly Color32 ArcAmarelo = HudStyle.Q("#FFD23F"), ArcMagenta = HudStyle.Q("#FF3FA4"), ArcCiano = HudStyle.Q("#4BF0C8"),
+            ArcAzul = HudStyle.Q("#1B4FBF"), ArcVerde = HudStyle.Q("#7DFF5A"), ArcVerdeS = HudStyle.Q("#138A4A"), ArcNoite = HudStyle.Q("#1C1830");
+
+        /// <summary>
+        /// Medalha por FORMA e cor: 0 bronze = disco, 1 prata = disco com anel, 2 ouro = sol (disco + 8 raios), 3 PLATINA = estrela.
+        /// lit = conquistada; apagada = so o contorno sobre fundo escuro.
+        /// </summary>
+        public static void Medal(PixelCanvas cv, int cx, int cy, int r, int rank, bool lit)
+        {
+            rank = Mathf.Clamp(rank, 0, 3);
+            var c = lit ? RankCol[rank] : HudStyle.PautaFundo;
+            var o = lit ? Tinta : PapelE;
+            if (rank == 3) { Star(cv, cx, cy, r + 2, c, o, true); return; }
+            if (rank == 2)
+                for (int k = 0; k < 8; k++)
+                {   // raios do sol
+                    float a = k / 8f * Mathf.PI * 2;
+                    int x1 = cx + Mathf.RoundToInt((r + 3) * Mathf.Cos(a)), y1 = cy + Mathf.RoundToInt((r + 3) * Mathf.Sin(a));
+                    cv.Line(cx, cy, x1, y1, o, 3); cv.Line(cx, cy, x1, y1, c, 1);
+                }
+            Annulus(cv, cx, cy, r + 0.5f, 2, o); Annulus(cv, cx, cy, r * 0.5f, r, c);
+            for (int j = -r; j <= r; j++) for (int i = -r; i <= r; i++) if (i * i + j * j <= (r - 1) * (r - 1)) cv.Px(cx + i, cy + j, c);
+            if (rank == 1) Annulus(cv, cx, cy, Mathf.Max(1, r - 3), 1, lit ? Tinta : PapelE);   // prata: o anel
+            if (lit && r >= 4) cv.Px(cx - r / 2, cy - r / 2, Branco);
+        }
+
         // ------------------------------------------------------------ cue unico (playtest 1)
         static readonly int[] Bayer4 = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
 
@@ -326,11 +360,176 @@ namespace LevantaBoi.UI
             int lw = PixelFont.TextW(label), w = lw + 10, h = 13, off = pressed ? 2 : 0;
             s = new PixelSprite(w, h + 3);
             s.Rect(0, off, w, h + 3 - off, Tinta);
-            s.Rect(1, h - 1, w - 2, 3 - off, PapelE);
-            s.Rect(1, 1 + off, w - 2, h - 2, lit ? HudStyle.Brilho : Papel);
+            s.Rect(1, h - 1, w - 2, 3 - off, ArcAzul);
+            s.Rect(1, 1 + off, w - 2, h - 2, lit ? ArcAmarelo : Branco);
             s.Rect(2, 1 + off, w - 4, 1, Branco);
             PixelFont.Draw(s, label, w / 2 - lw / 2, 3 + off, Tinta);
             return memo[k] = s;
+        }
+
+
+        // ------------------------------------------------------------ SPEC_UI_GAME (ui-critico): texto de jogo, curvas, sprites de terceiros
+        /// <summary>Texto de jogo pronto em sprite: contorno de tinta (ol px, quadrado) + sombra dura da silhueta inteira (dx, dy).</summary>
+        public sealed class GTxt { public PixelSprite spr, white; public int ox, oy, w, capH; }
+        static readonly Dictionary<string, GTxt> gcache = new();
+
+        public static GTxt G(BitmapFont f, string s, Color32 col, int ol = 1, Color32? sh = null, int dx = 2, int dy = 2, Color32? olc = null)
+        {
+            string key = f.id + "|" + s + "|" + col.r + col.g + col.b + "|" + ol + "|" + (sh.HasValue ? sh.Value.r + "," + sh.Value.g + "," + sh.Value.b : "-") + dx + dy + (olc.HasValue ? "o" + olc.Value.r : "");
+            if (gcache.TryGetValue(key, out var g)) return g;
+            int tw = f.TextW(s), pad = ol + 3;
+            int mw = tw + pad * 2 + Mathf.Max(0, dx), mh = f.LineH + f.CapH / 2 + pad * 2 + Mathf.Max(0, dy);
+            var m = new Mask(mw, mh); int top = pad + f.CapH / 2;   // folga em cima para acento
+            f.Draw(m, s, pad, top, default);
+            bool[] dil = new bool[mw * mh];
+            for (int y = 0; y < mh; y++)
+                for (int x = 0; x < mw; x++)
+                {
+                    if (!m.m[y * mw + x]) continue;
+                    for (int j = -ol; j <= ol; j++) for (int i = -ol; i <= ol; i++) { int xx = x + i, yy = y + j; if ((uint)xx < (uint)mw && (uint)yy < (uint)mh) dil[yy * mw + xx] = true; }
+                }
+            var spr = new PixelSprite(mw, mh); var wh = new PixelSprite(mw, mh);
+            var oc = olc ?? Tinta;
+            if (sh.HasValue)
+                for (int y = 0; y < mh; y++) for (int x = 0; x < mw; x++) if (dil[y * mw + x]) spr.Px(x + dx, y + dy, sh.Value);
+            for (int y = 0; y < mh; y++) for (int x = 0; x < mw; x++)
+                {
+                    if (m.m[y * mw + x]) spr.Px(x, y, col);
+                    else if (dil[y * mw + x]) spr.Px(x, y, oc);
+                }
+            for (int i = 0; i < spr.px.Length; i++) if (spr.px[i].a != 0) wh.px[i] = Branco;
+            g = new GTxt { spr = spr, white = wh, ox = pad, oy = top, w = tw, capH = f.CapH };
+            if (gcache.Count > 600) gcache.Clear();
+            return gcache[key] = g;
+        }
+
+        /// <summary>
+        /// Desenha um GTxt: (x, y) = caneta e topo da maiuscula, alinhado por al. scale em volta do centro do texto (pousa sempre em 1,0),
+        /// k = cobertura em dither (saida), white = o quadro de branco puro (q0 do pop).
+        /// </summary>
+        public static void GDraw(PixelCanvas cv, GTxt g, int x, int y, TextAlign al = TextAlign.Center, float scale = 1f, float k = 1f, bool white = false)
+        {
+            if (al == TextAlign.Center) x -= g.w / 2; else if (al == TextAlign.Right) x -= g.w;
+            float cx = x - g.ox + g.spr.w / 2f, cy = y - g.oy + g.spr.h / 2f;
+            if (Mathf.Abs(scale - 1f) > 0.01f)
+            {   // escala em volta do centro do TEXTO (nao do sprite com folga)
+                float tcx = x + g.w / 2f, tcy = y + g.capH / 2f;
+                cx = tcx + (cx - tcx) * scale; cy = tcy + (cy - tcy) * scale;
+            }
+            cv.BlitFx(white ? g.white : g.spr, cx, cy, scale, k);
+        }
+
+        public static int GText(PixelCanvas cv, BitmapFont f, string s, int x, int y, Color32 col, TextAlign al = TextAlign.Center, int ol = 1, Color32? sh = null, int dx = 2, int dy = 2)
+        {
+            if (string.IsNullOrEmpty(s)) return 0;
+            var g = G(f, s, col, ol, sh, dx, dy); GDraw(cv, g, x, y, al); return g.w;
+        }
+
+        // curvas (SPEC §6), t 0..1
+        public static float SaiRapido(float t) { t = Mathf.Clamp01(t); float u = 1 - t; return 1 - u * u * u; }
+        public static float Volta(float t) { t = Mathf.Clamp01(t); const float c1 = 1.70158f, c3 = c1 + 1; float u = t - 1; return 1 + c3 * u * u * u + c1 * u * u; }
+        public static float Entra(float t) { t = Mathf.Clamp01(t); return t * t * t; }
+        public static float Expo(float t) { t = Mathf.Clamp01(t); return t >= 1 ? 1 : 1 - Mathf.Pow(2, -10 * t); }
+        public const float Q = 1f / 60f;   // um quadro
+
+        /// <summary>
+        /// Pop padrao (SPEC §6): 0 -> pico em 2q (SaiRapido), pico -> 1,0 em 3q (Volta). MOVIMENTO REDUZIDO: direto 1,0.
+        /// </summary>
+        public static float PopScale(float age, float peak = 1.35f)
+        {
+            if (ReduceMotion) return 1f;
+            float q = age / Q;
+            if (q < 2) return peak * SaiRapido(q / 2f);
+            if (q < 5) return Mathf.LerpUnclamped(peak, 1f, Volta((q - 2) / 3f));
+            return 1f;
+        }
+
+        /// <summary>Plaquinha de jogo: chanfro de 45 graus (o canto unico do HUD) + sombra dura de 2 px.</summary>
+        public static void ChevPlate(PixelCanvas cv, int x, int y, int w, int h, Color32 col, Color32? colS = null)
+        {
+            int c = h / 2;
+            for (int j = 0; j < h; j++)
+            {
+                int l = x + c - (int)((float)j * c / Mathf.Max(1, h - 1)), r = x + w - (int)((float)j * c / Mathf.Max(1, h - 1));
+                if (colS.HasValue) cv.Rect(l + 2, y + j + 2, r - l, 1, colS.Value);
+            }
+            for (int j = 0; j < h; j++)
+            {
+                int l = x + c - (int)((float)j * c / Mathf.Max(1, h - 1)), r = x + w - (int)((float)j * c / Mathf.Max(1, h - 1));
+                cv.Rect(l, y + j, r - l, 1, Tinta);
+                if (j > 0 && j < h - 1) cv.Rect(l + 2, y + j, r - l - 3, 1, col);
+            }
+        }
+
+        /// <summary>Chip de tecla (Pixelify 13, creme, lateral de 2 px): o ESPACO do cue e dos rodapes. al pelo x.</summary>
+        public static PixelSprite Chip(string label, bool pressed = false)
+        {
+            string key = "chip" + label + pressed;
+            if (memo.TryGetValue(key, out var s)) return s;
+            var f = BitmapFont.Texto13; bool bf = f.Loaded;
+            int lw = bf ? f.TextW(label) : PixelFont.TextW(label), ch = bf ? f.CapH : 7, w = lw + 8, h = ch + 6, off = pressed ? 2 : 0;
+            s = new PixelSprite(w, h + 2);
+            s.Rect(0, off, w, h + 2 - off, Tinta);
+            if (!pressed) s.Rect(1, h - 1, w - 2, 2, PapelE);
+            s.Rect(1, 1 + off, w - 2, h - 2, Papel);
+            if (bf) f.Draw(s, label, 4, 3 + off, Tinta); else PixelFont.Draw(s, label, 4, 3 + off, Tinta);
+            return memo[key] = s;
+        }
+
+        // ------------------------------------------------------------ PNG de terceiros (Resources/UI/Fx/*.png.bytes, CC0)
+        static readonly Dictionary<string, PixelSprite> png = new();
+        public static PixelSprite Png(string name)
+        {
+            if (png.TryGetValue(name, out var s)) return s;
+            s = null;
+            var ta = Resources.Load<TextAsset>("UI/Fx/" + name + ".png");
+            if (ta != null)
+            {
+                var t = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                if (t.LoadImage(ta.bytes))
+                {
+                    var px = t.GetPixels32(); s = new PixelSprite(t.width, t.height);
+                    for (int y = 0; y < t.height; y++) for (int x = 0; x < t.width; x++) { var c = px[(t.height - 1 - y) * t.width + x]; if (c.a >= 128) s.px[y * t.width + x] = new Color32(c.r, c.g, c.b, 255); }
+                }
+                Object.Destroy(t);
+            }
+            return png[name] = s;
+        }
+
+        static readonly Dictionary<string, (int w, int h, int n, int fps)> fxMeta = new();
+        /// <summary>Quadro i de uma tira de efeito (North Star: tira horizontal + .txt "w h n fps"). null fora da tira.</summary>
+        public static PixelSprite Fx(string name, int i)
+        {
+            if (!fxMeta.TryGetValue(name, out var m))
+            {
+                var ta = Resources.Load<TextAsset>("UI/Fx/" + name);
+                var p = ta != null ? ta.text.Trim().Split(' ') : null;
+                m = p != null && p.Length >= 4 ? (int.Parse(p[0]), int.Parse(p[1]), int.Parse(p[2]), int.Parse(p[3])) : (0, 0, 0, 15);
+                fxMeta[name] = m;
+            }
+            if (m.n <= 0 || i < 0 || i >= m.n) return null;
+            string key = name + "#" + i;
+            if (png.TryGetValue(key, out var s)) return s;
+            var strip = Png(name); if (strip == null) return null;
+            s = new PixelSprite(m.w, m.h);
+            for (int y = 0; y < m.h; y++) for (int x = 0; x < m.w; x++) if (i * m.w + x < strip.w && y < strip.h) s.px[y * m.w + x] = strip.Get(i * m.w + x, y);
+            return png[key] = s;
+        }
+        public static int FxFps(string name) { Fx(name, 0); return fxMeta.TryGetValue(name, out var m) ? Mathf.Max(1, m.fps) : 15; }
+        public static int FxCount(string name) { Fx(name, 0); return fxMeta.TryGetValue(name, out var m) ? m.n : 0; }
+
+        /// <summary>Tecla do Kenney (16 px): "esc", "r", "up", "down", "left", "right"; pressed = a versao apertada.</summary>
+        public static PixelSprite KKey(string k, bool pressed = false) => Png("key_" + k + (pressed ? "_p" : ""));
+
+        /// <summary>Prompt de rodape: tecla + verbo (Bungee 11 creme com contorno). Devolve a largura.</summary>
+        public static int Prompt(PixelCanvas cv, int x, int y, string key, string verb)
+        {
+            PixelSprite k = key == "ESPAÇO" || key == "ENTER" ? Chip(key) : KKey(key);
+            int w = 0;
+            if (k != null) { cv.Blit(k, x, y + (k.h < 16 ? 1 : 0)); w = k.w; }
+            w += 4;
+            w += GText(cv, BitmapFont.Jogo11, verb, x + w, y + 4, Papel, TextAlign.Left);
+            return w + 8;
         }
 
         // ------------------------------------------------------------ carimbo
@@ -380,6 +579,6 @@ namespace LevantaBoi.UI
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { memo.Clear(); stamps.Clear(); }
+        static void ResetStatics() { memo.Clear(); stamps.Clear(); gcache.Clear(); png.Clear(); fxMeta.Clear(); }
     }
 }

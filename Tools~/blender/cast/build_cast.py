@@ -177,7 +177,7 @@ def build(name):
 for n in names or ['tonho']:
     if n == 'povo':   # every povo_* crowd variant (rigid, vertex colour roles)
         import povo; importlib.reload(povo); povo.build(sys.modules[__name__], OUT, PREV)
-    elif n in ('masc1', 'masc2', 'biluca', 'kel', 'dede'):   # supporting cast: canonical person + deform (person.py)
+    elif n in ('masc1', 'masc2', 'biluca', 'kel', 'kel_papelao', 'dede'):   # supporting cast: canonical person + deform (person.py)
         import person; importlib.reload(person); person.build(sys.modules[__name__], OUT, PREV, n)
     elif n == 'boi':   # rigid parts under the PoseBoi node tree (boi.py owns its build)
         import boi; importlib.reload(boi); boi.build(sys.modules[__name__], OUT, PREV, time.time())

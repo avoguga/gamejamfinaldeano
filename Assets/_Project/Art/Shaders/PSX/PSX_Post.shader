@@ -28,6 +28,7 @@ Shader "Hidden/LevantaBoi/PSX Post"
             float4 _PSX_Flash;        // rgb linear, a opacidade (flash de corte: <= 0,35, 2 quadros, so no miolo; REV_UX 19)
             float4 _PSX_Feel;         // JUICE (global): x dessatura 0..0,6 (erro), y vinheta de borda 0..0,5, z mistura da tinta de borda 0..0,25; 0 = nada
             float4 _PSX_FeelTint;     // rgb linear da tinta de borda
+            float4 _PSX_Rewind;       // JUICE rebobinar VHS (global): x quantidade 0..1 (0 = nada), y tempo (s), z rasgo horizontal em px (<= 6), w escurecer linhas 0..0,5
 
             static const float PSX_DITHER[16] = { -4, 0, -3, 1, 2, -2, 3, -1, -3, 1, -4, 0, 3, -1, 2, -2 };
 
@@ -44,7 +45,18 @@ Shader "Hidden/LevantaBoi/PSX Post"
 
             half4 Frag(Varyings i) : SV_Target
             {
-                float4 src = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_PointClamp, i.texcoord);
+                float2 suv = i.texcoord;
+                float rwK = saturate(_PSX_Rewind.x);
+                if (rwK > 0 && _PSX_Rewind.z > 0)
+                {   // rasgo de tracking: 3 faixas de 6 px que rolam para cima, deslocadas em px inteiros (PSX)
+                    float H = _ScreenParams.y, y = i.positionCS.y, tear = round(min(_PSX_Rewind.z, 6.0) * rwK);
+                    [unroll] for (int b = 0; b < 3; b++)
+                    {
+                        float yc = frac(_PSX_Rewind.y * 0.9 + b * 0.37) * H;
+                        if (abs(y - yc) < 3.0) suv.x += (b == 1 ? -tear : tear) / _ScreenParams.x;
+                    }
+                }
+                float4 src = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_PointClamp, suv);
                 float3 c = src.rgb;
                 bool exact = src.a < 0.5;   // cenario de cor exata (PSX Lit com _Unlit >= 0,5): sem gradacao, so o dither (protoF tinta 9)
                 int n = (int)_PSX_PostParams.z;
@@ -84,6 +96,7 @@ Shader "Hidden/LevantaBoi/PSX Post"
                     c *= 1.0 - e * min(_PSX_Feel.y, 0.5);
                     c = lerp(c, _PSX_FeelTint.rgb, e * min(_PSX_Feel.z, 0.25));
                 }
+                if (rwK > 0 && (uint(i.positionCS.y) & 1u)) c *= 1.0 - min(_PSX_Rewind.w, 0.5) * rwK;   // linhas de varredura (linha impar do RT)
                 if (_PSX_Flash.a > 0)
                 {   // depois da gradacao (o creme nao vira lilas na paleta da noite); mascara radial: cobre < 60% do quadro
                     float2 q = (i.texcoord - 0.5) * float2(_ScreenParams.x / _ScreenParams.y, 1.0);

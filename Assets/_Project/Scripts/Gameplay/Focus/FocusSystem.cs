@@ -34,6 +34,13 @@ namespace LevantaBoi.Gameplay
         {
             defs.RemoveAll(d => d.def.id == f.id);
             var l = new Live { def = f, bar = bar, end = bar + f.bars * 2 };
+            if (f.where == "run" && prompts.Count >= 3)
+            {   // playtest ("as coisas ficam apertadas"): foco da corrida com teclas de 1 em 1 batida vira 2 em 2; a ultima (segurar) fica
+                var k = new List<PromptDef>();
+                for (int i = 0; i < prompts.Count; i++) if (k.Count == 0 || i == prompts.Count - 1 || prompts[i].b - k[^1].b >= 1.99) k.Add(prompts[i]);
+                if (k.Count >= 2 && k[^1].b - k[^2].b < 1.99 && k.Count > 2) k.RemoveAt(k.Count - 2);
+                prompts = k;
+            }
             l.prompts0.AddRange(prompts);
             foreach (var p in prompts) l.prompts.Add(new Prompt { b = p.b, act = p.act, hold = p.hold });
             defs.Add(l); defs.Sort((a, b) => a.bar.CompareTo(b.bar));
@@ -150,7 +157,7 @@ namespace LevantaBoi.Gameplay
             }
             var last = c.prompts[^1];
             double exitB = Math.Ceiling((last.b + last.hold + 0.25) / 2) * 2;
-            if (c.prompts.TrueForAll(p => p.state == "ok" || p.state == "x") && sb >= exitB) Resolve(c, exitB, true);
+            if (c.prompts.TrueForAll(p => p.state == "ok" || p.state == "x") && sb >= exitB) Resolve(c, exitB, c.errors <= Tol(c));
         }
 
         void WarnLate(Live d, double sb)
@@ -173,10 +180,11 @@ namespace LevantaBoi.Gameplay
         {
             Cur = null; g.stage.focusActive = false; g.stage.focusId = null;
             g.events.RaiseFocusExit(new FocusEvent { id = d.id, sb = sb, dsp = AudioSettings.dspTime, ok = ok, where = d.def.where, title = d.def.title, pos = g.stage.playerPos });
-            if (!ok) return;
+            var back = d.def.where == "fight" || d.prev == GamePhase.Fight ? GamePhase.Fight : d.def.where == "cine" || d.prev == GamePhase.Cine ? GamePhase.Cine : GamePhase.Run;
+            if (!ok) { g.Pop("QUASE!", g.stage.playerPos + Vector3.up * 2.6f, "#E8879C"); g.setMode(back); return; }   // sem arremate, segue
             g.st.focusDone[d.id] = true;
             bool perfect = d.prompts.TrueForAll(p => p.j == Judgement.Espelho);
-            g.AddScore(perfect ? 1000 : 500); g.st.povo++;
+            g.AddScore(perfect ? 1000 : 500, g.stage.playerPos + Vector3.up * 2.6f, "foco-fim"); g.st.povo++;
             g.Sfx("prato", AudioSettings.dspTime + 0.02, 0.7f);
             g.Pop(d.def.title ?? "BOA!", g.stage.playerPos + Vector3.up * 2.6f, "#FFC233");
             onSuccess?.Invoke(d.def.onSuccess, sb);
@@ -185,7 +193,7 @@ namespace LevantaBoi.Gameplay
 
         void Error(Live d, int i, double sb, string why, double errIn = double.NaN)
         {
-            d.errors++;
+            d.errors++; g.st.chain = 0; g.st.mult = 1; g.PublishScore();   // erro quebra a corrente
             var p = d.prompts[i]; p.j = Judgement.Miss;
             double eOff = errIn;
             if (double.IsNaN(eOff) && why == "perdeu") { double e = lastPress - g.HeardOf(p.b); if (e < -g.WinFocus.raspou && e >= -g.Spb(p.b) - g.WinFocus.raspou) eOff = e; }
@@ -195,17 +203,10 @@ namespace LevantaBoi.Gameplay
             g.JudgePop(Judgement.Miss, g.stage.playerPos + Vector3.up * 2.2f, "#E8879C");
             if (d.def.where == "cine") return;
             g.tonho?.SetMove("tropeco", sb, 1);
-            bool dead = g.Hurt(d.def.damage, "foco:" + why);
-            // V4 (lider, protoF): na 1a tentativa de cada foco a tolerancia e 2 e o folego baixo nunca encerra no 1o erro (fica com 1)
-            int tol = d.firstTry ? Math.Max(2, d.def.tolerance) : d.def.tolerance;
-            if (d.firstTry && d.errors == 1 && dead) { dead = false; g.Heal(1); }
-            if (d.errors > tol || dead)
-            {
-                Cur = null; g.stage.focusActive = false; g.stage.focusId = null;
-                g.events.RaiseFocusExit(new FocusEvent { id = d.id, sb = sb, ok = false, where = d.def.where, pos = g.stage.playerPos });
-                g.fail("focus:" + why);   // focus:perdeu | focus:soltou | focus:tecla
-            }
+            // Rodada 4: sem folego e sem rebobinar no foco; a nota perdida so custa pontos/corrente, e o foco segue ate o fim.
+            // Passou da tolerancia = o foco termina sem o arremate (Resolve ok=false).
         }
+        static int Tol(Live d) => d.firstTry ? Math.Max(2, d.def.tolerance) : d.def.tolerance;
 
         // ------------------------------------------------------------ entrada
         // PLAYTEST_1: CEDO/TARDE no erro de foco. lastPress = ultimo aperto; no "perdeu", se apertou ate 1 batida antes da janela,
@@ -235,7 +236,7 @@ namespace LevantaBoi.Gameplay
             var s = g.SchedAt(sb);
             int m = g.PlayNote(best.b, s.dsp, j == Judgement.Espelho ? 1 : 0.85f);
             g.Sfx(act == "ginga" ? "espadas" : "triangulo", s.dsp, act == "ginga" ? 0.8f : 0.4f);
-            g.AddScore(j == Judgement.Espelho ? 250 : j == Judgement.Bom ? 100 : 50);
+            g.AddScore(j == Judgement.Espelho ? 250 : j == Judgement.Bom ? 100 : 50, g.stage.playerPos + Vector3.up * 2.2f, "foco");
             string mv = d.def.tonho.Count > bi && d.def.tonho[bi] != null ? d.def.tonho[bi] : act == "ginga" ? "tesoura" : (best.hold > 0 ? "lacoLongo" : "corte");
             g.tonho?.SetMove(mv, best.b, best.hold > 0 ? best.hold + 0.5f : 1, bi % 2);
             g.events.RaiseFocusJudge(new JudgeEvent { source = "focus", id = d.id, index = bi, j = j, sb = sb, dsp = s.dsp, midi = m, act = act, pos = g.stage.playerPos + Vector3.up * 1.2f, err = err });

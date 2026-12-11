@@ -86,6 +86,8 @@ namespace LevantaBoi.Core
         public void RaiseCpSkip(CheckpointEvent e) => CpSkip?.Invoke(e);
         public void RaiseFever(FeverEvent e) => Fever?.Invoke(e);
         public void RaiseClipGrade(GradeEvent e) => ClipGrade?.Invoke(e);
+        public event Action<ScoreGainEvent> ScoreGain;
+        public void RaiseScoreGain(ScoreGainEvent e) => ScoreGain?.Invoke(e);
         public void RaiseClipEnter(ClipEvent e) => ClipEnter?.Invoke(e);
         public void RaiseFight(FightEvent e) => Fight?.Invoke(e);
         public void RaiseFightJudge(JudgeEvent e) => FightJudge?.Invoke(e);
@@ -103,7 +105,7 @@ namespace LevantaBoi.Core
             RunCollect = RunMiss = RunLineFull = null; RunHit = null; RunJump = RunGolpe = RunGraze = null; RunObstacleWarn = null;
             FocusAnticipa = FocusEnter = FocusExit = null; FocusPrompt = null; FocusJudge = null;
             CpReached = CpFail = CpRewind = CpCountIn = CpResume = CpSkip = null; Fever = null; ClipGrade = null; ClipEnter = null; Fight = null; FightJudge = null;
-            ScoreChanged = null; Caption = null; Pop = null; TitleCard = null; Fade = null; CutFlash = null; Results = null; LevantaPalma = null; Finale = null; Reward = null; LateHint = null;
+            ScoreChanged = null; Caption = null; Pop = null; TitleCard = null; Fade = null; CutFlash = null; Results = null; LevantaPalma = null; Finale = null; Reward = null; LateHint = null; ScoreGain = null;
         }
 
         void OnDisable() => ClearAll();

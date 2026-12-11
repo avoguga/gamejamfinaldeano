@@ -421,7 +421,10 @@ def solve_boi(rig, P):
         rest_ank = rig.rest[ft]['wpos'] - rig.rest['rig']['wpos']
         t = pos['rig'] + Ar @ (rest_ank + Vector((g(s + 'x'), out * g(s + 'z'), g(s + 'y'))))
         # os pes do brincante pisam o chao: o quique/agachamento do boi (by < 0) nao afunda o pe; no pulo (by > 0) ele sobe junto
-        if abs(g('broll')) < 15: t.z = max(t.z, rig.rest[ft]['wpos'].z + max(0.0, g(s + 'y')))   # (deitado: os pes ficam encolhidos)
+        # so no quique normal: deitado (rolagem >= 25 graus) ou ajoelhado (by <= -0,30) os pes ficam onde a pose mandou;
+        # os pesos entram aos poucos (rolagem 25 -> 10 graus, by -0,30 -> -0,15) para nao estalar o joelho na troca
+        wf = max(0.0, min(1.0, (25 - abs(g('broll'))) / 15)) * max(0.0, min(1.0, (g('by') + 0.30) / 0.15))
+        if wf > 0: t.z = t.z + wf * max(0.0, rig.rest[ft]['wpos'].z + max(0.0, g(s + 'y')) - t.z)
         pole = Ar @ (Quaternion((0, 0, 1), RAD(out * g(s + 'knee'))) @ Vector((1, 0, 0)))
         At, As, knee, t = ik2(h, t, rig.rel(sh).length, rig.rel(ft).length, pole, Vector((1, 0, 0)))
         Af = Ar @ qy(g(s + 'pitch'))

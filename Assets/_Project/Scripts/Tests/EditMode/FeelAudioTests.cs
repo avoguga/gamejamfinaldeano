@@ -47,8 +47,9 @@ namespace LevantaBoi.Tests
         public void DropNaProximaLinhaDeCompasso()
         {
             Assert.AreEqual(34.0, FeelAudio.DropSb(32.4), 1e-9);
-            Assert.AreEqual(36.0, FeelAudio.DropSb(33.75), 1e-9, "menos de meia batida: o compasso seguinte");
+            Assert.AreEqual(34.0, FeelAudio.DropSb(33.75), 1e-9, "o mesmo 1 do apito do GameDirector");
             Assert.AreEqual(34.0, FeelAudio.DropSb(32.0), 1e-9, "em cima da linha: a proxima");
+            Assert.AreEqual(Quantizer.NextBar(40.97 + 0.05), FeelAudio.DropSb(40.97), 1e-9);
         }
 
         [Test]
@@ -79,6 +80,18 @@ namespace LevantaBoi.Tests
             var fraco = FeelAudio.ThudPlan(false); var forte = FeelAudio.ThudPlan(true);
             Assert.That(forte.Sum(l => l.vol), Is.GreaterThan(fraco.Sum(l => l.vol)));
             Assert.IsTrue(forte.All(l => l.pitch < 1f) && fraco.All(l => l.pitch < 1f), "grave");
+        }
+
+        [Test]
+        public void SonsDoHudPorId()
+        {
+            foreach (var id in new[] { "placar_tique", "combo_marco", "medalha", "medalha_mini", "ui_mover", "ui_confirmar", "ui_voltar", "ui_wipe", "vai", "carimbo_leve", "recorde_fanfarra" })
+                Assert.That(FeelAudio.UiPlan(id).Count, Is.GreaterThan(0), id);
+            Assert.AreEqual(0, FeelAudio.UiPlan("agora").Count, "agora e do JUICE");
+            Assert.AreEqual(0, FeelAudio.UiPlan("qualquer").Count);
+            Assert.That(FeelAudio.UiPlan("medalha:3")[0].pitch, Is.GreaterThan(FeelAudio.UiPlan("medalha:0")[0].pitch), "B -> Pl sobe");
+            Assert.That(FeelAudio.UiPlan("placar_tique", 8)[0].pitch, Is.EqualTo(Mathf.Pow(2f, 1f / 12f)).Within(1e-4f), "+1 semitom a cada 8");
+            Assert.DoesNotThrow(() => FeelAudio.UiCue("placar_tique"));
         }
 
         [Test]

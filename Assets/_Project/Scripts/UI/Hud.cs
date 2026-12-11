@@ -27,6 +27,19 @@ namespace LevantaBoi.UI
 
         const int W = HudStyle.W, H = HudStyle.H;
 
+        // ---- SPEC_UI_GAME §4: uma cor, um significado
+        static readonly Color32 cExc = HudStyle.Q("#FFD23F"), cExcS = HudStyle.Q("#FF3FA4"), cOti = HudStyle.Q("#5CD8FF"), cOtiS = HudStyle.Q("#1B4FBF"),
+            cBom = HudStyle.Q("#7DFF5A"), cBomS = HudStyle.Q("#138A4A"), cErr = HudStyle.Q("#8A84A0"), cFever = HudStyle.Q("#FF3FA4"), cCue = HudStyle.Q("#4BF0C8"),
+            cSel = HudStyle.Q("#D7263D"), cSelS = HudStyle.Q("#8E1B2C"), cNoite = HudStyle.Q("#1C1830"), cRoxo = HudStyle.Q("#2A1745"), cCreme = HudStyle.Creme, cTinta = HudStyle.Tinta, cBranco = HudStyle.Branco;
+
+        /// <summary>Feedback em jogo com cara de JOGO (pedido do usuario): palavras curtas no lugar das regionais.</summary>
+        static readonly Dictionary<string, string> GameWords = new()
+        {
+            ["ESPELHO!"] = "EXCELENTE!", ["BOM"] = "ÓTIMO!", ["RASPOU"] = "BOM", ["NO TEMPO!"] = "PERFEITO!", ["LINHA!"] = "COMBO!",
+            ["BAQUE VIRADO!"] = "DANCE DANCE!", ["FLOREIO!"] = "ESTILO!", ["BALANÇO!"] = "BOA!", ["O POVO CARREGOU"] = "O POVO AJUDOU!",
+        };
+        static string GW(string t) => t != null && GameWords.TryGetValue(t, out var g) ? g : t != null && t.StartsWith("XI") ? "ERROU" : t;
+
         /// <summary>Deixas de UI para o feel/audio ouvirem: "tique" (numero contando no resultado), "estrela" (estrela acende), "carimbo" (a nota bate).</summary>
         public static event Action<string> UiCue;
         static void Cue(string id) => UiCue?.Invoke(id);
@@ -46,8 +59,7 @@ namespace LevantaBoi.UI
 
         // placar e folego
         int score, mult, folego = 3, folegoMax = 3; string scoreStr = "0", multStr = "";
-        int scoreFrom, scoreShown = -1, lastChain; float scoreAt = -9, punchAt = -9, multPopAt = -9;   // placar rolando e pops (pedido do JUICE)
-        float heroMirrorsUntil = -1;
+        int scoreFrom, scoreShown = -1, lastChain, scoreBlockW, chain; float comboPopAt = -9, comboUpAt = -9, comboLostAt = -9; int comboLost; float scoreAt = -9;   // placar rolando e pops (pedido do JUICE)
 
         // fade e flash
         float fadeA, fadeTarget, fadeSpeed = 2, flashUntil = -1;
@@ -117,7 +129,7 @@ namespace LevantaBoi.UI
                 e.ScoreChanged -= OnScore; e.Caption -= OnCaption; e.TitleCard -= OnTitle; e.Fade -= OnFade; e.CutFlash -= OnFlash;
                 e.Pop -= OnPop; e.Results -= OnResults; e.FocusAnticipa -= OnFocusAnticipa; e.FocusEnter -= OnFocusEnter; e.FocusPrompt -= OnPrompt;
                 e.FocusJudge -= OnFocusJudge; e.FocusExit -= OnFocusExit; e.Fight -= OnFight; e.FightJudge -= OnFightJudge;
-                e.CpFail -= OnCpFail; e.CpRewind -= OnRewind; e.CpResume -= OnResume; e.RunObstacleWarn -= OnWarn; e.LateHint -= OnLateHint; e.RunHit -= OnRunHit; e.RunJump -= OnRunOk; e.RunGolpe -= OnRunOk;
+                e.CpFail -= OnCpFail; e.CpRewind -= OnRewind; e.CpRewind -= OnRewindScore; e.CpResume -= OnResume; e.RunObstacleWarn -= OnWarn; e.LateHint -= OnLateHint; e.ScoreGain -= OnScoreGain; e.RunHit -= OnRunHit; e.RunJump -= OnRunOk; e.RunGolpe -= OnRunOk;
                 e.Fever -= OnFever; e.ClipGrade -= OnGrade; e.CpSkip -= OnSkip;
             }
             subscribed = ev; e = ev;
@@ -126,7 +138,7 @@ namespace LevantaBoi.UI
                 e.ScoreChanged += OnScore; e.Caption += OnCaption; e.TitleCard += OnTitle; e.Fade += OnFade; e.CutFlash += OnFlash;
                 e.Pop += OnPop; e.Reward += OnReward; e.Results += OnResults; e.FocusAnticipa += OnFocusAnticipa; e.FocusEnter += OnFocusEnter; e.FocusPrompt += OnPrompt;
                 e.FocusJudge += OnFocusJudge; e.FocusExit += OnFocusExit; e.Fight += OnFight; e.FightJudge += OnFightJudge;
-                e.CpFail += OnCpFail; e.CpRewind += OnRewind; e.CpResume += OnResume; e.RunObstacleWarn += OnWarn; e.LateHint += OnLateHint; e.RunHit += OnRunHit; e.RunJump += OnRunOk; e.RunGolpe += OnRunOk;
+                e.CpFail += OnCpFail; e.CpRewind += OnRewind; e.CpRewind += OnRewindScore; e.CpResume += OnResume; e.RunObstacleWarn += OnWarn; e.LateHint += OnLateHint; e.ScoreGain += OnScoreGain; e.RunHit += OnRunHit; e.RunJump += OnRunOk; e.RunGolpe += OnRunOk;
                 e.Fever += OnFever; e.ClipGrade += OnGrade; e.CpSkip += OnSkip;
             }
         }
@@ -149,7 +161,7 @@ namespace LevantaBoi.UI
 
         // ------------------------------------------------------------ V4: FEVER, selo do clipe, deixa passar
         bool feverOn; float feverWarnAt = -9, feverOnAt = -9;
-        string gradeTitle, gradeName; Color32 gradeCol; int gradeLvl; float gradeAt = -99;
+        string gradeTitle, gradeName; int gradeLvl; float gradeAt = -99;
 
         void OnFever(FeverEvent e)
         {
@@ -159,71 +171,96 @@ namespace LevantaBoi.UI
         }
 
         void OnGrade(GradeEvent e)
-        {
-            if (e.grade < 0) return;
+        {   // fim de secao: o rank por PONTOS (BRONZE / PRATA / OURO / MESTRE) carimbado embaixo do placar
             gradeTitle = HudStyle.Pt(string.IsNullOrEmpty(e.title) ? e.clipId.ToUpperInvariant() : e.title);
-            var gr = FolguedoGrades.All[e.grade];
-            gradeName = gr.name; gradeCol = HudStyle.Q(gr.hex); gradeLvl = e.grade; gradeAt = now;
+            gradeLvl = UiKit.RankIndex(e.rank); gradeName = gradeLvl >= 0 ? UiKit.Ranks[gradeLvl] : "SEM MEDALHA";
+            gradePts = e.score; gradeAt = now;
         }
+        int gradePts;
 
         void OnSkip(CheckpointEvent e) { offerSkip = false; if (e.carried) OnCaption("O POVO CARREGOU"); }
 
-        void DrawFever()
+        static bool IsMilestone(int n) => n == 10 || n == 25 || n == 50 || n == 100 || (n > 100 && n % 50 == 0);
+
+        // B (330..472, 8..58): placar T3 que soca e conta quando o +N chega; xN colado a esquerda (so se > 1);
+        // barra de rank 120x6 com as 4 medalhas e "PROXIMO: OURO" (T6); medalha nova estoura e "PRATA!" (T2) sai de baixo
+        int pendingPts; float landAt = -9; int countFrom, countTo; float barShown;
+        void DrawZoneB()
         {
-            if (!feverOn && now - feverWarnAt > 1.5f) return;
-            bool warn = now - feverWarnAt < 1.5f && Mathf.FloorToInt((now - feverWarnAt) * 8) % 2 == 0;
-            bool beat = feverOn && (sb % 1) < 0.15;
-            if (warn)
+            int target = score - pendingPts;
+            if (scoreStr == null || scoreShown < 0) { scoreShown = target; countTo = target; scoreStr = Fmt(target); }
+            if (target != countTo) { countFrom = scoreShown; countTo = target; scoreAt = now; }
+            float kc = UiKit.ReduceMotion ? 1 : Mathf.Clamp01((now - scoreAt) / (12 * UiKit.Q));
+            int shown = Mathf.RoundToInt(Mathf.Lerp(countFrom, countTo, UiKit.SaiRapido(kc)));
+            if (shown != scoreShown) { scoreShown = shown; scoreStr = Fmt(shown); }
+            if (score <= 0 && pendingPts <= 0) return;
+            float la = now - landAt, punch = UiKit.ReduceMotion || la > 6 * UiKit.Q ? 1f : la < 3 * UiKit.Q ? Mathf.Lerp(1f, 1.15f, la / (3 * UiKit.Q)) : Mathf.Lerp(1.15f, 1f, (la - 3 * UiKit.Q) / (3 * UiKit.Q));
+            var gs = UiKit.G(BitmapFont.Jogo18, scoreStr, kc < 1 ? cExc : cBranco, 1, cTinta, 1, 2);
+            UiKit.GDraw(cv, gs, 472, 9, TextAlign.Right, punch);
+            scoreBlockW = gs.w;
+            if (mult > 1) { var gm = UiKit.G(BitmapFont.Jogo13, "×" + mult, feverOn ? cFever : cCue, 1, cTinta, 1, 1); UiKit.GDraw(cv, gm, 472 - gs.w - 5, 12, TextAlign.Right); scoreBlockW += gm.w + 5; }
+            DrawRankMeter();
+        }
+
+        static string Fmt(int v) => v >= 1000 ? v.ToString("N0", System.Globalization.CultureInfo.InvariantCulture).Replace(',', '.') : v.ToString();
+
+        // borda do DANCE DANCE!: 4 px rosa + 6 px de dither que alterna 50% <-> 25% no tempo 1 (sem flash; REDUZIR FLASHES = 25% parado)
+        void DrawFeverEdge()
+        {
+            if (!feverOn) return;
+            cv.Rect(0, 0, W, 4, cFever); cv.Rect(0, H - 4, W, 4, cFever); cv.Rect(0, 0, 4, H, cFever); cv.Rect(W - 4, 0, 4, H, cFever);
+            float k = GameOptions.ReduceFlash ? 0.25f : BeatPulse() ? 0.5f : 0.25f;
+            cv.Dither(4, 4, W - 8, 6, cFever, k); cv.Dither(4, H - 10, W - 8, 6, cFever, k);
+            cv.Dither(4, 10, 6, H - 20, cFever, k); cv.Dither(W - 10, 10, 6, H - 20, cFever, k);
+        }
+
+        // C (faixa de evento, uma por vez): DANCE DANCE! x2 na entrada do fever; COMBO 50! nos marcos
+        float zcAt = -99; string zcText, zcSub; bool zcFull;
+        void DrawZoneC()
+        {
+            if (feverOn && now - feverOnAt < 1.65f && (zcText != "DANCE DANCE!" || zcAt < feverOnAt)) { zcText = "DANCE DANCE!"; zcSub = "×2"; zcAt = feverOnAt; zcFull = true; }
+            else if (now - comboPopAt < 0.05f && zcAt < comboPopAt && !(zcFull && now - zcAt < 1.65f)) { zcText = "COMBO " + chain + "!"; zcSub = null; zcAt = comboPopAt; zcFull = false; }
+            if (zcText == null) return;
+            float a = now - zcAt, hold = zcFull ? 1.5f : 40 * UiKit.Q, inT = zcFull ? 6 * UiKit.Q : 7 * UiKit.Q, outT = 9 * UiKit.Q;
+            if (a > hold + outT) { zcText = null; return; }
+            bool rm = UiKit.ReduceMotion;
+            int x0 = zcFull ? 0 : 100, bw = zcFull ? W : 280, y0 = 54, bh = 30;
+            int dx = 0, dy = 0;
+            if (!rm)
             {
-                const string a = "MAIS 1 ERRO QUEBRA"; int aw = TW(a);
-                UiKit.Plate(cv, W - HudStyle.Margem - aw - 4, 38, aw + 8, 17);
-                T(a, W - HudStyle.Margem, 41, HudStyle.Ameaca, TextAlign.Right); return;
+                if (zcFull) { if (a < inT) dy = Mathf.RoundToInt(-30 * (1 - UiKit.Expo(a / inT))); else if (a > hold) dy = Mathf.RoundToInt(-40 * UiKit.Entra((a - hold) / outT)); }
+                else { if (a < inT) dx = Mathf.RoundToInt(-(bw + 100) * (1 - UiKit.Expo(a / inT))); else if (a > hold) dx = Mathf.RoundToInt((W - x0) * UiKit.Entra((a - hold) / outT)); }
             }
-            if (feverOn)
-            {   // faixa de chita com o miolo de tinta: BAQUE VIRADO (o padrao rola no tempo; parado no movimento reduzido)
-                const string f = "BAQUE VIRADO ×2"; int fw = TW(f) + 14, fx = W - HudStyle.Margem - fw, fy = 36 - (beat && !UiKit.ReduceMotion ? 1 : 0);
-                UiKit.Chita(cv, fx, fy, fw, 20, UiKit.ReduceMotion ? 0 : (int)(sb * 4));
-                cv.Rect(fx + 3, fy + 3, fw - 6, 14, HudStyle.Tinta);
-                if (beat)
-                {   // moldura talhada pulsando no tempo durante o BAQUE VIRADO
-                    cv.Rect(fx - 2, fy - 2, fw + 4, 1, HudStyle.Ouro); cv.Rect(fx - 2, fy + 21, fw + 4, 1, HudStyle.Ouro);
-                    cv.Rect(fx - 2, fy - 2, 1, 24, HudStyle.Ouro); cv.Rect(fx + fw + 1, fy - 2, 1, 24, HudStyle.Ouro);
-                }
-                T(f, fx + fw / 2, fy + 4, beat ? HudStyle.Brilho : HudStyle.Ouro, TextAlign.Center);
+            // a faixa: tinta + listras que rolam presas ao tempo (deslocamento = fase da batida x 16 px)
+            int yy = y0 + dy, xx = x0 + dx;
+            cv.Rect(xx, yy - 2, bw, bh + 4, cTinta);
+            var c1 = zcFull ? cFever : cSel; var c2 = zcFull ? HudStyle.Q("#E8409A") : cSelS;
+            int ph = rm ? 0 : Mathf.RoundToInt((float)(sb - Math.Floor(sb)) * 16);
+            for (int j = 0; j < bh; j++) for (int i = 0; i < bw; i++) { int px = xx + i; if ((uint)px >= W) continue; cv.Px(px, yy + j, ((i + j + ph) / 8 & 1) == 0 ? c1 : c2); }
+            float ts = a < 2 * UiKit.Q ? 0 : UiKit.PopScale(a - 2 * UiKit.Q, 1.5f);
+            if (ts <= 0.01f) return;
+            var g = UiKit.G(BitmapFont.Jogo20, zcText, cExc, 1, cTinta, 2, 2);
+            int tx = xx + bw / 2 - (zcSub != null ? 24 : 0);
+            UiKit.GDraw(cv, g, tx, yy + 8, TextAlign.Center, ts);
+            if (zcSub != null)
+            {
+                float pul = !rm && BeatPulse() ? 1.1f : 1f;
+                UiKit.GDraw(cv, UiKit.G(BitmapFont.Jogo20, zcSub, cBranco, 1, cTinta, 2, 2), tx + g.w / 2 + 26, yy + 8, TextAlign.Center, ts * pul);
             }
         }
 
-        // aviso no canto inferior direito no inicio do clipe seguinte (a carta nao tem mais selo)
-        void DrawGradeNotice()
-        {
-            float t = now - gradeAt; if (t < 0 || t > 3.2f || gradeName == null) return;
-            // plaquinha de papel no canto: o clipe que passou e a escada de 5 estrelas (forma, nao so cor)
-            int nw = TW(gradeName), w = Mathf.Max(TW(gradeTitle), 5 * 14 + 6 + nw) + 18, h = 42;
-            int slide = UiKit.ReduceMotion ? 0 : Mathf.RoundToInt(Mathf.Max(0, 1 - t / 0.15f) * 20);
-            int x = W - HudStyle.Margem - w, y = H - HudStyle.Margem - h + slide;
-            UiKit.Paper(cv, x, y, w, h, 31, false);
-            TI(gradeTitle, x + 9, y + 7, HudStyle.Tinta);
-            int lit = gradeLvl + 1;
-            for (int k = 0; k < 5; k++)
-            {
-                bool on = k < lit && t > 0.2f + k * 0.08f;   // acendem uma a uma
-                UiKit.Star(cv, x + 15 + k * 14, y + 29, 6, on ? UiKit.Ouro : UiKit.Papel, on ? HudStyle.Tinta : UiKit.PapelE, on);
-            }
-            TI(gradeName, x + 15 + 5 * 14, y + 24, HudStyle.Vinho);
-        }
-
+        // fim de secao: placa escura embaixo do placar com o nome da secao, a medalha grande e o rank que estoura
         // ------------------------------------------------------------ eventos
         void OnScore(ScoreEvent e)
         {
             feverOn = e.fever;
-            if (e.folego < folego) { heroMirrorsUntil = now + 2 * spb; Callout("folego", new[] { "ESPELHOS = FÔLEGO", "ERROU 3, VOLTA UM POUCO" }, new Vector2Int(tagX + 20, tagY + 12)); }   // dano: os espelhos sobem na cabeca do Tonho por 2 batidas
             folego = e.folego; folegoMax = Mathf.Max(folegoMax, e.folego);
-            if (e.score != score || scoreStr == null)
-            {   // o placar rola ate o alvo em 0,25 s; pedaco grande (>= 250) da um soco de 1 px
-                scoreFrom = scoreShown < 0 ? e.score : scoreShown; if (e.score - score >= 250) punchAt = now;
-                score = e.score; scoreAt = now;
-            }
-            if (e.chain > 0 && e.chain % 8 == 0 && e.chain != lastChain) multPopAt = now;
+            if (e.score > score && scoreStr != null && !gainEvents) Gain(e.score - score, Hero(out var gh, out var gf) ? new Vector2Int(gh.x, (gh.y + gf.y) / 2) : new Vector2Int(W / 2, H / 2));
+            if (e.score < score) { scoreShown = e.score; scoreStr = null; }   // perdeu pontos (DE NOVO): mostra na hora
+            score = e.score;
+            if (e.chain > lastChain) { comboUpAt = now; if (IsMilestone(e.chain)) { comboPopAt = now; Cue("combo_marco"); } }
+            else if (e.chain < lastChain && lastChain >= 5) { comboLost = lastChain; comboLostAt = now; }
+            chain = e.chain;
             lastChain = e.chain;
             if (e.mult != mult) { mult = e.mult; multStr = mult > 1 ? "×" + mult : ""; }
         }
@@ -234,6 +271,7 @@ namespace LevantaBoi.UI
             if (t.Length == 0) return;
             if (t.StartsWith("PAROU POR") || t == "VOLTA A RODA!") return;          // a causa da falha ja diz (fix 6)
             if (t == lastWord && now - lastWordAt < 2f) return;                      // "ABRE ALAS!" duplicado (fix 8)
+            t = GW(t);
             Post(new Msg { kind = MsgKind.Caption, lines = t.Split('\n'), col = HudStyle.Creme, dur = 2 * spb }, 2 * spb);
         }
 
@@ -268,7 +306,8 @@ namespace LevantaBoi.UI
             if (t.Length == 0 || mode == StageContext.Mode.Rewind || mode == StageContext.Mode.CountIn) return;
             if (t.StartsWith("NO TEMPO") && now - notempoAt < 0.5f) return;   // ja aparece em cima do obstaculo
             if (IsJudge(t, out _)) return;   // julgamento: so o grande, embaixo (team-lead)
-            if (rewardQ.Count < 3) rewardQ.Add((t, now));
+            if (t == "BAQUE VIRADO!") return;   // a faixa DANCE DANCE! ja anuncia
+            if (rewardQ.Count < 3) rewardQ.Add((GW(t), now));
         }
 
         bool Blocked(int x0, int y0, int x1, int y1)
@@ -292,7 +331,7 @@ namespace LevantaBoi.UI
             {
                 if (now - rewardQ[0].at > 1.5f) { rewardQ.RemoveAt(0); return; }
                 if (!Hero(out var head, out var feet)) return;
-                int hw = HalfWidth(head, feet), ty = head.y + (feet.y - head.y) * 2 / 5 - 3, tw = TW(rewardQ[0].t);
+                int hw = HalfWidth(head, feet), ty = head.y + (feet.y - head.y) * 2 / 5 - 3, tw = UiKit.TextW(BitmapFont.Jogo14, rewardQ[0].t);
                 int xr = head.x + hw + 4, xl = head.x - hw - 4;
                 if (!Blocked(xr, ty - 14, xr + tw, ty + 12)) { rewardX = xr; rewardAl = TextAlign.Left; }
                 else if (!Blocked(xl - tw, ty - 14, xl, ty + 12)) { rewardX = xl; rewardAl = TextAlign.Right; }
@@ -302,7 +341,7 @@ namespace LevantaBoi.UI
             if (rewardTxt == null) return;
             float k = Mathf.Clamp01((now - rewardT0) / 0.9f);
             int rise = Mathf.RoundToInt(10 * (1 - (1 - k) * (1 - k)));
-            T(rewardTxt, rewardX, rewardY - rise, HudStyle.Ouro, rewardAl);
+            UiKit.GText(cv, BitmapFont.Jogo13, rewardTxt, rewardX, rewardY - rise, cExc, rewardAl, 1, cTinta, 1, 1);
         }
 
         static bool IsJudge(string t, out Color32 c)
@@ -318,7 +357,7 @@ namespace LevantaBoi.UI
         void PostJudge(string t, Color32 c)
         {
             if (mode == StageContext.Mode.Rewind || mode == StageContext.Mode.CountIn) return;
-            Post(new Msg { kind = MsgKind.Judge, l1 = t, col = c, dur = Mathf.Min(0.4f, spb) }, 0);
+            Post(new Msg { kind = MsgKind.Judge, l1 = t, col = c, dur = 0.5f }, 0);   // 30q: entra 5, segura 19, sai 6
         }
 
         void OnWarn(ObstacleWarnEvent e)
@@ -365,8 +404,7 @@ namespace LevantaBoi.UI
             var vp = worldCamera.WorldToViewportPoint(notempoPos + Vector3.up * 1.6f); if (vp.z <= 0.5f) return;
             var p = Clamp(new Vector2Int(Mathf.RoundToInt(vp.x * W), Mathf.RoundToInt((1 - vp.y) * H)), 60, 56, W - 60, H - 60);
             int rise = UiKit.ReduceMotion ? 0 : Mathf.RoundToInt(12 * (1 - (1 - a / 0.9f) * (1 - a / 0.9f)));
-            UiKit.Text(cv, BitmapFont.Cartaz18, "NO TEMPO!", p.x, p.y - rise, HudStyle.Ouro, TextAlign.Center, true, HudStyle.Vinho, 1);
-            T("+150", p.x, p.y + 18 - rise, HudStyle.Creme, TextAlign.Center);
+            UiKit.GDraw(cv, UiKit.G(BitmapFont.Jogo20, "PERFEITO!", cExc, 1, cExcS, 2, 2), p.x, p.y - rise, TextAlign.Center, UiKit.PopScale(a, 1.3f));
         }
 
         // CEDO (erro com err < 0) / TARDE (LateHint): etiqueta embaixo do aro do foco ou da roda, 0,8 s
@@ -381,7 +419,7 @@ namespace LevantaBoi.UI
         void DrawErrTag()
         {
             if (errTag == null || now - errAt > 0.8f) return;
-            T(errTag, errPos.x, errPos.y + CueR + 10, HudStyle.Falha, TextAlign.Center);
+            UiKit.GText(cv, BitmapFont.Jogo11, errTag, errPos.x, errPos.y + CueR + 10, cErr, TextAlign.Center);
         }
 
         void OnFocusAnticipa(FocusEvent e) { fprompts.Clear(); havePromptPos = false; }
@@ -426,7 +464,7 @@ namespace LevantaBoi.UI
                 case "stage":
                     fstage = e.stage;
                     if (e.stage == "entrada") { flags.Clear(); chamaSb = e.sb + 4; phrase = e.name; fcue = null; callSb = double.NaN; preview.Clear(); entradaSb = e.sb; }
-                    if (!string.IsNullOrEmpty(e.from)) { roundSec = e.from; roundK = e.index; roundN = Mathf.Max(1, (int)e.hitSb); }
+                    if (!string.IsNullOrEmpty(e.from)) { if (e.from != roundSec) roundAt = now; roundSec = e.from; roundK = e.index; roundN = Mathf.Max(1, (int)e.hitSb); string rl = RoundLine(); if (rl != null) ZoneATag(rl); }
                     else if (e.stage == "chama") chamaSb = e.sb;
                     break;
                 case "call":
@@ -456,7 +494,8 @@ namespace LevantaBoi.UI
             failInFight = stage != null && (stage.inFight || stage.mode == StageContext.Mode.Fight);
             bool foc = e.reason != null && e.reason.StartsWith("focus");
             string cause = foc ? (e.reason == "focus:soltou" ? "SOLTOU CEDO" : e.reason == "focus:tecla" ? "OUTRA TECLA" : e.reason == "focus:perdeu" ? "PERDEU O TEMPO" : lastMissWasHold ? "SOLTOU CEDO" : "PERDEU O TEMPO")
-                         : e.reason == "folego" ? (failInFight ? "O BOI PEGOU" : "SEM FÔLEGO")
+                         : e.reason != null && e.reason.StartsWith("bateu") ? "BATEU!"
+                         : e.reason != null && e.reason.StartsWith("briga") ? "O BOI PEGOU!"
                          : "PERDEU O TEMPO";
             double back = e.sb - e.targetSb;
             string l2 = back >= 1 ? "VOLTA " + Mathf.RoundToInt((float)back) + " TEMPOS" : null;
@@ -466,12 +505,13 @@ namespace LevantaBoi.UI
             offerBrincante = !br && (n == 2 || n == 4) && brOffers < 2;   // oferta de 1 vez, explicada (fix 9)
             if (offerBrincante) brOffers++;
             if (cur != null && (cur.kind == MsgKind.Judge || cur.kind == MsgKind.Grito)) cur = null;   // o "XI..." do erro da lugar a causa
+            failCause = cause;
             Post(new Msg { kind = MsgKind.Fail, l1 = cause, l2 = l2, col = HudStyle.Falha, dur = 6f }, 0);
         }
 
         void OnRewind(CheckpointEvent e)
         {
-            rwDsp0 = cond ? cond.DspNow : 0; rwDsp1 = e.dsp; offerSkip = e.offerSkip; resumeSb = double.NaN;
+            rwDsp0 = cond ? cond.DspNow : 0; rwDsp1 = e.dsp; rwAt = now; rwBack = e.sb - e.targetSb; Cue("rebobina"); offerSkip = e.offerSkip; resumeSb = double.NaN;
             fprompts.Clear(); focusOn = false; runCues.Clear(); flags.Clear(); fcue = null; callSb = double.NaN; chamaSb = double.NaN;
         }
 
@@ -532,7 +572,7 @@ namespace LevantaBoi.UI
 
             cv.Clear();
             if (mode == StageContext.Mode.Title) { DrawTitle(); }
-            else if (mode != StageContext.Mode.Results) DrawGame();
+            else if (mode != StageContext.Mode.Results && !(menu != null && menu.Paused)) DrawGame();
             if (fadeA > 0.01f) cv.Dither(0, 0, W, H, HudStyle.Tinta, fadeA);
             // flash de corte: agora no pos do PSXVfx (ARTE: 35%, 2 quadros, so o centro, respeita REDUZIR FLASHES)
             if (cur != null) DrawMsg(cur);
@@ -577,29 +617,14 @@ namespace LevantaBoi.UI
 
         // ------------------------------------------------------------ jogo
         void DrawGame()
-        {
-            DrawFolego();
-            if (showScore && GameOptions.ShowScore && score > 0)
-            {
-                float ks = UiKit.ReduceMotion ? 1 : Mathf.Clamp01((now - scoreAt) / 0.25f);
-                int shown = Mathf.RoundToInt(Mathf.Lerp(scoreFrom, score, 1 - (1 - ks) * (1 - ks)));
-                if (shown != scoreShown || scoreStr == null) { scoreShown = shown; scoreStr = shown.ToString("N0").Replace(',', '.'); }
-                bool punch = now - punchAt < 0.05f && !UiKit.ReduceMotion;
-                UiKit.Text(cv, BitmapFont.Num, scoreStr, W - HudStyle.Margem + (punch ? 1 : 0), 5 - (punch ? 1 : 0), punch || ks < 1 ? HudStyle.Brilho : HudStyle.Creme, TextAlign.Right);
-                if (multStr.Length > 0)
-                {   // marco da corrente (a cada 8): pop em 2 degraus a 12 qps
-                    bool pop = now - multPopAt < 0.083f && !UiKit.ReduceMotion;
-                    if (pop) UiKit.Text(cv, BitmapFont.Cartaz18, multStr, W - HudStyle.Margem, 19, HudStyle.Ouro, TextAlign.Right, true, HudStyle.Vinho, 1);
-                    else T(multStr, W - HudStyle.Margem, 20, now - multPopAt < 0.15f ? HudStyle.Brilho : HudStyle.Ouro, TextAlign.Right);
-                }
-            }
-            DrawFever();
-            if (stage != null && stage.autoPlay) T("AUTOMÁTICO", W - HudStyle.Margem, feverOn ? 60 : 36, HudStyle.Ouro, TextAlign.Right);   // ASSISTIR (pedido do usuario)
-            DrawGradeNotice();
+        {   // SPEC §5: A tag do trecho/AUTO, B placar+barra, C faixa de evento, D frase do Boi, E alvo e +N, F julgamento+combo
             bool rewinding = mode == StageContext.Mode.Rewind || mode == StageContext.Mode.CountIn;
+            DrawFeverEdge();
+            DrawZoneA();
+            if (showScore && GameOptions.ShowScore) DrawZoneB();
             if (!rewinding)
             {
-                if (InFight) { DrawFight(); DrawRound(); }
+                if (InFight) DrawFight();
                 if (stage != null && stage.finaleCue != null && !focusOn) DrawFinaleCue();
                 if (focusOn || fprompts.Count > 0) DrawFocus();
                 DrawRunCues();
@@ -607,44 +632,37 @@ namespace LevantaBoi.UI
                 DrawReward();
                 DrawNoTempo();
                 DrawErrTag();
+                DrawGains();
+                DrawCombo();
             }
-            else { rewardTxt = null; rewardQ.Clear(); }
+            else { rewardTxt = null; rewardQ.Clear(); gains.Clear(); pendingPts = 0; }
+            DrawZoneC();
             DrawRewind(rewinding);
             if (!rewinding) DrawCallout();
         }
 
         // espelhos do chapeu: 8x9 opacos no canto; ao tomar dano sobem na cabeca do Tonho por 2 batidas
-        int tagX = 5, tagY = 4, tagW, tagH;
+        float roundAt = -99;
 
-        void DrawFolego()
-        {   // plaquinha com legenda (playtest P2): espelhos + "FOLEGO"; na roda, "RODA B · FRASE 2/4"
-            int max = Mathf.Max(3, folegoMax);
-            string rn = InFight ? RoundLine() : null;
-            int lx = 7 + max * 13 + 4;
-            tagW = lx + TW("FÔLEGO") + 10; tagH = 24;
-            if (rn != null) { tagW = Mathf.Max(tagW, TW(rn) + 18); tagH = 42; }
-            UiKit.Paper(cv, tagX, tagY, tagW, tagH, 11, false);
-            for (int i = 0; i < max; i++) cv.Blit(UiIcons.Mirror(i < folego), tagX + 7 + i * 13, tagY + 6);
-            TI("FÔLEGO", tagX + lx, tagY + 6, folego == 1 ? HudStyle.Ameaca : HudStyle.Tinta);
-            if (folego == 1 && (BeatPulse() || UiKit.ReduceMotion))
-            {   // ultimo espelho: moldura vermelha no tempo
-                int x = tagX + 5, y = tagY + 4;
-                cv.Rect(x, y, 15, 1, HudStyle.Ameaca); cv.Rect(x, y + 14, 15, 1, HudStyle.Ameaca);
-                cv.Rect(x, y, 1, 15, HudStyle.Ameaca); cv.Rect(x + 14, y, 1, 15, HudStyle.Ameaca);
-            }
-            if (now < heroMirrorsUntil && Hero(out var head, out _))
-            {
-                int x0 = head.x - max * 13 / 2;
-                for (int i = 0; i < max; i++) cv.Blit(UiIcons.Mirror(i < folego), x0 + i * 13, Mathf.Max(48, head.y - 18));
-            }
-        }
+        string zaText; float zaAt = -99;
+        void ZoneATag(string t) { if (string.IsNullOrEmpty(t) || t == zaText && now - zaAt < 2f) return; zaText = t; zaAt = now; }
 
-        // icone da acao: ESPACO (toque/segurar) ou setas
-        void DrawActIcon(string act, int x, int y, bool pressed = false)
+        // A (8,8): a plaquinha chanfrada do trecho entra deslizando, fica 2 s e sai; "AUTO" pequeno e cinza quando o piloto joga
+        void DrawZoneA()
         {
-            if (act == "L" || act == "R") cv.BlitC(UiIcons.ArrowKey(act[0], pressed), x, y);
-            else if (act == "dir" || act == "dirAny") { cv.BlitC(UiIcons.ArrowKey('L', pressed), x - 11, y); cv.BlitC(UiIcons.ArrowKey('R', pressed), x + 11, y); }
-            else cv.BlitC(UiIcons.Keycap(UiIcons.Espaco, pressed), x, y);
+            int x = 8;
+            float a = now - zaAt;
+            if (zaText != null && a < 2.2f)
+            {
+                var g = UiKit.G(BitmapFont.Jogo11, zaText, cCreme, 1, null);
+                int w = g.w + 22, h = 16;
+                float k = a < 6 * UiKit.Q ? UiKit.SaiRapido(a / (6 * UiKit.Q)) : a > 2f ? 1 - UiKit.Entra((a - 2f) / 0.2f) : 1f;
+                int px = UiKit.ReduceMotion ? 8 : Mathf.RoundToInt(Mathf.Lerp(-w - 4, 8, k));
+                UiKit.ChevPlate(cv, px, 8, w, h, cSel, cSelS);
+                UiKit.GDraw(cv, g, px + 12, 12, TextAlign.Left);
+                x = px + w + 6;
+            }
+            if (stage != null && stage.autoPlay) UiKit.GText(cv, BitmapFont.Jogo11, "AUTO", Mathf.Max(8, x), 12, cErr, TextAlign.Left);
         }
 
         static Color32 ActColor(string act, bool hold) =>
@@ -663,13 +681,13 @@ namespace LevantaBoi.UI
                 if (act == null) prev = p;
                 if ((p.state == 2 || p.state == 3) && now - p.tEnd < 0.45f) res = p;
             }
-            var a = FocusAnchor(CueR); promptPos = a; havePromptPos = true;
+            var a = FocusAnchor(CueR); promptPos = a; havePromptPos = true; cueOnTonho = true;
             if (hold != null)
             {   // segurando: o aro rosa fica no alvo e a barra enche embaixo
                 float k = Mathf.Clamp01((float)((sb - hold.b) / Math.Max(0.05, hold.hold)));
                 UiKit.InkRing(cv, a.x, a.y, CueR, 5, HudStyle.Segurar);
-                CueKey("golpe", a.x, a.y, true);
-                UiIcons.HoldBar(cv, a.x, a.y + CueR + 6, k);
+                { var kp = ChipPos(a, true); CueKey("golpe", kp.x, kp.y, true); }
+                { var kp = ChipPos(a, true); UiIcons.HoldBar(cv, kp.x, kp.y + 10, k); }
                 if (k >= 0.98f && hold.tEnd >= 0) { holdOk++; hold.tEnd = -1; }
                 return;
             }
@@ -686,8 +704,8 @@ namespace LevantaBoi.UI
                     UiKit.InkRing(cv, a.x, a.y, CueR + Mathf.RoundToInt(CueR * 1.6f * k), 2, ActColor(p.act, p.hold > 0), 0.5f);
                     shown++;
                 }
-                DrawCue(a, act.b, act.act, act.hold > 0, 0, 0, act.hold > 0 && holdOk < 1 ? "SEGURA" : null, true, act.lead);
-                if (act.hold > 0 && sb > act.b - act.lead) { UiIcons.HoldBar(cv, a.x, a.y + CueR + 6, 0); if (FirstPhrase("segurar")) Callout("segurar", new[] { "ROSA = SEGURAR", "APERTE E SEGURE ATÉ ENCHER" }, a); }
+                DrawCue(a, act.b, act.act, act.hold > 0, 0, 0, act.hold > 0 && holdOk < 1 ? "SEGURA!" : null, true, act.lead);
+                if (act.hold > 0 && sb > act.b - act.lead) { { var kp = ChipPos(a, true); UiIcons.HoldBar(cv, kp.x, kp.y + 10, 0); } if (FirstPhrase("segurar")) Callout("segurar", new[] { "ROSA = SEGURAR", "APERTE E SEGURE ATÉ ENCHER" }, a); }
                 int n = 0;
                 foreach (var p in fprompts)
                 {   // os proximos: contas pequenas na cor da acao, a direita do aro
@@ -714,7 +732,7 @@ namespace LevantaBoi.UI
                 var c = runCues[i];
                 if (sb > c.hitSb + 1.5 || sb < c.hitSb - 8) { runCues.RemoveAt(i); continue; }
                 if (sb < c.hitSb - c.lead - 0.02 || !hasHero) continue;
-                var p = RunCuePos(c, head, feet);
+                var p = RunCuePos(c, head, feet); cueOnTonho = !c.hasPos;
                 if (!double.IsNaN(c.okAt)) { DrawCue(p, c.hitSb, "golpe", false, 1, (float)((sb - c.okAt) * spb), null, false); continue; }
                 if (!double.IsNaN(c.hitAt)) { DrawCue(p, c.hitSb, "golpe", false, 2, (float)((sb - c.hitAt) * spb), c.missTag, false); continue; }
                 double win = WinBeats(false);
@@ -749,8 +767,8 @@ namespace LevantaBoi.UI
             // floreio: um cue por batida no Tonho (1 batida de antecedencia); a ENTRADA nao tem mais as 4 contas sem legenda (P2)
             if (fstage == "floreia")
             {
-                var a = FocusAnchorHead(tHead);
-                DrawCue(a, Math.Ceiling(sb), "golpe", false, 0, 0, FirstPhrase("floreia") ? "FLOREIA NO TEMPO" : null, false, 1.0);
+                var a = FocusAnchorHead(tHead); cueOnTonho = true;
+                DrawCue(a, Math.Ceiling(sb), "golpe", false, 0, 0, FirstPhrase("floreia") ? "ESTILO!" : null, false, 1.0);
             }
 
             // frase-foco: na CHAMA o Boi mostra o ritmo do foco (espelhos acendendo sobre ele)
@@ -762,7 +780,7 @@ namespace LevantaBoi.UI
                     double d = sb - preview[i]; bool lit = d > -0.05;
                     UiKit.Gem(cv, a.x + Mathf.RoundToInt((i - (preview.Count - 1) / 2f) * 16), a.y, lit && d < 0.5 ? 6 : 4, lit);
                 }
-                if (roundSec == "bossA" || FirstPhrase("preview")) T("GUARDA ESSE RITMO", a.x, a.y + 12, HudStyle.Creme, TextAlign.Center);
+                if (roundSec == "bossA" || FirstPhrase("preview")) T("MEMORIZA!", a.x, a.y + 12, HudStyle.Creme, TextAlign.Center);
             }
 
             // CHAMA: mostra o ataque que vem (no Boi), nao a resposta
@@ -770,15 +788,15 @@ namespace LevantaBoi.UI
                 DrawAttack(callMove, callFrom, callDir, bHead, tHead);
 
             if (fcue == null) return;
-            var c = FocusAnchorHead(tHead);
+            var c = FocusAnchorHead(tHead); cueOnTonho = true;
             bool hold = fcue.move == "rodada";
             if (fcue.judged)
             {
                 if (!fcue.miss && hold && sb < fcue.judgedSb + 1)
                 {   // segurar da rodada depois do acerto: o aro rosa fica e a barra enche por 1 batida
                     UiKit.InkRing(cv, c.x, c.y, CueR, 5, HudStyle.Segurar);
-                    CueKey("golpe", c.x, c.y, true);
-                    UiIcons.HoldBar(cv, c.x, c.y + CueR + 6, (float)(sb - fcue.judgedSb));
+                    { var kp = ChipPos(c, true); CueKey("golpe", kp.x, kp.y, true); }
+                    { var kp = ChipPos(c, true); UiIcons.HoldBar(cv, kp.x, kp.y + 10, (float)(sb - fcue.judgedSb)); }
                 }
                 else DrawCue(c, fcue.hitSb, fcue.act, hold, fcue.miss ? 2 : 1, (float)((sb - fcue.judgedSb) * spb), null, false);
                 return;
@@ -793,9 +811,9 @@ namespace LevantaBoi.UI
                 char lv = fcue.dir == "R" ? 'h' : fcue.dir == "L" ? 'l' : 'm';
                 cv.BlitC(UiIcons.Staff(lv, false), c.x, c.y - CueR - 16);
                 act = lv == 'h' ? "R" : lv == 'l' ? "L" : "golpe";
-                if (FirstPhrase("toada")) hint = "REPITA A MELODIA";
+                if (FirstPhrase("toada")) hint = "REPETE!";
             }
-            else if (roundSec == "bossB" && (fcue.act == "dir" || fcue.act == "dirAny")) { act = "dirAny"; if (FirstPhrase("ciranda")) hint = "TROCA DE CORDÃO"; }
+            else if (roundSec == "bossB" && (fcue.act == "dir" || fcue.act == "dirAny")) { act = "dirAny"; if (FirstPhrase("ciranda")) hint = "TROCA!"; }
             else if (fcue.act == "dir") act = fcue.dir == "L" ? "L" : "R";   // a seta e para onde o Tonho vai
             else if (fcue.act == "dirAny") { if (FirstPhrase("investida")) hint = "QUALQUER SETA"; }
             DrawCue(c, fcue.hitSb, act, hold, 0, 0, hint, false, lead);
@@ -804,30 +822,24 @@ namespace LevantaBoi.UI
         /// <summary>Linha de cima livre para o cue: abaixo da plaquinha, do varal da FRASE DO BOI e da coluna do placar/BAQUE.</summary>
         int CueTop(int x)
         {
-            int top = 44;
-            if (x - CueR - 12 < tagX + tagW) top = Mathf.Max(top, tagY + tagH + 6);
-            if (InFight && flags.Count > 0 && x + CueR + 12 > 140 && x - CueR - 12 < 340) top = Mathf.Max(top, 66);
-            if (x + CueR + 12 > 330) top = Mathf.Max(top, feverOn || (stage != null && stage.autoPlay) ? (feverOn && stage != null && stage.autoPlay ? 78 : 62) : 38);
+            int top = 30;
+            if (x - CueR - 12 < 170) top = Mathf.Max(top, 30);   // zona A
+            if (InFight && flags.Count > 0 && x + CueR + 12 > 186 && x - CueR - 12 < 294) top = Mathf.Max(top, 118);   // zona D
+            if (x + CueR + 12 > 330) top = Mathf.Max(top, 58);
             return top;
         }
 
         Vector2Int ClampCue(Vector2Int p)
         {
             p.x = Mathf.Clamp(p.x, CueR + 12, W - CueR - 12);
-            p.y = Mathf.Clamp(p.y, CueTop(p.x) + CueR + 8, H - CueR - 36);   // embaixo: a faixa do julgamento
+            p.y = Mathf.Clamp(p.y, CueTop(p.x) + CueR + 8, 150);   // a zona E nao desce ate o julgamento (F comeca em 182)
             return p;
         }
 
         // acima da cabeca do Tonho; se nao couber (Tonho alto no quadro, P2 da roda), ao lado dele, do lado com mais espaco
         Vector2Int FocusAnchorHead(Vector2Int tHead)
         {
-            var p = new Vector2Int(tHead.x, tHead.y - CueR - 12);
-            if (p.y < CueTop(p.x) + CueR + 8)
-            {
-                int side = tHead.x < W / 2 ? 1 : -1;
-                p = new Vector2Int(tHead.x + side * (CueR + 26), tHead.y + 14);
-            }
-            return ClampCue(p);
+            return ClampCue(new Vector2Int(tHead.x, tHead.y + 16));   // SPEC §7: o aro em volta do Tonho (tronco), a tecla embaixo
         }
 
         // letreiro da roda (canto esquerdo, sob os espelhos): nome + uma conta por frase (feita / agora / falta)
@@ -837,14 +849,7 @@ namespace LevantaBoi.UI
         {
             string n = roundSec switch { "boi" => "O BOI CHAMA", "bossA" => "RODA A", "bossB" => "RODA B", "bossC" => "RODA C", _ => null };
             if (n == null) return null;
-            return roundN > 1 ? n + " · FRASE " + Mathf.Clamp(roundK + 1, 1, roundN) + "/" + roundN : n;
-        }
-
-        void DrawRound()
-        {   // a linha da roda fica na plaquinha (DrawFolego mede); texto no lugar dos quadradinhos sem legenda (P2)
-            string line = roundSec == null ? null : RoundLine();
-            if (line == null || tagH < 40) return;
-            TI(line, tagX + 8, tagY + 24, HudStyle.Vinho);
+            return roundN > 1 ? n + " · " + Mathf.Clamp(roundK + 1, 1, roundN) + "/" + roundN : n;
         }
 
         // final (Levanta): a tecla e o verbo de cada trecho, inteiros nos 2 primeiros ciclos e depois somem (protoF hud.js)
@@ -858,13 +863,14 @@ namespace LevantaBoi.UI
                     if (!full || !stage.finaleFlyOn || !Project(stage.finaleFly, out var fp)) return;
                     fp = Clamp(fp, 40, 30, W - 40, H - 44);
                     cv.BlitC(UiIcons.ArrowKey('L'), fp.x - 26, fp.y - pulse); cv.BlitC(UiIcons.ArrowKey('R'), fp.x + 26, fp.y - pulse);
-                    T("LEVA O VAGALUME NA NOTA", fp.x, fp.y + 15, HudStyle.Creme, TextAlign.Center);
+                    UiKit.GText(cv, BitmapFont.Jogo11, "SEGUE A LUZ!", fp.x, fp.y + 15, cCreme, TextAlign.Center);
                     break;
                 case "palmas":
                     {
                         // o mesmo CUE UNICO, uma palma por batida (1 batida de antecedencia), no Tonho
                         if (!Hero(out var head, out _)) return;
-                        DrawCue(FocusAnchorHead(head), Math.Ceiling(sb), "golpe", false, 0, 0, full ? "PALMA NO TEMPO!" : null, false, 1.0);
+                        cueOnTonho = true;
+                        DrawCue(FocusAnchorHead(head), Math.Ceiling(sb), "golpe", false, 0, 0, full ? "PALMA!" : null, false, 1.0);
                         break;
                     }
                 case "garupa":
@@ -872,9 +878,9 @@ namespace LevantaBoi.UI
                         if (!full || !Hero(out var head, out var feet)) return;
                         int y = Mathf.Clamp((head.y + feet.y) / 2, 30, H - 40), hw = HalfWidth(head, feet);
                         int xl = Mathf.Max(28, head.x - hw - 28), xr = Mathf.Min(W - 28, head.x + hw + 28);
-                        cv.BlitC(UiIcons.ArrowKey('L'), xl, y - pulse); T("DENTRO", xl, y + 15, HudStyle.Creme, TextAlign.Center);
-                        cv.BlitC(UiIcons.ArrowKey('R'), xr, y - pulse); T("FORA", xr, y + 15, HudStyle.Creme, TextAlign.Center);
-                        T("PEGA AS FITAS QUE FALTARAM", W / 2, 44, HudStyle.Creme, TextAlign.Center);
+                        cv.BlitC(UiIcons.ArrowKey('L'), xl, y - pulse); UiKit.GText(cv, BitmapFont.Jogo11, "DENTRO", xl, y + 15, cCreme, TextAlign.Center);
+                        cv.BlitC(UiIcons.ArrowKey('R'), xr, y - pulse); UiKit.GText(cv, BitmapFont.Jogo11, "FORA", xr, y + 15, cCreme, TextAlign.Center);
+                        UiKit.GText(cv, BitmapFont.Jogo13, "PEGA AS FITAS!", W / 2, 92, cCreme, TextAlign.Center, 1, cTinta, 1, 1);
                         break;
                     }
             }
@@ -906,30 +912,38 @@ namespace LevantaBoi.UI
             }
         }
 
+        // D (186..294, 90..116): a frase do Boi em 4 pips de escudo. Cinza = ja chamado/esperando, ouro = a vez, ciano com ✓ = acertou,
+        // cinza com "-" = errou. A tecla pequena dentro diz o golpe. "FRASE DO BOI" (T6) so na primeira frase.
         void DrawVaral()
         {
-            // bandeirinhas em 2x (16x19 -> 32x38): em 1x elas sumiam a 480x270
-            const int gap = 44, cx = W / 2, y = 22;
-            T("FRASE DO BOI", cx, 3, HudStyle.Creme, TextAlign.Center);   // legenda (P2)
-            if (flags.Count > 0) Callout("frase", new[] { "FRASE DO BOI", "VEJA A ORDEM E RESPONDA IGUAL" }, new Vector2Int(cx, 44));
-            int x0 = cx - (int)(1.5f * gap) - 24, x1 = cx + 2 * gap + 24;
-            for (int x = x0; x <= x1; x++) { int yy = RopeY(x, x0, x1, y); cv.Px(x, yy, HudStyle.Tinta); cv.Px(x, yy - 1, HudStyle.Corda); }
-            bool blink = sb * 2 - Math.Floor(sb * 2) < 0.5;
-            for (int i = 0; i < flags.Count; i++)
+            if (flags.Count == 0) return;
+            const int y = 96; int n = Mathf.Max(4, flags.Count), x0 = 240 - (n * 22 - 6) / 2;
+            if (roundK == 0 && FirstPhrase("fraseLabel")) UiKit.GText(cv, BitmapFont.Jogo11, "FRASE DO BOI", 240, 82, cCreme, TextAlign.Center);
+            Callout("frase", new[] { "FRASE DO BOI", "VEJA A ORDEM E RESPONDA IGUAL" }, new Vector2Int(240, y + 26));
+            for (int i = 0; i < n; i++)
             {
-                var f = flags[i]; if (f == null) continue;
-                int fx = cx + Mathf.RoundToInt((float)((f.o - 1.5) * gap)), fy = RopeY(fx, x0, x1, y);
-                bool big = f.state == 2;
-                int st = big && blink ? 1 : f.state;
-                var spr = UiIcons.Flag(Shape(f.move), st, FlagIcon(f));
-                float s = big ? 2.5f : 2f;
-                cv.Blit(spr, fx - Mathf.RoundToInt(spr.w * s) / 2, fy - 1, s);
+                var f = i < flags.Count ? flags[i] : null;
+                int st = f == null ? 0 : f.state, x = x0 + i * 22;
+                Color32 c = st == 2 ? cExc : st == 3 ? cCue : st == 4 ? cErr : st == 1 ? HudStyle.Q("#4A4468") : cNoite;
+                Shield(x, y, 16, 20, c);
+                if (st == 3) UiKit.Check(cv, x + 3, y + 6, cTinta);
+                else if (st == 4) cv.Rect(x + 4, y + 9, 8, 2, cTinta);
+                else if (f != null && (st == 1 || st == 2)) { char ic = FlagIcon(f); if (ic != '\0') { var mk = UiIcons.MiniKey(ic); cv.Blit(mk, x + 8 - mk.w / 2, y + 5); } }
             }
         }
 
-        static int RopeY(int x, int x0, int x1, int y) { float t = (x - x0) / (float)Mathf.Max(1, x1 - x0); return y + Mathf.RoundToInt(3 * 4 * t * (1 - t)); }
-
-        static char Shape(string move) => move switch { "chifrada" => 'd', "oferta" => 'c', "rodada" => 'b', "investida" => 'a', _ => 'n' };
+        void Shield(int x, int y, int w, int h, Color32 c)
+        {   // escudo: retangulo com a ponta em V embaixo; contorno de tinta e sombra dura de 2 px
+            for (int pass = 0; pass < 3; pass++)
+                for (int j = 0; j < h; j++)
+                {
+                    int inset = j < h - 6 ? 0 : (j - (h - 6)) * w / 12;
+                    int ox = pass == 0 ? 2 : 0, oy = pass == 0 ? 2 : 0, sh = pass == 2 ? 1 : 0;
+                    if (pass == 2 && (j == 0 || j >= h - 1)) continue;
+                    int l = x + inset + sh + ox, r = x + w - inset - sh + ox;
+                    if (r > l) cv.Rect(l, y + j + oy, r - l, 1, pass == 0 ? cTinta : pass == 1 ? cTinta : c);
+                }
+        }
 
         static char FlagIcon(FFlag f) => f.move switch
         {
@@ -941,50 +955,40 @@ namespace LevantaBoi.UI
         };
 
         // ---------------- falha: causa, prompt que falhou em vermelho, rebobinar no centro, contagem UM / VAI! (fix 6)
+        string failCause; float rwAt = -9, vaiAt = -9;
         void DrawRewind(bool rewinding)
-        {
-            bool vai = !double.IsNaN(resumeSb) && sb >= resumeSb && sb < resumeSb + 1;
+        {   // q1-q4: meio-tom 50% + 4 linhas de varredura; "◀◀" entra da direita em 7q (Volta); "DE NOVO!" T1 em 3q; 4 pips (um apaga
+            // a cada meio tempo) e "VOLTA N TEMPOS"; no recomeco o meio-tom some em 6q e "VAI!" (T2) faz 0 -> 1,3 -> 1 no tempo 1
+            bool rm = UiKit.ReduceMotion;
+            bool vai = !double.IsNaN(resumeSb) && sb >= resumeSb - 0.05 && sb < resumeSb + 1;
             if (rewinding)
             {
-                int seed = (int)(now * 23);
-                for (int i = 0; i < 5; i++) cv.RectHalf(0, (seed * 37 + i * 53) % H, W, 1, HudStyle.Creme);   // linhas de VHS 50/50
-                if (failPromptValid) cv.Oct(failPos.x, failPos.y, 32, HudStyle.Ameaca, 2);
-                cv.BlitC(UiIcons.Rewind(), W / 2, 98);
-                double t = cond ? cond.DspNow : rwDsp1;
-                float k = (float)((t - rwDsp0) / Math.Max(0.05, rwDsp1 - rwDsp0));
-                if (k >= 0.5f) UiKit.Text(cv, BitmapFont.Cartaz30, "UM", W / 2, 114, HudStyle.Ouro, TextAlign.Center, true, HudStyle.Vinho);
+                float a = now - rwAt;
+                cv.Dither(0, 0, W, H, cRoxo, 0.5f);
+                for (int i = 0; i < 4; i++) cv.Rect(0, (int)((now * 240 + i * 67) % H), W, 1, HudStyle.Q("#C8C4DC"));
+                var gr = UiKit.G(BitmapFont.Jogo26, "◀◀", cCue, 2, cTinta, 2, 3);
+                int rx = rm || a > 7 * UiKit.Q ? 0 : Mathf.RoundToInt(200 * (1 - UiKit.Volta(a / (7 * UiKit.Q))));
+                var gd = UiKit.G(BitmapFont.Jogo26, "DE NOVO!", cBranco, 2, cCue, 2, 3);
+                int tot = gr.w + 8 + gd.w, x0 = W / 2 - tot / 2;
+                UiKit.GDraw(cv, gr, x0 + rx, 108, TextAlign.Left);
+                UiKit.GDraw(cv, gd, x0 + gr.w + 8, 108, TextAlign.Left, a < 3 * UiKit.Q && !rm ? Mathf.Lerp(0.2f, 1f, a / (3 * UiKit.Q)) : 1f);
+                double back = Math.Max(1, double.IsNaN(rwBack) ? 4 : rwBack);
+                double t = cond ? cond.DspNow : rwDsp1, k = (t - rwDsp0) / Math.Max(0.05, rwDsp1 - rwDsp0);
+                int lit = 4 - Mathf.Clamp((int)Math.Floor(k * 4), 0, 4);
+                for (int i = 0; i < 4; i++) { int px = W / 2 - 24 + i * 16; cv.Rect(px - 1, 136, 10, 10, cTinta); cv.Rect(px, 137, 8, 8, i < lit ? cCue : cNoite); }
+                UiKit.GText(cv, BitmapFont.Jogo11, "VOLTA " + Mathf.RoundToInt((float)back) + " TEMPOS", W / 2, 152, cCreme, TextAlign.Center);
+                if (failCause != null) UiKit.GText(cv, BitmapFont.Jogo11, failCause, W / 2, 166, cFever, TextAlign.Center);
+                if (failPromptValid) UiKit.InkRing(cv, failPos.x, failPos.y, CueR, 2, HudStyle.Ameaca);
             }
-            else if (vai) UiKit.Text(cv, BitmapFont.Cartaz30, "VAI!", W / 2, 114, HudStyle.Ouro, TextAlign.Center, true, HudStyle.Vinho);
-
-            bool br = cond != null && cond.Latency.brincante;
-            if (offerBrincante && rewinding)
+            else if (vai)
             {
-                if (br) Panel("MODO BRINCANTE LIGADO", null, HudStyle.Ligado);
-                else Panel("TÁ DIFÍCIL? APERTE B", "MODO BRINCANTE: JANELAS MAIORES", HudStyle.Ouro);
+                if (vaiAt < rwAt) vaiAt = now;
+                float a = now - vaiAt;
+                if (a < 6 * UiKit.Q) cv.Dither(0, 0, W, H, cRoxo, 0.5f * (1 - a / (6 * UiKit.Q)));
+                UiKit.GDraw(cv, UiKit.G(BitmapFont.Jogo20, "VAI!", cExc, 1, cExcS, 2, 2), W / 2, 112, TextAlign.Center, UiKit.PopScale(a, 1.3f));
             }
-            else if (offerSkip && !failInFight && (rewinding || (!double.IsNaN(resumeSb) && sb < resumeSb + 4)))
-                SkipPanel();
         }
-
-        // folheto de aviso no terco de baixo: titulo em vinho (ou verde se LIGADO), linha 2 em tinta
-        void Panel(string l1, string l2, Color32 c1, int extraH = 0)
-        {
-            int w = Mathf.Max(TW(l1), l2 != null ? TW(l2) : 0) + 36, h = (l2 == null ? 28 : 44) + extraH, x = W / 2 - w / 2, y = 170;
-            UiKit.Paper(cv, x, y, w, h, 23, false);
-            var tc = c1.r == HudStyle.Ligado.r && c1.g == HudStyle.Ligado.g ? VerdeTinta : HudStyle.Vinho;
-            TI(l1, W / 2, y + 8, tc, TextAlign.Center);
-            if (l2 != null) TI(l2, W / 2, y + 24, HudStyle.Tinta, TextAlign.Center);
-        }
-
-        void SkipPanel()
-        {
-            Panel("O MESTRE DEIXA PASSAR?", null, HudStyle.Creme, 26);
-            var key = UiIcons.Keycap(UiIcons.Espaco, false);
-            const string rest = "PULA ESTE TRECHO";
-            int tw = key.w + 6 + TW(rest), x = W / 2 - tw / 2, y = 170 + 26;
-            cv.Blit(key, x, y);
-            TI(rest, x + key.w + 6, y + 4, HudStyle.Tinta);
-        }
+        double rwBack = double.NaN;
 
         // ------------------------------------------------------------ textos (uma camada por vez)
         void DrawMsg(Msg m)
@@ -995,35 +999,42 @@ namespace LevantaBoi.UI
             switch (m.kind)
             {
                 case MsgKind.Judge:
-                {   // palavra de cartaz no centro-baixo fixo: estoura 1 tamanho acima nos primeiros 70 ms, some em ate 0,4 s
-                    // ESPELHO entra grande e assenta em 2 quadros; BOM/RASPOU pequenos; XI cai 3 px e acinzenta
+                {   // F (x 240, base ~200): EXCELENTE!/OTIMO!/BOM em T1 (Bungee 26, contorno 2, sombra dura 2,3 na cor da sombra):
+                    // q0 branco, 0 -> 1,35 em 2q, -> 1,0 em 3q (Volta), segura 19q, sobe 6 px e some em dither em 6q.
+                    // ERROU: cinza, sem escala, aparece 4 px acima e cai 4 px em 6q, treme +-1 px 4q, some em 8q.
                     bool fail = m.l1.StartsWith("XI"), top = m.l1 == "ESPELHO!";
-                    bool pop = top && age < 0.034f && !UiKit.ReduceMotion;
-                    var f = pop ? BitmapFont.Cartaz30 : top ? BitmapFont.Cartaz24 : BitmapFont.Cartaz18;
-                    int y = HudStyle.JulgY - 2 - f.CapH / 2 + (fail && !UiKit.ReduceMotion ? Mathf.Min(3, Mathf.FloorToInt(age * 30)) : 0);
-                    var col = fail && age > 0.1f ? HudStyle.Cinza : m.col;
-                    int w = UiKit.Text(cv, f, m.l1, HudStyle.JulgX, y, col, TextAlign.Center, true, fail ? (Color32?)null : HudStyle.Vinho);
-                    if (m.l1 == "ESPELHO!" && age < 0.25f)
-                    {   // faiscas de espelho saindo da palavra
-                        int sp = UiKit.ReduceMotion ? 0 : Mathf.RoundToInt(age * 40);
-                        UiKit.Gem(cv, HudStyle.JulgX - w / 2 - 8 - sp, y + 4, 3, true); UiKit.Gem(cv, HudStyle.JulgX + w / 2 + 8 + sp, y + 2, 3, true);
-                        UiKit.Gem(cv, HudStyle.JulgX - w / 2 + 6 - sp / 2, y + f.CapH + 8, 2, true); UiKit.Gem(cv, HudStyle.JulgX + w / 2 - 6 + sp / 2, y + f.CapH + 9, 2, true);
+                    string word = GW(m.l1);
+                    float q = age / UiKit.Q; bool rm = UiKit.ReduceMotion, rf = GameOptions.ReduceFlash;
+                    if (fail)
+                    {
+                        var ge = UiKit.G(BitmapFont.Jogo18, word, cErr, 1, cTinta, 1, 2);
+                        int fy = 186 - 4 + (rm ? 4 : Mathf.RoundToInt(4 * UiKit.Entra(q / 6f)));
+                        int sx = !rm && q >= 6 && q < 10 ? ((int)q % 2 == 0 ? 1 : -1) : 0;
+                        float k = q < 18 ? 1 : 1 - (q - 18) / 8f;
+                        UiKit.GDraw(cv, ge, 240 + sx, fy, TextAlign.Center, 1, k);
+                        break;
                     }
+                    Color32 col = top ? cExc : m.l1 == "BOM" ? cOti : cBom, shd = top ? cExcS : m.l1 == "BOM" ? cOtiS : cBomS;
+                    var g = UiKit.G(BitmapFont.Jogo26, word, col, 2, shd, 2, 3);
+                    float sc = UiKit.PopScale(age, 1.35f), kOut = 1; int rise = 0;
+                    if (q > 24) { float o = Mathf.Clamp01((q - 24) / 6f); rise = rm ? 0 : Mathf.RoundToInt(6 * UiKit.SaiRapido(o)); kOut = 1 - Mathf.Floor(o * 4) / 4f; }
+                    if (top && !rf && q < 8)
+                    {   // faiscas (North Star hit-spark-32) atras da palavra, so nos primeiros quadros
+                        var sp = UiKit.Fx("hit-spark-32-a", Mathf.FloorToInt(age * UiKit.FxFps("hit-spark-32-a")));
+                        if (sp != null) { cv.BlitFx(sp, 240 - g.w / 2 - 6, 190); cv.BlitFx(sp, 240 + g.w / 2 + 6, 190); }
+                    }
+                    UiKit.GDraw(cv, g, 240, 181 - rise, TextAlign.Center, sc, kOut, q < 1 && !rf && !rm);
                     break;
                 }
                 case MsgKind.Grito:
-                    UiKit.Text(cv, BitmapFont.Cartaz18, m.l1, HudStyle.JulgX, HudStyle.JulgY - 9 + dy, m.col, TextAlign.Center, true, HudStyle.Vinho);
-                    break;
-                case MsgKind.Fail:
-                {
-                    bool br = cond != null && cond.Latency.brincante && offerBrincante;
-                    string l1 = br ? "MODO BRINCANTE LIGADO" : m.l1;
-                    UiKit.Text(cv, BitmapFont.Cartaz24, l1, W / 2, HudStyle.LetreiroY - 2 + dy, br ? HudStyle.Ligado : m.col, TextAlign.Center, true, HudStyle.Vinho);
-                    if (m.l2 != null) T(m.l2, W / 2, HudStyle.LetreiroY + 24, HudStyle.Creme, TextAlign.Center);
+                {   // marcos curtos (PERFEITO!, ESTILO!, QUASE!): T2 no lugar do julgamento, mesmo pop
+                    var g = UiKit.G(BitmapFont.Jogo20, GW(m.l1), cExc, 1, cTinta, 2, 2);
+                    UiKit.GDraw(cv, g, 240, 184, TextAlign.Center, UiKit.PopScale(age, 1.3f));
                     break;
                 }
+                case MsgKind.Fail: break;   // a causa vai no DE NOVO (DrawRewind)
                 case MsgKind.Caption:
-                    for (int i = 0; i < m.lines.Length; i++) T(m.lines[i], W / 2, HudStyle.LetreiroY + 2 + i * 15 + dy, m.col, TextAlign.Center);
+                    for (int i = 0; i < m.lines.Length; i++) UiKit.GText(cv, BitmapFont.Jogo13, m.lines[i], W / 2, 92 + i * 15 + dy, cCreme, TextAlign.Center, 1, cTinta, 1, 1);
                     break;
                 case MsgKind.Card: DrawCard(m, dy); break;
                 case MsgKind.Word: DrawWord(m); break;
@@ -1048,12 +1059,7 @@ namespace LevantaBoi.UI
                 }
                 return;
             }
-            int w = 0; foreach (var l in lines) w = Mathf.Max(w, TW(l));
-            w += 28;
-            int x = W / 2 - w / 2, y = HudStyle.LetreiroY - 6 + dy, h = 22 + (lines.Length - 1) * 15 + 6;
-            UiKit.Paper(cv, x, y, w, h, 17, false);
-            UiKit.Chita(cv, x + 2, y + h - 6, w - 4, 4, 0, false);
-            for (int i = 0; i < lines.Length; i++) TI(lines[i], W / 2, y + 6 + i * 15, i == 0 ? HudStyle.Vinho : HudStyle.Tinta, TextAlign.Center);
+            ZoneATag(lines[0]);   // SPEC §5: o nome do trecho vai para a plaquinha chanfrada da zona A (2 s)
         }
 
         // palavra gigante: so no sucesso do foco; dithering de 25% e o retangulo do Tonho recortado (fix 8)
@@ -1268,9 +1274,9 @@ namespace LevantaBoi.UI
         }
 
         // ---------------- resultado: capa de folheto (vinho + chita), pontos, escada de estrelas por clipe e o carimbo da nota
-        struct ResLine { public string a, b; public int lvl; }
+        struct ResLine { public string a, b; public int lvl, falta; }
         readonly List<ResLine> resStats = new(), resClips = new();
-        string resTitle, resKey; bool resAuto, resFacil; int resOverall = -1; string[] resParsed;
+        string resTitle, resKey, resChase; bool resAuto, resFacil; int resOverall = -1; string[] resParsed;
 
         float resCueAge = -1;
 
@@ -1288,13 +1294,13 @@ namespace LevantaBoi.UI
         }
         int tickLine = -1, tickStep = -1;
 
-        static int GradeLevel(string g) { for (int i = 0; i < FolguedoGrades.All.Length; i++) if (FolguedoGrades.All[i].name == g) return i; return -1; }
+        static int RankLevel(string g) => UiKit.RankIndex(g);
 
         void ParseResults()
         {
             if (resParsed == resultsLines) return;
-            resParsed = resultsLines; resCueAge = -1; tickLine = tickStep = -1; resStats.Clear(); resClips.Clear(); resTitle = null; resKey = null; resAuto = false; resFacil = false; resOverall = -1;
-            int blanks = 0; int sum = 0, n = 0;
+            resParsed = resultsLines; resCueAge = -1; tickLine = tickStep = -1; resStats.Clear(); resClips.Clear(); resChase = null; resTitle = null; resKey = null; resAuto = false; resFacil = false; resOverall = -1;
+            int blanks = 0; int sum = 0, n = 0; int notaLine = -2;
             foreach (var raw in resultsLines)
             {
                 string l = raw.Trim();
@@ -1303,18 +1309,35 @@ namespace LevantaBoi.UI
                 if (l == "MODO FÁCIL") { resFacil = true; continue; }
                 if (resTitle == null) { resTitle = l; continue; }
                 if (l.Contains(UiIcons.Espaco)) { resKey = l; continue; }
-                int cut = l.LastIndexOf("  ", StringComparison.Ordinal);
-                if (cut <= 0) { resStats.Add(new ResLine { a = l, b = "", lvl = -1 }); continue; }
-                string a = l.Substring(0, cut).Trim(), b = l.Substring(cut).Trim();
-                int lv = GradeLevel(b);
-                if (blanks >= 2 || lv >= 0) { resClips.Add(new ResLine { a = a, b = b, lvl = lv }); if (lv >= 0) { sum += lv; n++; } }
+                var parts = l.Split(new[] { "  " }, StringSplitOptions.RemoveEmptyEntries);
+                if (parts.Length < 2) { resStats.Add(new ResLine { a = l, b = "", lvl = -1 }); continue; }
+                string a = parts[0].Trim(), b = parts[parts.Length - 1].Trim();
+                if (a == "NOTA") { notaLine = RankLevel(b); continue; }   // nota geral do gameplay (soma dos pontos contra a soma dos maximos)
+                if (blanks >= 2)
+                {   // secao: TITULO  RANK  PTS  FALTA
+                    int lv = parts.Length >= 3 ? RankLevel(parts[1].Trim()) : -1;
+                    string pts = parts.Length >= 3 ? parts[2].Trim() : "";
+                    if (int.TryParse(pts, out var pn) && pn >= 1000) pts = pn.ToString("N0").Replace(',', '.');
+                    int falta = parts.Length >= 4 && int.TryParse(parts[3].Trim(), out var fv) ? fv : 0;
+                    resClips.Add(new ResLine { a = a, b = pts, lvl = lv, falta = falta });
+                    sum += lv; n++;
+                }
                 else
                 {
                     if (int.TryParse(b, out var num) && num >= 1000) b = num.ToString("N0").Replace(',', '.');
-                    resStats.Add(new ResLine { a = a == "MAIOR CORRENTE" ? "CORRENTE" : a == "REBOBINADAS" ? "REBOBINOU" : a, b = b, lvl = -1 });
+                    resStats.Add(new ResLine { a = a == "MAIOR CORRENTE" ? "COMBO MÁX." : a == "REBOBINADAS" ? "DE NOVO" : a, b = b, lvl = -1 });
                 }
             }
-            if (n > 0) resOverall = Mathf.Clamp(Mathf.RoundToInt(sum / (float)n), 0, FolguedoGrades.All.Length - 1);
+            if (notaLine > -2) resOverall = notaLine;
+            else if (n > 0) { int o = Mathf.RoundToInt(sum / (float)n); resOverall = o >= 0 ? Mathf.Min(o, 3) : -1; }
+            // o que correr atras: a secao abaixo de MESTRE que esta mais perto da proxima medalha
+            ResLine best = default; bool has = false;
+            foreach (var c in resClips) if (c.lvl < 3 && c.falta > 0 && (!has || c.falta < best.falta)) { best = c; has = true; }
+            if (has)
+            {
+                string nm = best.a.Length > 16 ? best.a.Substring(0, 15).TrimEnd() + "." : best.a;
+                resChase = "PERTO DO " + UiKit.Ranks[best.lvl + 1] + ": " + nm + " (+" + (best.falta >= 1000 ? best.falta.ToString("N0").Replace(',', '.') : best.falta.ToString()) + ")";
+            }
         }
 
         void DrawResults()
@@ -1340,15 +1363,15 @@ namespace LevantaBoi.UI
             // pontos e contas (a esquerda); o carimbo da nota fica a direita delas
             int ys = py + 46;
             for (int i = 0; i < resStats.Count; i++, line++)
-            {
+            {   // PONTOS grande; as outras contas em linhas curtas, so a metade esquerda (o carimbo fica a direita)
                 if (!Show(line)) break;
-                var r = resStats[i]; int yy = ys + i * 15;
-                TI(r.a, px + 14, yy, HudStyle.Tinta);
+                var r = resStats[i]; int yy = i == 0 ? ys : ys + 4 + i * 13;
                 string v = CountUp(r.b, age - (T0 + line * dt), line);
-                if (i == 0) UiKit.Text(cv, BitmapFont.Num, v, px + 132, yy, HudStyle.Vinho, TextAlign.Right, false);
-                else TI(v, px + 132, yy, HudStyle.Tinta, TextAlign.Right);
+                TI(r.a, px + 14, yy, HudStyle.Tinta);
+                if (i == 0) UiKit.Text(cv, BitmapFont.Num, v, px + 128, yy, HudStyle.Vinho, TextAlign.Right, false);
+                else TI(v, px + 128, yy, HudStyle.Tinta, TextAlign.Right);
             }
-            int yl = ys + Mathf.Max(3, resStats.Count) * 15 + 4;
+            int yl = ys + 4 + Mathf.Max(2, resStats.Count - 1) * 13 + 15;
             cv.Rect(px + 12, yl, pw - 24, 1, HudStyle.Tinta);
             // clipes: nome, pontilhado e a escada de 5 estrelas (cheia ouro / vazia so contorno)
             int avail = py + ph - 10 - (yl + 5), step = resClips.Count > 0 ? Mathf.Clamp(avail / resClips.Count, 11, 14) : 14;
@@ -1357,15 +1380,14 @@ namespace LevantaBoi.UI
                 if (!Show(line)) break;
                 var r = resClips[i]; int yy = yl + 5 + i * step;
                 int nw = TI(r.a, px + 14, yy, HudStyle.Tinta);
-                int sx = px + pw - 14 - 5 * 12 + 6;
-                for (int d = px + 18 + nw; d < sx - 9; d += 3) cv.Px(d, yy + 10, UiKit.PapelE);
-                for (int k = 0; k < 5; k++)
-                {
-                    float ta = T0 + line * dt + 0.04f * (k + 1);
-                    bool on = k <= r.lvl && age >= ta;
-                    if (k <= r.lvl && age >= ta && resCueAge < ta) Cue("estrela");
-                    UiKit.Star(cv, sx + k * 12, yy + 5, 5, on ? UiKit.Ouro : UiKit.Papel, on ? HudStyle.Tinta : UiKit.PapelE, on);
-                }
+                int mxp = px + pw - 64;   // medalha; pontos a direita
+                for (int d = px + 18 + nw; d < mxp - 10; d += 3) cv.Px(d, yy + 10, UiKit.PapelE);
+                float ta = T0 + line * dt + 0.05f;
+                bool on = r.lvl >= 0 && age >= ta;
+                if (on && resCueAge < ta) Cue("estrela");
+                if (r.lvl >= 0) UiKit.Medal(cv, mxp, yy + 5, 5, r.lvl, on);
+                else cv.Text("-", mxp, yy + 2, UiKit.PapelE, TextAlign.Center, 1, false);
+                if (r.b.Length > 0) UiKit.Text(cv, BitmapFont.Num, r.b == "0" ? "-" : r.b, px + pw - 12, yy, HudStyle.Vinho, TextAlign.Right, false);
             }
             // carimbo da nota da brincadeira (media das notas dos clipes): bate por ultimo, escala 2 -> 1 e treme 1 px
             float tStamp = T0 + line * dt + 0.35f;
@@ -1375,29 +1397,178 @@ namespace LevantaBoi.UI
                 float sc = Mathf.Lerp(1.6f, 1f, k);
                 if (resCueAge < tStamp + 0.05f && age >= tStamp + 0.05f) Cue("carimbo");
                 int shake = !rm && age - tStamp > 0.05f && age - tStamp < 0.2f ? (((int)(now * 60)) & 1) : 0;
-                UiKit.Stamp(cv, FolguedoGrades.All[resOverall].name, "NOTA DA RODA", px + 206 + shake, py + 70, UiKit.Verm, -8f, sc);
+                // rank da roda em JOGO: medalha grande + o nome (fonte de jogo), estoura 1,6x -> 1x
+                string gn = UiKit.Ranks[resOverall];
+                int mx = px + 178 + shake, my = py + 64;
+                UiKit.Medal(cv, mx, my, Mathf.RoundToInt(13 * sc), resOverall, true);
+                UiKit.Text(cv, sc > 1.2f ? BitmapFont.Jogo28 : BitmapFont.Jogo22, gn, mx + 20, my - 9, UiKit.RankCol[resOverall], TextAlign.Left, true, HudStyle.Tinta, 2);
+                TI("RANK DA RODA", mx + 20, my + 12, HudStyle.Vinho);
             }
-            if (resAuto || resFacil) TI(resAuto && resFacil ? "AUTOMÁTICO · FÁCIL" : resAuto ? "AUTOMÁTICO" : "MODO FÁCIL", px + 206, py + 102, HudStyle.Vinho, TextAlign.Center);
+            if (resAuto || resFacil) cv.Text(resAuto && resFacil ? "AUTOMÁTICO · FÁCIL" : resAuto ? "AUTOMÁTICO" : "MODO FÁCIL", px + pw - 12, py + 44, HudStyle.Vinho, TextAlign.Right, 1, false);
             resCueAge = age;
             if (resKey != null && age >= tStamp)
             {   // [ESPACO] JOGAR DE NOVO
                 string rest = resKey.Replace("APERTE ", "").Replace(UiIcons.Espaco + " OU J ", "").Replace(UiIcons.Espaco + " ", "").Replace(UiIcons.Espaco, "").Trim();
                 if (rest.StartsWith("PARA ")) rest = rest.Substring(5);
-                UiKit.Plate(cv, 0, 246, 300, 24);
+                UiKit.Plate(cv, 0, 246, W, 24);
                 var key = UiIcons.Keycap(UiIcons.Espaco, BeatPulseTitle() && !rm);
                 cv.Blit(key, 12, 247);
                 T(rest, 12 + key.w + 6, 252, HudStyle.Creme);
+                if (resChase != null) cv.Text(resChase, W - 6, 255, HudStyle.Ouro, TextAlign.Right);
             }
         }
 
         bool BeatPulseTitle() => ((int)(now / 0.6f) & 1) == 1;
+
+        // ------------------------------------------------------------ regua de rank da secao (ao vivo)
+        string secId; int secPts; readonly List<(double sb, int pts)> secGains = new();
+        int secRankShown = -1;
+        [Serializable] sealed class MaxTable { public List<string> ids = new(); public List<int> max = new(); }
+        static Dictionary<string, int> maxById;
+        static int MaxOf(string id)
+        {
+            if (maxById == null)
+            {
+                maxById = new();
+                var ta = Resources.Load<TextAsset>("score_max");
+                if (ta != null) { var t = JsonUtility.FromJson<MaxTable>(ta.text); for (int i = 0; i < t.ids.Count && i < t.max.Count; i++) maxById[t.ids[i]] = t.max[i]; }
+            }
+            return id != null && maxById.TryGetValue(id, out var m) ? m : 0;
+        }
+        static readonly float[] RankAt = { 0.40f, 0.60f, 0.80f, 0.95f };   // limiares do gameplay (ClipGrades.RankOf)
+
+        void OnScoreGain(ScoreGainEvent e)
+        {
+            gainEvents = true;
+            if (e.clipId != secId) { secId = e.clipId; secPts = 0; secGains.Clear(); secRankShown = -1; medalNew = -1; barShown = 0; }
+            secPts += e.pts; secGains.Add((e.sb, e.pts));
+            Vector2Int at = new(W / 2, H / 2);
+            if (worldCamera)
+            {
+                var vp = worldCamera.WorldToViewportPoint(e.pos);
+                if (vp.z > 0.3f) at = new Vector2Int(Mathf.RoundToInt(vp.x * W), Mathf.RoundToInt((1 - vp.y) * H));
+                else if (Hero(out var hh, out var hf)) at = new Vector2Int(hh.x, (hh.y + hf.y) / 2);
+            }
+            Gain(e.pts, Clamp(at, 20, 50, W - 20, H - 40));
+        }
+
+        void OnRewindScore(CheckpointEvent e)
+        {   // a tentativa refeita nao soma duas vezes (igual ao ClipGrades)
+            for (int i = secGains.Count - 1; i >= 0; i--) if (secGains[i].sb >= e.targetSb - 1e-6) { secPts -= secGains[i].pts; secGains.RemoveAt(i); }
+        }
+
+        // a fita de chita enche com os pontos da secao; as 4 medalhas (forma + cor) nos limiares acendem; "PROXIMO" so 2 s depois de cada medalha
+        float medalNewAt = -9; int medalNew = -1;
+        void DrawRankMeter()
+        {
+            int[] th = stage != null ? stage.clipRanks : null;
+            int pts = stage != null && th != null ? stage.clipScore : secPts;
+            float mx = th != null && th.Length == 4 && th[3] > 0 ? th[3] / ScoreRanks.Pct[3] : MaxOf(secId);
+            if (mx <= 0) return;
+            const int bw = 120; int bx = 352, by = 33;
+            float pct = Mathf.Clamp01(pts / mx);
+            barShown = UiKit.ReduceMotion ? pct : Mathf.MoveTowards(barShown, pct, Mathf.Max(Mathf.Abs(pct - barShown), 0.002f) * Mathf.Min(1, dt / (10 * UiKit.Q)) * 3f);
+            if (pct < barShown - 0.2f) barShown = pct;
+            cv.Rect(bx - 2, by - 2, bw + 4, 10, cTinta); cv.Rect(bx - 1, by - 1, bw + 2, 8, cBranco); cv.Rect(bx, by, bw, 6, cNoite);
+            int fw = Mathf.RoundToInt(bw * barShown);
+            if (fw > 0) { cv.Rect(bx, by, fw, 6, feverOn ? cFever : cExc); cv.Rect(bx, by, fw, 1, cBranco); }
+            int rank = -1;
+            for (int i = 0; i < 4; i++)
+            {
+                float at = th != null && th.Length == 4 ? th[i] / mx : RankAt[i];
+                bool lit = pct >= at - 1e-4f; if (lit) rank = i;
+                int mxp = bx + Mathf.RoundToInt(bw * at);
+                float ma = now - medalNewAt; int r = 4;
+                if (i == medalNew && ma < 10 * UiKit.Q && !UiKit.ReduceMotion)
+                {   // medalha nova: 4 -> 10 px em 4q e volta em 6q; 8 raios por 6q
+                    r = ma < 4 * UiKit.Q ? Mathf.RoundToInt(Mathf.Lerp(4, 10, UiKit.SaiRapido(ma / (4 * UiKit.Q)))) : Mathf.RoundToInt(Mathf.LerpUnclamped(10, 4, UiKit.Volta((ma - 4 * UiKit.Q) / (6 * UiKit.Q))));
+                    if (ma < 6 * UiKit.Q) for (int k = 0; k < 8; k++) { float an = k / 8f * Mathf.PI * 2; cv.Line(mxp + Mathf.RoundToInt((r + 3) * Mathf.Cos(an)), by + 3 + Mathf.RoundToInt((r + 3) * Mathf.Sin(an)), mxp + Mathf.RoundToInt((r + 8) * Mathf.Cos(an)), by + 3 + Mathf.RoundToInt((r + 8) * Mathf.Sin(an)), cExc, 1); }
+                }
+                UiKit.Medal(cv, mxp, by + 3, lit ? r : 3, i, lit);
+            }
+            if (rank > secRankShown) { if (rank >= 0) { medalNew = rank; medalNewAt = now; Cue("medalha"); } secRankShown = rank; }
+            else if (rank < secRankShown) secRankShown = rank;
+            float na = now - medalNewAt;
+            if (medalNew >= 0 && na < 90 * UiKit.Q + 10 * UiKit.Q)
+            {   // "PRATA!" (T2) sai de baixo da barra deslizando 12 px em 8q, segura 90q, sai em 10q
+                int sy = UiKit.ReduceMotion ? 0 : na < 8 * UiKit.Q ? Mathf.RoundToInt(-12 * (1 - UiKit.SaiRapido(na / (8 * UiKit.Q)))) : 0;
+                float k = na > 90 * UiKit.Q ? 1 - (na - 90 * UiKit.Q) / (10 * UiKit.Q) : 1;
+                UiKit.GDraw(cv, UiKit.G(BitmapFont.Jogo20, UiKit.Ranks[medalNew] + "!", UiKit.RankCol[medalNew], 1, cTinta, 2, 2), 472, 44 + sy, TextAlign.Right, 1, k);
+            }
+            else if (rank < 3) UiKit.GText(cv, BitmapFont.Jogo11, "PRÓXIMO: " + UiKit.Ranks[rank + 1], 472, 47, cCreme, TextAlign.Right);
+        }
+
+        // ------------------------------------------------------------ COMBO (embaixo do julgamento): "37 COMBO"; a cada 10, "COMBO 20!" grande
+        void DrawCombo()
+        {   // F: numero T3 + rotulo COMBO (T6 ciano), a partir de 5; +1 entra 1,25 -> 1 em 4q; ao zerar o numero cai 8 px e some em 10q
+            const int y = 236;
+            var fn = BitmapFont.Jogo18;
+            if (chain >= 5)
+            {
+                float ua = now - comboUpAt, sc = UiKit.ReduceMotion || ua > 4 * UiKit.Q ? 1 : Mathf.Lerp(1.25f, 1f, UiKit.SaiRapido(ua / (4 * UiKit.Q)));
+                bool flash = now - comboPopAt < UiKit.Q * 1.5f && !GameOptions.ReduceFlash;
+                var gn = UiKit.G(fn, chain.ToString(), cBranco, 1, cTinta, 1, 2); var gl = UiKit.G(BitmapFont.Jogo11, "COMBO", cCue, 1, null);
+                int x0 = W / 2 - (gn.w + 5 + gl.w) / 2;
+                UiKit.GDraw(cv, gn, x0, y, TextAlign.Left, sc, 1, flash);
+                UiKit.GDraw(cv, gl, x0 + gn.w + 5, y + 4, TextAlign.Left);
+            }
+            else if (comboLost > 0 && now - comboLostAt < 10 * UiKit.Q)
+            {
+                float k = (now - comboLostAt) / (10 * UiKit.Q);
+                var gn = UiKit.G(fn, comboLost.ToString(), cErr, 1, cTinta, 1, 2);
+                UiKit.GDraw(cv, gn, W / 2, y + (UiKit.ReduceMotion ? 0 : Mathf.RoundToInt(8 * UiKit.Entra(k))), TextAlign.Center, 1, 1 - k);
+            }
+        }
+
+        // ------------------------------------------------------------ "+N" voando para o placar (pedido: placar visivel "como Sayonara")
+        // nasce no lugar da acao, sobe um pouco, e voa num arco ate o placar em ~0,45 s; quando chega o placar da o soco.
+        // Na corrida fica pequeno e poucos: ganhos em sequencia (fitas) se juntam num so.
+        sealed class GainPop { public int pts; public Vector2 p0; public float t0; }
+        readonly List<GainPop> gains = new();
+        bool gainEvents;   // quando o gameplay manda o evento com a posicao, o caminho pelo delta do placar desliga
+
+        void Gain(int pts, Vector2Int at)
+        {
+            if (pts <= 0 || mode == StageContext.Mode.Rewind || mode == StageContext.Mode.CountIn) return;
+            pendingPts += pts;
+            foreach (var g in gains)
+                if (now - g.t0 < (pts < 60 ? 0.5f : 0.15f) && (g.p0 - (Vector2)at).sqrMagnitude < 50 * 50) { g.pts += pts; return; }
+            if (gains.Count >= 4) { pendingPts -= gains[0].pts; gains.RemoveAt(0); }
+            gains.Add(new GainPop { pts = pts, p0 = at, t0 = now });
+        }
+
+        // +N (T5): nasce no alvo 0 -> 1,25 (2q) -> 1 (3q), segura 8q e VOA em curva (alto no meio) ate o placar em 17q com 3 espelhinhos
+        // de rastro; ao chegar, o placar soca e conta. MOVIMENTO REDUZIDO: aparece e some no lugar, o placar so soma.
+        void DrawGains()
+        {
+            float hold = 13 * UiKit.Q, fly = 17 * UiKit.Q;
+            var dst = new Vector2(440, 14);
+            for (int i = gains.Count - 1; i >= 0; i--)
+            {
+                var g = gains[i]; float a = now - g.t0;
+                if (a >= hold + fly) { pendingPts -= g.pts; gains.RemoveAt(i); landAt = now; Cue("placar_tique"); continue; }
+                Vector2 p; float sc = 1;
+                var s0 = g.p0 + Vector2.down * 8;
+                if (a < hold || UiKit.ReduceMotion) { p = s0; sc = UiKit.PopScale(a, 1.25f); if (UiKit.ReduceMotion && a > hold) continue; }
+                else
+                {
+                    float k = UiKit.Entra((a - hold) / fly);
+                    var mid = (s0 + dst) * 0.5f + Vector2.down * 40;
+                    Vector2 Bz(float t) => (1 - t) * (1 - t) * s0 + 2 * (1 - t) * t * mid + t * t * dst;
+                    p = Bz(k);
+                    for (int t = 1; t <= 3; t++) { var q = Bz(Mathf.Max(0, k - t * 0.08f)); UiKit.Gem(cv, Mathf.RoundToInt(q.x), Mathf.RoundToInt(q.y), 2, true); }
+                }
+                var gt = UiKit.G(BitmapFont.Jogo13, "+" + g.pts, cBranco, 1, cTinta, 1, 1);
+                UiKit.GDraw(cv, gt, Mathf.RoundToInt(p.x), Mathf.RoundToInt(p.y) - gt.capH / 2, TextAlign.Center, sc);
+            }
+        }
 
         // ------------------------------------------------------------ CUE UNICO (playtest 1, P3-P6; REF_CUES.md)
         // Alvo parado (aro creme r 30) + aro de aproximacao que fecha em 1-2 batidas pelo RELOGIO DA MUSICA, centrado no alvo
         // (obstaculo na corrida, Tonho no foco/roda). AGORA = janela RASPOU: aro grosso trocando de cor a 12 qps (as 8 fitas sem o
         // creme: matizes de brilho parecido, area pequena, XAG 118), raios de bandeirinha, "JA!". Cauda ate o fim da janela
         // tardia. Acerto estoura em espelhos; erro fica cinza e cai. REDUZIR FLASHES: ouro fixo, sem raios.
-        const int CueR = 30;
+        const int CueR = 27;
         static readonly Color32[] Fitas = { HudStyle.Q("#C21E3A"), HudStyle.Q("#F2B822"), HudStyle.Q("#138A4A"), HudStyle.Q("#2457D6"), HudStyle.Q("#E8409A"), HudStyle.Q("#FF7A1A"), HudStyle.Q("#6FA8FF") };
         readonly HashSet<long> cueSeen = new(), cueNow = new();
 
@@ -1409,14 +1580,6 @@ namespace LevantaBoi.UI
         }
 
         // a contagem presa na borda de cima do aro: plaquinha de tinta em cima da linha do alvo
-        void CountBadge(Vector2Int c, string s, Color32 col)
-        {
-            var f = BitmapFont.Cartaz18; int w = UiKit.TextW(f, s) + 10, h = f.CapH + 6, y = c.y - CueR - h / 2 - 1;
-            cv.Rect(c.x - w / 2 - 1, y - 1, w + 2, h + 2, HudStyle.Tinta);
-            cv.Rect(c.x - w / 2, y, w, h, HudStyle.Vinho);
-            UiKit.Text(cv, f, s, c.x, y + 3, col, TextAlign.Center, false);
-        }
-
         static long CueKeyOf(double hitSb) => (long)Math.Round(hitSb * 1000);
 
         /// <summary>Projeta o alvo; atras da camera ou colado nela = ponto fixo (centro, terco de cima). Sempre dentro da tela.</summary>
@@ -1431,73 +1594,88 @@ namespace LevantaBoi.UI
             return ClampCue(p);
         }
 
+        // a tecla do cue: chip ESPACO (Pixelify 13) ou as setas do Kenney (16 px); centro em (x, y)
         void CueKey(string act, int x, int y, bool pressed, bool lit = false)
         {
-            if (act == "L" || act == "R") cv.BlitC(UiIcons.ArrowKey(act[0], pressed), x, y);
-            else if (act == "dir" || act == "dirAny") { cv.BlitC(UiIcons.ArrowKey('L', pressed), x - 11, y); cv.BlitC(UiIcons.ArrowKey('R', pressed), x + 11, y); }
-            else cv.BlitC(UiKit.SmallKey(UiIcons.Espaco, pressed, lit), x, y);
+            if (act == "L" || act == "R") { var k = UiKit.KKey(act == "L" ? "left" : "right", pressed); if (k != null) cv.BlitC(k, x, y); else cv.BlitC(UiIcons.ArrowKey(act[0], pressed), x, y); }
+            else if (act == "dir" || act == "dirAny")
+            {
+                var l = UiKit.KKey("left", pressed); var r = UiKit.KKey("right", pressed);
+                if (l != null && r != null) { cv.BlitC(l, x - 9, y); cv.BlitC(r, x + 9, y); }
+                else { cv.BlitC(UiIcons.ArrowKey('L', pressed), x - 11, y); cv.BlitC(UiIcons.ArrowKey('R', pressed), x + 11, y); }
+            }
+            else cv.BlitC(UiKit.Chip(UiIcons.Espaco, pressed), x, y);
         }
+
+        // posicao da tecla: no centro do aro, ou embaixo dele quando o alvo e o Tonho (nao tampa o personagem); se nao couber, em cima
+        Vector2Int ChipPos(Vector2Int c, bool onTonho)
+        {
+            if (!onTonho) return c;
+            int below = c.y + CueR + 13;
+            return below + 10 < 180 ? new Vector2Int(c.x, below) : new Vector2Int(c.x, c.y - CueR - 13);
+        }
+        bool cueOnTonho;
 
         /// <summary>
         /// Desenha o cue. res: 0 = vivo, 1 = acerto, 2 = erro (resAge = segundos desde o resultado). lead em batidas (1..2).
         /// </summary>
         void DrawCue(Vector2Int c, double hitSb, string act, bool hold, int res, float resAge, string verb, bool focusWin, double lead = 2.0)
-        {
+        {   // SPEC §7: alvo creme 2 px (r 27) NO objeto + aro de aproximacao ciano 3 px que fecha de r 57 em tempo de musica;
+            // AGORA: aro branco 3 px + 12 raios ouro, a tecla afunda; acerto: estoura em 4 espelhos; erro: cinza encolhe ate 0 em 6q
             bool rm = UiKit.ReduceMotion, rf = GameOptions.ReduceFlash;
+            var kp = ChipPos(c, cueOnTonho);
             if (res == 1)
-            {   // acerto: o aro estoura em espelhos, a tecla afunda
+            {
                 if (resAge > 0.35f) return;
-                float rr = CueR + (rm ? 0 : resAge * 70);
-                for (int k = 0; k < 8; k++) { float an = (k + 0.5f) / 8f * Mathf.PI * 2; UiKit.Gem(cv, c.x + Mathf.RoundToInt(rr * Mathf.Cos(an)), c.y + Mathf.RoundToInt(rr * Mathf.Sin(an)), 3, true); }
-                CueKey(act, c.x, c.y, true);
+                if (resAge < 4 * UiKit.Q)
+                {
+                    UiKit.InkRing(cv, c.x, c.y, CueR + 2, 3, rf ? HudStyle.Brilho : cBranco);
+                    for (int k = 0; k < 12; k++) { float an = k / 12f * Mathf.PI * 2; cv.Line(c.x + Mathf.RoundToInt((CueR + 5) * Mathf.Cos(an)), c.y + Mathf.RoundToInt((CueR + 5) * Mathf.Sin(an)), c.x + Mathf.RoundToInt((CueR + 11) * Mathf.Cos(an)), c.y + Mathf.RoundToInt((CueR + 11) * Mathf.Sin(an)), cExc, 2); }
+                }
+                var sp = UiKit.Fx("hit-spark-16", Mathf.FloorToInt(resAge * UiKit.FxFps("hit-spark-16")));
+                float rr = CueR + (rm ? 0 : resAge * 60);
+                for (int k = 0; k < 4; k++)
+                {
+                    float an = (k + 0.5f) / 4f * Mathf.PI * 2; int gx = c.x + Mathf.RoundToInt(rr * Mathf.Cos(an)), gy = c.y + Mathf.RoundToInt(rr * Mathf.Sin(an));
+                    UiKit.Gem(cv, gx, gy, 3, true);
+                    if (sp != null && !rf) cv.BlitFx(sp, gx, gy);
+                }
+                CueKey(act, kp.x, kp.y, true);
                 return;
             }
             if (res == 2)
-            {   // erro: cinza, cai 4 px, some em 1 batida
-                if (resAge > spb) return;
-                int dy = rm ? 0 : Mathf.Min(4, Mathf.RoundToInt(resAge * 40));
-                UiKit.InkRing(cv, c.x, c.y + dy, CueR, 3, HudStyle.Apagado);
-                CueKey(act, c.x, c.y + dy, false);
-                if (verb != null) T(verb, c.x, c.y + dy + CueR + 8, HudStyle.Falha, TextAlign.Center);   // CEDO / TARDE
+            {
+                if (resAge > 6 * UiKit.Q + 0.3f) return;
+                float r0 = rm ? CueR : CueR * (1 - Mathf.Clamp01(resAge / (6 * UiKit.Q)));
+                if (r0 > 1) UiKit.InkRing(cv, c.x, c.y, r0, 2, cErr);
+                CueKey(act, kp.x, kp.y + (rm ? 0 : 2), false);
+                if (verb != null) UiKit.GText(cv, BitmapFont.Jogo11, verb, c.x, c.y + CueR + 8, cErr, TextAlign.Center);   // CEDO / TARDE
                 return;
             }
             double t = sb - hitSb, win = WinBeats(focusWin);
             if (t < -lead || t > win) return;
             long key = CueKeyOf(hitSb);
             if (cueSeen.Add(key) && cueSeen.Count > 400) cueSeen.Clear();
-            bool showCount = cueSeen.Count <= 8 || GameOptions.Facil;   // contagem so nas 2 primeiras frases, no FACIL e no BRINCANTE
-            var col = ActColor(act, hold);
+            var col = hold ? HudStyle.Segurar : cCue;
             if (t < -win)
-            {   // aproximacao: fade-in no 1o terco, fecha linear em batidas, tique branco em cada batida que passa
+            {   // aproximacao: linear em tempo de musica, sem fade
                 float k = (float)(-t / lead);
-                int rMax = Mathf.Max(CueR + 14, Mathf.Min(Mathf.RoundToInt(CueR * 2.6f), c.y - CueTop(c.x) + 4));   // nao invade a plaquinha/varal/placar
-                int r = CueR + Mathf.RoundToInt((rMax - CueR) * k);
-                UiKit.InkRing(cv, c.x, c.y, CueR, 2, HudStyle.Creme);   // 2 px: sem "engatinhar" na escala nao inteira (ARTE)
-                bool tick = sb - Math.Floor(sb) < 0.06;
-                UiKit.InkRing(cv, c.x, c.y, r, 4, tick ? HudStyle.Brilho : col);
-                CueKey(act, c.x, c.y, false);
-                if (showCount) CountBadge(c, Math.Ceiling(-t).ToString("0"), HudStyle.Creme);
+                int r = CueR + Mathf.RoundToInt(30 * k);
+                UiKit.InkRing(cv, c.x, c.y, CueR, 2, cCreme);
+                UiKit.InkRing(cv, c.x, c.y, r, 3, col);
+                CueKey(act, kp.x, kp.y, false);
             }
             else
-            {   // AGORA (e a cauda depois da batida): aro grosso no alvo trocando de cor a 12 qps, preso ao relogio da musica
+            {   // AGORA (e a cauda ate o fim da janela tardia)
                 if (t >= 0 && cueNow.Add(key)) { Cue("agora"); if (cueNow.Count > 400) cueNow.Clear(); }
-                float fade = t <= 0 ? 1f : 1f - (float)(t / win);
-                int idx = (int)Math.Floor((t + win) * spb * 12);
-                var cc = rf ? HudStyle.Ouro : Fitas[((idx % Fitas.Length) + Fitas.Length) % Fitas.Length];
-                UiKit.InkRing(cv, c.x, c.y, CueR, 5, cc, Mathf.Max(0.35f, fade));
-                if (!rf) UiKit.InkRing(cv, c.x, c.y, CueR + 8, 2, Fitas[((idx + 3) % Fitas.Length + Fitas.Length) % Fitas.Length], fade);
-                if (!rf && !rm && fade > 0.3f)
-                    for (int k = 0; k < 8; k++)
-                    {   // raios de bandeirinha
-                        float an = (k + 0.5f) / 8f * Mathf.PI * 2, r1 = CueR + 12, r2 = r1 + 10 * fade, w = 0.16f;
-                        UiKit.Tri(cv, c.x + Mathf.RoundToInt(r1 * Mathf.Cos(an - w)), c.y + Mathf.RoundToInt(r1 * Mathf.Sin(an - w)),
-                                      c.x + Mathf.RoundToInt(r1 * Mathf.Cos(an + w)), c.y + Mathf.RoundToInt(r1 * Mathf.Sin(an + w)),
-                                      c.x + Mathf.RoundToInt(r2 * Mathf.Cos(an)), c.y + Mathf.RoundToInt(r2 * Mathf.Sin(an)), Fitas[(k + idx) % Fitas.Length], true);
-                    }
-                CueKey(act, c.x, c.y, false, true);
-                if (showCount) CountBadge(c, "JÁ!", HudStyle.Ouro);
+                float nowAge = (float)((t + win) * spb);
+                UiKit.InkRing(cv, c.x, c.y, CueR + 2, 3, rf ? HudStyle.Brilho : cBranco);
+                UiKit.Annulus(cv, c.x, c.y, CueR - 2, 2, col);
+                if (!rm || nowAge < 4 * UiKit.Q)
+                    for (int k = 0; k < 12; k++) { float an = k / 12f * Mathf.PI * 2; cv.Line(c.x + Mathf.RoundToInt((CueR + 5) * Mathf.Cos(an)), c.y + Mathf.RoundToInt((CueR + 5) * Mathf.Sin(an)), c.x + Mathf.RoundToInt((CueR + 11) * Mathf.Cos(an)), c.y + Mathf.RoundToInt((CueR + 11) * Mathf.Sin(an)), cExc, 2); }
+                CueKey(act, kp.x, kp.y, t >= 0 && t * spb < 4 * UiKit.Q, true);
             }
-            if (verb != null) T(verb, c.x, c.y + CueR + 8, HudStyle.Creme, TextAlign.Center);
+            if (verb != null) UiKit.GText(cv, BitmapFont.Jogo11, verb, kp.x, kp.y + (cueOnTonho ? 11 : CueR + 8), cCreme, TextAlign.Center);
         }
 
         // ------------------------------------------------------------ chamadas da primeira vez (P2): balao de papel com ponteira
@@ -1527,9 +1705,9 @@ namespace LevantaBoi.UI
             if (callAnchor.y < 40) y = 50;   // ancora no topo (plaquinha, varal): balao logo abaixo
             int px = Mathf.Clamp(callAnchor.x, x + 8, x + w - 8), tipY = callAnchor.y < 40 ? callAnchor.y + 10 : above ? y + h + 8 : y - 8;
             int by = tipY > y ? y + h - 1 : y;
-            UiKit.Tri(cv, px - 5, by, px + 5, by, Mathf.Clamp(callAnchor.x, 4, W - 4), tipY, HudStyle.Creme, true);
-            UiKit.Paper(cv, x, y, w, h, 5, false);
-            for (int i = 0; i < callLines.Length; i++) TI(callLines[i], x + 9, y + 6 + i * 15, i == 0 ? HudStyle.Vinho : HudStyle.Tinta);
+            UiKit.Tri(cv, px - 5, by, px + 5, by, Mathf.Clamp(callAnchor.x, 4, W - 4), tipY, UiKit.ArcCiano, true);
+            cv.Rect(x - 1, y - 1, w + 2, h + 2, HudStyle.Tinta); cv.Rect(x, y, w, h, UiKit.ArcCiano); cv.Rect(x + 2, y + 2, w - 4, h - 4, UiKit.ArcNoite);
+            for (int i = 0; i < callLines.Length; i++) T(callLines[i], x + 9, y + 6 + i * 15, i == 0 ? UiKit.ArcAmarelo : HudStyle.Branco);
         }
 
         // ------------------------------------------------------------ kit de cordel (UI_REF.md)

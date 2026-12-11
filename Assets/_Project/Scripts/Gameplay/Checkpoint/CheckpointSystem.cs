@@ -39,7 +39,57 @@ namespace LevantaBoi.Gameplay
         public string Last => last;
 
         /// <summary>V4 (REV_GAMEPLAY C1): 2 falhas no cp = janelas x1,5; 3 = foco simplificado e x2; 5 = o povo carrega.</summary>
-        public int AssistLevel { get { if (!GameOptions.Assist) return 0; int f = last != null ? cpFails.GetValueOrDefault(last) : 0; return f >= 5 ? 3 : f >= 3 ? 2 : f >= 2 ? 1 : 0; } }
+        public int AssistLevel { get { if (!GameOptions.Assist) return 0; int f = assistKey != null && g.SbNow < assistUntil ? itemFails.GetValueOrDefault(assistKey) : 0; return f >= 3 ? 2 : f >= 2 ? 1 : 0; } }
+
+        // ------------------------------------------------------------ Rodada 4: rebobinar curto (estilo Sayonara), sem folego
+        /// <summary>Retratos a cada 2 tempos (tempo forte) para voltar 2-4 batidas antes do item que falhou.</summary>
+        readonly SortedList<double, Snapshot> micro = new();
+        public readonly Dictionary<string, int> itemFails = new();
+        string assistKey; double assistUntil;
+        public const int Multa = 100;
+        /// <summary>Rebobinadas no mesmo item ate o "mestre deixa passar" automatico (AJUDA AUTOMATICA ligada). FACIL: 2.</summary>
+        public int PassAfter => g.Facil ? 2 : GameOptions.Assist ? 4 : int.MaxValue;
+
+        /// <summary>
+        /// Erro critico (bateu no obstaculo / golpe do Boi): volta ao retrato de 2 tempos mais recente que fique pelo menos CueLead
+        /// batidas antes do item (a marca do item reaparece), em ~0,35 s, com 1 batida de contagem. Multa de 100 pontos, corrente zerada.
+        /// Na PassAfter-esima vez no mesmo item: nao volta; o mestre deixa passar (secao no maximo BRONZE).
+        /// </summary>
+        public void Critical(string reason, double itemSb, string key)
+        {
+            var m = g.Mode; if (m == GamePhase.Rewind || m == GamePhase.CountIn || m == GamePhase.Transition || m == GamePhase.Results) return;
+            int n = itemFails[key] = itemFails.GetValueOrDefault(key) + 1;
+            assistKey = key; assistUntil = itemSb + 1;
+            g.st.chain = 0; g.st.mult = 1;
+            if (n >= PassAfter)
+            {   // o mestre deixa passar: segue sem voltar
+                g.st.skipped++; onCarried?.Invoke(itemSb);   // legenda "O POVO CARREGOU" (diretor)
+                g.events.RaiseCpSkip(new CheckpointEvent { id = key, sb = g.SbNow, targetSb = g.SbNow, carried = true, reason = reason });
+                g.PublishScore(); return;
+            }
+            double want = itemSb - g.CueLead; Snapshot snap = null;
+            for (int i = micro.Count - 1; i >= 0; i--) if (micro.Keys[i] <= want + 1e-6) { snap = micro.Values[i]; break; }
+            snap ??= snaps.GetValueOrDefault("__start");
+            if (snap == null) return;
+            g.st.fails++; g.st.rewinds++;
+            g.events.RaiseCpFail(new CheckpointEvent { id = key, reason = reason, sb = g.SbNow, targetSb = snap.sb, fails = n });
+            lastReason = reason;
+            double now = AudioSettings.dspTime;
+            g.Sfx("apito", now + 0.02, 0.45f);
+            g.tonho?.SetMove("tropeco", g.SbNow, 1);
+            Begin(snap, snap.sb, now, false, null, true);
+            g.st.score = Math.Max(0, g.st.score - Multa); g.PublishScore();
+        }
+
+        void TakeMicro(double k)
+        {
+            if (micro.ContainsKey(k)) return;
+            var keep = last; var s = Take(new CpDef { id = "__m" + k, b = k, kind = "micro" }); snaps.Remove(s.id); last = keep;
+            micro[k] = s;
+            while (micro.Count > 24) micro.RemoveAt(0);
+        }
+        /// <summary>Retratos depois de sb ficam invalidos (o futuro mudou).</summary>
+        void DropMicroAfter(double sb) { for (int i = micro.Count - 1; i >= 0; i--) if (micro.Keys[i] > sb + 1e-6) micro.RemoveAt(i); }
 
         public CheckpointSystem(GameContext ctx) { g = ctx; }
 
@@ -51,7 +101,7 @@ namespace LevantaBoi.Gameplay
             list.Clear(); list.AddRange(g.chart.cps);
             if (extra != null) list.AddRange(extra);
             list.Sort((a, b) => a.b.CompareTo(b.b));
-            snaps.Clear(); last = null;
+            snaps.Clear(); last = null; micro.Clear(); itemFails.Clear(); assistKey = null;
         }
 
         public Snapshot Take(CpDef cp)
@@ -71,6 +121,8 @@ namespace LevantaBoi.Gameplay
         public void Update(double sb)
         {
             var m = g.Mode; if (m != GamePhase.Run && m != GamePhase.Fight && m != GamePhase.Focus) return;
+            double k2 = Math.Floor(sb / 2) * 2;
+            if (sb - k2 < 0.5 && k2 >= g.st.startSb - 0.01) TakeMicro(k2);   // retrato no tempo forte (a cada 2 tempos)
             foreach (var cp in list)
                 if (!snaps.ContainsKey(cp.id) && sb >= cp.b && sb - cp.b < 1.5 && cp.b > g.st.startSb - 0.01)
                 {
@@ -160,27 +212,27 @@ namespace LevantaBoi.Gameplay
             return true;
         }
 
-        void Begin(Snapshot snap, double sbTarget, double now, bool skipping, double? dspAt = null)
+        void Begin(Snapshot snap, double sbTarget, double now, bool skipping, double? dspAt = null, bool quick = false)
         {
             float tbFrom = (float)g.beatMap.TB(g.SbNow);
             g.ClearTimed();
             Restore(snap, sbTarget);
+            DropMicroAfter(sbTarget);
             // a musica volta 1 batida ANTES do checkpoint: essa batida e a contagem ("UM"), o jogo retoma no checkpoint
-            double dsp1 = dspAt ?? now + 0.65;
+            double dsp1 = dspAt ?? now + (quick ? 0.35 : 0.65);   // Rodada 4: o rebobinar curto e rapido
             double sbSeek = sbTarget - CountInBeats;
             g.cond.SeekAt(dsp1, sbSeek);
             double spb = g.Spb(sbSeek);
             if (dspAt == null)   // pular reaproveitando o 1 ja agendado: os sons de rebobinar ja estao na fila
             {
-                g.Sfx("prato", now + 0.02, 0.25f, 0.6f);
-                g.Sfx("rufo", Math.Max(now + 0.25, dsp1 - spb), 0.6f);
+                if (!quick) g.Sfx("prato", now + 0.02, 0.25f, 0.6f);
+                if (!quick) g.Sfx("rufo", Math.Max(now + 0.25, dsp1 - spb), 0.6f);
                 g.Sfx("zab", dsp1, 0.9f);
                 g.Sfx("zab", dsp1 + spb * CountInBeats, 0.9f, 1.12f);
             }
             int fails = cpFails.GetValueOrDefault(snap.id);
             bool hasNext = !skipping && NextCpAfter(snap) != null;
-            bool carry = hasNext && fails >= 5 && GameOptions.Assist;   // AJUDA AUTOMATICA desligada: sem passe automatico
-            bool offer = carry || (hasNext && fails >= (g.Facil ? 1 : 3));
+            bool carry = false, offer = false;   // Rodada 4: o "deixa passar" virou automatico por item (Critical/PassAfter)
             Rw = new Rewind { snap = snap, sbTarget = sbTarget, dsp0 = now, dsp1 = dsp1, tbFrom = tbFrom, tbTo = (float)g.beatMap.TB(sbSeek), skipOffer = offer, skipping = skipping, carry = carry, fails = fails, reason = lastReason };
             g.events.RaiseCpRewind(new CheckpointEvent { id = snap.id, sb = g.SbNow, targetSb = sbTarget, dsp = dsp1, offerSkip = offer && !carry, carried = carry, fails = fails, assist = AssistLevel, reason = lastReason });
             g.setMode(GamePhase.Rewind);

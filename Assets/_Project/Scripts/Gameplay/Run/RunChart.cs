@@ -25,6 +25,8 @@ namespace LevantaBoi.Gameplay
         public bool hasX = true, jumpable = true, golpe, low, struck, jumped;
         /// <summary>PLAYTEST_1 P7: no FACIL, 1 a cada 2 obstaculos de tecla na 1a frase de cada secao sai (fica de cenario).</summary>
         public bool easy;
+        /// <summary>Playtest do usuario: pular corda/varal nao faz sentido como tecla. auto = o Tonho pula sozinho (so animacao): sem marca, sem julgamento, sem erro.</summary>
+        public bool auto;
         public ItemState state;
     }
 
@@ -65,7 +67,7 @@ namespace LevantaBoi.Gameplay
                 switch (o.kind)
                 {
                     case "carroca": d.w = o.w > 0 ? o.w : 1.25f; d.jumpable = false; break;
-                    case "varal": if (o.low) { d.w = 4.4f; d.low = true; } else { d.w = 1.3f; d.jumpable = false; } break;
+                    case "varal": if (o.low) { d.w = 4.4f; d.low = true; d.jumpable = false; d.auto = true; } else { d.w = 1.3f; d.jumpable = false; } break;
                     case "platibanda": d.w = 4.4f; d.low = true; break;
                     case "masc": d.w = 0.75f; d.jumpable = false; d.golpe = true; break;
                     case "cesto": d.kick = o.b - 4; d.w = 0.6f; d.hasX = false; break;

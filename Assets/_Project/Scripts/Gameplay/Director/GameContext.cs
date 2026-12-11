@@ -63,6 +63,8 @@ namespace LevantaBoi.Gameplay
         public Func<GamePhase> getMode;
         public Action<GamePhase> setMode;
         public Action<string> fail;
+        /// <summary>Rodada 4 (sem folego): erro CRITICO (bateu no obstaculo, golpe do Boi) = rebobinar curto. (motivo, sb do item, chave do item).</summary>
+        public Action<string, double, string> critical;
         public bool oneButton = true;      // V3: Espaco/qualquer botao e contextual (GM.ONE)
         public bool auto;                  // piloto automatico (teste)
         /// <summary>Bot "humano" (REV_GAMEPLAY_UNITY): com o piloto, erra esta fracao das notas (decisao fixa por item ate o proximo rebobinar)
@@ -109,7 +111,16 @@ namespace LevantaBoi.Gameplay
 
         // ------------------------------------------------------------ pontuacao e folego
         /// <summary>Soma pontos (x2 no FEVER, so o que e positivo).</summary>
-        public void AddScore(int v) { st.score += st.fever && v > 0 ? v * 2 : v; PublishScore(); }
+        /// <summary>
+        /// Pontos (pedido do usuario, estilo Sayonara): ganho = base x corrente (GameState.MultOf: 1..4) x FEVER (2). Publica o placar e
+        /// o ScoreGain com a posicao (o HUD faz o "+N" ali). Sem posicao: acima do jogador.
+        /// </summary>
+        public void AddScore(int v, Vector3? at = null, string why = null)
+        {
+            int k = v > 0 ? Math.Max(1, st.mult) * (st.fever ? 2 : 1) : 1, gain = v * k;
+            st.score += gain; PublishScore();
+            if (gain > 0) events.RaiseScoreGain(new ScoreGainEvent { pts = gain, basePts = v, mult = k, total = st.score, pos = at ?? stage.playerPos + Vector3.up * 2f, hasPos = at.HasValue, why = why, clipId = clips ? clips.At(SbNow)?.id : null, sb = SbNow });
+        }
         public void PublishScore() => events.RaiseScore(new ScoreEvent { score = st.score, chain = st.chain, mult = st.mult, folego = st.folego, fever = st.fever, tied = st.tied });
 
         /// <summary>Tira folego; devolve true se acabou (o chamador chama fail).</summary>

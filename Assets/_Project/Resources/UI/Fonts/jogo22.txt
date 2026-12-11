@@ -1,0 +1,93 @@
+LBFONT 16 23 5
+65 0 0 16 16 16 ff0 ff0 1ff8 1ff8 1ef8 3e7c 3e7c 3c7e 7ffe 7ffe 7ffe 7ffe 7c3e 7c3e 7c3e 7c3e
+66 0 0 16 16 16 3ff0 3ff8 3ff8 3ffc 3c7c 3c78 3ff8 3ffc 3ffe 3ffe 3c3e 3c3e 3ffe 3ffe 3ffe 3ff8
+67 0 0 14 14 16 3fe ffe ffe 1ffe 1f80 1f00 1f00 1f00 1f00 1f00 1f00 1f80 1ffe ffe ffe 3fe
+68 0 0 16 16 16 3ff0 3ffc 3ffe 3ffe 3e3e 3e3e 3e3e 3e3e 3e3e 3e3e 3e3e 3e3e 3ffe 3ffe 3ffc 3ff8
+69 0 0 14 14 16 ffe ffe ffe ffe f00 f00 ff8 ffc ffc ff8 f00 f00 ffe ffe ffe ffe
+70 0 0 14 14 16 ffe ffe ffe ffe f80 f80 f80 ff8 ff8 ff8 ff8 f80 f80 f80 f80 f00
+71 0 0 16 16 16 ff8 3ff8 3ff8 7ff8 7e00 7c00 7c00 7c00 7c7c 7c7c 7c7c 7c7c 7ffc 3ffc 3ffc ffc
+72 0 0 17 17 16 787c 7c7c 7c7c 7c7c 7c7c 7c7c 7ffc 7ffc 7ffc 7ffc 7c7c 7c7c 7c7c 7c7c 7c7c 787c
+73 0 0 13 13 16 ffe ffe ffe ffe 1f0 1f0 1f0 1f0 1f0 1f0 1f0 1f0 ffe ffe ffe ffe
+74 0 0 15 15 17 3e 3e 3e 3e 3e 3e 3e 3c3e 3e3e 3e3e 3e3e 3e3e 3ffe 3ffc 1ffc ff8 0
+75 0 0 16 16 16 3c3e 3e7c 3e7c 3e78 3ef8 3ef8 3ffc 3ffe 3ffe 3ffe 3e3e 3e3e 3e3e 3e3e 3e3e 3c3e
+76 0 0 15 15 16 1e00 1f00 1f00 1f00 1f00 1f00 1f00 1f1e 1f1e 1f1e 1f1e 1f1e 1ffe 1ffe 1ffe 1ffe
+77 0 0 19 19 16 1f07c 1f0fc 1f8fc 1f9fc 1fdfc 1fffc 1fffc 1fffc 1effc 1ef7c 1e67c 1e07c 1e07c 1e07c 1e07c 1e07c
+78 0 0 17 17 16 787c 7c7c 7c7c 7e7c 7f7c 7ffc 7ffc 7ffc 7bfc 79fc 78fc 78fc 787c 787c 787c 787c
+79 0 -1 16 16 18 ff8 3ffc 3ffe 7ffe 7e3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7ffe 3ffe 3ffc 1ff8 0 0
+80 0 0 15 15 16 1ff8 1ffc 1ffe 1ffe 1e3e 1e3e 1e3e 1e3e 1ffe 1ffe 1ffc 1fe0 1f00 1f00 1f00 1e00
+81 0 -1 16 16 19 ff8 3ffc 3ffe 7ffe 7e3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7ffe 3ffe 3ffc ff8 3e0 3e0 0
+82 0 0 16 16 16 3ff0 3ff8 3ffc 3ffc 3c7c 3c7c 3c7c 3ff8 3ffe 3ffe 3ffe 3c3e 3c3e 3c3e 3c3e 3c3e
+83 0 0 14 14 16 7fe ffe 1ffe 1ffe 1f00 1f00 1ff8 1ffe ffe 7fe 3e 3e 1ffe 1ffe 1ffe 1ff8
+84 0 0 14 14 16 1fff 1fff 1fff 1fff 1f0 1f0 1f0 1f0 1f0 1f0 1f0 1f0 1f0 1f0 1f0 1f0
+85 0 0 16 16 17 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7e3e 7ffe 3ffe 3ffc 1ff8 0
+86 0 0 16 16 16 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7e7e 3e7c 3e7c 1ffc 1ff8 1ff8 ff0 ff0
+87 0 0 18 18 16 1f03e 1f03e 1f03e 1f03e 1f03e 1f03e 1f7be 1f7be 1f7fe 1fffe 1fffe fefe fcfc fcfc 7cfc 7c78
+88 0 0 16 16 16 7c3e 7c3e 7c3e 7e3e 3e7e 3ffc 1ff8 ff0 1ff8 1ffc 3f7c 7e7e 7c3e 7c3e 7c3e 7c3e
+89 0 0 16 16 16 7c3c 7c3e 7c3e 7c3e 7c3e 7c7e 7e7c 3ffc 3ff8 1ff0 ff0 7e0 7c0 7c0 7c0 7c0
+90 0 0 15 15 16 3ffc 3ffc 3ffc 3ffc fc 1fc 3f8 7f0 7e0 fc0 1fc0 3f80 3ffe 3ffe 3ffe 3ffc
+48 0 -1 16 16 18 ff0 3ffc 3ffc 7ffe 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7ffe 3ffc 3ffc 1ff8 0 0
+49 0 0 13 13 16 7f0 ff0 ff0 ff0 1f0 1f0 1f0 1f0 1f0 1f0 1f0 1f0 ffe ffe ffe ffe
+50 0 0 14 14 16 ff8 ffc ffe ffe 3e 3e 1fe ffe 1ffc 1ff0 1f80 1f00 1ffe 1ffe 1ffe 1ffe
+51 0 0 14 14 16 1ff0 1ff8 1ffc 1ffc 7c 7c 7f8 7fc 7fe 7fe 3e 3e 1ffe 1ffe 1ffc 1ff8
+52 0 0 16 16 16 7c7c 7c7c 7c7c 7c7c 7c7c 7c7c 7c7c 7e7c 7ffc 7ffc 3ffc 3ffc 7c 7c 7c 7c
+53 0 0 14 14 16 ffc 1ffe 1ffe 1ffe 1f00 1f00 1ffc 1ffe 1ffe 1ffe 3e 3e 1ffe 1ffe 1ffe 1ff8
+54 0 0 15 15 17 7f8 1ffc 1ffc 3ffc 3f00 3e00 3ffc 3ffe 3ffe 3f3e 3e3e 3e3e 3ffe 3ffe 1ffe ff8 0
+55 0 0 14 14 16 1ffe 1ffe 1ffe 1ffe 3e 3e 7e 3fe 7fc 7fc ff0 fc0 fc0 fc0 fc0 fc0
+56 0 -1 16 16 18 ff0 1ff8 3ff8 3ffc 3c7c 3c78 1ff8 3ff8 7ffc 7ffe 7c3e 7c3e 7ffe 7ffc 3ffc 1ff8 0 0
+57 0 -1 15 15 17 ff8 1ffc 3ffe 3ffe 3e3e 3e3e 3e3e 3ffe 3ffe 1ffe 3e 3e ffe ffe ffc ff8 0
+46 0 9 8 8 7 7e 7e 7e 7e 7e 7e 0
+44 0 9 8 8 10 7e 7e 7e 7e 7e e 7e 3c 0 0
+58 0 1 8 8 15 7e 7e 7e 7e 7e 7e 0 0 7e 7e 7e 7e 7e 7e 0
+59 0 1 8 8 18 7e 7e 7e 7e 7e 7e 0 0 7e 7e 7e 7e 7e e 7e 3c 0 0
+33 0 0 9 9 16 7e 7c 7c 7c 7c 7c 7c 7c 7c 7c 0 0 7c 7c 7c 7c
+63 0 0 14 14 16 1ff8 1ffe 1ffe 1ffe 3e 3e 7fe 7fe 7fe 7fc 700 0 7c0 7c0 7c0 7c0
+161 0 0 9 9 16 7c 7c 7c 7c 7c 0 7c 7c 7c 7c 7c 7c 7c 7c 7c 7e
+191 0 0 14 14 16 fc fc fc fc f8 18 7f8 ff8 1ffc 1ffc 1f00 1f00 1ffe 1ffe ffe 7fe
+39 0 0 8 8 16 7e 7e 7e 7e 7e 7c 7c 7c 0 0 0 0 0 0 0 0
+34 0 0 14 14 16 1f3e 1f3e 1f3e 1f3e 1f3e 1f3e 1f3e 1f3e 0 0 0 0 0 0 0 0
+40 0 -2 9 9 20 e 7e 7e fe fe f8 f8 f8 f8 f8 f8 f8 f8 f8 f8 fc fe fe 7e 1e
+41 0 -2 9 9 20 f0 fc fe fe fe 3e 3e 3e 3e 3e 3e 3e 3e 3e 3e 3e fe fe fc f0
+91 0 -2 9 9 20 fe fe fe fe fe f8 f8 f8 f8 f8 f8 f8 f8 f8 f8 f8 fe fe fe fe
+93 0 -2 9 9 20 fe fe fe fe fe 3e 3e 3e 3e 3e 3e 3e 3e 3e 3e 3e fe fe fe fe
+45 0 5 9 9 11 fe fe fe fe 0 0 0 0 0 0 0
+43 0 1 16 16 15 3c0 3c0 3c0 3c0 3ffe 3ffe 3ffe 3ffe 3c0 3c0 3c0 3c0 3c0 0 0
+61 0 2 16 16 14 3ffe 3ffe 3ffe 3ffe 0 0 3ffc 3ffe 3ffe 3ffe 0 0 0 0
+47 0 -2 8 8 20 1f 1e 1e 3e 3e 3e 3e 3e 3c 3c 7c 7c 7c 7c 7c 78 f8 f8 f8 f8
+37 0 0 23 23 17 1f8f00 3fcf00 3fcf00 39cf00 39de00 39de00 3bde00 3fdefc 3fbdfe 3dfe 3dce 3dce 79ce 79fe 79fe 78fc 0
+38 0 0 17 17 16 1fe0 3fe0 7fe0 7fe0 7c00 7c00 3f00 7f3e ff7e ff7e f87e f87c fffc fffc 7ff8 3ff0
+35 0 0 17 17 16 1e38 1e78 1e78 7ffe 7ffe 7ffe 7ffe 3c70 3cf0 fffc fffc fffc fffc 78f0 78e0 79e0
+42 0 0 16 16 16 3c0 3c0 3c0 33dc 3ffc 7ffc 7ffe 7e0 fe0 1ff0 1e78 e70 420 0 0 0
+95 0 13 16 16 6 3ffe 3ffe 3ffe 3ffe 0 0
+60 0 1 16 16 15 4 7c 3fc 1ffc 3ffc 3fe0 3e00 3e00 3fc0 3ffc 1ffc 7fc 7c c 0
+62 0 1 16 16 15 2000 3c00 3fc0 3ff8 3ffc 7fc fc 7c 7fc 3ffc 3ff8 3fc0 3e00 2000 0
+64 0 -2 19 19 20 1fc0 fff8 1f03c 1800c 3800e 39fe6 3bfe6 3bfe6 3b8e6 3b8e6 3b8e6 3b8e6 3b8ee 3bffc 3bffc 38ff0 18000 1e000 ffe0 3fe0
+36 0 -2 14 14 20 1f0 1f0 7fe ffe 1ffe 1ffe 1f00 1f00 1ff8 1ffe ffe 7fe 3e 3e 1ffe 1ffe 1ffe 1ff8 1f0 1f0
+193 0 -5 16 16 22 1f8 1ff8 1ff8 1ff0 0 ff0 ff0 1ff8 1ff8 1ef8 3e7c 3e7c 3c7e 7ffe 7ffe 7ffe 7ffe 7c3e 7c3e 7c3e 7c3e 0
+192 0 -5 16 16 22 1f80 1ff8 1ff8 ff8 0 ff0 ff0 1ff8 1ff8 1ef8 3e7c 3e7c 3c7e 7ffe 7ffe 7ffe 7ffe 7c3e 7c3e 7c3e 7c3e 0
+194 0 -6 16 16 22 100 7e0 1ff8 1ff8 1e78 0 ff0 ff0 1ff8 1ff8 1ef8 3e7c 3e7c 3c7e 7ffe 7ffe 7ffe 7ffe 7c3e 7c3e 7c3e 7c3e
+195 0 -5 16 16 21 708 1ff8 1ff8 1ff8 0 ff0 ff0 1ff8 1ff8 1ef8 3e7c 3e7c 3c7e 7ffe 7ffe 7ffe 7ffe 7c3e 7c3e 7c3e 7c3e
+196 0 -5 16 16 21 1e78 1e78 1e78 1e78 0 ff0 ff0 1ff8 1ff8 1ef8 3e7c 3e7c 3c7e 7ffe 7ffe 7ffe 7ffe 7c3e 7c3e 7c3e 7c3e
+201 0 -5 14 14 22 fc 7fc 7fc 7fc 0 ffe ffe ffe ffe f00 f00 ff8 ffc ffc ff8 f00 f00 ffe ffe ffe ffe 0
+200 0 -5 14 14 22 7e0 7fc 7fc 7fc 0 ffe ffe ffe ffe f00 f00 ff8 ffc ffc ff8 f00 f00 ffe ffe ffe ffe 0
+202 0 -6 14 14 22 40 3f0 7fc 7fc 7bc 0 ffe ffe ffe ffe f00 f00 ff8 ffc ffc ff8 f00 f00 ffe ffe ffe ffe
+203 0 -5 14 14 21 7be fbe fbe fbe 0 ffe ffe ffe ffe f00 f00 ff8 ffc ffc ff8 f00 f00 ffe ffe ffe ffe
+205 0 -5 13 13 22 fc 7fc 7fc 7f8 0 ffe ffe ffe ffe 1f0 1f0 1f0 1f0 1f0 1f0 1f0 1f0 ffe ffe ffe ffe 0
+204 0 -5 13 13 22 7e0 7fc 7fc 3fc 0 ffe ffe ffe ffe 1f0 1f0 1f0 1f0 1f0 1f0 1f0 1f0 ffe ffe ffe ffe 0
+206 0 -6 13 13 22 40 1f8 7fc 7fc 7bc 0 ffe ffe ffe ffe 1f0 1f0 1f0 1f0 1f0 1f0 1f0 1f0 ffe ffe ffe ffe
+207 0 -5 13 13 21 7be fbe fbe fbe 0 ffe ffe ffe ffe 1f0 1f0 1f0 1f0 1f0 1f0 1f0 1f0 ffe ffe ffe ffe
+211 0 -6 16 16 23 1f8 1ff8 1ff8 1ff0 0 ff8 3ffc 3ffe 7ffe 7e3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7ffe 3ffe 3ffc 1ff8 0 0
+210 0 -6 16 16 23 1f80 1ff8 1ff8 ff8 0 ff8 3ffc 3ffe 7ffe 7e3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7ffe 3ffe 3ffc 1ff8 0 0
+212 0 -7 16 16 23 80 7e0 1ff8 1ff8 1e78 0 ff8 3ffc 3ffe 7ffe 7e3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7ffe 3ffe 3ffc 1ff8 0
+213 0 -6 16 16 22 708 1ff8 1ff8 1ff8 0 ff8 3ffc 3ffe 7ffe 7e3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7ffe 3ffe 3ffc 1ff8 0
+214 0 -6 16 16 22 1e78 1e78 1e78 1e78 0 ff8 3ffc 3ffe 7ffe 7e3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7ffe 3ffe 3ffc 1ff8 0
+218 0 -5 16 16 23 1f8 ff8 ff8 ff0 0 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7e3e 7ffe 3ffe 3ffc 1ff8 0 0
+217 0 -5 16 16 23 1f80 1ff8 1ff8 ff8 0 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7e3e 7ffe 3ffe 3ffc 1ff8 0 0
+219 0 -6 16 16 23 80 7e0 ff8 ff8 e78 0 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7e3e 7ffe 3ffe 3ffc 1ff8 0
+220 0 -5 16 16 22 1e78 1f78 1f78 1f78 0 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7c3e 7e3e 7ffe 3ffe 3ffc 1ff8 0
+199 0 0 14 14 19 3fe ffe ffe 1ffe 1f80 1f00 1f00 1f00 1f00 1f00 1f00 1f80 1ffe ffe ffe 3fe f0 1f0 1e0
+209 0 -5 17 17 21 e10 1ff0 1ff0 1ff0 0 787c 7c7c 7c7c 7e7c 7f7c 7ffc 7ffc 7ffc 7bfc 79fc 78fc 78fc 787c 787c 787c 787c
+215 0 1 16 16 15 818 1c3c 3e7c 1ffc ff8 7f0 7e0 ff0 1ff8 3f7c 3e3c 1c18 0 0 0
+186 0 -1 12 12 17 3f8 7fc 7fe 79e 79e 79e 79e 79e 79e 7fe 7fc 1f0 0 7fe 7fe 7fe 0
+170 0 0 11 11 16 fc 1fc 1fc 1de 3de 3ce 3ff 3ff 3ff 38f 38f 38e 0 3ff 3ff 3ff
+9664 0 1 22 22 15 c0 3c0 7c0 1fc0 7fc0 ffc0 ffc0 3fc0 1fc0 7c0 3c0 c0 0 0 0
+9654 0 1 22 22 15 c000 f000 f800 fe00 ff80 ffc0 ffc0 ff00 fe00 f800 f000 c000 0 0 0

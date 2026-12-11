@@ -59,6 +59,10 @@ namespace LevantaBoi.Core
         public Page optFrom = Page.Main;
         public Item[] items = Array.Empty<Item>();
         public CalibState calib = new();
+        /// <summary>UI-UX: a tela de boot (aviso de luzes piscantes) esta na frente; o menu ignora a entrada enquanto for true.</summary>
+        public bool bootUp;
+        /// <summary>UI-UX: o resultado ainda esta revelando (ESPACO pula a revelacao); o gameplay nao reinicia enquanto for true.</summary>
+        public bool resultsHold;
         public bool Paused => page == Page.Pause || (page == Page.Opc && optFrom == Page.Pause);
         public bool Open => page != Page.None;
     }

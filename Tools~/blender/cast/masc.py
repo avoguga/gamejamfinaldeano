@@ -42,9 +42,9 @@ def props():
     k.box(V(0, 0, z0 + HAT_H + 0.02), (0.06, 0.06, 0.06), b, 'corpo', 'pompom', rot=Matrix.Rotation(0.6, 3, 'Z'))
     out.append((k, 'hat_piramide', 'hat'))
     # mask: 8-sided low dome over the face (cal), its own node 'mask'
-    m = Kit(); b = 'head'; c = HS(0, -0.118, 1.43); d = V(0, -1, 0.05).normalized()
+    m = Kit(); b = 'head'; c = HS(0, -0.128, 1.43); d = V(0, -1, 0.05).normalized()   # a little proud of the face
     ax, ay = V(1, 0, 0), V(0, 0, 1)
-    ring = [m.v(c + ax * math.cos(2 * math.pi * i / 8 + math.pi / 8) * 0.105 * HSC + ay * math.sin(2 * math.pi * i / 8 + math.pi / 8) * 0.125 * HSC
+    ring = [m.v(c + ax * math.cos(2 * math.pi * i / 8 + math.pi / 8) * 0.112 * HSC + ay * math.sin(2 * math.pi * i / 8 + math.pi / 8) * 0.132 * HSC
                 + V(0, 0.035 * HSC * abs(math.cos(2 * math.pi * i / 8 + math.pi / 8)), 0), b) for i in range(8)]
     ap = m.v(c + d * 0.03 * HSC, b)
     for i in range(8): m.fo((ring[i], ring[(i + 1) % 8], ap), 'corpo', 'mask', d)
@@ -62,12 +62,12 @@ def props():
     return out
 
 def ribbons():
-    out = []; cols = ['azul', 'cal', 'ouro', 'azulC', 'enc', 'cal'] if VAR == 'masc1' else ['verde', 'rosa', 'ouro', 'cal', 'folha', 'rosaChita']
-    for i in range(12):   # 50 deg window on the face: from -65 deg round the back to 245 deg
-        a = math.radians(-65 + i * 310 / 11)
+    out = []; cols = ['azul', 'anilT', 'ouro', 'azulC', 'enc', 'azul'] if VAR == 'masc1' else ['verde', 'rosa', 'ouro', 'folha', 'verde', 'rosaChita']   # no cal: the mask is the only light thing in the curtain
+    for i in range(12):   # 70 deg window on the face (lead: the mask must read and be seen flying off): -55 deg round the back to 235 deg
+        a = math.radians(-55 + i * 290 / 11)
         pos = V(math.cos(a) * (BR - 0.005), math.sin(a) * (BR - 0.005), HZ + 0.01)
         front = max(0.0, -math.sin(a)); c = lp.PAL[cols[i % 6]].lower()
-        spec = {'len': round(0.50 - 0.10 * front, 3), 'width': 0.09, 'colors': [c, c, c, c], 'stiff': 0, 'dir': [0, -1, 0]}
+        spec = {'len': round(0.52 - 0.16 * front, 3), 'width': 0.09, 'colors': [c, c, c, c], 'stiff': 0, 'dir': [0, -1, 0]}
         out.append(('ribbon_%02d' % i, pos, 'hat', spec, V(pos.x, pos.y, 0)))
     return out
 
@@ -89,8 +89,8 @@ def paint(part, p, n, ao, x, y):
             if abs(lx - ex * 1.4) < 0.02 and abs(lz - 1.39) < 0.016: return ('flat', 'rosaChita')                # cheeks
         if abs(lz - 1.36 - lx * lx * 5) < 0.007 and abs(lx) < 0.035: return ('flat', 'enc')                       # small smile
         if abs(lx) < 0.012 and abs(lz - 1.51) < 0.012: return ('flat', 'anilT' if one else 'enc')               # forehead mark
-        if abs(lx) > 0.085 or lz > 1.53 or lz < 1.33: return ('ramp', 'azul' if one else 'verde', 0.0)   # face-shaped: rim in the curtain colour
-        return ('ramp', 'calQ', 0.0)
+        if abs(lx) > 0.098 or lz > 1.545 or lz < 1.315: return ('ramp', 'azul' if one else 'verde', 0.0)   # thin rim in the curtain colour
+        return ('ramp', 'cal', 0.2)   # bright face: the focal point through the curtain
     if part == 'masknose': return ('ramp', 'calQ', 0.0)
     if part == 'pyr':
         h = p.z - HZ

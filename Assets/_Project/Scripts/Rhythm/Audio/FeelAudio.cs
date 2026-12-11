@@ -123,13 +123,8 @@ namespace LevantaBoi.Rhythm
         readonly Dictionary<string, int> verbSeen = new();
         public bool TakeNowTick(string verb) { verbSeen.TryGetValue(verb, out int n); verbSeen[verb] = n + 1; return n < NowTicksPerVerb; }
 
-        /// <summary>Alvo da abertura do FEVER: a proxima linha de compasso (2 tempos); com menos de meia batida, a seguinte.</summary>
-        public static double DropSb(double sbNow, double beatsPerBar = 2)
-        {
-            double bar = Math.Ceiling(sbNow / beatsPerBar - 1e-9) * beatsPerBar;
-            if (bar - sbNow < 0.5) bar += beatsPerBar;
-            return bar;
-        }
+        /// <summary>Alvo da abertura do FEVER: o MESMO tempo 1 do apito + alfaiaUnissono do GameDirector (Quantizer.NextBar(sb + 0,05)).</summary>
+        public static double DropSb(double sbNow) => Quantizer.NextBar(sbNow + 0.05);
 
         // ------------------------------------------------------------ API para a UI de resultados (JUICE)
         double lastTick = -1;
@@ -151,6 +146,56 @@ namespace LevantaBoi.Rhythm
         {
             if (!inst) return; double now = AudioSettings.dspTime + 0.005;
             inst.Play("cal_zab_forte", now, 0.9f, 0.85f, inst.uiGroup); inst.Play("prato", now + 0.003, 0.25f, 1f, inst.uiGroup);
+        }
+
+        /// <summary>Um som do HUD (SPEC_UI_GAME §11, Hud.UiCue): o plano por id (puro, testado). Id desconhecido = nada.
+        /// "medalha:N" / "medalha_mini:N" = nivel 0..3 (B, P, O, Pl). Julgamentos comuns NAO tem som de UI (regra do spec).</summary>
+        public static List<Layer> UiPlan(string id, int count = 0)
+        {
+            var L = new List<Layer>(); if (string.IsNullOrEmpty(id)) return L;
+            string key = id; int lv = 0; int c = id.IndexOf(':');
+            if (c > 0) { key = id.Substring(0, c); int.TryParse(id.Substring(c + 1), out lv); }
+            float up = Mathf.Pow(2f, Mathf.Clamp(lv, 0, 3) * 4f / 12f);   // B->P->O->Pl sobe uma terca maior por nivel
+            switch (key)
+            {
+                case "placar_tique": L.Add(new Layer { id = "cal_toque", vol = 0.28f, pitch = Mathf.Pow(2f, Mathf.Min(count / 8, 12) / 12f) }); break;
+                case "combo_marco": L.Add(new Layer { id = "apito", vol = 0.35f, pitch = 1f }); break;
+                case "medalha": L.Add(new Layer { id = "sino", vol = 0.5f, pitch = up }); L.Add(new Layer { id = "gongue", offset = 0.002, vol = 0.25f, pitch = 1.5f * up }); break;
+                case "medalha_mini": L.Add(new Layer { id = "sino", vol = 0.3f, pitch = 1.5f * up }); break;
+                case "ui_mover": L.Add(new Layer { id = "ganza", vol = 0.25f, pitch = 1.3f }); break;
+                case "ui_confirmar": L.Add(new Layer { id = "zab", vol = 0.55f, pitch = 1.1f }); L.Add(new Layer { id = "triangulo", offset = 0.003, vol = 0.18f, pitch = 1.26f }); break;
+                case "ui_voltar": L.Add(new Layer { id = "zab", vol = 0.45f, pitch = 0.8f }); break;
+                case "ui_wipe": L.Add(new Layer { id = "chocalho", vol = 0.3f, pitch = 0.7f }); break;
+                case "vai": L.Add(new Layer { id = "apito", vol = 0.45f, pitch = 1f }); L.Add(new Layer { id = "apito", offset = 0.12, vol = 0.45f, pitch = 1.06f }); break;
+                case "carimbo_leve": L.Add(new Layer { id = "cal_zab", vol = 0.5f, pitch = 0.9f }); break;
+                case "recorde_fanfarra":   // provisorio (o pifano de verdade vem com o remix): arpejo de sino I-III-V-VIII + triangulo
+                    for (int i = 0; i < 4; i++) L.Add(new Layer { id = "sino", offset = i * 0.16, vol = 0.45f, pitch = Mathf.Pow(2f, new[] { 0, 4, 7, 12 }[i] / 12f) });
+                    L.Add(new Layer { id = "triangulo", offset = 0.48, vol = 0.2f, pitch = 1.5f }); break;
+            }
+            return L;
+        }
+
+        int scoreTicks; double lastScoreTick = -9, lastRewind = -9; int resTicks;
+        /// <summary>Entrada unica do Hud.UiCue (o FeelDirector do JUICE repassa TODOS os ids: Rhythm nao enxerga a UI).
+        /// tique/estrela/carimbo, rebobina e fever_* tem caminho proprio; agora* e do JUICE (ignorado aqui).</summary>
+        public static void UiCue(string id)
+        {
+            if (!inst || string.IsNullOrEmpty(id)) return;
+            double now = AudioSettings.dspTime;
+            int c = id.IndexOf(':'); string key = c > 0 ? id.Substring(0, c) : id;
+            switch (key)
+            {
+                case "tique": ResultsTick(inst.resTicks++); return;
+                case "estrela": { int lv = 0; if (c > 0) int.TryParse(id.Substring(c + 1), out lv); ResultsStar(lv); return; }
+                case "carimbo": inst.resTicks = 0; ResultsStamp(); return;
+                case "rebobina": if (now - inst.lastRewind > 0.5) inst.Rewind(); return;   // o CpRewind pode ter tocado agora
+                case "fever_entra": case "fever_sai": return;   // ja cobertos pelo evento Fever (cheer + varredura + apito do GameDirector)
+                case "placar_tique": if (now - inst.lastScoreTick > 1.0) inst.scoreTicks = 0; inst.lastScoreTick = now; if (now - inst.lastTick < 0.03) return; inst.lastTick = now; break;
+            }
+            var plan = UiPlan(id, inst.scoreTicks); if (key == "placar_tique") inst.scoreTicks++;
+            double t = now + 0.005;
+            if (key == "vai" && inst.conductor && inst.conductor.Timeline != null) { double b = inst.conductor.DspOfSb(Quantizer.NextBar(inst.conductor.Sb + 0.05)); if (b > t) t = b; }   // no tempo 1
+            foreach (var l in plan) inst.Play(l.id, t + l.offset, l.vol, l.pitch, inst.uiGroup);
         }
 
         // ------------------------------------------------------------ eventos (GameDirector.Awake limpa os eventos: assina no Start)
@@ -203,7 +248,7 @@ namespace LevantaBoi.Rhythm
             double t = At(e.dsp);
             if (e.kind == "on")
             {
-                double drop = conductor != null && conductor.Timeline != null ? conductor.DspOfSb(DropSb(conductor.Timeline.SbAt(t))) : t + 1;
+                double drop = conductor != null && conductor.Timeline != null ? conductor.DspOfSb(DropSb(conductor.Sb)) : t + 1;
                 filter.OpenTo(t, drop, 1200f); Cheer(Swell.Medium);
             }
             else if (e.kind == "warn")
@@ -235,7 +280,18 @@ namespace LevantaBoi.Rhythm
             }
         }
         void OnFinale(FightEvent e) { if (e.kind == "levantada" || e.kind == "mesura") Cheer(Swell.Big); }
-        void OnRewind(CheckpointEvent e) { filter.Clear(); if (pool != null) foreach (var p in pool) if (p) p.Stop(); }   // nada agendado no grid velho
+        void OnRewind(CheckpointEvent e) { if (pool != null) foreach (var p in pool) if (p) p.Stop(); filter.Clear(); Rewind(); }   // nada agendado no grid velho
+
+        /// <summary>REBOBINAR (estilo Sayonara): "zwiiip" de fita (a propria musica de tras para frente, acelerando, 0,45 s) ja,
+        /// e a musica abaixa por baixo dele (-10 dB, volta em ~0,5 s) + passa-baixa curto. Chame tambem de um evento novo de rebobinar.</summary>
+        public void Rewind()
+        {
+            double t = Now + 0.005; lastRewind = Now;
+            Play("rebobina", t, 0.9f, 1f, sfxGroup);
+            if (Has("ooo")) Play("ooo", t + 0.08, 0.3f, 1f, povoGroup ? povoGroup : sfxGroup);   // o povo: "oooo" junto com a fita
+            filter.Thud(t, 900f, 0.02, 0.45);
+            if (duck) duck.DuckAll(t, 0.32f, 0.3, 0.2);
+        }
 
         // ------------------------------------------------------------ som
         AudioSource[] pool; int next;

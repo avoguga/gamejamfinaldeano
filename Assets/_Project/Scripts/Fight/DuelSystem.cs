@@ -261,7 +261,7 @@ namespace LevantaBoi.Fight
                     var s = g.SchedAt(sb);
                     g.PlayNote(best.b, s.dsp, j == Judgement.Espelho ? 1 : 0.85f, best.move == "toada" ? best.m : -1);
                     RespSound(best.move, s.dsp);
-                    g.AddScore(best.move == "chifrada" ? 300 : j == Judgement.Espelho ? 250 : j == Judgement.Bom ? 100 : 50);
+                    g.AddScore(best.move == "chifrada" ? 300 : j == Judgement.Espelho ? 250 : j == Judgement.Bom ? 100 : 50, HitPoint(), "resposta");
                     var M = data.Move(best.move);
                     string tm = M?.tonho ?? "golpe";
                     int talt = best.dir == "L" ? 1 : 0;
@@ -311,7 +311,7 @@ namespace LevantaBoi.Fight
             if (q.sb == g.st.lastStrikeSb) return; g.st.lastStrikeSb = q.sb;
             var j = g.Win.Judge(q.err); if (j == Judgement.Miss) j = Judgement.Raspou;
             g.PlayNote(q.sb, s.dsp, 0.8f); g.Sfx(act == "golpe" ? "alfaia" : "ganza", s.dsp, 0.5f);
-            g.AddScore(j == Judgement.Espelho ? 60 : 30);
+            g.AddScore(j == Judgement.Espelho ? 60 : 30, g.stage.tonPos + Vector3.up * 2.2f, "floreio");
             if (j == Judgement.Espelho || j == Judgement.Bom) g.feverHit?.Invoke(j);   // V4 C3: floreio no tempo conta pro FEVER
             ph.flo.Add(q.sb);
             string fig = null; int n = ph.flo.Count;
@@ -343,7 +343,7 @@ namespace LevantaBoi.Fight
 
         void Miss(Phrase ph, Resp r, string why)
         {
-            ph.perfect = false; r.j = Judgement.Miss;
+            ph.perfect = false; r.j = Judgement.Miss; g.st.chain = 0; g.st.mult = 1; g.PublishScore();   // erro quebra a corrente
             double eOff = double.NaN, lim = r.wide ? g.Win.dodgeEarly : g.Win.raspou;
             if (why == "perdeu") { double e = lastPress - g.HeardOf(r.b); if (e < -lim && e >= -g.Spb(r.b) - lim) eOff = e; }
             if (why == "perdeu" && double.IsNaN(eOff)) lastMiss = new JudgeEvent { source = "fight", index = ph.resp.IndexOf(r), act = r.act, j = Judgement.Miss, sb = r.b, pos = HitPoint(), why = "tarde" };
@@ -353,17 +353,12 @@ namespace LevantaBoi.Fight
             if (ph.train || g.Assist >= 2) { g.tonho?.SetMove("tropeco", g.SbNow, 1.5f); return; }   // V4 (C1/C2): treino e assistencia nao tiram folego
             var M = data.Move(r.move);
             if (M != null && M.hurt)
-            {
+            {   // Rodada 4: levar o golpe do Boi = rebobinar curto (sem folego)
                 g.tonho?.SetMove("tropeco", g.SbNow, 2);
                 g.Sfx("tum", AudioSettings.dspTime + 0.01, 0.5f);
-                if (g.Hurt(1, "briga:" + r.move)) { g.fail("folego"); }
+                g.critical?.Invoke("briga:" + r.move, r.b, "resp:" + ph.P + ":" + ph.resp.IndexOf(r));
             }
-            else
-            {
-                missDebt += 0.5f;
-                if (missDebt >= 1) { missDebt -= 1; g.tonho?.SetMove("tropeco", g.SbNow, 1.5f); if (g.Hurt(1, "briga:" + r.move)) g.fail("folego"); }
-                else g.tonho?.SetMove("tropeco", g.SbNow, 1f);   // com o pre-arme, o erro sem custo tambem precisa desfazer a resposta
-            }
+            else g.tonho?.SetMove("tropeco", g.SbNow, 1f);   // passo que nao fere: so pontos/corrente (o pre-arme precisa ser desfeito)
         }
 
         void Meter(float d) => crowd = Mathf.Clamp01(crowd + d * 0.08f);
@@ -411,8 +406,8 @@ namespace LevantaBoi.Fight
             var pp = g.stage.tonPos + Vector3.up * 3f;
             g.Pop(ok ? ph.pose.name : "VAI, TONHO!", pp, ok ? "#" + ColorUtility.ToHtmlStringRGB(ph.pose.color) : "#8a84a0");
             g.tonho?.SetMove(ok ? "mesura" : "pisada", ph.P + 14, 2);
-            if (ok && !ph.tied) { ph.tied = true; TieNext(ph.sec); g.AddScore(400); g.st.povo++; }
-            if (ok && ph.perfect) g.Heal(1);
+            if (ok && !ph.tied) { ph.tied = true; TieNext(ph.sec); g.AddScore(400, g.stage.boiPos + Vector3.up * (2.6f * Sizes.Boi), "fita"); g.st.povo++; }
+            // Rodada 4: sem folego (antes a pose perfeita devolvia 1)
         }
 
         // ------------------------------------------------------------ fitas do Boi (protoF GM.tieNext): ate a cota da roda
@@ -485,9 +480,9 @@ namespace LevantaBoi.Fight
             if (invE >= 0)
             {   // investida: o Boi passa ao lado do Tonho (que sai de capa) e os lados ficam trocados
                 float e = invE * invE * (3 - 2 * invE);
-                boi = C + axis * (sp - e * 2 * sp) + side * (0.7f * Sizes.Boi * Mathf.Sin(invE * Mathf.PI));
+                boi = C + axis * (sp - e * 2 * sp) + side * (1.2f * Sizes.Boi * Mathf.Sin(invE * Mathf.PI));   // BOI-ARTE: folga para o Boi 1.35
                 // CAMERA: o Tonho tambem cruza (antes ficava e teleportava 2x spacing quando o eixo vira); passa por fora (-side)
-                ton = C + axis * (-sp + e * 2 * sp) + side * (dodge - 1.5f * Mathf.Sin(invE * Mathf.PI));
+                ton = C + axis * (-sp + e * 2 * sp) + side * (dodge - 1.8f * Mathf.Sin(invE * Mathf.PI));
             }
             if (g.boi != null) g.boi.DanceIdle = g.st.boiDown ? "caido" : "bambole";   // PANCADA: o Boi cai e fica
             bool ciranda = sec == "bossB" && InFight(sb);
@@ -496,29 +491,48 @@ namespace LevantaBoi.Fight
             {   // V3 10 CIRANDA (protoF SG.ringAt): o Tonho corre no anel em volta do Boi (1 volta a cada 16 batidas, as setas
                 // escolhem o sentido); o Boi fica no meio e investe pelo raio na direcao dele
                 var (rp, rf) = RingAt(sb, ton);
-                float lunge = Mathf.Clamp(-Vector3.Dot(boi - C, axis) + sp, 0, 6.6f);
+                // BOI-ARTE: a investida vai e VOLTA (seno), sem depender da troca de eixo (que fazia o Boi saltar 3 u num quadro)
+                float lunge = invE >= 0 ? Mathf.Sin(invE * Mathf.PI) * 5.3f : 0;
                 var toT = rp - C; toT.y = 0; var dT = toT.sqrMagnitude > 1e-4f ? toT.normalized : axis;
-                // o Boi investe pelo raio mas para a ~2 u do Tonho (sem atravessar o corpo dele no cordao de dentro)
-                float maxL = Mathf.Max(0, toT.magnitude - 2.1f * Sizes.Boi);
-                ton = rp; boi = C + dT * Mathf.Min(lunge * 0.8f, maxL);
+                // o Boi investe pelo raio mas para antes do Tonho: saia do Boi 1.35 (2.1*BS) + o corpo do Tonho (0.4)
+                float maxL = Mathf.Max(0, toT.magnitude - (2.1f * Sizes.Boi + 0.4f));
+                ton = rp; boi = C + dT * Mathf.Min(lunge, maxL);
+                (ton, boi) = Glide(ton, boi, sb);
                 g.stage.tonPos = ton; g.stage.boiPos = boi; g.stage.fightCenter = C; g.stage.fightAxis = axis; g.stage.fightPhrase0 = firstPhraseSb;
                 g.tonho?.SetPose(ton, rf, 0, 0, 0);
                 g.boi?.SetPose(boi, dT, 0, 0, 0);
                 return;
             }
+            (ton, boi) = Glide(ton, boi, sb);
             g.stage.tonPos = ton; g.stage.boiPos = boi; g.stage.fightCenter = C; g.stage.fightAxis = axis; g.stage.fightPhrase0 = firstPhraseSb;
             g.tonho?.SetPose(ton, (boi - ton).normalized, 0, 0, 0);
             g.boi?.SetPose(boi, (ton - boi).normalized, 0, 0, 0);
         }
 
         double ringLast = double.NaN; float ringA, ringDir = 1, ringR = -1;
+        // BOI-ARTE/CAMERA: nenhum dos dois anda mais que 10 u por batida (a investida cruza ~7,5 u em 1 batida); salto grande
+        // (outra roda, rebobinar, sb voltou) e teletransporte de verdade e passa direto
+        Vector3 lastTon, lastBoi; double lastGlideSb = double.NaN;
+        (Vector3, Vector3) Glide(Vector3 ton, Vector3 boi, double sb)
+        {
+            double dsb = sb - lastGlideSb;
+            if (!double.IsNaN(lastGlideSb) && dsb > 0 && dsb < 0.5)
+            {
+                float mx = (float)(10 * dsb);
+                if ((boi - lastBoi).magnitude < 8) boi = Vector3.MoveTowards(lastBoi, boi, mx);
+                if ((ton - lastTon).magnitude < 8) ton = Vector3.MoveTowards(lastTon, ton, mx);
+            }
+            lastTon = ton; lastBoi = boi; lastGlideSb = sb;
+            return (ton, boi);
+        }
+
         (Vector3 pos, Vector3 fwd) RingAt(double sb, Vector3 from)
         {
             if (double.IsNaN(ringLast) || Math.Abs(sb - ringLast) > 1) { ringA = Mathf.Atan2(from.z - C.z, from.x - C.x); ringLast = sb; if (ringR < 0) ringR = ringOutR; }
             float st = g.input ? g.input.Steer : 0;
             if (Mathf.Abs(st) > 0.3f) ringDir = st > 0 ? 1 : -1;
             float dsb = (float)(sb - ringLast); ringLast = sb; ringA += ringDir * dsb * Mathf.PI * 2 / 16;
-            float want = g.st.ringIn ? ringInR : ringOutR; ringR += (want - ringR) * 0.25f;
+            float want = g.st.ringIn ? ringInR : ringOutR; float mx = Mathf.Max(0.02f, dsb * 4f); ringR += Mathf.Clamp((want - ringR) * 0.35f, -mx, mx);   // CAMERA: troca de cordao sem pulo (no max 4 u por batida)
             var pos = new Vector3(C.x + Mathf.Cos(ringA) * ringR, C.y, C.z + Mathf.Sin(ringA) * ringR);
             var fwd = new Vector3(-Mathf.Sin(ringA) * ringDir, 0, Mathf.Cos(ringA) * ringDir);
             return (pos, fwd);

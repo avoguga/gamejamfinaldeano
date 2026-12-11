@@ -103,6 +103,13 @@ namespace LevantaBoi.Rhythm
             }
         }
 
+        /// <summary>Abaixa TODOS os stems (ex.: o "zwip" do rebobinar do FeelAudio).</summary>
+        public void DuckAll(double dsp, float k, double holdS, double relS)
+        {
+            if (conductor && boundCount != conductor.StemCount) Rebind();
+            foreach (var id in src.Keys) Envelope(id).Add(dsp, k, holdS, relS);
+        }
+
         public void SetFever(bool on) => Fever = on;
         public void ClearAll() { foreach (var e in env.Values) e.Clear(); }
 

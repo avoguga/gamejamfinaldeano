@@ -157,5 +157,29 @@ namespace LevantaBoi.UI
             if (outline) PixelFont.DrawOutlined(this, s, x, y, col, HudStyle.Tinta, scale);
             else PixelFont.Draw(this, s, x, y, col, scale);
         }
+
+        /// <summary>
+        /// Copia com escala (vizinho mais proximo) em volta do centro (cx, cy) e cobertura k em xadrez ordenado (saida em dither,
+        /// sem alfa). tint != null pinta todo pixel aceso de uma cor (o quadro "branco puro" do pop).
+        /// </summary>
+        public void BlitFx(PixelSprite s, float cx, float cy, float scale = 1f, float k = 1f, Color32? tint = null)
+        {
+            if (s == null || scale <= 0.01f || k <= 0.02f) return;
+            int dw = Mathf.Max(1, Mathf.RoundToInt(s.w * scale)), dh = Mathf.Max(1, Mathf.RoundToInt(s.h * scale));
+            int x0 = Mathf.RoundToInt(cx - dw / 2f), y0 = Mathf.RoundToInt(cy - dh / 2f);
+            for (int j = 0; j < dh; j++)
+            {
+                int y = y0 + j; if ((uint)y >= (uint)H) continue;
+                int sy = Mathf.Min(s.h - 1, (int)(j * s.h / (float)dh));
+                for (int i = 0; i < dw; i++)
+                {
+                    int x = x0 + i; if ((uint)x >= (uint)W) continue;
+                    if (k < 0.97f && (Bayer4[(y & 3) * 4 + (x & 3)] + 0.5f) / 16f >= k) continue;
+                    var c = s.px[sy * s.w + Mathf.Min(s.w - 1, (int)(i * s.w / (float)dw))];
+                    if (c.a == 0) continue;
+                    buf[(H - 1 - y) * W + x] = tint ?? c;
+                }
+            }
+        }
     }
 }

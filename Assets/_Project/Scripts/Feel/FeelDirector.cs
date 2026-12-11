@@ -16,7 +16,7 @@ namespace LevantaBoi.Feel
     /// Nunca mexe em janela, julgamento ou relogio. REDUZIR TREMIDA / REDUZIR FLASHES zeram movimento / flash.
     /// Liga sozinho depois da cena (como o PSXVfx), pendurado no ClipLookDriver.
     /// </summary>
-    [DefaultExecutionOrder(600)]   // depois do CameraRig (500): soma o empurrao na pose que o rig acabou de escrever
+    [DefaultExecutionOrder(600)]   // depois do CameraRig (500); o empurrao vai pelo StageContext.feelOffset (o rig aplica no quadro seguinte)
     public sealed class FeelDirector : MonoBehaviour
     {
         public GameEventsSO events;
@@ -24,12 +24,15 @@ namespace LevantaBoi.Feel
         public bool feverFrame = true;
         [Tooltip("Aro proprio no chao em volta dos obstaculos (CueMarks). DESLIGADO: o cue unico do ui-ux ja marca o AGORA (decisao do lider).")]
         public bool cueRings = false;
+        [Tooltip("Brilho dourado de borda no FEVER. DESLIGADO: o HUD do ui-ux ja desenha a borda magenta/amarela do DANCE DANCE! (sem dobrar).")]
+        public bool feverEdge = false;
 
         internal readonly FeelCamera cam = new();
         internal readonly ActorFeel tonho = new("Tonho", 0.6f), boi = new("Boi", 0.6f);   // ~1,08/0,96 no ESPELHO por cima do squash dos clipes
         internal readonly FeverFrame frame = new();
         internal readonly CueMarks marks = new();
         internal readonly MirrorShards shards = new();
+        internal readonly RewindFx rewind = new();
         SongConductor cond; StageContext stage;
         readonly List<(double dsp, Action a)> timed = new();
 
@@ -57,6 +60,8 @@ namespace LevantaBoi.Feel
         void OnEnable()
         {
             Feel.Dir = this;
+            if (!TryGetComponent<FeelEarly>(out var early)) early = gameObject.AddComponent<FeelEarly>();
+            early.dir = this;
             if (!events) return;
             events.RunCollect += OnCollect; events.RunMiss += OnRunMiss; events.RunHit += OnRunHit; events.RunJump += OnJump; events.RunGolpe += OnGolpe;
             events.FightJudge += OnFightJudge; events.FocusJudge += OnFocusJudge; events.FocusExit += OnFocusExit; events.Fight += OnFight;
@@ -69,7 +74,7 @@ namespace LevantaBoi.Feel
         void OnDisable()
         {
             if (Feel.Dir == this) Feel.Dir = null;
-            cam.Undo(); tonho.Restore(); boi.Restore(); frame.Hide();
+            if (stage != null) stage.feelOffset = Vector3.zero; tonho.Restore(); boi.Restore(); frame.Hide(); rewind.Stop(); Shader.SetGlobalVector(RewindId, Vector4.zero);
             Shader.SetGlobalFloat(Feel.HypeId, 0); Feel.Hype = 0; Shader.SetGlobalVector(FeelId, Vector4.zero);
             LevantaBoi.UI.Hud.UiCue -= OnUiCue;
             if (!events) return;
@@ -80,23 +85,20 @@ namespace LevantaBoi.Feel
             events.FocusAnticipa -= OnFocusAnticipa; events.RunObstacleWarn -= OnWarn;
         }
 
-        void OnDestroy() { frame.Destroy(); marks.Destroy(); shards.Destroy(); }
+        void OnDestroy() { frame.Destroy(); marks.Destroy(); shards.Destroy(); rewind.Destroy(); }
 
         // ------------------------------------------------------------ ciclo
-        void Update() => cam.Undo();   // desfaz o empurrao do quadro anterior se o rig nao reescreveu
 
         void LateUpdate()
         {
             cond ??= Services.Get<SongConductor>(); stage ??= Services.Get<StageContext>();
             float dt = Mathf.Min(0.05f, Time.deltaTime);   // pausa (timeScale 0) congela o juice junto
-            PumpTimed();
             WatchLanding();
             StepHype(dt);
             StepPost(dt);
             float mk = Feel.MotionK;
-            cam.Step(dt); tonho.Step(dt, mk); boi.Step(dt, mk);
+            tonho.Step(dt, mk); boi.Step(dt, mk);
             var c = Camera.main;
-            cam.Apply(c, mk);
             if (feverFrame)
             {
                 frame.Ensure(transform, FxShader());
@@ -108,6 +110,21 @@ namespace LevantaBoi.Feel
             marks.Build(c, dt, cond ? cond.Sb : 0, mk, Feel.FlashK > 0, hideM || !cueRings);
             shards.Ensure(transform, FxShader());
             shards.Build(c, dt, Feel.FlashK > 0);
+            rewind.Ensure(transform, FxShader());
+            rewind.Build(c, Mathf.Min(0.05f, Time.unscaledDeltaTime), mk);   // tempo real: o rebobinar corre com a musica arrastando
+        }
+
+        /// <summary>Ordem 450 (antes do CameraRig, 500; pedido da CAMERA): dispara o que soou e escreve o empurrao no
+        /// StageContext.feelOffset no MESMO quadro do impacto (junto do hitstop e do kick de FOV). O resto (malhas presas a
+        /// camera) fica no LateUpdate de 600, depois do rig, para usar a pose final da camera.</summary>
+        internal void EarlyLate()
+        {
+            cond ??= Services.Get<SongConductor>(); stage ??= Services.Get<StageContext>();
+            float dt = Mathf.Min(0.05f, Time.deltaTime);
+            PumpTimed();
+            cam.Step(dt);
+            // empurrao: canal aditivo do CameraRig (StageContext.feelOffset, somado por ULTIMO, teto 0,35 u, zero com REDUZIR TREMIDA)
+            if (stage != null) stage.feelOffset = cam.Offset * Feel.MotionK;
         }
 
         Shader fxShader;
@@ -163,37 +180,44 @@ namespace LevantaBoi.Feel
             vig = Mathf.MoveTowards(vig, vigTarget, dt * 1.5f);
             tintWarn = frame.Warning;
             float tTarget = 0;
-            if (fever && frame.St != FeverFrame.State.Exit)
+            if (fever && frame.St != FeverFrame.State.Exit && feverEdge)
             {
                 double sb = cond ? cond.Sb : 0; bool onBeat = sb - Math.Floor(sb) < 0.25;
-                tTarget = 0.12f + (onBeat && !tintWarn && Feel.FlashK > 0 ? 0.06f : 0);   // pulso dourado na batida (REDUZIR FLASHES: fixo)
+                bool intro = sb < introUntilSb;   // DANCE DANCE!: o 1o compasso pulsa forte na batida
+                tTarget = 0.12f + (onBeat && !tintWarn && Feel.FlashK > 0 ? (intro ? 0.13f : 0.06f) : 0);   // pulso dourado na batida (REDUZIR FLASHES: fixo)
             }
             tint = tTarget > tint ? tTarget : Mathf.MoveTowards(tint, tTarget, dt * 0.5f);
             // AGORA do cue (ui-ux): pulso dourado curto na borda, 2 degraus em 1/4 de batida; nunca com REDUZIR FLASHES
             nowT += dt;
             float spbN = cond ? (float)cond.SpbAt(cond.Sb) : 0.43f, nowP = 0;
-            if (Feel.FlashK > 0 && nowT < spbN * 0.25f) nowP = nowT < spbN * 0.125f ? 0.12f : 0.06f;
+            if (Feel.FlashK > 0 && !fever && nowT < spbN * 0.25f && nowOk)   // no FEVER a borda magenta/amarela do HUD ja pisca (ui-ux; limite XAG 118)
+                nowP = nowT < spbN * 0.125f ? 0.12f : 0.06f;
             float tintOut = Mathf.Max(tint, nowP);
+            // REBOBINAR (VHS): dessatura + tinta azulada + scanlines/rasgo do pos (_PSX_Rewind, ARTE); com REDUZIR MOVIMENTO so a cor
+            float rk = rewind.K; Color tc = tintWarn ? Cinza : Ouro;
+            if (rk > 0) { desat = Mathf.Max(desat, 0.45f * rk); tintOut = Mathf.Max(tintOut, 0.22f * rk); tc = Azul; }
+            Shader.SetGlobalVector(RewindId, rk > 0 ? new Vector4(rk, rewind.T, 4f * Feel.MotionK, 0.35f) : Vector4.zero);
             Shader.SetGlobalVector(FeelId, new Vector4(desat, vig, tintOut, 0));
-            Shader.SetGlobalColor(FeelTintId, (tintWarn ? Cinza : Ouro).linear);
+            Shader.SetGlobalColor(FeelTintId, tc.linear);
         }
 
-        float nowT = 99;
+        float nowT = 99, lastNow = -9; bool nowOk = true; double introUntilSb = double.NegativeInfinity;
+        static readonly int RewindId = Shader.PropertyToID("_PSX_Rewind");
+        static readonly Color Azul = new Color(0.435f, 0.659f, 1f);   // #6FA8FF
+        void ResultsConfetti(int n) { var c = Camera.main; if (c && n > 0) Vfx()?.ConfettiBurst(c.transform.position + c.transform.forward * 6f, n, 4f); }
         void Desat(float a) => desat = Mathf.Max(desat, a);
 
         void OnFocusAnticipa(FocusEvent e) => vigTarget = 0.3f;   // o mundo segura o folego antes do foco
 
-        // resultado (ui-ux): empurrao no carimbo/estrela e o som do AUDIO (Rhythm nao enxerga UI; o Feel repassa)
-        int cueTick, cueStar;
+        // UiCue do HUD (ui-ux): som de UI repassado ao AUDIO (Rhythm nao enxerga UI); tranco/confete no carimbo e no recorde
         void OnUiCue(string id)
         {
+            FeelAudio.UiCue(id);   // AUDIO: todo som de UI (§11) num ponto so; ignora agora* e ids desconhecidos
             switch (id)
             {
-                case "agora": nowT = 0; break;
-                case "agora:ok": break;   // o estilhaco ja sai do julgamento do gameplay
-                case "tique": FeelAudio.ResultsTick(cueTick++); break;
-                case "estrela": cam.ImpulseScreen(Vector2.down, 1f); FeelAudio.ResultsStar(Mathf.Min(cueStar++, 4)); break;
-                case "carimbo": cam.ImpulseScreen(Vector2.down, 2f); FeelAudio.ResultsStamp(); cueTick = 0; cueStar = 0; break;
+                case "agora": nowOk = Time.unscaledTime - lastNow >= 0.34f; if (nowOk) { nowT = 0; lastNow = Time.unscaledTime; } break;   // SPEC §10: no maximo 3 pulsos/s
+                case "carimbo": cam.ImpulseScreen(Vector2.down, 2f); ResultsConfetti(lastGrade >= 3 ? 60 : lastGrade >= 2 ? 25 : 0); break;   // SPEC §9 t~4,8: medalha grande + tranco de 2 px
+                case "recorde": ResultsConfetti(90); break;   // SPEC §9 t~5,4: NOVO RECORDE! + confete
             }
         }
 
@@ -216,7 +240,7 @@ namespace LevantaBoi.Feel
             At(e.dsp, () => tonho.Pulse(e.gold ? 0.07f : 0.035f));
         }
 
-        void OnRunMiss(NoteEvent e) { Bad(0.15f); cam.Impulse(Vector3.down, 0.04f); Desat(0.3f); }
+        void OnRunMiss(NoteEvent e) { Bad(0.15f); Desat(0.3f); }   // SPEC_UI_GAME §6: ERROU nao usa a camera
 
         void OnRunHit(HitEvent e)
         {
@@ -233,7 +257,7 @@ namespace LevantaBoi.Feel
             if (!e.ok)
             {
                 Bad(0.25f); Desat(0.4f); marks.Resolve(e.sb, false);
-                cam.Impulse(Vector3.down, 0.06f); tonho.Pulse(-0.08f);
+                tonho.Pulse(-0.08f);
                 return;
             }
             if (e.target == "vazio") { At(e.dsp, () => tonho.Pulse(0.08f)); return; }   // so o corpo: nao conta corrente nem estilhaca
@@ -274,7 +298,7 @@ namespace LevantaBoi.Feel
             if (e.j == Judgement.Miss)
             {   // o Boi pegou: a camera e empurrada do Boi para o Tonho, o Tonho amassa
                 Bad(0.35f); Desat(0.5f);
-                cam.Impulse(-ToBoi + Vector3.down * 0.5f, 0.1f); tonho.Pulse(-0.12f);
+                tonho.Pulse(-0.12f);
                 return;
             }
             if (e.wrong) { tonho.Pulse(-0.05f); return; }   // passo torto: so um tranco
@@ -313,7 +337,7 @@ namespace LevantaBoi.Feel
         // ------------------------------------------------------------ foco
         void OnFocusJudge(JudgeEvent e)
         {
-            if (e.j == Judgement.Miss) { Bad(0.35f); Desat(0.5f); cam.Impulse(Vector3.down, 0.08f); tonho.Pulse(-0.1f); return; }
+            if (e.j == Judgement.Miss) { Bad(0.35f); Desat(0.5f); tonho.Pulse(-0.1f); return; }
             Good();
             At(e.dsp, () => { tonho.Pulse(e.j == Judgement.Espelho ? 0.12f : 0.07f); Shards(e.pos, ShardsOf(e.j)); });
         }
@@ -340,7 +364,16 @@ namespace LevantaBoi.Feel
             {
                 case "on":
                     fever = true; tintWarn = false;
-                    At(e.dsp, () => { if (feverFrame) frame.Enter(); stage?.Kick(5); tonho.Pulse(0.16f); Spike(1); Feel.RaiseMilestone(2); });
+                    // o MESMO tempo 1 do apito + alfaiaUnissono (GameDirector) e da abertura do AUDIO: Quantizer.NextBar(sb + 0,05)
+                    double dropDsp = cond ? cond.DspOfSb(Quantizer.NextBar(cond.Sb + 0.05)) : e.dsp;
+                    At(dropDsp, () =>
+                    {   // DANCE DANCE! (o FEVER renomeado): entrada forte no tempo 1 — flash de corte (<= 35%, 2 quadros, PSXVfx; respeita REDUZIR FLASHES),
+                        // 1 compasso de pulso de borda forte, estilhacos em volta do Tonho, bandeirinhas curtas caindo
+                        if (feverFrame) frame.Enter(); stage?.Kick(5); tonho.Pulse(0.16f); Spike(1); Feel.RaiseMilestone(2);
+                        // SPEC_UI_GAME §6/§10: a entrada do FEVER e SEM flash (a borda do HUD pulsa em dither); fica so o estouro de espelhos
+                        introUntilSb = (cond ? cond.Sb : 0) + 4;
+                        Shards(TonPos + Vector3.up * 1.3f, 16);
+                    });
                     break;
                 case "warn": tintWarn = true; frame.Warn(cond ? (float)cond.SpbAt(cond.Sb) * 2 : 0.9f); cam.Impulse(Vector3.down, 0.05f); break;
                 default:
@@ -364,7 +397,7 @@ namespace LevantaBoi.Feel
                     break;
                 case "mesura": At(e.dsp, () => { tonho.Pulse(-0.1f); Spike(0.6f); }); break;
                 case "rideCollect": Good(); At(e.dsp, () => { tonho.Pulse(0.05f); boi.Pulse(0.04f); }); break;
-                case "rideMiss": Bad(0.15f); cam.Impulse(Vector3.down, 0.04f); break;
+                case "rideMiss": Bad(0.15f); break;
                 case "vela": At(e.dsp, () => tonho.Pulse(0.03f)); break;
             }
         }
@@ -382,14 +415,20 @@ namespace LevantaBoi.Feel
 
         void OnResults(string s)
         {
-            cueTick = 0; cueStar = 0;
             fever = false; frame.Hide();
-            var c = Camera.main;
-            if (c && lastGrade >= 2) Vfx()?.ConfettiBurst(c.transform.position + c.transform.forward * 6f, lastGrade >= 3 ? 80 : 30, 4f);
+            // o confete do resultado agora sai no carimbo da medalha grande / no recorde (UiCue), em sincronia com a revelacao
         }
 
-        void OnRewind(CheckpointEvent e) { marks.Clear(); shards.Clear(); nowT = 99; desat = vig = vigTarget = tint = 0; timed.Clear(); streak = 0; spike = 0; dip = 0; fever = false; frame.Hide(); cam.Reset(); tonho.Reset(); boi.Reset(); }
-        void OnFail(CheckpointEvent e) { Bad(0.6f); Desat(0.6f); vigTarget = 0; fever = false; frame.Exit(); cam.Impulse(Vector3.down, 0.12f); }
+        void OnRewind(CheckpointEvent e) { marks.Clear(); shards.Clear(); nowT = 99; vig = vigTarget = tint = 0; introUntilSb = double.NegativeInfinity; timed.Clear(); streak = 0; spike = 0; dip = 0; fever = false; frame.Hide(); cam.Reset(); tonho.Reset(); boi.Reset();
+            // REBOBINAR estilo Sayonara (pedido do usuario): fita VHS voltando, < 0,5 s; a camera da um tranco para tras
+            // Rodada 4 (gameplay): CpRewind sai logo apos o CpFail; e.dsp = re-ancora (~0,35 s depois), enquanto o mundo volta (TbOverride).
+            // A fita dura o arrasto + 1 respiro, e nunca passa de 0,45 s (fica fora da contagem de 1 batida).
+            double left = e.dsp > 0 ? e.dsp - AudioSettings.dspTime : RewindFx.Dur;
+            rewind.Play(Mathf.Clamp((float)left + 0.08f, 0.25f, RewindFx.Dur));
+            HitStop.Freeze(1 / 60.0, cond ? cond.Sb : e.sb);   // SPEC_UI_GAME §6: q0 do rebobinar congela
+            if (stage != null) cam.Impulse(-stage.playerFwd + Vector3.up * 0.2f, 0.15f);
+        }
+        void OnFail(CheckpointEvent e) { Bad(0.6f); Desat(0.6f); vigTarget = 0; fever = false; frame.Exit(); }   // o tranco fica com o rebobinar (CpRewind)
 
         PSXVfx vfx;
         PSXVfx Vfx() { if (!vfx) vfx = FindFirstObjectByType<PSXVfx>(); return vfx; }

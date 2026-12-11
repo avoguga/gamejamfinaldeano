@@ -11,9 +11,11 @@ import sys, os, unicodedata
 from PIL import Image, ImageDraw, ImageFont
 SRC, OUT = sys.argv[1], sys.argv[2]
 os.makedirs(OUT, exist_ok=True)
-CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,:;!?¡¿'\"()[]-+=/%&#*_<>@$ÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇÑ×ºª"
+CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,:;!?¡¿'\"()[]-+=/%&#*_<>@$ÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇÑ×ºª◀▶"
 FONTS = [("cartaz18", "Rye-Regular.ttf", 18), ("cartaz24", "Rye-Regular.ttf", 24), ("cartaz30", "Rye-Regular.ttf", 30),
-         ("cartaz46", "Rye-Regular.ttf", 46), ("texto16", "PixelifySans[wght].ttf", 16), ("num20", "Jersey10-Regular.ttf", 20)]
+         ("cartaz46", "Rye-Regular.ttf", 46), ("texto16", "PixelifySans[wght].ttf", 16), ("num20", "Jersey10-Regular.ttf", 20), ("num30", "Jersey10-Regular.ttf", 30),
+         ("jogo11", "Bungee-Regular.ttf", 11), ("jogo13", "Bungee-Regular.ttf", 13), ("jogo14", "Bungee-Regular.ttf", 14), ("jogo16", "Bungee-Regular.ttf", 16), ("jogo20", "Bungee-Regular.ttf", 20), ("jogo26", "Bungee-Regular.ttf", 26),
+         ("cartaz20", "Rye-Regular.ttf", 20), ("cartaz56", "Rye-Regular.ttf", 56), ("texto13", "PixelifySans[wght].ttf", 13), ("jogo18", "Bungee-Regular.ttf", 18), ("jogo22", "Bungee-Regular.ttf", 22), ("jogo28", "Bungee-Regular.ttf", 28)]
 for fid, file, size in FONTS:
     F = ImageFont.truetype(os.path.join(SRC, file), size)
     d0 = ImageDraw.Draw(Image.new('L', (1, 1))); d0.fontmode = '1'

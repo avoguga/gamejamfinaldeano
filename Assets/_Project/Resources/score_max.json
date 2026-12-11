@@ -1,0 +1,26 @@
+{
+    "ids": [
+        "cortejo",
+        "tunel",
+        "telhados",
+        "boi",
+        "corre",
+        "mirante",
+        "embaixada",
+        "ciranda",
+        "canta",
+        "festa"
+    ],
+    "max": [
+        7140,
+        12140,
+        8240,
+        19600,
+        10400,
+        18060,
+        29460,
+        28410,
+        30240,
+        12960
+    ]
+}

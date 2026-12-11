@@ -168,6 +168,28 @@ namespace LevantaBoi.Tests
             GameDirector.BeforeStart = null;
         }
 
+        /// <summary>ARTE: gancho _PSX_Rewind do pos (JUICE, rebobinar VHS): linhas + rasgo, 3 quadros. --filter Rebobinar_VHS.</summary>
+        [UnityTest, Explicit, Timeout(200000)]
+        public IEnumerator Rebobinar_VHS()
+        {
+            GameDirector.BeforeStart = d => { d.startSb = 36; d.autoPlay = true; d.startOnPress = false; };
+            yield return SceneManager.LoadSceneAsync("Fatia");
+            yield return null; yield return null;
+            var dir = Object.FindFirstObjectByType<GameDirector>();
+            string outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../Docs/previa"));
+            float t0 = Time.realtimeSinceStartup;
+            while (dir.Ctx.SbNow < 44 && Time.realtimeSinceStartup - t0 < 150) yield return null;
+            var id = Shader.PropertyToID("_PSX_Rewind");
+            var looks = new[] { new Vector4(0, 0, 0, 0), new Vector4(1, 0.1f, 6, 0.4f), new Vector4(1, 0.45f, 6, 0.4f), new Vector4(1, 0.3f, 0, 0.4f) };
+            for (int k = 0; k < looks.Length; k++)
+            {
+                Shader.SetGlobalVector(id, looks[k]); yield return null; yield return null;
+                Save(Camera.main, Path.Combine(outDir, $"rebobinar_{k}.png"));
+            }
+            Shader.SetGlobalVector(id, Vector4.zero);
+            GameDirector.BeforeStart = null;
+        }
+
         /// <summary>ARTE: espelhos (papel 15) cintilando em 4 quadros na batida. Camera parada perto do chapeu, _BeatPhase forcado
         /// por quadro (mesmo frame: so o brilho muda). Tonho e, se houver, Zefa. --filter Espelho_Cintila.</summary>
         [UnityTest, Explicit, Timeout(200000)]

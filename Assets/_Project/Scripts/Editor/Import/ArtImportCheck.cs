@@ -38,7 +38,17 @@ namespace LevantaBoi.EditorTools
                 bool isChar = p.Contains("/Characters/") && !name.StartsWith("povo") && name != "boi";
                 bool isCrowd = p.Contains("/Characters/") && name.StartsWith("povo");
                 if (isChar || isCrowd) { var all = new HashSet<string>(); foreach (var t in go.GetComponentsInChildren<Transform>(true)) all.Add(t.name); foreach (var k in isChar ? Rig : Crowd) if (!all.Contains(k)) missing.Add(k); }
-                if (isCrowd && tris > 200) { missing.Add("budget>200"); }
+                if (isCrowd)
+                {   // crowd budget = what one instance shows: body + arms + the LARGEST hat_* (ActorRig shows 0 or 1 hat). Ficha povo.md: LOD0 <= 250.
+                    int baseTris = 0, hatMax = 0;
+                    foreach (var mf in go.GetComponentsInChildren<MeshFilter>(true))
+                    {
+                        if (!mf.sharedMesh) continue; int t = mf.sharedMesh.triangles.Length / 3; bool hat = false;
+                        for (var q = mf.transform; q != null && q != go.transform; q = q.parent) if (q.name.StartsWith("hat_")) { hat = true; break; }
+                        if (hat) hatMax = Mathf.Max(hatMax, t); else baseTris += t;
+                    }
+                    if (baseTris + hatMax > 250) missing.Add("budget>250 (visible " + (baseTris + hatMax) + ")");
+                }
                 bool uv2 = false; foreach (var mf in go.GetComponentsInChildren<MeshFilter>(true)) if (mf.sharedMesh && mf.sharedMesh.uv2 != null && mf.sharedMesh.uv2.Length > 0) { uv2 = true; break; }
                 if (!uv2) foreach (var sm in go.GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (sm.sharedMesh && sm.sharedMesh.uv2 != null && sm.sharedMesh.uv2.Length > 0) { uv2 = true; break; }
                 if (missing.Count > 0) bad++;

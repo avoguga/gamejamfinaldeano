@@ -93,9 +93,14 @@ namespace LevantaBoi.Gameplay
 
         /// <summary>Gancho de teste: ajusta o diretor antes do Start (ex. comecar perto do foco, piloto automatico).</summary>
         public static Action<GameDirector> BeforeStart;
+        /// <summary>Resultados > R: a proxima cena comeca direto neste sb (inicio do trecho mais fraco).</summary>
+        static double? replaySb;
+        /// <summary>O trecho que o R repete (o de rank mais baixo da partida): (sb inicial, titulo).</summary>
+        public (double sb, string title)? RetryTrecho { get; private set; }
 
         void Start()
         {
+            if (replaySb is double rs) { startSb = rs; startOnPress = false; replaySb = null; }   // Resultados > R TRECHO
             BeforeStart?.Invoke(this);
             cond = Services.Get<SongConductor>(); sched = Services.Get<AudioScheduler>(); input = Services.Get<PlayerInputReader>();
             cond.Bind(song);
@@ -112,6 +117,7 @@ namespace LevantaBoi.Gameplay
                 getMode = () => Mode, setMode = SetMode, auto = autoPlay, autoMiss = autoMiss, autoSd = autoSd,
             };
             Ctx.fail = r => Cp.Fail(r);
+            Ctx.critical = (r, b, k) => Cp.Critical(r, b, k);   // Rodada 4: rebobinar curto
             Ctx.st.startSb = startSb;
             Run = new RunSystem(Ctx);
             Focus = new FocusSystem(Ctx);
@@ -207,7 +213,6 @@ namespace LevantaBoi.Gameplay
             // comecando numa secao adiantada: as fitas que uma run boa ja teria amarrado (protoF main.js preTie)
             int preTie = startSb >= 416 ? 24 : startSb >= 352 ? 21 : startSb >= 304 ? 18 : startSb >= 256 ? 12 : startSb >= 192 ? 6 : startSb >= 128 ? 2 : 0;
             Ctx.st.tied = Math.Max(Ctx.st.tied, preTie);
-            if (Ctx.Facil) { Ctx.st.folegoMax = 4; Ctx.st.folego = 4; Ctx.PublishScore(); }   // PLAYTEST_1 P7: FACIL tem 4 de folego
             {   // PLAYTEST_1 P7: no FACIL, 1 a cada 2 obstaculos de tecla na 1a frase de cada secao sai (o prop fica de cenario)
                 string clip = null; int n = 0;
                 foreach (var o in Ctx.chart.obst)
@@ -216,6 +221,17 @@ namespace LevantaBoi.Gameplay
                     if (!Ctx.FacilThin(o.b) || !(o.jumpable || o.golpe || o.kind == "cesto")) continue;
                     var c = Ctx.clips.At(o.b)?.id; if (c != clip) { clip = c; n = 0; }
                     if (n++ % 2 == 1) { o.easy = true; if (o.state == ItemState.None) o.state = ItemState.Skip; }
+                }
+                // playtest ("muito apertado"): entre duas teclas de obstaculo no minimo 1 batida (FACIL 2), e nenhuma colada num foco
+                // da corrida (da marca do foco, bar - CueLead - 1, ate 1 batida depois do fim). A que sobra vira cenario.
+                double gap = Ctx.Facil ? 2 : 1, prev = double.NegativeInfinity;
+                foreach (var o in Ctx.chart.obst)
+                {
+                    if (o.easy || !(o.jumpable || o.golpe || o.kind == "cesto")) continue;
+                    bool nearFocus = false;
+                    foreach (var f in Ctx.chart.focus) if (f.where == "run" && o.b >= f.bar - Ctx.CueLead - 1 && o.b <= f.bar + f.bars * 2 + 1) nearFocus = true;
+                    if (o.b - prev < gap - 1e-6 || nearFocus) { o.easy = true; if (o.state == ItemState.None) o.state = ItemState.Skip; Debug.Log($"[Densidade] {o.kind}@{o.b} vira cenario ({(nearFocus ? "colado no foco" : "colado no anterior")})"); }
+                    else prev = o.b;
                 }
                 Focus.ResetFrom(startSb);
             }
@@ -291,6 +307,7 @@ namespace LevantaBoi.Gameplay
         void Update()
         {
             if (Ctx == null) return;
+            if (Mode == GamePhase.Results && !Menu.Open) ResultsKeys();
             if (Menu.Open) MenuInput();
             if (Paused) return;
             DebugKeys();
@@ -507,7 +524,8 @@ namespace LevantaBoi.Gameplay
             Fever.Off("fim");
             Grades.Final(cond.Sb);
             string grades = string.Join("\n", Grades.Lines());
-            events.RaiseResults($"{(Ctx.auto ? "AUTOMÁTICO\n" : "")}{(Ctx.Facil ? "MODO FÁCIL\n" : "")}{(cond.Sb >= FinaleSystem.Fim - 0.5 ? "FIM DA BRINCADEIRA" : "FIM DA FATIA")}\n\nPONTOS  {st.score}\nMAIOR CORRENTE  {st.maxChain}\nREBOBINADAS  {st.rewinds}\n\n{grades}\n\naperte ESPACO para jogar de novo");
+            RetryTrecho = WeakestTrecho();
+            events.RaiseResults($"{(Ctx.auto ? "AUTOMÁTICO\n" : "")}{(Ctx.Facil ? "MODO FÁCIL\n" : "")}{(cond.Sb >= FinaleSystem.Fim - 0.5 ? "FIM DA BRINCADEIRA" : "FIM DA FATIA")}\n\nPONTOS  {st.score}\nCOMBO MÁX.  {st.maxChain}\nDE NOVO  {st.rewinds}\n\n{grades}\nNOTA  {Grades.Overall()}\n{(RetryTrecho != null ? $"TRECHO  {RetryTrecho.Value.title}" : "")}\n\naperte ESPACO para jogar de novo");
             double t = cond.DspOfSb(Quantizer.NextBar(cond.Sb + 2));
             Ctx.At(t, () => cond.Stop());
         }
@@ -637,9 +655,31 @@ namespace LevantaBoi.Gameplay
             if (Mode == GamePhase.Rewind || Mode == GamePhase.CountIn) Cp.AcceptSkip();   // "o mestre deixa passar"
         }
 
+        /// <summary>Resultados (SPEC_UI_GAME): ESPACO de novo (OnPressed), R = repete o trecho mais fraco, ESC = menu (OnPauseKey).</summary>
+        void ResultsKeys()
+        {
+            var kb = Keyboard.current; if (kb == null || !kb.rKey.wasPressedThisFrame || RetryTrecho == null) return;
+            replaySb = RetryTrecho.Value.sb; SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        }
+
+        (double, string)? WeakestTrecho()
+        {
+            if (clips == null) return null;
+            ClipDef best = null; float bk = float.MaxValue;
+            foreach (var c in clips.clips)
+            {
+                if (!Grades.stats.ContainsKey(c.id)) continue;
+                int mx = ClipGrades.MaxOf(c.id); if (mx <= 0) continue;
+                float k = Grades.score.TryGetValue(c.id, out var p) ? (float)p / mx : 0;
+                if (k < bk) { bk = k; best = c; }
+            }
+            return best == null ? null : (Math.Floor(best.b0 / 2) * 2, string.IsNullOrEmpty(best.title) ? best.id.ToUpperInvariant() : best.title);
+        }
+
         void OnPauseKey()
         {
             if (Ctx == null) return;
+            if (Mode == GamePhase.Results) { SceneManager.LoadScene(SceneManager.GetActiveScene().name); return; }   // Resultados > ESC MENU (a cena abre no titulo)
             if (Mode == GamePhase.Title) { if (Menu.page != MenuState.Page.Main) MenuBack(); return; }
             if (Paused) { if (Time.frameCount != menuFrame) MenuBack(); return; }
             PauseGame();

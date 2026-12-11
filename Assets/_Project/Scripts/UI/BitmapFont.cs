@@ -40,6 +40,20 @@ namespace LevantaBoi.UI
         public static BitmapFont Cartaz46 => Get("cartaz46");
         public static BitmapFont Texto => Get("texto16");
         public static BitmapFont Num => Get("num20");
+        public static BitmapFont Num30 => Get("num30");
+        /// <summary>Fonte de JOGO (Bungee, OFL): tudo que e feedback em jogo (EXCELENTE!, COMBO, DANCE DANCE!, placar, ranks).</summary>
+        public static BitmapFont Jogo11 => Get("jogo11");
+        public static BitmapFont Jogo13 => Get("jogo13");
+        public static BitmapFont Jogo14 => Get("jogo14");
+        public static BitmapFont Jogo16 => Get("jogo16");
+        public static BitmapFont Jogo20 => Get("jogo20");
+        public static BitmapFont Jogo26 => Get("jogo26");
+        public static BitmapFont Cartaz20 => Get("cartaz20");
+        public static BitmapFont Cartaz56 => Get("cartaz56");
+        public static BitmapFont Texto13 => Get("texto13");
+        public static BitmapFont Jogo18 => Get("jogo18");
+        public static BitmapFont Jogo22 => Get("jogo22");
+        public static BitmapFont Jogo28 => Get("jogo28");
 
         void Parse(string text)
         {

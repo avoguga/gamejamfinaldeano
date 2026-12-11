@@ -12,3 +12,4 @@ povo_crianca
 povo_idoso
 povo_leque
 povo_vaqueiro
+kel_papelao

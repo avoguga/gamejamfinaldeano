@@ -64,5 +64,12 @@ namespace LevantaBoi.Core
     }
 
     /// <summary>Selo do folguedo de um clipe que acabou (V4, regua unica). grade -1 = sem selo.</summary>
-    public struct GradeEvent { public string clipId, title; public int grade; public float pct; public bool carried; public double sb; }
+    public struct GradeEvent { public string clipId, title; public int grade; public float pct; public bool carried; public double sb;
+        /// <summary>Placar estilo Sayonara (pedido do usuario): pontos do clipe, maximo (piloto perfeito, Resources/score_max.json; 0 = sem tabela),
+        /// rank = "" / BRONZE / PRATA / OURO / PLATINA (>= 40/60/80/95% do maximo).</summary>
+        public int score, max; public string rank; }
+    /// <summary>Cada ganho de pontos: pts = base x mult (mult = corrente x FEVER), pos = onde aconteceu (para o "+N"), why = o que foi.</summary>
+    public struct ScoreGainEvent { public int pts, basePts, mult, total; public Vector3 pos; public bool hasPos; public string why, clipId; public double sb; }
+    /// <summary>A regua unica do placar (decisao do lider): por pontos, BRONZE/PRATA/OURO/PLATINA a 40/60/80/95% do maximo da secao.</summary>
+    public static class ScoreRanks { public static readonly string[] Names = { "BRONZE", "PRATA", "OURO", "PLATINA" }; public static readonly float[] Pct = { 0.4f, 0.6f, 0.8f, 0.95f }; }
 }

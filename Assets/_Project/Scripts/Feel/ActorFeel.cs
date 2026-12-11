@@ -13,7 +13,7 @@ namespace LevantaBoi.Feel
         readonly string rootName;
         Transform root, model, frente; float lookAt;
         Vector3 baseScale = Vector3.one, basePos;
-        Spring sq; Spring3 rec; float flashT = 99, flashAmp; float lastEm = -1;
+        Spring sq; Spring3 rec; int flashN; float flashAmp; float lastEm = -1;
         Renderer[] rends; float[] baseEm; MaterialPropertyBlock mpb;
         static readonly int EmId = Shader.PropertyToID("_Emission");
 
@@ -49,15 +49,14 @@ namespace LevantaBoi.Feel
             local.y = 0; rec.Kick(local, RecFreq);
         }
 
-        public void Flash(float amp) { if (amp <= 0) return; Find(); flashT = 0; flashAmp = amp; }
+        public void Flash(float amp) { if (amp <= 0) return; Find(); flashN = 1; flashAmp = amp; }
 
-        public void Reset() { sq = default; rec = default; flashT = 99; Write(1); }
+        public void Reset() { sq = default; rec = default; flashN = 0; Write(1); }
 
         public void Step(float dt, float motionK)
         {
             Find(); if (!model) return;
             sq.Step(dt, SqFreq, SqDamp); rec.Step(dt, RecFreq, RecDamp);
-            flashT += Time.unscaledDeltaTime;
             Write(motionK);
         }
 
@@ -68,7 +67,7 @@ namespace LevantaBoi.Feel
             s = Mathf.Round(s * 48f) / 48f;   // degrau PSX (nada de seno liso)
             model.localScale = Vector3.Scale(baseScale, new Vector3(1 - s * 0.5f, 1 + s, 1 - s * 0.5f));
             model.localPosition = basePos + rec.x * motionK;
-            float em = flashT < 0.034f ? flashAmp : flashT < 0.067f ? flashAmp * 0.4f : 0f;
+            float em = flashN > 0 ? flashAmp : 0f; if (flashN > 0) flashN--;   // SPEC_UI_GAME §6/§10: branco de 1 quadro (contado em quadros), so na silhueta
             if (!Mathf.Approximately(em, lastEm) && rends != null)
             {
                 lastEm = em;

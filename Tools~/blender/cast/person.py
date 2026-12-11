@@ -224,7 +224,7 @@ def new_obj(kit, name, mats, ink=2):
 
 def build(B, OUT, PREV, name):
     t0 = time.time()
-    modname = 'masc' if name.startswith('masc') else name
+    modname = 'masc' if name.startswith('masc') else name.split('_')[0]   # kel_papelao -> kel.setup('kel_papelao')
     D = importlib.import_module(modname); importlib.reload(D)
     if hasattr(D, 'setup'): D.setup(name)
     C = D.C; F = D.FACE

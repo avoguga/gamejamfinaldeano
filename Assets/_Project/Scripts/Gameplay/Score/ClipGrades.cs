@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using LevantaBoi.Core;
+using UnityEngine;
 
 namespace LevantaBoi.Gameplay
 {
@@ -20,6 +21,35 @@ namespace LevantaBoi.Gameplay
         public readonly Dictionary<string, Stat> stats = new();
         public readonly Dictionary<string, int> medals = new();   // -1 = sem selo
         readonly List<string> order = new();
+        /// <summary>Pontos por clipe (ScoreGain) e o rank estilo Sayonara contra o maximo do piloto perfeito (Resources/score_max.json).</summary>
+        public readonly Dictionary<string, int> score = new();
+        public readonly Dictionary<string, string> ranks = new();
+        readonly List<(string id, double sb, int pts)> gains = new();
+        int ScoreOf(string id) { int t = 0; foreach (var x in gains) if (x.id == id) t += x.pts; return t; }
+        [System.Serializable] public sealed class MaxTable { public List<string> ids = new(); public List<int> max = new(); }
+        static Dictionary<string, int> maxById;
+        public static int MaxOf(string id)
+        {
+            if (maxById == null)
+            {
+                maxById = new();
+                var ta = Resources.Load<TextAsset>("score_max");
+                if (ta != null) { var t = JsonUtility.FromJson<MaxTable>(ta.text); for (int i = 0; i < t.ids.Count && i < t.max.Count; i++) maxById[t.ids[i]] = t.max[i]; }
+            }
+            return maxById.TryGetValue(id, out var m) ? m : 0;
+        }
+        /// <summary>Indice 0..3 na ScoreRanks (-1 = abaixo do BRONZE ou sem regua).</summary>
+        public static int RankIndex(int pts, int max) { if (max <= 0) return -1; int r = -1; for (int i = 0; i < 4; i++) if (pts >= ScoreRanks.Pct[i] * max) r = i; return r; }
+        public static string RankOf(int pts, int max) { int r = RankIndex(pts, max); return r < 0 ? "" : ScoreRanks.Names[r]; }
+        public static int[] Thresholds(int max) => max <= 0 ? null : new[] { Mathf.CeilToInt(ScoreRanks.Pct[0] * max), Mathf.CeilToInt(ScoreRanks.Pct[1] * max), Mathf.CeilToInt(ScoreRanks.Pct[2] * max), Mathf.CeilToInt(ScoreRanks.Pct[3] * max) };
+        /// <summary>Pontos que faltam para o proximo rank (0 no PLATINA ou sem regua).</summary>
+        public static int Falta(int pts, int max) { var t = Thresholds(max); if (t == null) return 0; foreach (var x in t) if (pts < x) return x - pts; return 0; }
+        string liveClip;
+        void PublishLive(string id)
+        {
+            if (id != liveClip) { liveClip = id; g.stage.clipRanks = id != null ? Thresholds(MaxOf(id)) : null; }
+            g.stage.clipScore = id != null ? ScoreOf(id) : 0;
+        }
 
         public ClipGrades(GameContext ctx)
         {
@@ -33,6 +63,8 @@ namespace LevantaBoi.Gameplay
             e.FightJudge += j => Hit(j.sb, j.j != Judgement.Miss, j.j == Judgement.Espelho, 1);
             e.FocusJudge += j => Hit(j.sb, j.j != Judgement.Miss, j.j == Judgement.Espelho, 1);
             e.ClipEnter += OnClipEnter;
+            e.ScoreGain += s => { if (!string.IsNullOrEmpty(s.clipId)) { gains.Add((s.clipId, s.sb, s.pts)); PublishLive(s.clipId); } };
+            e.CpRewind += c => { gains.RemoveAll(x => x.sb >= c.targetSb - 1e-6); PublishLive(liveClip); };   // a tentativa refeita nao soma duas vezes
         }
 
         ClipDef ClipAt(double sb) => g.clips ? g.clips.At(sb) : null;
@@ -72,13 +104,18 @@ namespace LevantaBoi.Gameplay
             int i = g.clips.clips.FindIndex(c => c.id == e.id);
             var prev = i > 0 ? g.clips.clips[i - 1] : null;
             if (prev != null) Close(prev, e.sb);
+            PublishLive(e.id);
         }
 
         void Close(ClipDef c, double sb)
         {
             if (medals.ContainsKey(c.id) || !stats.ContainsKey(c.id)) return;
-            int m = MedalOf(c.id, out float pct); medals[c.id] = m;
-            g.events.RaiseClipGrade(new GradeEvent { clipId = c.id, title = c.title, grade = m, pct = pct, carried = stats[c.id].carried, sb = sb });
+            int m = MedalOf(c.id, out float pct); medals[c.id] = m; score[c.id] = ScoreOf(c.id);
+            int pts = ScoreOf(c.id), mx = MaxOf(c.id), ri = RankIndex(pts, mx);
+            if (ri > 0 && stats[c.id].carried) ri = 0;   // carregado pelo povo: no maximo BRONZE
+            string rk = ri < 0 ? "" : ScoreRanks.Names[ri]; ranks[c.id] = rk;
+            // decisao do lider: a regua unica e a do placar; grade = indice do rank (0..3, -1 sem)
+            g.events.RaiseClipGrade(new GradeEvent { clipId = c.id, title = c.title, grade = ri, pct = pct, carried = stats[c.id].carried, sb = sb, score = pts, max = mx, rank = rk });
         }
 
         /// <summary>Fecha o clipe em andamento (fim da partida).</summary>
@@ -90,11 +127,15 @@ namespace LevantaBoi.Gameplay
             foreach (var id in order)
             {
                 var c = g.clips ? g.clips.clips.Find(x => x.id == id) : null;
-                int m = medals.TryGetValue(id, out var v) ? v : MedalOf(id, out _);
-                yield return $"{(c != null && !string.IsNullOrEmpty(c.title) ? c.title : id.ToUpperInvariant())}  {(m >= 0 ? Grades[m].name : "-")}";
+                int pts = score.TryGetValue(id, out var sv) ? sv : ScoreOf(id), mx = MaxOf(id);
+                string rk = ranks.TryGetValue(id, out var r) ? r : RankOf(pts, mx);
+                yield return $"{(c != null && !string.IsNullOrEmpty(c.title) ? c.title : id.ToUpperInvariant())}  {(string.IsNullOrEmpty(rk) ? "-" : rk)}  {pts}  {Falta(pts, mx)}";
             }
         }
 
-        public void ResetAll() { stats.Clear(); medals.Clear(); order.Clear(); }
+        /// <summary>Nota geral para o carimbo: soma dos pontos das secoes contra a soma dos maximos.</summary>
+        public string Overall() { int p = 0, mx = 0; foreach (var id in order) { p += ScoreOf(id); mx += MaxOf(id); } var r = RankOf(p, mx); return string.IsNullOrEmpty(r) ? "-" : r; }
+
+        public void ResetAll() { stats.Clear(); medals.Clear(); order.Clear(); score.Clear(); ranks.Clear(); gains.Clear(); }
     }
 }

@@ -81,6 +81,17 @@ namespace LevantaBoi.Feel.Tests
             Assert.AreEqual(0, FeelDirector.ShardsOf(Judgement.Raspou)); Assert.AreEqual(0, FeelDirector.ShardsOf(Judgement.Miss));
         }
 
+        [Test]
+        public void Rebobinar_dura_menos_de_meio_segundo()
+        {
+            var r = new RewindFx(); Assert.IsFalse(r.Active);
+            r.Play(2f); Assert.IsTrue(r.Active);
+            float t = 0, kMax = 0; int n = 0;
+            while (r.Active && n++ < 200) { r.Build(null, 1 / 60f, 1); t += 1 / 60f; kMax = Mathf.Max(kMax, r.K); }
+            Assert.That(t, Is.LessThanOrEqualTo(0.5f + 1e-3f), "regra: efeito < 0,5 s (mesmo pedindo 2 s)");
+            Assert.That(kMax, Is.GreaterThan(0.9f)); Assert.AreEqual(0f, r.K);
+        }
+
         // ------------------------------------------------------------ tiras (cena real, piloto automatico)
         sealed class Shot { public string name; public int left, every, n, k; public List<Texture2D> frames = new(); }
 
@@ -102,7 +113,9 @@ namespace LevantaBoi.Feel.Tests
             var fpsLog = new List<float>();
             while (dir.Ctx.SbNow < untilSb && dir.Mode != GamePhase.Results && Time.realtimeSinceStartup - t0 < maxSec)
             {
-                yield return null; frame++; hypeMax = Mathf.Max(hypeMax, Feel.Hype); fpsLog.Add(Time.unscaledDeltaTime);
+                yield return null; frame++;
+                if (frame == 700) { var fd = Object.FindFirstObjectByType<FeelDirector>(); if (fd) { fd.rewind.Play(); Want("rebobinar", 14, 2); } }   // VHS na mao (o piloto nao falha)
+                hypeMax = Mathf.Max(hypeMax, Feel.Hype); fpsLog.Add(Time.unscaledDeltaTime);
                 foreach (var s in shots) { if (s.left > 0 && s.k % s.every == 0) { s.frames.Add(Grab()); s.left--; } s.k++; }
                 for (int i = shots.Count - 1; i >= 0; i--) if (shots[i].left == 0) { Strip(shots[i], outDir); shots.RemoveAt(i); }
             }
