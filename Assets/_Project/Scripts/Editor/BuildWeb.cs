@@ -95,7 +95,7 @@ namespace LevantaBoi.EditorTools
                 var ss = imp.defaultSampleSettings;
                 bool dirty = ss.loadType != AudioClipLoadType.DecompressOnLoad || Math.Abs(ss.quality - 0.4f) > 1e-3f || !imp.forceToMono || ss.compressionFormat != AudioCompressionFormat.Vorbis;
                 ss.loadType = AudioClipLoadType.DecompressOnLoad; ss.compressionFormat = AudioCompressionFormat.Vorbis; ss.quality = 0.4f;
-                ss.sampleRateSetting = AudioSampleRateSetting.PreserveSampleRate; ss.preloadAudioData = true;
+                ss.preloadAudioData = true;   // taxa: fica a do .meta (override 24/32 kHz por stem, so encolhe o download)
                 imp.defaultSampleSettings = ss; imp.forceToMono = true; imp.loadInBackground = false;
                 var so = new SerializedObject(imp); var norm = so.FindProperty("m_Normalize");   // normalizar mudaria o balanco do premix
                 if (norm != null && norm.boolValue) { norm.boolValue = false; so.ApplyModifiedPropertiesWithoutUndo(); dirty = true; }

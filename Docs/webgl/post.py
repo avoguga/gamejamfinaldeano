@@ -39,8 +39,14 @@ for f in sorted(os.listdir(bdir)):
     parts['Build/' + f] = e
 html = open(os.path.join(WEB, 'index.html'), encoding='utf-8').read()
 html = re.sub(r'/\*LB_PARTS\*/.*?/\*LB_PARTS_END\*/', '/*LB_PARTS*/' + json.dumps(parts) + '/*LB_PARTS_END*/', html, flags=re.S)
+# stems (duracao -> taxa de decodificacao) do premix.py
+mf = os.path.join(WEB, 'web_stems.json')
+stems = [{'id': e['id'], 'dur': e['dur'], 'rate': e['rate']} for e in json.load(open(mf))] if os.path.exists(mf) else []
+html = re.sub(r'/\*LB_STEMS\*/.*?/\*LB_STEMS_END\*/', '/*LB_STEMS*/' + json.dumps(stems) + '/*LB_STEMS_END*/', html, flags=re.S)
+print('stems no index.html:', ', '.join(f"{e['id']} {e['dur']}s@{e['rate']}" for e in stems) or 'nenhum (todos a 32 kHz)')
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8', newline='\n').write(html)
 shutil.copy(os.path.join(WEB, 'limiter.js'), os.path.join(out, 'limiter.js'))
+if os.path.exists(os.path.join(WEB, 'thumb.png')): shutil.copy(os.path.join(WEB, 'thumb.png'), os.path.join(out, 'thumb.png'))   # <link rel="artifact-thumbnail">
 tot = 0
 for root, _, files in os.walk(out):
     for f in sorted(files):

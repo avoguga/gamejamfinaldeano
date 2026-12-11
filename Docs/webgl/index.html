@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <link rel="icon" href="data:,">
+<link rel="artifact-thumbnail" href="thumb.png">
 <title>LEVANTA, BOI! (Unity WebGL)</title>
 <meta name="claude:search" content="Jogo de ritmo 3D em estilo PSX sobre um folguedo de rua com Boi, estandarte e roda de dança. O jogador aperta Espaço no tempo da percussão, corre pela rua, duela com o Boi na roda e termina numa festa. Versão Unity rodando no navegador, com tela de clique para começar.">
 <style>
@@ -24,6 +25,27 @@
   #controls b { color: #FFD34A; font-weight: 700; white-space: nowrap; }
   #note { font-size: clamp(9px, 1.6vmin, 14px); opacity: .6; max-width: 80%; }
   #err { position: absolute; left: 0; right: 0; bottom: 0; background: #8A1F3D; color: #fff; font-size: 13px; padding: 6px 10px; display: none; z-index: 3; white-space: pre-wrap; }
+  /* toque: botoes translucidos por cima do jogo (so em tela de toque) */
+  body { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  #touch { position: fixed; inset: 0; pointer-events: none; z-index: 4; display: none; }   /* tela inteira: em celular largo os botoes caem nas faixas pretas */
+  body.touch.started #touch { display: block; }
+  .pad { position: absolute; pointer-events: auto; display: flex; align-items: center; justify-content: center; border-radius: 50%;
+         background: rgba(255,240,176,.16); border: 2px solid rgba(255,240,176,.45); color: rgba(255,240,176,.85); font-weight: 800;
+         font-size: clamp(14px, 4vmin, 34px); touch-action: none; -webkit-tap-highlight-color: transparent; }
+  .pad.on { background: rgba(255,211,74,.45); border-color: #FFD34A; color: #fff; }
+  #p-act { right: 3%; bottom: 7%; width: 27vmin; height: 27vmin; font-size: clamp(12px, 3.4vmin, 28px); }
+  #p-left { left: 3%; bottom: 9%; width: 17vmin; height: 17vmin; }
+  #p-right { left: calc(3% + 20vmin); bottom: 9%; width: 17vmin; height: 17vmin; }
+  #p-up, #p-down { left: calc(3% + 10vmin); width: 15vmin; height: 15vmin; display: none; }
+  #p-up { bottom: calc(9% + 18vmin); }
+  #p-down { bottom: calc(9% - 7vmin); }
+  body.menu #p-up, body.menu #p-down { display: flex; }
+  #p-pause { left: 2%; top: 3%; width: 11vmin; height: 11vmin; border-radius: 22%; font-size: clamp(12px, 3.2vmin, 26px); }
+  #rotate { position: fixed; inset: 0; z-index: 5; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 3vmin;
+            background: #0C0A14; color: #FFD34A; font-size: clamp(18px, 6vmin, 40px); font-weight: 800; text-align: center; }
+  #rotate .ico { font-size: clamp(40px, 18vmin, 120px); animation: lbrot 1.8s ease-in-out infinite; }
+  @keyframes lbrot { 0%, 30% { transform: rotate(0deg); } 60%, 100% { transform: rotate(-90deg); } }
+  @media (orientation: portrait) { body.touch #rotate { display: flex; } }
 </style>
 </head>
 <body>
@@ -44,6 +66,15 @@
   </div>
   <div id="err"></div>
 </div>
+<div id="touch">
+    <div class="pad" id="p-pause" data-key="Escape">II</div>
+    <div class="pad" id="p-left" data-key="ArrowLeft">&#9664;</div>
+    <div class="pad" id="p-right" data-key="ArrowRight">&#9654;</div>
+    <div class="pad" id="p-up" data-key="ArrowUp">&#9650;</div>
+    <div class="pad" id="p-down" data-key="ArrowDown">&#9660;</div>
+    <div class="pad" id="p-act" data-key="Space">ESPAÇO</div>
+</div>
+<div id="rotate"><div class="ico">&#128241;</div>Gire o celular<div style="font-size:.5em;opacity:.7;font-weight:400">o jogo é na horizontal</div></div>
 <script>
 (function () {
   'use strict';
@@ -83,12 +114,52 @@
   // ---------- audio: contexto, limitador master (o MasterLimiter do Unity nao roda no WebGL) e registro dos stems
   var NativeCtx = window.AudioContext || window.webkitAudioContext;
   var contexts = [];
+  // toque: ponteiro principal grosso (celular/tablet); notebook com tela de toque liga os botoes no primeiro toque
+  var IS_TOUCH = matchMedia('(pointer: coarse)').matches;
+  var BIG_CLIP = 1 << 20;   // clipe comprimido acima de 1 MiB = stem de musica (SFX e titulo sao bem menores)
+  // Taxa de decodificacao por stem (AUDIO: agbe e o grupo base a 32 kHz, o resto a 24 kHz). O stem e reconhecido pela duracao
+  // do m4a (caixa mdhd); a tabela vem do premix (Docs/webgl/web_stems.json, gravada aqui pelo post.py). Sem par: 32 kHz.
+  // ?stemrate=48000 (ou outra) forca a mesma taxa para todos.
+  var STEMS = /*LB_STEMS*/[]/*LB_STEMS_END*/, STEM_DEFAULT = 32000, STEM_FORCE = +(Q.get('stemrate') || 0);
+  var audioMem = window.__lbAudioMem = { count: 0, bytes: 0, stems: [], stemRate: STEM_FORCE || 'por stem' };
+  function mp4Duration(buf) {   // duracao (s) da faixa de um .m4a: moov > trak > mdia > mdhd; -1 se nao achar
+    try {
+      var v = new DataView(buf), walk = function (o, end) {
+        while (o + 8 <= end) {
+          var sz = v.getUint32(o), t = String.fromCharCode(v.getUint8(o + 4), v.getUint8(o + 5), v.getUint8(o + 6), v.getUint8(o + 7));
+          if (sz < 8 || o + sz > end) return -1;
+          if (t === 'moov' || t === 'trak' || t === 'mdia') { var r = walk(o + 8, o + sz); if (r > 0) return r; }
+          if (t === 'mdhd') return v.getUint8(o + 8) === 0 ? v.getUint32(o + 24) / v.getUint32(o + 20) : (v.getUint32(o + 32) * 4294967296 + v.getUint32(o + 36)) / v.getUint32(o + 28);
+          o += sz;
+        }
+        return -1;
+      };
+      return walk(0, buf.byteLength);
+    } catch (e) { return -1; }
+  }
+  function stemRate(buf) {
+    if (STEM_FORCE) return { rate: STEM_FORCE, id: '?' };
+    var d = mp4Duration(buf);
+    for (var i = 0; i < STEMS.length; i++) if (Math.abs(STEMS[i].dur - d) < 0.1) return { rate: STEMS[i].rate, id: STEMS[i].id };
+    return { rate: STEM_DEFAULT, id: 'dur ' + d.toFixed(3) };
+  }
   if (NativeCtx) {
     var LbCtx = function (opts) {
       opts = Object.assign({ latencyHint: 'interactive' }, opts || {});
       if (Q.get('sr')) opts.sampleRate = +Q.get('sr');
       var c = new NativeCtx(opts);
       contexts.push(c); window.__lbCtx = c;
+      // Memoria: o Chrome decodifica todo clipe em float32 na taxa do contexto (48 kHz). Os stems (clipes grandes) sao
+      // decodificados num OfflineAudioContext a STEM_RATE: o AudioBuffer fica menor e o Web Audio reamostra ao tocar.
+      // O Unity le frequencia/tamanho do proprio buffer, entao a posicao em segundos continua certa. SFX ficam na taxa cheia.
+      var origDecode = c.decodeAudioData.bind(c);
+      c.decodeAudioData = function (data, ok, err) {
+        var big = data && data.byteLength > BIG_CLIP, sr = big ? stemRate(data) : null, rate = sr ? Math.min(sr.rate, c.sampleRate) : c.sampleRate;
+        var p = big && rate < c.sampleRate && window.OfflineAudioContext ? new OfflineAudioContext(1, 1, rate).decodeAudioData(data) : origDecode(data);
+        p = p.then(function (b) { audioMem.count++; audioMem.bytes += b.length * b.numberOfChannels * 4; if (big) audioMem.stems.push(sr.id + ' ' + b.sampleRate + 'Hz ' + b.duration.toFixed(1) + 's'); return b; });
+        p.then(function (b) { if (ok) ok(b); }, function (e) { if (err) err(e); });
+        return p;
+      };
       return c;
     };
     LbCtx.prototype = NativeCtx.prototype;
@@ -150,10 +221,45 @@
   window.__lbLog = Q.get('lbsmoke') ? [] : null;
 
   function start() {
-    overlay.style.display = 'none';
+    overlay.style.display = 'none'; document.body.classList.add('started');
     resumeAudio();
     canvas.focus();
+    if (IS_TOUCH) {   // tela cheia + paisagem (no iframe pode ser negado: o aviso "Gire o celular" cobre o retrato)
+      try {
+        var fs = document.documentElement.requestFullscreen ? document.documentElement.requestFullscreen() : null;
+        var lock = function () { try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () { }); } catch (e) { } };
+        if (fs && fs.then) fs.then(lock, function () { }); else lock();
+      } catch (e) { }
+    }
   }
+
+  // ---------- toque: cada botao manda keydown/keyup de verdade para o Unity (o Input System le os eventos do teclado)
+  var KEYS = { Space: [' ', 32], ArrowLeft: ['ArrowLeft', 37], ArrowRight: ['ArrowRight', 39], ArrowUp: ['ArrowUp', 38], ArrowDown: ['ArrowDown', 40], Escape: ['Escape', 27] };
+  function sendKey(type, code) {
+    var k = KEYS[code], ev = new KeyboardEvent(type, { key: k[0], code: code, bubbles: true, cancelable: true });
+    Object.defineProperty(ev, 'keyCode', { get: function () { return k[1]; } });
+    Object.defineProperty(ev, 'which', { get: function () { return k[1]; } });
+    (document.activeElement && document.activeElement !== document.body ? document.activeElement : canvas).dispatchEvent(ev);
+  }
+  if (IS_TOUCH) document.body.classList.add('touch');
+  window.addEventListener('touchstart', function () { if (!IS_TOUCH) { IS_TOUCH = true; document.body.classList.add('touch'); } }, { passive: true, once: true });
+  Array.prototype.forEach.call(document.querySelectorAll('#touch .pad'), function (pad) {
+    var code = pad.getAttribute('data-key'), down = {}, t0 = 0, upTimer = 0;   // down: pointerId -> true (varios dedos)
+    function press(e) {
+      e.preventDefault(); resumeAudio();
+      if (!Object.keys(down).length) { clearTimeout(upTimer); upTimer = 0; sendKey('keydown', code); t0 = performance.now(); pad.classList.add('on'); }
+      down[e.pointerId] = true; try { pad.setPointerCapture(e.pointerId); } catch (x) { }
+    }
+    function up() { upTimer = 0; if (!Object.keys(down).length) { sendKey('keyup', code); pad.classList.remove('on'); } }
+    // toque muito curto: segura a tecla pelo menos 1 quadro (60 ms) para o Unity ver o aperto; o instante do aperto nao muda
+    function release(e) { if (!down[e.pointerId]) return; e.preventDefault(); delete down[e.pointerId]; if (!Object.keys(down).length && !upTimer) upTimer = setTimeout(up, Math.max(0, 60 - (performance.now() - t0))); }
+    pad.addEventListener('pointerdown', press);
+    pad.addEventListener('pointerup', release); pad.addEventListener('pointercancel', release); pad.addEventListener('lostpointercapture', release);
+    pad.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  });
+  // menus abertos (titulo/pausa/opcoes): mostra tambem as setas para cima/baixo
+  setInterval(function () { var lb = window.__lb; document.body.classList.toggle('menu', !!(lb && lb.page && lb.page !== 'None')); }, 200);
+  document.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
   overlay.addEventListener('click', function () {
     resumeAudio();
     clicked = true;
