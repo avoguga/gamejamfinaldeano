@@ -159,7 +159,169 @@ giro = Clip('giro', 1, [
       Rfz=0.12, Lfz=-0.10, Lknee=16, Rknee=16, sqy=0.93, hatfwd=7, ryaw=-360),
 ], contact=0.5, legs=1, expr=[[0.4, 1]], squash=False)
 
-CLIPS = [corrida, pisada, corte, corteB, giro]
+# ================================================================== TESOURA (salto de tesoura, contato 0,5 = no ar, pernas cruzando)
+tesoura = Clip('tesoura', 1, [
+    K(0 / 6),
+    # 1-2 agacha fundo (antecipacao), bracos descem para tras
+    K(1 / 6, hy=-0.14, hfwd=14, cfwd=10, dfwd=-8, Rraise=30, Raz=-150, Relb=20, swp=150, swy=-20, Lraise=35, Laz=-150, Lelb=20,
+      Lknee=20, Rknee=20, Lfz=-0.02, Rfz=0.04, sqy=0.92, hatfwd=4),
+    K(2 / 6, hy=-0.20, hfwd=20, cfwd=14, dfwd=-10, Rraise=40, Raz=-160, Relb=15, swp=160, swy=-20, Lraise=45, Laz=-160, Lelb=15,
+      Lknee=24, Rknee=24, Lfz=-0.02, Rfz=0.04, sqy=0.86, hatfwd=6),
+    # 3 NO AR: perna L chuta a frente, R para tras (tesoura), bracos e espada para o alto
+    K(3 / 6, ry=0.30, hy=0.0, hfwd=-6, cfwd=-8, dfwd=4, Rraise=170, Raz=20, Relb=10, swp=-10, swy=10, Lraise=150, Laz=60, Lelb=20,
+      Lfz=0.30, Lfy=0.30, Lpitch=-20, Rfz=-0.20, Rfy=0.20, Rpitch=60, sqy=1.1, hatfwd=-4),
+    # 4 troca no ar (o pe de tras passa a frente)
+    K(4 / 6, ry=0.34, hy=0.0, hfwd=-4, cfwd=-6, Rraise=172, Raz=20, Relb=10, swp=-12, swy=10, Lraise=150, Laz=60, Lelb=20,
+      Lfz=-0.18, Lfy=0.22, Lpitch=60, Rfz=0.28, Rfy=0.30, Rpitch=-20, sqy=1.06, hatfwd=-3),
+    # 5 aterrissa amortecendo
+    K(5 / 6, ry=0.04, hy=-0.16, hfwd=14, cfwd=8, Rraise=110, Raz=40, Relb=30, swp=40, swy=20, Lraise=90, Laz=90, Lelb=30,
+      Rfz=0.14, Lfz=-0.10, Lknee=22, Rknee=22, sqy=0.88, hatfwd=6),
+    K(1.0, hy=-0.09, hfwd=6, Rfz=0.10, Lfz=-0.08, sqy=0.97),
+], contact=0.5, legs=1, expr=[[0.3, 1], [0.5, 2], [0.9, 0]], squash=False)
+
+# ================================================================== TROPECO (erro: tropeca a frente, quase cai, se recompoe; 2 batidas, sem contato)
+tropeco = Clip('tropeco', 2, [
+    K(0 / 6, hy=-0.10, hfwd=26, cfwd=18, dfwd=-14, dlevel=0.4, Rraise=70, Raz=60, Relb=40, swp=120, swy=60, Lraise=80, Laz=60, Lelb=30,
+      Rfz=-0.20, Rfy=0.06, Rpitch=40, Lfz=0.10, hz=0.06, sqy=0.94, hatfwd=12),
+    K(1 / 6, hy=-0.16, hfwd=34, cfwd=24, dfwd=-18, dlevel=0.3, Rraise=100, Raz=50, Relb=20, swp=130, swy=70, Lraise=110, Laz=50, Lelb=20,
+      Rfz=0.30, Rfy=0.10, Rpitch=0, Lfz=-0.10, Lfy=0.04, Lpitch=40, hz=0.16, sqy=0.9, hatfwd=18, hatside=6),
+    K(2 / 6, hy=-0.20, hfwd=30, cfwd=20, dfwd=-14, dlevel=0.3, Rraise=120, Raz=70, Relb=30, swp=110, swy=80, Lraise=130, Laz=70, Lelb=30,
+      Rfz=0.34, Lfz=-0.16, Lpitch=30, Rknee=20, Lknee=20, hz=0.22, sqy=0.88, hatfwd=16, hatside=8),
+    # 3-4 balanca os bracos (moinho), segura o peso
+    K(3 / 6, hy=-0.16, hfwd=18, cfwd=10, cside=6, dfwd=-6, Rraise=160, Raz=90, Relb=20, swp=20, swy=90, Lraise=60, Laz=100, Lelb=20,
+      Rfz=0.30, Lfz=-0.10, Lfy=0.06, hz=0.24, hatfwd=10, hatside=4),
+    K(4 / 6, hy=-0.14, hfwd=12, cfwd=6, cside=-6, Rraise=70, Raz=100, Relb=20, swp=90, swy=90, Lraise=160, Laz=90, Lelb=20,
+      Rfz=0.28, Lfz=-0.06, hz=0.25, hatfwd=6, hatside=-4),
+    K(6 / 6, hy=-0.10, hfwd=6, Rfz=0.20, Lfz=0.0, hz=0.26, hatfwd=3, Relb=60),
+    # 8 sacode a cabeca e volta para a guarda
+    K(8 / 6, hy=-0.08, dtw=12, hz=0.18, Rfz=0.02, Lfz=0.14, Lfy=0.06),
+    K(9 / 6, hy=-0.08, dtw=-12, hz=0.10, Rfz=0.10, Rfy=0.06, Lfz=0.02),
+    K(10 / 6, hy=-0.09, hz=0.04, Rfz=0.04, Lfz=-0.02),
+    K(12 / 6, e='out'),   # volta ao lugar (o ator nao anda: o deslocamento zera)
+], legs=1, expr=[[0, 3], [0.6, 4], [1.5, 0]], squash=True)
+
+# ================================================================== ESTOCADA (2 batidas, contato 1 = a estocada chega na batida)
+ES = dict(hy=-0.16, hfwd=18, htw=-10, ctw=-18, cfwd=14, hz=0.22, Rraise=88, Raz=-4, Relb=2, swp=92, swy=-4,
+          Lraise=95, Laz=-170, Lelb=10, Rfz=0.42, Rpitch=-6, Lfz=-0.26, Lpitch=30, Rknee=8, Lknee=4, hatfwd=6, dfwd=-8, dlevel=0.6)
+estocada = Clip('estocada', 2, [
+    K(0 / 6),
+    # recolhe: espada recua ao lado do quadril, ponta a frente, peso atras (anticipacao longa, 1 batida)
+    K(2 / 6, hy=-0.10, hfwd=-4, htw=10, ctw=16, cfwd=-4, hz=-0.06, Rraise=40, Raz=-100, Relb=110, swp=88, swy=0,
+      Lraise=70, Laz=-10, Lelb=40, Rfz=0.10, Lfz=-0.10, hatfwd=-2),
+    K(4 / 6, hy=-0.13, hfwd=-6, htw=14, ctw=20, cfwd=-6, hz=-0.10, Rraise=36, Raz=-110, Relb=125, swp=90, swy=0,
+      Lraise=80, Laz=-10, Lelb=30, Rfz=0.12, Rfy=0.04, Lfz=-0.12, sqy=0.95, hatfwd=-3),
+    K(5 / 6, hy=-0.14, hfwd=-7, htw=16, ctw=22, cfwd=-7, hz=-0.11, Rraise=34, Raz=-112, Relb=130, swp=90, swy=0,
+      Lraise=82, Laz=-10, Lelb=28, Rfz=0.16, Rfy=0.10, Rpitch=-10, Lfz=-0.12, sqy=0.93, hatfwd=-3),
+    # 6 CONTATO: estocada longa, braco esticado, perna da frente em avanco (lunge), braco livre para tras
+    K(6 / 6, ES, sqy=0.9, swlen=1.5),
+    K(7 / 6, ES, sqy=0.93),
+    K(9 / 6, ES, hy=-0.14, hfwd=14, cfwd=10, Rraise=80, Relb=10, swp=84),
+    K(12 / 6, e='out'),
+], contact=1, legs=1, expr=[[0.9, 2], [1.5, 1]], squash=True)
+
+# ================================================================== MESURA (saudacao: chapeu a frente, curva-se, 2 batidas)
+MES = dict(hy=-0.10, hfwd=34, cfwd=20, dfwd=-4, dlevel=0.2, Rraise=50, Raz=60, Relb=40, swp=150, swy=60,
+           Lraise=60, Laz=-30, Lelb=90, Rfz=-0.10, Rfx=0.04, Lfz=0.10, Lknee=14, Rknee=14, hatfwd=6)
+mesura = Clip('mesura', 2, [
+    K(0 / 6),
+    K(2 / 6, hy=-0.04, hfwd=-4, cfwd=-4, Rraise=120, Raz=80, Relb=20, swp=60, swy=90, Lraise=110, Laz=20, Lelb=60, Rfz=-0.04, sqy=1.02),
+    K(4 / 6, MES),
+    K(5 / 6, MES, hy=-0.11, hfwd=36),
+    K(9 / 6, MES, hy=-0.11, hfwd=36),
+    K(12 / 6, e='out'),
+], legs=1, expr=[[0, 3], [1.4, 1]], squash=False)
+
+# ================================================================== CRUZADO (contra-golpe: espada cruza o corpo em X e abre; contato 0,5)
+cruzado = Clip('cruzado', 1.5, [
+    K(0 / 6),
+    # 1-2 fecha: espada cruza no peito para o lado L, tronco torce, encolhe
+    K(1 / 6, hy=-0.09, htw=16, ctw=26, cfwd=6, Rraise=70, Raz=-80, Relb=110, swp=30, swy=-80, Lraise=40, Laz=60, Lelb=100, Lfz=-0.08, sqy=0.96),
+    K(2 / 6, hy=-0.12, htw=22, ctw=34, cfwd=8, Rraise=75, Raz=-95, Relb=120, swp=20, swy=-95, Lraise=45, Laz=50, Lelb=110, Lfz=-0.10, sqy=0.93, hatfwd=4),
+    # 3 CONTATO: abre em leque para o lado R, perna R avanca de lado
+    K(3 / 6, hy=-0.15, htw=-18, ctw=-26, cfwd=4, hx=0.04, Rraise=95, Raz=95, Relb=5, swp=95, swy=95, Lraise=80, Laz=100, Lelb=10,
+      Rfx=0.16, Rfz=0.06, Lfz=-0.08, Rknee=14, sqy=0.92, swlen=1.5, hatside=3),
+    K(4 / 6, hy=-0.15, htw=-20, ctw=-28, cfwd=4, hx=0.04, Rraise=92, Raz=100, Relb=5, swp=98, swy=104, Lraise=80, Laz=100, Lelb=10,
+      Rfx=0.16, Rfz=0.06, Lfz=-0.08, Rknee=14, sqy=0.94, hatside=2),
+    K(6 / 6, hy=-0.11, htw=-10, ctw=-14, hx=0.02, Rraise=70, Raz=70, Relb=30, swp=80, swy=60, Lraise=50, Laz=100, Lelb=50, Rfx=0.08, Rfz=0.05),
+    K(9 / 6, e='out'),
+], contact=0.5, legs=1, expr=[[0.4, 2], [1.0, 0]], squash=True)
+
+# ================================================================== TOUREIO (capa: o lenco/espada passa rente ao Boi; contato 0,5 = o Boi passa)
+toureio = Clip('toureio', 2, [
+    K(0 / 6),
+    # 1-2 oferece: braco livre estendido de lado (a capa), corpo de perfil, pes plantados
+    K(2 / 6, hy=-0.08, htw=-30, ctw=-20, cside=6, dfwd=0, dtw=30, Lraise=95, Laz=20, Lelb=10, Rraise=60, Raz=120, Relb=40, swp=150, swy=120,
+      Rfz=-0.10, Lfz=0.08, hatside=-2),
+    # 3 CONTATO: o Boi passa, o corpo arqueia para tras (veronica), braco livre varre por cima
+    K(3 / 6, hy=-0.10, hfwd=-10, htw=-40, ctw=-30, cfwd=-12, cside=8, dtw=40, dlevel=0.6, Lraise=150, Laz=60, Lelb=10, Rraise=70, Raz=140, Relb=30,
+      swp=160, swy=140, Rfz=-0.14, Lfz=0.10, sqy=1.03, hatfwd=-3),
+    K(4 / 6, hy=-0.10, hfwd=-12, htw=-60, ctw=-46, cfwd=-12, dtw=50, dlevel=0.6, Lraise=160, Laz=100, Lelb=10, Rraise=70, Raz=150, Relb=30,
+      swp=165, swy=150, Rfz=-0.14, Lfz=0.10, hatfwd=-3),
+    # 5-7 vira acompanhando o Boi, recolhe a capa, peito estufado
+    K(6 / 6, hy=-0.07, hfwd=-6, htw=-20, ctw=-10, cfwd=-8, ryaw=-60, Lraise=120, Laz=140, Lelb=40, Rraise=50, Raz=110, Relb=60, swp=120, swy=90),
+    K(9 / 6, hy=-0.05, hfwd=-8, cfwd=-10, ryaw=-20, Lraise=40, Laz=95, Lelb=75, Rraise=60, Raz=30, Relb=60, swp=10, swy=10, hatfwd=-2),
+    K(12 / 6, e='out'),
+], contact=0.5, legs=1, expr=[[0.4, 2], [1.0, 1]], squash=False)
+
+# ================================================================== LACO LONGO (nota longa: gira o laco/espada acima da cabeca, 1 volta por batida)
+LL = []
+for i in range(6):
+    import math as _m
+    a = i / 6 * 360
+    LL.append(dict(swaim=1, hy=-0.07 + 0.02 * _m.cos(_m.radians(a * 2)), hfwd=2, htw=4 * _m.sin(_m.radians(a)), ctw=8 * _m.sin(_m.radians(a)),
+                   Rraise=160, Raz=20 + 40 * _m.cos(_m.radians(a)), Relb=30, swp=70, swy=a - 180, swr=a,
+                   Lraise=40, Laz=95, Lelb=75, Rfz=0.06, Lfz=-0.05, Lknee=12, Rknee=12, hatfwd=0, dfwd=0))
+lacoLongo = Clip('lacoLongo', 1, [(i / 6, P, 'lin') for i, P in enumerate(LL)], loop=True, legs=0.5, expr=[[0, 1]])
+
+# ================================================================== VIBRA (comemora: espada no alto, pulinhos) e PALMA (bate palma com o povo)
+vibra = Clip('vibra', 1, [
+    K(0 / 6, hy=-0.12, hfwd=8, Rraise=150, Raz=40, Relb=30, swp=-10, swy=0, Lraise=150, Laz=-40, Lelb=30, Lknee=20, Rknee=20, sqy=0.9),
+    K(1 / 6, ry=0.10, hy=0.0, hfwd=-4, Rraise=178, Raz=20, Relb=5, swp=0, swy=0, Lraise=170, Laz=-30, Lelb=5, Lfy=0.06, Rfy=0.04, Lpitch=30, Rpitch=30, sqy=1.08),
+    K(2 / 6, ry=0.14, hy=0.0, hfwd=-6, Rraise=178, Raz=20, Relb=5, swp=-5, swy=0, Lraise=172, Laz=-30, Lelb=5, Lfy=0.08, Rfy=0.06, Lpitch=35, Rpitch=35, sqy=1.04),
+    K(3 / 6, ry=0.08, hy=0.0, hfwd=-3, Rraise=172, Raz=30, Relb=10, swp=5, swy=0, Lraise=165, Laz=-35, Lelb=10, Lfy=0.04, Rfy=0.03, sqy=1.02),
+    K(4 / 6, hy=-0.08, hfwd=4, Rraise=160, Raz=35, Relb=20, swp=0, swy=0, Lraise=155, Laz=-38, Lelb=20, Lknee=14, Rknee=14, sqy=0.95),
+    K(5 / 6, hy=-0.11, hfwd=7, Rraise=152, Raz=40, Relb=28, swp=-8, swy=0, Lraise=150, Laz=-40, Lelb=28, Lknee=18, Rknee=18, sqy=0.92),
+], loop=True, legs=1, expr=[[0, 1]], squash=True)
+palma = Clip('palma', 2, cycle([
+    pose(PIS[0], Lraise=70, Laz=-20, Lelb=80, Rraise=70, Raz=-10, Relb=85, hatfwd=2),
+    pose(PIS[1], Lraise=70, Laz=-18, Lelb=80, Rraise=70, Raz=-8, Relb=85),
+    pose(PIS[2], Lraise=65, Laz=20, Lelb=70, Rraise=65, Raz=25, Relb=75),
+    pose(PIS[3], Lraise=68, Laz=30, Lelb=65, Rraise=68, Raz=35, Relb=70),
+    pose(PIS[4], Lraise=70, Laz=10, Lelb=75, Rraise=70, Raz=15, Relb=80),
+    pose(PIS[5], Lraise=70, Laz=-15, Lelb=80, Rraise=70, Raz=-5, Relb=85),
+], 1.0, sword=[(20, -20)] * 12), loop=True, legs=1, squash=True)
+
+# ================================================================== SENTADO (cansado no checkpoint: sentado no chao, respira, espada no colo)
+SEN = dict(swaim=1, hy=-0.42, hz=-0.10, hfwd=-10, cfwd=16, dfwd=-6, dlevel=0.6, Lfz=0.22, Lfy=0.0, Lpitch=-20, Lfx=0.08, Lknee=30,
+           Rfz=0.26, Rfy=0.0, Rpitch=-25, Rfx=0.06, Rknee=30, Lraise=30, Laz=40, Lelb=60, Rraise=35, Raz=-20, Relb=70, swp=90, swy=-80, hatfwd=4)
+sentado = Clip('sentado', 2, [
+    (0 / 6, pose(SEN), 'lin'),
+    (3 / 6, pose(SEN, hy=-0.41, cfwd=12, dfwd=-9, sqy=1.02), 'lin'),   # inspira: peito sobe
+    (6 / 6, pose(SEN, hy=-0.415, cfwd=10, dfwd=-10, sqy=1.03), 'lin'),
+    (9 / 6, pose(SEN, hy=-0.425, cfwd=18, dfwd=-4, sqy=0.98), 'lin'),   # expira: cabeca cai um pouco
+    (12 / 6, pose(SEN), 'lin'),
+], loop=True, legs=1, expr=[[0, 3]])
+
+# ================================================================== CORTE FORTE (ESPELHO): clipe separado que COMECA no quadro de contato
+# o gameplay chama SetMove("corteForte", b, 1, alt) no dsp do contato, por cima do corte/estocada pre-armado (que ja fez a
+# antecipacao). 1 batida: impacto segurado 2 quadros com lamina longa, avanco curto, continuacao que passa do ponto ate o
+# chao e recuperacao para a guarda. contato 0 = o primeiro quadro ja e o golpe. alt 1 espelha.
+CF = pose(CA, hy=-0.16, hfwd=18, cfwd=14, htw=28, ctw=32, hz=0.10, Rfz=0.34, Lfz=-0.26, Lpitch=45, Rraise=80, Raz=-36, swp=100, swy=-30)
+corteForte = Clip('corteForte', 1, [
+    K(0 / 6, CF, sqy=0.88, swlen=1.9),
+    K(1 / 6, CF, sqy=0.9, swlen=1.3, swp=106, swy=-36),
+    K(2 / 6, hy=-0.18, hfwd=24, htw=36, ctw=40, cfwd=16, cside=-8, hx=0.03, hz=0.12, Rraise=30, Raz=-70, Relb=5, swp=168, swy=-80,
+      Lraise=70, Laz=170, Lelb=15, Rfz=0.36, Lfz=-0.28, Lpitch=50, Rknee=8, hatfwd=8, dfwd=-2, dlevel=0.5, sqy=0.96),
+    K(3 / 6, hy=-0.17, hfwd=22, htw=38, ctw=42, cfwd=15, cside=-8, hx=0.03, hz=0.12, Rraise=28, Raz=-74, Relb=5, swp=172, swy=-84,
+      Lraise=72, Laz=172, Lelb=15, Rfz=0.36, Lfz=-0.28, Lpitch=50, Rknee=8, hatfwd=7, dfwd=-2, dlevel=0.5, sqy=0.98),
+    K(4 / 6, hy=-0.11, hfwd=12, htw=18, ctw=14, cfwd=8, hz=0.07, Rraise=42, Raz=-30, Relb=40, swp=118, swy=-40,
+      Lraise=50, Laz=140, Lelb=40, Rfz=0.22, Lfz=-0.16, Lpitch=26, hatfwd=4),
+    K(5 / 6, hy=-0.07, hfwd=6, htw=8, ctw=2, cfwd=4, hz=0.02, Rraise=48, Raz=10, Relb=65, swp=70, swy=-15,
+      Lraise=38, Laz=105, Lelb=65, Rfz=0.09, Lfz=-0.07, Lpitch=12, hatfwd=1),
+    K(6 / 6),
+], contact=0, legs=0.75, expr=[[0, 2], [0.7, 1]], squash=True)
+
+CLIPS = [corrida, pisada, corte, corteB, giro, tesoura, tropeco, estocada, mesura, cruzado, toureio, lacoLongo, vibra, palma, sentado, corteForte]
 
 # ================================================================== MASCARADOS (mesmo rig "person"; sem mira de espada: a bexiga/chicote segue a mao)
 # ginga provocadora larga: quadril joga de lado, bracos abertos chamando, cabeca balanca (pode, eles sao palhacos)
@@ -205,7 +367,8 @@ mascApanha = Clip('mascApanha', 1.5, [
                  hz=-0.30, Lfz=-0.24, Rfz=-0.14, Rfy=0.06), 'lin'),
     (5 / 6, pose(MB, hy=-0.09, hfwd=4, cfwd=8, dfwd=-6, Rraise=60, Raz=60, Relb=80, Lraise=60, Laz=60, Lelb=80, hz=-0.32, sqy=0.96), 'lin'),
     (7 / 6, pose(MB, hy=-0.07, hfwd=0, cfwd=-6, dfwd=8, Rraise=150, Raz=60, Relb=20, Lraise=150, Laz=60, Lelb=20, hz=-0.32, Lfy=0.1), 'lin'),
-    (9 / 6, pose(MB, hz=-0.32), 'out'),
+    (8 / 6, pose(MB, hz=-0.16, Rfy=0.06, Rfz=0.10), 'lin'),
+    (9 / 6, pose(MB), 'out'),
 ], legs=1, expr=[[0, 3], [0.6, 1], [1.1, 0]], squash=True)
 
 MASC_CLIPS = [mascGinga, mascGolpe, mascApanha]

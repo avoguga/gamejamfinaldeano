@@ -51,6 +51,7 @@ namespace LevantaBoi.Rhythm
             Latency.audioOffset = PlayerPrefs.GetFloat(LatencySettings.KeyAudio, 0) / 1000.0;
             Latency.inputOffset = PlayerPrefs.GetFloat(LatencySettings.KeyInput, 0) / 1000.0;
             Latency.brincante = PlayerPrefs.GetInt(LatencySettings.KeyBrincante, 0) == 1;
+            GameOptions.Facil = Latency.brincante;   // DIFICULDADE FACIL = BRINCANTE (espelho para o HUD)
             if (song != null) Bind(song);
         }
 
@@ -263,7 +264,7 @@ namespace LevantaBoi.Rhythm
         public void Pause(bool on)
         {
             if (on == Paused) return;
-            if (on) { pauseDsp = AudioSettings.dspTime; AudioListener.pause = true; Paused = true; if (LogPause) Debug.Log($"[PausaDbg] pausa dsp={pauseDsp:0.000} dspNow={DspNow:0.000} sb={Sb:0.000}"); return; }
+            if (on) { pauseDsp = AudioSettings.dspTime; pauseSb = Sb; pauseSeekDsp = pendingSeekDsp; AudioListener.pause = true; Paused = true; if (LogPause) Debug.Log($"[PausaDbg] pausa dsp={pauseDsp:0.000} dspNow={DspNow:0.000} sb={Sb:0.000}"); return; }
             AudioListener.pause = false; Paused = false;
             if (LogPause) Debug.Log($"[PausaDbg] despausa dsp={AudioSettings.dspTime:0.000} (andou {AudioSettings.dspTime - pauseDsp:0.000}) dspNow={DspNow:0.000} sb={Sb:0.000}");
             // o DspClock extrapola pelo tempo real enquanto o dsp lido nao muda: no 1o quadro depois da pausa ele "andaria" a pausa
@@ -301,7 +302,22 @@ namespace LevantaBoi.Rhythm
             Resumed?.Invoke(from, d);
         }
         public bool Paused { get; private set; }
-        double pauseDsp;
+        double pauseDsp, pauseSb = double.NaN, pauseSeekDsp;
+
+        /// <summary>
+        /// Cinto de seguranca do despausar (P1 do playtest): nos 1,5 s depois de despausar, o sb nunca passa de pauseSb + 2 batidas
+        /// (o relogio de audio do WebGL anda na pausa). Se passar e nao houver seek novo (RECOMECAR), reancora a linha do tempo em
+        /// pauseSb e loga. Seek agendado depois da pausa (rebobinar/recomecar) e legitimo e fica de fora.
+        /// </summary>
+        void ResumeGuard()
+        {
+            if (!resumeWatch || double.IsNaN(pauseSb) || pendingSeekDsp != pauseSeekDsp) return;
+            if (Sb <= pauseSb + 2) return;
+            double d = Tempo.SongToSec(Sb) - Tempo.SongToSec(pauseSb);
+            Debug.LogWarning($"[PausaGuarda] despausar pulou sb {pauseSb:0.00} -> {Sb:0.00}: reancorando ({d:0.000} s)");
+            ShiftAll(pauseDsp, d); pauseDsp += d;
+            Sb = Timeline.SbAt(DspHeard);
+        }
         static readonly int BeatPhaseId = Shader.PropertyToID("_BeatPhase");
         /// <summary>(dsp em que pausou, quanto o dsp andou na pausa). So dispara se andou.</summary>
         public event Action<double, double> Resumed;
@@ -318,6 +334,7 @@ namespace LevantaBoi.Rhythm
             DspHeard = DspNow - OutputLatency - Latency.audioOffset;
             if (!Playing) { Shader.SetGlobalFloat(BeatPhaseId, 0); return; }
             Sb = Timeline.SbAt(DspHeard);
+            ResumeGuard();
             Shader.SetGlobalFloat(BeatPhaseId, (float)(Sb % 4096.0));   // ARTE: povo assado balanca no tempo (PSX_Char); sb em batidas (seminima)
             Tb = TrackMap.TB(Sb);
             TimeScaleWorld = TrackMap.TS(Sb);
@@ -354,6 +371,7 @@ namespace LevantaBoi.Rhythm
             PlayerPrefs.SetFloat(LatencySettings.KeyAudio, (float)(Latency.audioOffset * 1000));
             PlayerPrefs.SetFloat(LatencySettings.KeyInput, (float)(Latency.inputOffset * 1000));
             PlayerPrefs.SetInt(LatencySettings.KeyBrincante, Latency.brincante ? 1 : 0);
+            GameOptions.Facil = Latency.brincante;
         }
     }
 }

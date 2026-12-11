@@ -1,0 +1,186 @@
+  1o giro: sb256,06 modo=Fight mv=rodopio/bambole RAIZ girou 135 graus num quadro
+  1o flutua: sb230,36 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+  1o teleporte: sb209,01 modo=Fight mv=bambole/bambole RAIZ pulou 1,47 u num quadro (de (586.76, 0.00, 0.00) para (586.47, 0.00, 1.44))
+  1o fitas: sb196,12 modo=Fight mv=chifrada/bambole FITAS: vertice a 3,61 u da raiz
+  1o pop: sb190,53 modo=Fight mv=bambole/bambole POP dancer_shL: 50 graus / 0,00 u num quadro (antes mv=bambole/bambole)
+  1o chao: sb190,51 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,16 u abaixo do chao (parte perto de (586.55, -0.16, 0.30))
+[BoiArte] rodaA: quadros=5828 fps=138 sbFim=258,0 minChao=-0,16 maxTonhoDentro=0 minCamera=7,77 maxFita=4,20 chao=3368 pop=87 fitas=168 teleporte=7 flutua=69 giro=1
+[rodaA] partes=62 ossos=12 fitas=296 legivel=True
+sb190,51 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,16 u abaixo do chao (parte perto de (586.55, -0.16, 0.30))
+sb190,53 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,07 u abaixo do chao (parte perto de (586.55, -0.07, 0.29))
+sb190,53 modo=Fight mv=bambole/bambole POP dancer_shL: 50 graus / 0,00 u num quadro (antes mv=bambole/bambole)
+sb190,54 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,07 u abaixo do chao (parte perto de (586.55, -0.07, 0.29))
+sb190,55 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,07 u abaixo do chao (parte perto de (586.55, -0.07, 0.29))
+sb190,56 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,07 u abaixo do chao (parte perto de (586.55, -0.07, 0.29))
+sb190,57 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,07 u abaixo do chao (parte perto de (586.55, -0.07, 0.29))
+sb190,58 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,07 u abaixo do chao (parte perto de (586.55, -0.07, 0.29))
+sb190,59 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,07 u abaixo do chao (parte perto de (586.55, -0.07, 0.29))
+sb190,60 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,07 u abaixo do chao (parte perto de (586.55, -0.07, 0.29))
+sb190,61 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,07 u abaixo do chao (parte perto de (586.55, -0.07, 0.29))
+sb190,62 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,07 u abaixo do chao (parte perto de (586.55, -0.07, 0.29))
+sb190,63 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,07 u abaixo do chao (parte perto de (586.55, -0.07, 0.29))
+sb190,65 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,07 u abaixo do chao (parte perto de (586.55, -0.07, 0.29))
+sb190,66 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,07 u abaixo do chao (parte perto de (586.55, -0.07, 0.29))
+sb190,67 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,07 u abaixo do chao (parte perto de (586.55, -0.07, 0.29))
+sb190,68 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,07 u abaixo do chao (parte perto de (586.55, -0.07, 0.29))
+sb191,02 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,12 u abaixo do chao (parte perto de (586.54, -0.12, -0.30))
+sb191,02 modo=Fight mv=bambole/bambole POP dancer_shL: 54 graus / 0,00 u num quadro (antes mv=bambole/bambole)
+sb191,03 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,12 u abaixo do chao (parte perto de (586.54, -0.12, -0.30))
+sb191,04 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,12 u abaixo do chao (parte perto de (586.54, -0.12, -0.30))
+sb191,05 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,12 u abaixo do chao (parte perto de (586.54, -0.12, -0.30))
+sb191,06 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,12 u abaixo do chao (parte perto de (586.54, -0.12, -0.30))
+sb191,08 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,12 u abaixo do chao (parte perto de (586.54, -0.12, -0.30))
+sb191,09 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,12 u abaixo do chao (parte perto de (586.54, -0.12, -0.30))
+sb191,10 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,12 u abaixo do chao (parte perto de (586.54, -0.12, -0.30))
+sb191,11 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,12 u abaixo do chao (parte perto de (586.54, -0.12, -0.30))
+sb191,12 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,12 u abaixo do chao (parte perto de (586.54, -0.12, -0.30))
+sb191,14 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,12 u abaixo do chao (parte perto de (586.54, -0.12, -0.30))
+sb191,15 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,12 u abaixo do chao (parte perto de (586.54, -0.12, -0.30))
+sb191,16 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,12 u abaixo do chao (parte perto de (586.54, -0.12, -0.30))
+sb191,18 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,12 u abaixo do chao (parte perto de (586.54, -0.12, -0.30))
+sb191,19 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,16 u abaixo do chao (parte perto de (586.55, -0.16, -0.30))
+sb191,20 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,16 u abaixo do chao (parte perto de (586.55, -0.16, -0.30))
+sb191,22 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,16 u abaixo do chao (parte perto de (586.55, -0.16, -0.30))
+sb191,23 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,16 u abaixo do chao (parte perto de (586.55, -0.16, -0.30))
+sb191,24 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,16 u abaixo do chao (parte perto de (586.55, -0.16, -0.30))
+sb191,26 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,16 u abaixo do chao (parte perto de (586.55, -0.16, -0.30))
+sb191,28 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,16 u abaixo do chao (parte perto de (586.55, -0.16, -0.30))
+sb191,29 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,16 u abaixo do chao (parte perto de (586.55, -0.16, -0.30))
+sb191,31 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,16 u abaixo do chao (parte perto de (586.55, -0.16, -0.30))
+sb191,33 modo=Fight mv=bambole/bambole CHAO: ponto mais baixo -0,16 u abaixo do chao (parte perto de (586.55, -0.16, -0.30))
+sb192,05 modo=Fight mv=bambole/bambole POP dancer_shR: 54 graus / 0,00 u num quadro (antes mv=bambole/bambole)
+seq00 pedido sb192,0: [0] sb192,01 bambole/bambole t=1,02 [1] sb192,06 bambole/bambole t=1,05 [2] sb192,11 bambole/bambole t=1,08 [3] sb192,15 bambole/bambole t=1,10 [4] sb192,19 bambole/bambole t=1,13 [5] sb192,24 bambole/bambole t=1,16 [6] sb192,28 bambole/bambole t=1,19 [7] sb192,33 bambole/bambole t=1,22 [8] sb192,38 bambole/bambole t=1,25 [9] sb192,42 bambole/bambole t=1,28 [10] sb192,47 bambole/bambole t=1,31 [11] sb192,52 bambole/bambole t=1,34
+sb193,01 modo=Fight mv=bambole/bambole POP dancer_shL: 54 graus / 0,00 u num quadro (antes mv=bambole/bambole)
+sb194,01 modo=Fight mv=bambole/bambole POP dancer_shR: 54 graus / 0,00 u num quadro (antes mv=bambole/bambole)
+sb195,01 modo=Fight mv=bambole/bambole POP dancer_shL: 54 graus / 0,00 u num quadro (antes mv=bambole/bambole)
+sb196,12 modo=Fight mv=chifrada/bambole FITAS: vertice a 3,61 u da raiz
+sb196,15 modo=Fight mv=chifrada/bambole FITAS: vertice a 3,65 u da raiz
+sb196,16 modo=Fight mv=chifrada/bambole FITAS: vertice a 3,68 u da raiz
+sb196,19 modo=Fight mv=chifrada/bambole FITAS: vertice a 3,68 u da raiz
+sb196,20 modo=Fight mv=chifrada/bambole POP dancer_shR: 51 graus / 0,00 u num quadro (antes mv=chifrada/bambole)
+sb196,20 modo=Fight mv=chifrada/bambole FITAS: vertice a 3,66 u da raiz
+sb196,23 modo=Fight mv=chifrada/bambole FITAS: vertice a 3,65 u da raiz
+sb196,24 modo=Fight mv=chifrada/bambole FITAS: vertice a 3,62 u da raiz
+seq01 pedido sb196,0: [0] sb196,00 chifrada/bambole t=3,51 [1] sb196,05 chifrada/bambole t=3,54 [2] sb196,09 chifrada/bambole t=3,56 [3] sb196,12 chifrada/bambole t=3,59 [4] sb196,16 chifrada/bambole t=3,61 [5] sb196,20 chifrada/bambole t=3,63 [6] sb196,24 chifrada/bambole t=3,66 [7] sb196,28 chifrada/bambole t=3,68 [8] sb196,32 chifrada/bambole t=3,71 [9] sb196,35 chifrada/bambole t=3,73 [10] sb196,39 chifrada/bambole t=3,76 [11] sb196,43 chifrada/bambole t=3,78
+sb198,03 modo=Fight mv=chifrada/bambole FITAS: vertice a 3,66 u da raiz
+sb198,04 modo=Fight mv=chifrada/bambole FITAS: vertice a 3,87 u da raiz
+sb198,05 modo=Fight mv=chifrada/bambole FITAS: vertice a 3,89 u da raiz
+sb198,06 modo=Fight mv=chifrada/bambole FITAS: vertice a 3,88 u da raiz
+sb198,07 modo=Fight mv=chifrada/bambole FITAS: vertice a 3,86 u da raiz
+sb198,07 modo=Fight mv=chifrada/bambole FITAS: vertice a 3,82 u da raiz
+sb198,08 modo=Fight mv=chifrada/bambole FITAS: vertice a 3,76 u da raiz
+sb198,09 modo=Fight mv=chifrada/bambole FITAS: vertice a 3,69 u da raiz
+sb198,10 modo=Fight mv=chifrada/bambole FITAS: vertice a 3,61 u da raiz
+sb198,18 modo=Fight mv=chifrada/bambole POP dancer_shR: 51 graus / 0,00 u num quadro (antes mv=chifrada/bambole)
+sb198,21 modo=Fight mv=chifrada/bambole FITAS: vertice a 3,61 u da raiz
+sb199,35 modo=Fight mv=chifrada/bambole POP dancer_shL: 50 graus / 0,00 u num quadro (antes mv=chifrada/bambole)
+sb199,85 modo=Fight mv=chifrada/bambole POP neck: 51 graus / 0,00 u num quadro (antes mv=chifrada/bambole)
+sb199,85 modo=Fight mv=chifrada/bambole POP head: 76 graus / 0,00 u num quadro (antes mv=chifrada/bambole)
+sb199,85 modo=Fight mv=chifrada/bambole POP dancer_shL: 59 graus / 0,00 u num quadro (antes mv=chifrada/bambole)
+sb199,85 modo=Fight mv=chifrada/bambole POP dancer_shR: 64 graus / 0,00 u num quadro (antes mv=chifrada/bambole)
+sb199,86 modo=Fight mv=chifrada/bambole FITAS: vertice a 3,92 u da raiz
+sb199,87 modo=Fight mv=chifrada/bambole FITAS: vertice a 4,08 u da raiz
+sb199,88 modo=Fight mv=chifrada/bambole FITAS: vertice a 4,09 u da raiz
+sb199,89 modo=Fight mv=chifrada/bambole FITAS: vertice a 4,16 u da raiz
+sb199,90 modo=Fight mv=chifrada/bambole FITAS: vertice a 4,16 u da raiz
+sb199,91 modo=Fight mv=chifrada/bambole FITAS: vertice a 4,11 u da raiz
+sb199,92 modo=Fight mv=chifrada/bambole FITAS: vertice a 4,02 u da raiz
+sb199,93 modo=Fight mv=chifrada/bambole FITAS: vertice a 3,89 u da raiz
+sb199,94 modo=Fight mv=chifrada/bambole FITAS: vertice a 3,74 u da raiz
+sb199,95 modo=Fight mv=chifrada/bambole FITAS: vertice a 3,62 u da raiz
+sb200,01 modo=Fight mv=tonto/bambole POP dancer_shR: 64 graus / 0,00 u num quadro (antes mv=chifrada/bambole)
+seq02 pedido sb200,3: [0] sb200,31 tonto/bambole t=6,21 [1] sb200,35 tonto/bambole t=6,23 [2] sb200,39 tonto/bambole t=6,25 [3] sb200,43 tonto/bambole t=6,28 [4] sb200,46 tonto/bambole t=6,30 [5] sb200,51 tonto/bambole t=6,34 [6] sb200,56 tonto/bambole t=6,36 [7] sb200,60 tonto/bambole t=6,39 [8] sb200,65 tonto/bambole t=6,42 [9] sb200,69 tonto/bambole t=6,45 [10] sb200,73 tonto/bambole t=6,47 [11] sb200,77 tonto/bambole t=6,49
+sb201,52 modo=Fight mv=chifrada/bambole POP dancer_shL: 43 graus / 0,00 u num quadro (antes mv=chifrada/bambole)
+sb201,84 modo=Fight mv=chifrada/bambole POP neck: 51 graus / 0,00 u num quadro (antes mv=chifrada/bambole)
+sb201,84 modo=Fight mv=chifrada/bambole POP head: 76 graus / 0,00 u num quadro (antes mv=chifrada/bambole)
+sb201,84 modo=Fight mv=chifrada/bambole POP dancer_shL: 59 graus / 0,00 u num quadro (antes mv=chifrada/bambole)
+sb201,84 modo=Fight mv=chifrada/bambole POP dancer_shR: 64 graus / 0,00 u num quadro (antes mv=chifrada/bambole)
+sb201,85 modo=Fight mv=chifrada/bambole FITAS: vertice a 3,91 u da raiz
+sb201,86 modo=Fight mv=chifrada/bambole FITAS: vertice a 4,19 u da raiz
+sb201,87 modo=Fight mv=chifrada/bambole FITAS: vertice a 4,20 u da raiz
+sb201,88 modo=Fight mv=chifrada/bambole FITAS: vertice a 4,16 u da raiz
+sb201,89 modo=Fight mv=chifrada/bambole FITAS: vertice a 4,09 u da raiz
+sb201,90 modo=Fight mv=chifrada/bambole FITAS: vertice a 3,98 u da raiz
+sb201,91 modo=Fight mv=chifrada/bambole FITAS: vertice a 3,83 u da raiz
+sb201,92 modo=Fight mv=chifrada/bambole FITAS: vertice a 3,70 u da raiz
+sb201,93 modo=Fight mv=chifrada/bambole FITAS: vertice a 3,66 u da raiz
+sb201,94 modo=Fight mv=chifrada/bambole FITAS: vertice a 3,62 u da raiz
+sb203,55 modo=Fight mv=bambole/bambole FITAS: vertice a 3,60 u da raiz
+sb204,02 modo=Fight mv=bambole/bambole POP dancer_shR: 54 graus / 0,00 u num quadro (antes mv=bambole/bambole)
+sb205,01 modo=Fight mv=bambole/bambole POP dancer_shL: 54 graus / 0,00 u num quadro (antes mv=bambole/bambole)
+sb206,02 modo=Fight mv=bambole/bambole POP dancer_shR: 54 graus / 0,00 u num quadro (antes mv=bambole/bambole)
+sb207,02 modo=Fight mv=bambole/bambole POP dancer_shL: 54 graus / 0,00 u num quadro (antes mv=bambole/bambole)
+sb208,01 modo=Fight mv=bambole/bambole POP dancer_shR: 54 graus / 0,00 u num quadro (antes mv=bambole/bambole)
+sb209,01 modo=Fight mv=bambole/bambole RAIZ pulou 1,47 u num quadro (de (586.76, 0.00, 0.00) para (586.47, 0.00, 1.44))
+sb209,01 modo=Fight mv=bambole/bambole POP dancer_shL: 54 graus / 0,00 u num quadro (antes mv=bambole/bambole)
+sb210,02 modo=Fight mv=bambole/bambole RAIZ pulou 1,47 u num quadro (de (586.47, 0.00, 1.44) para (585.66, 0.00, 2.66))
+sb210,02 modo=Fight mv=bambole/bambole POP dancer_shR: 54 graus / 0,00 u num quadro (antes mv=bambole/bambole)
+sb211,02 modo=Fight mv=bambole/bambole POP dancer_shL: 54 graus / 0,00 u num quadro (antes mv=bambole/bambole)
+sb212,03 modo=Fight mv=chifrada/bambole FITAS: vertice a 3,69 u da raiz
+sb212,04 modo=Fight mv=chifrada/bambole FITAS: vertice a 3,86 u da raiz
+sb212,18 modo=Fight mv=chifrada/bambole POP dancer_shR: 51 graus / 0,00 u num quadro (antes mv=chifrada/bambole)
+sb213,36 modo=Fight mv=oferta/bambole POP dancer_shL: 50 graus / 0,00 u num quadro (antes mv=oferta/bambole)
+seq03 pedido sb213,0: [0] sb213,01 oferta/bambole t=14,14 [1] sb213,06 oferta/bambole t=14,17 [2] sb213,10 oferta/bambole t=14,20 [3] sb213,15 oferta/bambole t=14,23 [4] sb213,19 oferta/bambole t=14,25 [5] sb213,23 oferta/bambole t=14,28 [6] sb213,28 oferta/bambole t=14,31 [7] sb213,32 oferta/bambole t=14,34 [8] sb213,36 oferta/bambole t=14,36 [9] sb213,41 oferta/bambole t=14,39 [10] sb213,45 oferta/bambole t=14,42 [11] sb213,50 oferta/bambole t=14,45
+sb215,35 modo=Fight mv=chifrada/bambole POP dancer_shL: 50 graus / 0,00 u num quadro (antes mv=chifrada/bambole)
+sb215,85 modo=Fight mv=chifrada/bambole POP neck: 51 graus / 0,00 u num quadro (antes mv=chifrada/bambole)
+sb215,85 modo=Fight mv=chifrada/bambole POP head: 76 graus / 0,00 u num quadro (antes mv=chifrada/bambole)
+sb215,85 modo=Fight mv=chifrada/bambole POP dancer_shL: 59 graus / 0,00 u num quadro (antes mv=chifrada/bambole)
+sb215,85 modo=Fight mv=chifrada/bambole POP dancer_shR: 64 graus / 0,00 u num quadro (antes mv=chifrada/bambole)
+sb217,35 modo=Fight mv=chifrada/bambole POP dancer_shL: 45 graus / 0,00 u num quadro (antes mv=chifrada/bambole)
+sb217,85 modo=Fight mv=chifrada/bambole POP neck: 51 graus / 0,00 u num quadro (antes mv=chifrada/bambole)
+sb217,85 modo=Fight mv=chifrada/bambole POP head: 76 graus / 0,00 u num quadro (antes mv=chifrada/bambole)
+sb217,85 modo=Fight mv=chifrada/bambole POP dancer_shL: 59 graus / 0,00 u num quadro (antes mv=chifrada/bambole)
+sb217,85 modo=Fight mv=chifrada/bambole POP dancer_shR: 64 graus / 0,00 u num quadro (antes mv=chifrada/bambole)
+sb220,01 modo=Fight mv=bambole/bambole POP dancer_shR: 54 graus / 0,00 u num quadro (antes mv=bambole/bambole)
+sb225,02 modo=Fight mv=bambole/bambole RAIZ pulou 1,47 u num quadro (de (585.66, 0.00, 2.66) para (584.44, 0.00, 3.47))
+sb226,02 modo=Fight mv=bambole/bambole RAIZ pulou 1,47 u num quadro (de (584.44, 0.00, 3.47) para (583.00, 0.00, 3.76))
+seq04 pedido sb229,0: [0] sb229,00 chifrada/bambole t=24,14 [1] sb229,05 chifrada/bambole t=24,16 [2] sb229,09 chifrada/bambole t=24,19 [3] sb229,13 chifrada/bambole t=24,22 [4] sb229,17 chifrada/bambole t=24,24 [5] sb229,21 chifrada/bambole t=24,27 [6] sb229,26 chifrada/bambole t=24,30 [7] sb229,31 chifrada/bambole t=24,33 [8] sb229,35 chifrada/bambole t=24,36 [9] sb229,40 chifrada/bambole t=24,38 [10] sb229,44 chifrada/bambole t=24,41 [11] sb229,48 chifrada/bambole t=24,44
+sb230,36 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,37 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,38 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,39 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,40 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,41 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,42 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,43 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,44 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,45 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,46 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,47 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,47 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,48 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,49 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,51 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,52 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,53 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,54 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,55 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,56 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,56 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,57 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,58 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,59 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,60 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,61 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,62 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,63 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,64 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,65 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,66 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,67 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,68 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,69 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,70 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,71 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,72 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,73 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb230,74 modo=Fight mv=rodada/bambole FLUTUA: ponto mais baixo 0,26 u acima do chao
+sb241,05 modo=Fight mv=bambole/bambole RAIZ pulou 1,47 u num quadro (de (583.00, 0.00, 3.76) para (581.56, 0.00, 3.47))
+seq05 pedido sb241,0: [0] sb241,01 bambole/bambole t=31,64 [1] sb241,06 bambole/bambole t=31,67 [2] sb241,10 bambole/bambole t=31,70 [3] sb241,14 bambole/bambole t=31,73 [4] sb241,19 bambole/bambole t=31,76 [5] sb241,24 bambole/bambole t=31,79 [6] sb241,29 bambole/bambole t=31,82 [7] sb241,34 bambole/bambole t=31,85 [8] sb241,39 bambole/bambole t=31,88 [9] sb241,44 bambole/bambole t=31,91 [10] sb241,50 bambole/bambole t=31,95 [11] sb241,56 bambole/bambole t=31,99
+sb242,08 modo=Fight mv=bambole/bambole RAIZ pulou 1,47 u num quadro (de (581.56, 0.00, 3.47) para (580.34, 0.00, 2.66))
+seq06 pedido sb245,0: [0] sb245,01 oferta/bambole t=34,15 [1] sb245,06 oferta/bambole t=34,17 [2] sb245,10 oferta/bambole t=34,20 [3] sb245,15 oferta/bambole t=34,23 [4] sb245,19 oferta/bambole t=34,26 [5] sb245,24 oferta/bambole t=34,28 [6] sb245,28 oferta/bambole t=34,31 [7] sb245,32 oferta/bambole t=34,34 [8] sb245,37 oferta/bambole t=34,37 [9] sb245,42 oferta/bambole t=34,40 [10] sb245,47 oferta/bambole t=34,43 [11] sb245,51 oferta/bambole t=34,45
+seq07 pedido sb252,0: [0] sb252,00 bambole/bambole t=38,52 [1] sb252,06 bambole/bambole t=38,55 [2] sb252,11 bambole/bambole t=38,58 [3] sb252,15 bambole/bambole t=38,61 [4] sb252,20 bambole/bambole t=38,64 [5] sb252,25 bambole/bambole t=38,67 [6] sb252,30 bambole/bambole t=38,70 [7] sb252,35 bambole/bambole t=38,73 [8] sb252,39 bambole/bambole t=38,76 [9] sb252,44 bambole/bambole t=38,78 [10] sb252,48 bambole/bambole t=38,81 [11] sb252,52 bambole/bambole t=38,83
+seq08 pedido sb254,0: [0] sb254,01 bambole/bambole t=39,77 [1] sb254,06 bambole/bambole t=39,80 [2] sb254,10 bambole/bambole t=39,83 [3] sb254,16 bambole/bambole t=39,86 [4] sb254,20 bambole/bambole t=39,89 [5] sb254,24 bambole/bambole t=39,91 [6] sb254,28 bambole/bambole t=39,94 [7] sb254,32 bambole/bambole t=39,96 [8] sb254,36 bambole/bambole t=39,98 [9] sb254,39 bambole/bambole t=40,01 [10] sb254,43 bambole/bambole t=40,03 [11] sb254,47 bambole/bambole t=40,06
+sb256,06 modo=Fight mv=rodopio/bambole RAIZ pulou 3,76 u num quadro (de (580.34, 0.00, 2.66) para (583.00, 0.00, 0.00))
+sb256,06 modo=Fight mv=rodopio/bambole RAIZ girou 135 graus num quadro
+seq09 pedido sb256,0: [0] sb256,01 bambole/bambole t=41,02 [1] sb256,07 rodopio/bambole t=41,05 [2] sb256,11 rodopio/bambole t=41,08 [3] sb256,15 rodopio/bambole t=41,10 [4] sb256,20 rodopio/bambole t=41,13 [5] sb256,25 rodopio/bambole t=41,16 [6] sb256,30 rodopio/bambole t=41,19 [7] sb256,34 rodopio/bambole t=41,21 [8] sb256,38 rodopio/bambole t=41,24 [9] sb256,43 rodopio/bambole t=41,26 [10] sb256,47 rodopio/bambole t=41,29 [11] sb256,51 rodopio/bambole t=41,32

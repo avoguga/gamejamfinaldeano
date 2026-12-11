@@ -108,7 +108,10 @@ tonto = Clip('tonto', 2, seq(TON, 0, 1 / 6), loop=True, rig='boi', expr=[[0, 4]]
 
 # ================================================================== CAI / MORRE (teatral, sem violencia) e CAIDO
 # 1,5 batida: treme (respira), a frente ajoelha, tomba de lado devagar e deita; as fitas param (verlet assenta)
-KNEEL = dict(Lx=0.10, Ly=0.0, Rx=0.10, Ry=0.0, Lpitch=-30, Rpitch=-30)
+# a rolagem/inclinacao gira em torno do quadril (pivot 0,8 m); o export sobe o rig para nada atravessar o chao (floor=True)
+ROLL = 1   # tomba pouco (deita como boi de verdade: barriga no chao, 34 graus de lado); a saia fica com a borda no chao
+           # e a abertura nao aparece em nenhuma das duas cameras do duelo (frente-esquerda / tras-direita)
+KNEEL = dict(Lx=0.10, Ly=0.0, Rx=0.10, Ry=0.0, Lpitch=-30, Rpitch=-30, pivot=0.8)
 cai = Clip('cai', 1.5, seq([
     dict(by=-0.03, npitch=-8, hpitch=-6, ear=10),
     dict(by=-0.03, npitch=-10, hpitch=-8, broll=2, ear=15),
@@ -116,13 +119,13 @@ cai = Clip('cai', 1.5, seq([
     pose(KNEEL, by=-0.30, bpitch=10, npitch=0, hpitch=-2, ear=-10, tail=-10, sqy=0.95),
     pose(KNEEL, by=-0.42, bpitch=12, npitch=6, n2pitch=2, hpitch=0, ear=-20, tail=-15),
     pose(KNEEL, by=-0.45, bpitch=10, broll=14, npitch=8, n2pitch=3, hpitch=2, ear=-25, tail=-20, skroll=6),
-    pose(KNEEL, by=-0.33, bpitch=8, broll=34, npitch=20, hpitch=8, hroll=10, ear=-30, tail=-25, skroll=10),
-    pose(KNEEL, by=-0.14, bpitch=4, broll=55, npitch=16, hpitch=6, hroll=18, ear=-35, tail=-30, skroll=8, skopen=0.3),
-    pose(KNEEL, by=0.03, bpitch=2, broll=68, npitch=14, hpitch=4, hroll=20, ear=-40, tail=-30, skopen=0.45, sqy=0.96),
-]) + [(1.5, pose(KNEEL, by=0.05, bpitch=2, broll=70, npitch=12, hpitch=4, hroll=20, ear=-40, tail=-30, skopen=0.45), 'lin')],
-    hold=True, rig='boi', expr=[[0, 1], [0.5, 1], [1.0, 3]])
-CAIDO = pose(KNEEL, by=0.05, bpitch=2, broll=70, npitch=12, hpitch=4, hroll=20, ear=-40, tail=-30, skopen=0.45)
-caido = Clip('caido', 2, [(0, CAIDO, 'lin'), (2, CAIDO, 'lin')], loop=True, rig='boi', expr=[[0, 3]])
+    pose(KNEEL, by=-0.45, bpitch=10, broll=ROLL * 30, npitch=20, hpitch=8, hroll=10, ear=-30, tail=-25, skroll=10),
+    pose(KNEEL, Lx=-0.02, Ly=0.30, Rx=0.02, Ry=0.26, Lpitch=10, Rpitch=10, Lknee=20, Rknee=20, by=-0.45, bpitch=12, broll=ROLL * 28, npitch=16, hpitch=6, hroll=18, ear=-35, tail=-30, skroll=8, skopen=0.3),
+    pose(KNEEL, Lx=-0.02, Ly=0.30, Rx=0.02, Ry=0.26, Lpitch=10, Rpitch=10, Lknee=20, Rknee=20, by=-0.65, bpitch=10, broll=ROLL * 33, npitch=18, n2pitch=6, hpitch=2, hroll=-18, nyaw=-6, n2yaw=-3, ear=-40, tail=-30, skopen=0.25, sqy=0.96),
+]) + [(1.5, pose(KNEEL, Lx=-0.02, Ly=0.30, Rx=0.02, Ry=0.26, Lpitch=10, Rpitch=10, Lknee=20, Rknee=20, by=-0.7, bpitch=8, broll=ROLL * 34, npitch=22, n2pitch=8, hpitch=4, hroll=-24, nyaw=-8, n2yaw=-4, hyaw=-6, ear=-40, tail=-30, skopen=0.15, sqy=0.9), 'lin')],
+    hold=True, floor=True, rig='boi', expr=[[0, 1], [0.5, 1], [1.0, 3]])
+CAIDO = pose(KNEEL, Lx=-0.02, Ly=0.30, Rx=0.02, Ry=0.26, Lpitch=10, Rpitch=10, Lknee=20, Rknee=20, by=-0.7, bpitch=8, broll=ROLL * 34, npitch=22, n2pitch=8, hpitch=4, hroll=-24, nyaw=-8, n2yaw=-4, hyaw=-6, ear=-40, tail=-30, skopen=0.15, sqy=0.9)
+caido = Clip('caido', 2, [(0, CAIDO, 'lin'), (2, CAIDO, 'lin')], loop=True, floor=True, rig='boi', expr=[[0, 3]])
 
 # ================================================================== LEVANTA (o renascer, 2 batidas, 5 tempos)
 # 1) a cabeca treme (respira)  2) os pes do brincante firmam  3) a frente sobe (ajoelhado, cabeca erguida)  4) pausa
@@ -131,8 +134,8 @@ levanta = Clip('levanta', 2, seq([
     CAIDO,
     pose(CAIDO, hpitch=-4, hroll=16, ear=-30),
     pose(CAIDO, hpitch=2, hroll=22, ear=-38),
-    pose(CAIDO, broll=60, by=-0.05, npitch=4, hpitch=-6, ear=-20),
-    pose(KNEEL, by=-0.38, broll=30, bpitch=6, npitch=-4, hpitch=-6, ear=-5, tail=-10, skopen=0.3),
+    pose(CAIDO, broll=ROLL * 30, by=-0.45, npitch=4, hpitch=-6, ear=-20),
+    pose(KNEEL, by=-0.38, broll=ROLL * 30, bpitch=6, npitch=-4, hpitch=-6, ear=-5, tail=-10, skopen=0.3),
     pose(KNEEL, by=-0.40, broll=8, bpitch=8, npitch=-14, n2pitch=-6, hpitch=-10, ear=10, tail=0, skopen=0.15),
     # 3 a frente sobe: traseira ainda baixa (focinho alto)
     pose(KNEEL, by=-0.28, broll=0, bpitch=-6, tpitch=-3, npitch=-8, n2pitch=-3, hpitch=0, Lx=0.04, Rx=0.04, ear=20, tail=10),
@@ -143,7 +146,7 @@ levanta = Clip('levanta', 2, seq([
     dict(by=0.10, bpitch=-2, npitch=-20, n2pitch=-10, hpitch=-14, Ly=0.12, Ry=0.0, tail=50, sqy=1.08, ear=35, skopen=0.5),
     dict(by=0.04, bpitch=0, broll=8, npitch=-10, hroll=-10, hpitch=-6, Ry=0.10, tail=45, sqy=0.92, ear=20, skopen=0.8, skroll=8, jaw=10),
     dict(by=0.0, broll=-8, npitch=-6, hroll=10, hpitch=-4, Ly=0.08, tail=35, sqy=1.04, ear=30, skopen=0.5, skroll=-8, jaw=6),
-]) + [(2.0, dict(by=0.0, npitch=-4, hpitch=-2, tail=20, ear=15), 'lin')], hold=True, rig='boi', expr=[[0, 3], [0.33, 1], [1.0, 2], [1.6, 0]])
+]) + [(2.0, dict(by=0.0, npitch=-4, hpitch=-2, tail=20, ear=15), 'lin')], hold=True, floor=True, rig='boi', expr=[[0, 3], [0.33, 1], [1.0, 2], [1.6, 0]])
 
 # ================================================================== MESURA (saudacao: ajoelha a frente, cabeca baixa)
 mesura = Clip('mesura', 2, seq([

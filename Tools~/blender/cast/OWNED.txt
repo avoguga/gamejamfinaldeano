@@ -1,3 +1,14 @@
 # characters produced by Tools~/blender/cast/build_cast.py (MODELADOR); refine.py skips these
 tonho
 boi
+masc1
+masc2
+biluca
+kel
+dede
+povo
+povo_lod1
+povo_crianca
+povo_idoso
+povo_leque
+povo_vaqueiro

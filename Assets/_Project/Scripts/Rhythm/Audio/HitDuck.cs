@@ -145,11 +145,26 @@ namespace LevantaBoi.Rhythm
             }
         }
 
+        /// <summary>Fator de volume em TODOS os stems (FeelAudio no WebGL, onde nao ha filtros de audio). 1 = nada.</summary>
+        public float MusicMul = 1f;
+        float lastMul = 1f;
+
         void LateUpdate()
         {
             if (!conductor) return;
             if (boundCount != conductor.StemCount) Rebind();
             double now = conductor.DspNow;
+            float mul = Mathf.Clamp01(MusicMul);
+            if (mul < 0.9999f || lastMul < 0.9999f)
+            {   // fator global ativo (ou acabou de voltar a 1): escreve todos os stems
+                foreach (var kv in src)
+                {
+                    float g = env.TryGetValue(kv.Key, out var e) ? e.Gain(now) : 1f;
+                    Write(kv.Value, conductor.StemGain(kv.Key) * g * mul);
+                    if (g < 0.9999f) dirty.Add(kv.Key); else dirty.Remove(kv.Key);
+                }
+                lastMul = mul; return;
+            }
             foreach (var kv in env)
             {
                 if (!src.TryGetValue(kv.Key, out var list)) continue;

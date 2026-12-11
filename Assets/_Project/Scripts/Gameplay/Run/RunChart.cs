@@ -23,6 +23,8 @@ namespace LevantaBoi.Gameplay
         public string kind, id;
         public float x, w = 0.85f;
         public bool hasX = true, jumpable = true, golpe, low, struck, jumped;
+        /// <summary>PLAYTEST_1 P7: no FACIL, 1 a cada 2 obstaculos de tecla na 1a frase de cada secao sai (fica de cenario).</summary>
+        public bool easy;
         public ItemState state;
     }
 

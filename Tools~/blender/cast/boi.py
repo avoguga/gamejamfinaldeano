@@ -168,6 +168,17 @@ def fringe_kit():
     k.double(faces, 0.006)
     return k
 
+FLOWERS = [((1.24, 0.0), 'rosa'), ((1.27, 0.075), 'ouro'), ((1.27, -0.075), 'cal'), ((1.21, 0.06), 'rosaChita'), ((1.21, -0.06), 'ouroL')]
+def flower_kit():
+    """little crown of paper flowers on top of the head, between the horns: the roda top-down camera reads it"""
+    k = Kit()
+    for (x, y), col in FLOWERS:
+        c = V((x, y, 1.985 - abs(y) * 0.4)); r = 0.04
+        pts = [k.v(c + V((math.cos(a) * r, math.sin(a) * r, 0.01)), 'head') for a in [2 * math.pi * i / 5 for i in range(5)]]
+        ctr = k.v(c + V((0, 0, 0.02)), 'head')
+        for i in range(5): k.fo((pts[i], pts[(i + 1) % 5], ctr), 'cabeca', 'flor_' + col, V((0, 0, 1)), smooth=False)
+    return k
+
 def star_kit():
     k = Kit(); c = V((1.465, 0, 1.92)); nrm = V((0.62, 0, 0.78)).normalized()
     a1 = V((0, 1, 0)); a2 = nrm.cross(a1).normalized()
@@ -242,7 +253,7 @@ def ribbon_anchors():
 # ------------------------------------------------------------------ painting
 LINING = ['breu', 'anilNoite', 'encS']           # dark cloth lining: skirt inside + belly (the fall shows them)
 VEL = ['anilT', 'azul', 'azulC']                 # royal-blue velvet (lead: must not read as a dark blob from the roda camera)           # velvet: deep, sheen only where the key light grazes
-COURO = ['peleS', 'marrom', 'telha']           # shiny dark brown coat
+COURO = ['marrom', 'telha', 'peleL']                # warm mid brown (boi-arte: the head was the darkest, least readable part)           # shiny dark brown coat
 MARFIM = ['calQ', 'cal', 'cal']
 ROSE_PAINT = []    # (centre, normal, petal colour) painted rosettes on the velvet
 ROSE_TEXEL = {}    # rosette index -> (x, y) texel nearest its centre (white 2x2 block anchor)
@@ -335,6 +346,9 @@ def paint_cabeca(part, p, n, ao, x, y):
         if p.z > 2.30: return ('ramp', 'ouro', 0.3)                       # gold tip
         return ('ramp', MARFIM, 0.0)
     if part == 'laco': return ('ramp', 'enc', 0.2)
+    if part.startswith('flor_'):
+        col = part[5:]
+        return ('flat', 'ouroL') if (x + y) % 4 == 0 else ('flat', col)
     if part.startswith('franja'): return ('ramp', 'ouro', 0.0) if (x + y) % 3 else ('flat', 'enc')
     if part.startswith('ear'):
         if part.endswith('_in'): return ('ramp', ['peleS', 'rosaChita', 'rosaChita'], 0.0)
@@ -348,10 +362,10 @@ def paint_cabeca(part, p, n, ao, x, y):
     if p.x > 1.60:   # muzzle plate: lighter, nostrils, mouth line
         if n.x > 0.6:
             if abs(abs(p.y) - 0.065) < 0.024 and abs(p.z - 1.645) < 0.024: return ('flat', 'breu')
-            return ('ramp', ['taipa', 'areia', 'calQ'], 0.0)
-        return ('ramp', ['taipa', 'areia', 'calQ'], -0.2)
+            return ('ramp', ['areia', 'calQ', 'cal'], 0.0)
+        return ('ramp', ['areia', 'calQ', 'cal'], -0.2)
     if p.x > 1.50 and p.z < 1.61: return ('flat', 'breu') if abs(p.z - 1.595) < 0.008 else ('ramp', ['peleS', 'marrom', 'taipa'], 0.0)
-    if abs(p.y) < 0.055 - (p.x - 1.30) * 0.08 and n.z > 0.3 and 1.30 < p.x: return ('ramp', MARFIM, 0.0)   # white blaze down the face (reads from above)
+    if abs(p.y) < 0.085 - (p.x - 1.20) * 0.10 and (n.z > 0.15 or n.x > 0.5) and 1.18 < p.x: return ('flat', 'cal') if (x + y) % 7 else ('flat', 'calQ')   # BIG white blaze: crown to muzzle
     return ('ramp', COURO, 0.0)
 
 def paint_saia(part, p, n, ao, x, y):
@@ -431,6 +445,7 @@ def build(B, OUT, PREV, t0):
         OB['hand' + L] = rigid(hand_kit(s), 'dancer_hand' + L, 'skirtG')
     OB['star'] = rigid(star_kit(), 'star', 'head')
     OB['franja'] = rigid(fringe_kit(), 'boi_franja', 'head')
+    OB['flores'] = rigid(flower_kit(), 'boi_flores', 'head')
     OB['saia'] = rigid(skirt_kit(), 'boi_saia', 'skirtG')
     tris = {}
     for k_, o in OB.items():
@@ -451,7 +466,7 @@ def build(B, OUT, PREV, t0):
     # UV packing per texture, paint
     plan_rosettes()
     vel = [(OB[k], M['veludo']) for k in ('corpo', 'rosetas', 'neck', 'neck2')]
-    cab = [(OB[k], M['cabeca']) for k in ('head', 'jaw', 'eyeL', 'eyeR', 'lidL', 'lidR', 'earL', 'earR', 'hornL', 'hornR', 'franja')]
+    cab = [(OB[k], M['cabeca']) for k in ('head', 'jaw', 'eyeL', 'eyeR', 'lidL', 'lidR', 'earL', 'earR', 'hornL', 'hornR', 'franja', 'flores')]
     sai = [(OB[k], M['chita']) for k in ('saia', 'thL', 'thR', 'shL', 'shR', 'ftL', 'ftR', 'handL', 'handR')]
     def sp_vel(pt): return 1.6 if pt.startswith('roseta') else (0.55 if pt.endswith('_in') or pt.startswith('lencoF') else 1.0)
     def sp_cab(pt): return {'eye': 2.2, 'lid': 1.1, 'head': 1.3, 'brow': 0.6, 'horn': 1.0, 'laco': 0.8}.get(pt.replace('_in', ''), 0.9)

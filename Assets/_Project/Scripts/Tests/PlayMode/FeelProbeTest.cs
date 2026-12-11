@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using LevantaBoi.Core;
 using LevantaBoi.Gameplay;
+using LevantaBoi.Rhythm;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -17,7 +18,7 @@ namespace LevantaBoi.Tests
     /// </summary>
     public class FeelProbeTest
     {
-        static IEnumerator Probe(string tag, double startSb, double untilSb, float miss, float maxSec)
+        static IEnumerator Probe(string tag, double startSb, double untilSb, float miss, float maxSec, bool facil = false)
         {
             var pops = new Dictionary<string, int>(); var judges = new Dictionary<string, int>(); var fails = new List<string>(); var fever = new List<string>();
             int rewinds = 0, skips = 0, runMiss = 0, runGot = 0, runHit = 0; double feverSb = 0, playSb = 0, lastSb = double.NaN;
@@ -38,6 +39,7 @@ namespace LevantaBoi.Tests
                 e.Fever += f => fever.Add($"{f.kind}@{f.sb:0}{(string.IsNullOrEmpty(f.reason) ? "" : ":" + f.reason)}");
                 e.RunMiss += _ => runMiss++; e.RunCollect += _ => runGot++; e.RunHit += _ => runHit++;
             };
+            int brin0 = PlayerPrefs.GetInt(LatencySettings.KeyBrincante, 0); PlayerPrefs.SetInt(LatencySettings.KeyBrincante, facil ? 1 : 0);   // FACIL = BRINCANTE
             yield return SceneManager.LoadSceneAsync("Fatia");
             yield return null; yield return null;
             var dir = Object.FindFirstObjectByType<GameDirector>();
@@ -55,7 +57,7 @@ namespace LevantaBoi.Tests
                 lastSb = sb;
                 yield return null;
             }
-            GameDirector.BeforeStart = null;
+            GameDirector.BeforeStart = null; PlayerPrefs.SetInt(LatencySettings.KeyBrincante, brin0);
             float secs = Time.realtimeSinceStartup - t0;
             Debug.Log($"[Feel] {tag} miss={miss:0.00} sb={dir.Ctx.SbNow:0.0} modo={dir.Mode} seg={secs:0} pontos={dir.Ctx.st.score} fitas={dir.Ctx.st.tied}/24 corrente_max={dir.Ctx.st.maxChain}");
             Debug.Log($"[Feel] {tag} FEVER ligado {(playSb > 0 ? 100 * feverSb / playSb : 0):0}% do tempo jogado ({feverSb:0}/{playSb:0} batidas); eventos: {string.Join(" ", fever)}");
@@ -75,6 +77,8 @@ namespace LevantaBoi.Tests
         [UnityTest, Explicit, Timeout(400000)] public IEnumerator Sensacao_Humano10_Rodas() { yield return Probe("rodas10", 190, 460, 0.10f, 330); }
         [UnityTest, Explicit, Timeout(400000)] public IEnumerator Sensacao_Humano15_Rua() { yield return Probe("rua15", 0, 196, 0.15f, 330); }
         [UnityTest, Explicit, Timeout(400000)] public IEnumerator Sensacao_Humano15_Rodas() { yield return Probe("rodas15", 190, 460, 0.15f, 330); }
+        [UnityTest, Explicit, Timeout(400000)] public IEnumerator Sensacao_Facil25_Rua() { yield return Probe("rua-facil25", 0, 196, 0.25f, 330, true); }
+        [UnityTest, Explicit, Timeout(400000)] public IEnumerator Sensacao_Facil25_Rodas() { yield return Probe("rodas-facil25", 190, 460, 0.25f, 330, true); }
         [UnityTest, Explicit, Timeout(400000)] public IEnumerator Sensacao_Perfeito_Rua() { yield return Probe("rua-perfeito", 0, 196, 0f, 330); }
     }
 }

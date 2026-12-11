@@ -12,7 +12,7 @@ namespace LevantaBoi.Gameplay
     /// </summary>
     public sealed class FocusSystem
     {
-        public sealed class Prompt { public double b; public string act; public float hold; public string state; public Judgement j; public bool warned, autoDone; }
+        public sealed class Prompt { public double b; public string act; public float hold; public string state; public Judgement j; public bool warned, chimed, autoDone; }
 
         public sealed class Live
         {
@@ -62,13 +62,13 @@ namespace LevantaBoi.Gameplay
             foreach (var d in defs)
             {
                 if (d.bar < sb - 0.01) continue;
-                bool simple = d == nxt && lvl >= 2;
+                bool simple = (d == nxt && lvl >= 2) || g.FacilThin(d.bar);   // FACIL: foco no inicio da secao sem as colcheias
                 if (simple == d.simple && d.prompts.Count > 0) continue;
                 d.simple = simple; d.prompts.Clear();
                 foreach (var p in simple ? Simplify(d.prompts0) : d.prompts0) d.prompts.Add(new Prompt { b = p.b, act = p.act, hold = p.hold });
             }
             foreach (var d in defs)
-                if (d.bar >= sb - 0.01) { d.antic = false; d.enterEmitted = false; d.errors = 0; foreach (var p in d.prompts) { p.state = null; p.warned = false; p.autoDone = false; } }
+                if (d.bar >= sb - 0.01) { d.antic = false; d.enterEmitted = false; d.errors = 0; foreach (var p in d.prompts) { p.state = null; p.warned = false; p.chimed = false; p.autoDone = false; } }
         }
 
         bool Done(Live d) => g.st.focusDone.TryGetValue(d.id, out var v) && v;
@@ -88,7 +88,12 @@ namespace LevantaBoi.Gameplay
                 if (Done(d) || sb > d.end) continue;
                 if (!d.antic && Math.Abs(sb - (d.bar - 2)) < 1e-6) { d.antic = true; Anticipa(d, sb, dsp); }
                 if (sb >= d.bar - 2 && sb < d.end)
-                    for (int i = 0; i < d.prompts.Count; i++) { var p = d.prompts[i]; if (!p.warned && Math.Abs(sb - (p.b - 1)) < 1e-6) { p.warned = true; Warn(d, i, sb, dsp); } }
+                    for (int i = 0; i < d.prompts.Count; i++)
+                    {   // PLAYTEST_1 P4: a marca sai CueLead batidas antes (nunca antes do Anticipa, que limpa o HUD); o sino segue 1 antes
+                        var p = d.prompts[i];
+                        if (!p.warned && Math.Abs(sb - Math.Max(p.b - g.CueLead, d.bar - 2)) < 1e-6) { p.warned = true; Warn(d, i, sb, dsp); }
+                        if (!p.chimed && Math.Abs(sb - (p.b - 1)) < 1e-6) { p.chimed = true; g.Sfx("sino", dsp, 0.35f, p.hold > 0 ? 0.8f : 1.2f); }
+                    }
                 if (!d.enterEmitted && Math.Abs(sb - d.bar) < 1e-6) { d.enterEmitted = true; EmitEnter(d, dsp); }
             }
         }
@@ -108,7 +113,6 @@ namespace LevantaBoi.Gameplay
         void Warn(Live d, int i, double sb, double dsp)
         {
             var p = d.prompts[i];
-            g.Sfx("sino", dsp, 0.35f, p.hold > 0 ? 0.8f : 1.2f);
             g.events.RaiseFocusPrompt(new PromptEvent { id = d.id, index = i, sb = sb, dsp = dsp, promptSb = p.b, act = p.act, hold = p.hold });
         }
 
@@ -151,7 +155,8 @@ namespace LevantaBoi.Gameplay
 
         void WarnLate(Live d, double sb)
         {
-            for (int i = 0; i < d.prompts.Count; i++) { var p = d.prompts[i]; if (!p.warned && sb >= p.b - 1) { p.warned = true; Warn(d, i, sb, Math.Max(g.cond.DspOfSb(p.b - 1), g.cond.NextGridDsp(4))); } }
+            for (int i = 0; i < d.prompts.Count; i++) { var p = d.prompts[i]; if (!p.warned && sb >= p.b - g.CueLead) { p.warned = true; Warn(d, i, sb, Math.Max(g.cond.DspOfSb(Math.Max(sb, p.b - g.CueLead)), g.cond.NextGridDsp(4))); }
+                if (!p.chimed && sb >= p.b - 1 && sb < p.b) { p.chimed = true; g.Sfx("sino", Math.Max(g.cond.DspOfSb(p.b - 1), g.cond.NextGridDsp(4)), 0.35f, p.hold > 0 ? 0.8f : 1.2f); } }
         }
 
         void Enter(Live d)
@@ -178,11 +183,14 @@ namespace LevantaBoi.Gameplay
             g.setMode(d.def.where == "fight" || d.prev == GamePhase.Fight ? GamePhase.Fight : d.def.where == "cine" || d.prev == GamePhase.Cine ? GamePhase.Cine : GamePhase.Run);
         }
 
-        void Error(Live d, int i, double sb, string why)
+        void Error(Live d, int i, double sb, string why, double errIn = double.NaN)
         {
             d.errors++;
             var p = d.prompts[i]; p.j = Judgement.Miss;
-            g.events.RaiseFocusJudge(new JudgeEvent { source = "focus", id = d.id, index = i, j = Judgement.Miss, sb = sb, dsp = AudioSettings.dspTime, act = p.act, pos = g.stage.playerPos + Vector3.up * 1.2f });
+            double eOff = errIn;
+            if (double.IsNaN(eOff) && why == "perdeu") { double e = lastPress - g.HeardOf(p.b); if (e < -g.WinFocus.raspou && e >= -g.Spb(p.b) - g.WinFocus.raspou) eOff = e; }
+            if (why == "perdeu" && double.IsNaN(eOff)) lastMiss = new JudgeEvent { source = "focus", id = d.id, index = i, j = Judgement.Miss, sb = p.b, act = p.act, pos = g.stage.playerPos + Vector3.up * 1.2f, why = "tarde" };
+            g.events.RaiseFocusJudge(new JudgeEvent { source = "focus", id = d.id, index = i, j = Judgement.Miss, sb = sb, dsp = AudioSettings.dspTime, act = p.act, pos = g.stage.playerPos + Vector3.up * 1.2f, err = eOff, why = why });
             g.Sfx("tum", AudioSettings.dspTime + 0.01, 0.4f);
             g.JudgePop(Judgement.Miss, g.stage.playerPos + Vector3.up * 2.2f, "#E8879C");
             if (d.def.where == "cine") return;
@@ -200,10 +208,15 @@ namespace LevantaBoi.Gameplay
         }
 
         // ------------------------------------------------------------ entrada
+        // PLAYTEST_1: CEDO/TARDE no erro de foco. lastPress = ultimo aperto; no "perdeu", se apertou ate 1 batida antes da janela,
+        // err = esse desvio (CEDO); um aperto ate 1/2 batida depois do erro manda LateHint (TARDE).
+        double lastPress = double.NegativeInfinity; JudgeEvent? lastMiss;
         public bool Press(string act, double heard)
         {
             var d = Cur; if (d == null) return false;
             if (act == "L" || act == "R") return true;
+            if (lastMiss is JudgeEvent lm) { double hb = g.HeardOf(lm.sb), le = heard - hb; lastMiss = null; if (le > 0 && le <= g.WinFocus.raspou + 0.5 * g.Spb(lm.sb)) { lm.err = le; g.events.RaiseLateHint(lm); } }
+            lastPress = heard;
             var w = g.WinFocus;
             Prompt best = null; int bi = -1; double bd = 1e9;
             for (int i = 0; i < d.prompts.Count; i++)
@@ -214,7 +227,7 @@ namespace LevantaBoi.Gameplay
             }
             if (best == null) return true;
             double err = heard - g.HeardOf(best.b);
-            if (act != best.act && !g.oneButton) { best.state = "x"; Error(d, bi, g.SbNow, "tecla"); return true; }
+            if (act != best.act && !g.oneButton) { best.state = "x"; Error(d, bi, g.SbNow, "tecla", err); return true; }
             act = best.act;
             var j = w.Judge(err);
             best.j = j; best.state = best.hold > 0 ? "holding" : "ok";
@@ -225,7 +238,7 @@ namespace LevantaBoi.Gameplay
             g.AddScore(j == Judgement.Espelho ? 250 : j == Judgement.Bom ? 100 : 50);
             string mv = d.def.tonho.Count > bi && d.def.tonho[bi] != null ? d.def.tonho[bi] : act == "ginga" ? "tesoura" : (best.hold > 0 ? "lacoLongo" : "corte");
             g.tonho?.SetMove(mv, best.b, best.hold > 0 ? best.hold + 0.5f : 1, bi % 2);
-            g.events.RaiseFocusJudge(new JudgeEvent { source = "focus", id = d.id, index = bi, j = j, sb = sb, dsp = s.dsp, midi = m, act = act, pos = g.stage.playerPos + Vector3.up * 1.2f });
+            g.events.RaiseFocusJudge(new JudgeEvent { source = "focus", id = d.id, index = bi, j = j, sb = sb, dsp = s.dsp, midi = m, act = act, pos = g.stage.playerPos + Vector3.up * 1.2f, err = err });
             var pp = g.stage.playerPos + Vector3.up * 2.2f;
             g.At(s.dsp, () => g.JudgePop(j, pp, "#F2E2C4"));
             return true;

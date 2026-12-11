@@ -93,6 +93,7 @@ namespace LevantaBoi.Gameplay
                 o.struck = before && so.struck; o.jumped = before && so.jumped;
                 o.state = o.b < sbT ? (before ? so.s : ItemState.Skip) : ItemState.None;
                 if (o.b < sbT && o.state == ItemState.None) o.state = ItemState.Skip;
+                if (o.easy) o.state = ItemState.Skip;   // FACIL: afinado no inicio da secao (vira cenario)
                 if (o.kind == "cesto") { o.hasX = before && so.hasX; o.x = so.x; }
             }
             g.melody.ResetPlayed(sbT - 4);
@@ -179,7 +180,7 @@ namespace LevantaBoi.Gameplay
             int fails = cpFails.GetValueOrDefault(snap.id);
             bool hasNext = !skipping && NextCpAfter(snap) != null;
             bool carry = hasNext && fails >= 5 && GameOptions.Assist;   // AJUDA AUTOMATICA desligada: sem passe automatico
-            bool offer = carry || (hasNext && fails >= (g.cond.Latency.brincante ? 1 : 3));
+            bool offer = carry || (hasNext && fails >= (g.Facil ? 1 : 3));
             Rw = new Rewind { snap = snap, sbTarget = sbTarget, dsp0 = now, dsp1 = dsp1, tbFrom = tbFrom, tbTo = (float)g.beatMap.TB(sbSeek), skipOffer = offer, skipping = skipping, carry = carry, fails = fails, reason = lastReason };
             g.events.RaiseCpRewind(new CheckpointEvent { id = snap.id, sb = g.SbNow, targetSb = sbTarget, dsp = dsp1, offerSkip = offer && !carry, carried = carry, fails = fails, assist = AssistLevel, reason = lastReason });
             g.setMode(GamePhase.Rewind);

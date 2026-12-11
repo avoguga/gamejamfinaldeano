@@ -57,6 +57,9 @@ namespace LevantaBoi.Core
         /// <summary>Recompensa (texto dourado ao lado do tronco do Tonho; recompensa != instrucao). Dispara em GameContext.Reward.</summary>
         public event Action<string> Reward;
         public void RaiseReward(string text) => Reward?.Invoke(text);
+        /// <summary>PLAYTEST_1: aperto TARDE logo depois de um erro de foco/briga ja emitido (err > 0, mesmo source/index do erro). So dica visual; nao conta.</summary>
+        public event Action<JudgeEvent> LateHint;
+        public void RaiseLateHint(JudgeEvent e) => LateHint?.Invoke(e);
         /// <summary>Finale (Morre / Levantada / garupa / festa): kind = vela | levantada | rideCollect | rideMiss | mesura, sb, dsp.</summary>
         public event Action<FightEvent> Finale;
         public void RaiseLevantaPalma(JudgeEvent e) => LevantaPalma?.Invoke(e);
@@ -100,7 +103,7 @@ namespace LevantaBoi.Core
             RunCollect = RunMiss = RunLineFull = null; RunHit = null; RunJump = RunGolpe = RunGraze = null; RunObstacleWarn = null;
             FocusAnticipa = FocusEnter = FocusExit = null; FocusPrompt = null; FocusJudge = null;
             CpReached = CpFail = CpRewind = CpCountIn = CpResume = CpSkip = null; Fever = null; ClipGrade = null; ClipEnter = null; Fight = null; FightJudge = null;
-            ScoreChanged = null; Caption = null; Pop = null; TitleCard = null; Fade = null; CutFlash = null; Results = null; LevantaPalma = null; Finale = null; Reward = null;
+            ScoreChanged = null; Caption = null; Pop = null; TitleCard = null; Fade = null; CutFlash = null; Results = null; LevantaPalma = null; Finale = null; Reward = null; LateHint = null;
         }
 
         void OnDisable() => ClearAll();

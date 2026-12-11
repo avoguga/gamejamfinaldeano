@@ -36,7 +36,7 @@ namespace LevantaBoi.Fight
         /// <summary>Fitas por roda (protoF RIBBON_QUOTA): o teto de fitas amarradas ate o fim de cada roda.</summary>
         public static int RibbonQuota(string sec) => sec switch { "boi" => 6, "bossA" => 12, "bossB" => 18, "bossC" => 22, _ => 24 };
 
-        sealed class Call { public double b; public string move, from, dir; public int m; public float hold; public bool emitted; }
+        sealed class Call { public double b; public string move, from, dir; public int m; public float hold; public bool emitted, armed; }
         sealed class Resp { public double b; public string move, act, dir, from; public int m; public float hold; public string state; public Judgement j; public bool wide, warned, wrong; }
         sealed class Phrase { public double P; public string sec, focus; public int k; public List<Call> preview = new(); public PhraseDef def; public PoseDef pose; public List<Call> calls = new(); public List<Resp> resp = new(); public string lastStage; public bool perfect = true, posed, tied; public int entN; public double lastEnt = -99; public List<double> flo = new(); public string lastFig; public bool train; public int wrongN; }
 
@@ -48,7 +48,7 @@ namespace LevantaBoi.Fight
 
         void Awake() => Services.Register<IFightMode>(this);
         /// <summary>Ponto do impacto no duelo (entre Tonho e Boi, na altura do peito): o VFX do julgamento nasce aqui.</summary>
-        Vector3 HitPoint() => Vector3.Lerp(g.stage.tonPos, g.stage.boiPos, 0.55f) + Vector3.up * 1.3f;
+        Vector3 HitPoint() => Vector3.Lerp(g.stage.tonPos, g.stage.boiPos, 0.55f) + Vector3.up * (1.3f * Sizes.Boi);
         void OnDestroy() => Services.Unregister<IFightMode>(this);
 
         // janelas de briga por roda (o largo do Boi 104-124 fica separado das rodas 190-352)
@@ -153,7 +153,7 @@ namespace LevantaBoi.Fight
                 if (p.P + 16 <= sb) continue;
                 p.lastStage = null; p.posed = false; p.tied = false; p.flo.Clear(); p.lastFig = null; p.entN = 0;
                 p.perfect = true; p.wrongN = 0;
-                foreach (var c in p.calls) if (c.b >= sb - 0.01) c.emitted = false;
+                foreach (var c in p.calls) if (c.b >= sb - 0.01) { c.emitted = false; c.armed = false; }
                 foreach (var c in p.preview) if (c.b >= sb - 0.01) c.emitted = false;
                 foreach (var r in p.resp) if (r.b >= sb - 0.01) { r.state = null; r.warned = false; r.wrong = false; }
             }
@@ -167,6 +167,11 @@ namespace LevantaBoi.Fight
             for (int i = 0; i < ph.calls.Count; i++)
             {
                 var c = ph.calls[i];
+                if (Math.Abs(c.b - 0.5 - sb) < 1e-6 && !c.armed)
+                {   // ANIMADOR: o Boi pre-arma a chamada meio tempo antes (antecipacao visivel, contato em b); som e evento seguem em b
+                    c.armed = true; int alt0 = c.from == "R" ? 1 : 0; string mv0 = c.move; double b0 = c.b; float len0 = c.move == "rodada" ? 2 : c.move == "investida" ? 1.5f : 1;
+                    g.At(dsp, () => g.boi?.SetMove(mv0, b0, len0, alt0));
+                }
                 if (Math.Abs(c.b - sb) < 1e-6 && !c.emitted)
                 {
                     c.emitted = true; CallSound(c.move, dsp, c.m, 0.8f);
@@ -184,6 +189,11 @@ namespace LevantaBoi.Fight
                     g.events.RaiseFight(new FightEvent { kind = "telegraph", index = i, move = r.move, sb = sb, dsp = dsp, hitSb = r.b, from = r.from, dir = r.dir, act = r.act });
                     int alt = r.from == "R" ? 1 : 0; string mv = r.move; double b = r.b;
                     g.At(dsp, () => g.boi?.SetMove(mv, b - 0.25, 1.25f, alt));
+                    // ANIMADOR (aprovado pelo lider): pre-arma a resposta do Tonho meio tempo antes, com o contato em b; o toque so
+                    // confirma (ActorRig mantem moveStart se move/alt/hit batem), o erro sobrescreve com "tropeco"
+                    string tm = data.Move(r.move)?.tonho ?? "golpe"; int talt = r.dir == "L" ? 1 : 0;
+                    float tlen = r.hold > 0 ? r.hold + 0.5f : r.move == "investida" ? 2 : 1;
+                    var rr = r; g.At(g.cond.DspOfSb(b - 0.5), () => { if (rr.state == null) g.tonho?.SetMove(tm, b, tlen, talt); });
                 }
             }
             foreach (var c in ph.preview)
@@ -221,9 +231,13 @@ namespace LevantaBoi.Fight
         }
 
         // ------------------------------------------------------------ entrada
+        // PLAYTEST_1: CEDO/TARDE no erro da briga (como no foco): CEDO pelo ultimo aperto antes da janela, TARDE via LateHint.
+        double lastPress = double.NegativeInfinity; JudgeEvent? lastMiss;
         public bool Press(string act, double heard)
         {
             var w = g.Win; double sbP = g.SbOfHeard(heard);
+            if (lastMiss is JudgeEvent lm) { double le = heard - g.HeardOf(lm.sb); lastMiss = null; if (le > 0 && le <= w.raspou + 0.5 * g.Spb(lm.sb)) { lm.err = le; g.events.RaiseLateHint(lm); } }
+            lastPress = heard;
             var ph = At(sbP + 0.3) ?? At(sbP);
             if (ph != null)
             {
@@ -250,13 +264,16 @@ namespace LevantaBoi.Fight
                     g.AddScore(best.move == "chifrada" ? 300 : j == Judgement.Espelho ? 250 : j == Judgement.Bom ? 100 : 50);
                     var M = data.Move(best.move);
                     string tm = M?.tonho ?? "golpe";
-                    g.tonho?.SetMove(tm, best.b, best.hold > 0 ? best.hold + 0.5f : best.move == "investida" ? 2 : 1, best.dir == "L" ? 1 : 0);
+                    int talt = best.dir == "L" ? 1 : 0;
+                    g.tonho?.SetMove(tm, best.b, best.hold > 0 ? best.hold + 0.5f : best.move == "investida" ? 2 : 1, talt);   // confirma o pre-armado
+                    if (j == Judgement.Espelho && talt == 0 && best.hold <= 0 && (tm == "golpe" || tm == "corte" || tm == "estocada"))
+                    { double bF = best.b; g.At(s.dsp, () => g.tonho?.SetMove("corteForte", bF, 1f, talt)); }   // ANIMADOR/JUICE: no ESPELHO o corte chega mais forte (clipe comeca no contato)
                     if (ph.sec == "bossB" && (best.act == "dir" || best.act == "dirAny")) g.st.ringIn = !g.st.ringIn;   // V3 Ciranda: a seta troca de cordao
                     if (best.dir != null || best.act == "dirAny") { dodgeDir = (best.dir ?? act) == "L" ? -1 : 1; dodgeT0 = best.b; }
                     if (best.move == "chifrada") { double b = best.b; g.At(s.dsp, () => g.boi?.SetMove("tonto", b, 1.5f)); }
                     Meter(+1);
-                    g.events.RaiseFightJudge(new JudgeEvent { source = "fight", index = ph.resp.IndexOf(best), act = best.act, j = j, sb = sb, dsp = s.dsp, midi = best.m, pos = HitPoint(), train = ph.train });
-                    var pp = g.stage.tonPos + Vector3.up * 2.4f; var bp = g.stage.boiPos + Vector3.up * 2f;
+                    g.events.RaiseFightJudge(new JudgeEvent { source = "fight", index = ph.resp.IndexOf(best), act = best.act, j = j, sb = sb, dsp = s.dsp, midi = best.m, pos = HitPoint(), train = ph.train, err = err });
+                    var pp = g.stage.tonPos + Vector3.up * 2.4f; var bp = g.stage.boiPos + Vector3.up * (2f * Sizes.Boi);
                     g.At(s.dsp, () => { g.JudgePop(j, pp, "#F2E2C4"); g.stage.Kick(j == Judgement.Espelho ? 6 : 3); });
                     return true;
                 }
@@ -319,7 +336,7 @@ namespace LevantaBoi.Fight
             g.PlayNote(r.b, s.dsp, 0.55f, (r.m > 0 ? r.m : 74) - 1);
             g.AddScore(30); Meter(-0.3f);
             g.tonho?.SetMove("tropeco", r.b, 1);
-            g.events.RaiseFightJudge(new JudgeEvent { source = "fight", index = ph.resp.IndexOf(r), act = r.act, j = Judgement.Raspou, wrong = true, train = ph.train, why = "lado", sb = sb, dsp = s.dsp, midi = r.m, pos = HitPoint() });
+            g.events.RaiseFightJudge(new JudgeEvent { source = "fight", index = ph.resp.IndexOf(r), act = r.act, j = Judgement.Raspou, wrong = true, train = ph.train, why = "lado", sb = sb, dsp = s.dsp, midi = r.m, pos = HitPoint(), err = err });
             var pp = g.stage.tonPos + Vector3.up * 2.4f; bool tr = ph.train;
             g.At(s.dsp, () => g.Pop(tr ? "PRO OUTRO LADO!" : "TORTO!", pp, "#FFD23F"));
         }
@@ -327,7 +344,10 @@ namespace LevantaBoi.Fight
         void Miss(Phrase ph, Resp r, string why)
         {
             ph.perfect = false; r.j = Judgement.Miss;
-            g.events.RaiseFightJudge(new JudgeEvent { source = "fight", index = ph.resp.IndexOf(r), act = r.act, j = Judgement.Miss, sb = g.SbNow, dsp = AudioSettings.dspTime, pos = HitPoint(), train = ph.train, why = why });
+            double eOff = double.NaN, lim = r.wide ? g.Win.dodgeEarly : g.Win.raspou;
+            if (why == "perdeu") { double e = lastPress - g.HeardOf(r.b); if (e < -lim && e >= -g.Spb(r.b) - lim) eOff = e; }
+            if (why == "perdeu" && double.IsNaN(eOff)) lastMiss = new JudgeEvent { source = "fight", index = ph.resp.IndexOf(r), act = r.act, j = Judgement.Miss, sb = r.b, pos = HitPoint(), why = "tarde" };
+            g.events.RaiseFightJudge(new JudgeEvent { source = "fight", index = ph.resp.IndexOf(r), act = r.act, j = Judgement.Miss, sb = g.SbNow, dsp = AudioSettings.dspTime, pos = HitPoint(), train = ph.train, why = why, err = eOff });
             g.JudgePop(Judgement.Miss, g.stage.tonPos + Vector3.up * 2.4f, "#E8879C");
             Meter(-1);
             if (ph.train || g.Assist >= 2) { g.tonho?.SetMove("tropeco", g.SbNow, 1.5f); return; }   // V4 (C1/C2): treino e assistencia nao tiram folego
@@ -342,6 +362,7 @@ namespace LevantaBoi.Fight
             {
                 missDebt += 0.5f;
                 if (missDebt >= 1) { missDebt -= 1; g.tonho?.SetMove("tropeco", g.SbNow, 1.5f); if (g.Hurt(1, "briga:" + r.move)) g.fail("folego"); }
+                else g.tonho?.SetMove("tropeco", g.SbNow, 1f);   // com o pre-arme, o erro sem custo tambem precisa desfazer a resposta
             }
         }
 
@@ -399,7 +420,7 @@ namespace LevantaBoi.Fight
         {
             if (g.st.tied >= Math.Min(24, RibbonQuota(sec))) return;
             g.st.tied++; g.PublishScore();
-            var pp = g.stage.boiPos + Vector3.up * 2.6f; int n = g.st.tied;
+            var pp = g.stage.boiPos + Vector3.up * (2.6f * Sizes.Boi); int n = g.st.tied;
             g.Pop("FITA " + n + "/24", pp, "#FFC233");
             g.Sfx("triangulo", AudioSettings.dspTime + 0.02, 0.5f, 1 + (n % 5) * 0.12f);
             if (n % 2 == 0) g.st.povo++;
@@ -439,7 +460,9 @@ namespace LevantaBoi.Fight
         void Stage(double sb)
         {
             double k = 0; int sw = 0; float invE = -1; string sec = SecAt(sb);
-            if (sec == null) foreach (var p in phrases) if (p.P > sb) { sec = p.sec; break; }   // antes de uma roda: ja no lugar dela
+            if (sec == null) foreach (var p in phrases) if (p.P > sb) { if (p.P - sb > 16) return; sec = p.sec; break; }   // antes de uma roda: ja no lugar dela
+            // REV_BOI #8: so se a roda esta perto (16 batidas); no fim do largo (sb 124) a proxima roda esta a ~68 batidas e o Boi
+            // ia 1 quadro para la (253 u) antes do StageBoiRun retomar
             if (sec == "boi") { C = boiC; axis0 = boiAxis; } else { C = arenaC; axis0 = arenaAxis0; }
             foreach (var p in phrases)
             {
@@ -456,13 +479,15 @@ namespace LevantaBoi.Fight
             float dk = (float)((sb - dodgeT0) / 1.0);
             float dodge = dk >= 0 && dk < 1 ? Mathf.Sin(dk * Mathf.PI) * 1.4f * dodgeDir : 0;
             var side = new Vector3(axis.z, 0, -axis.x);
-            var ton = C - axis * spacing + side * dodge;
-            var boi = C + axis * spacing;
+            float sp = spacing * (0.5f + 0.5f * Sizes.Boi);   // BoiScale: so o lado do Boi cresce
+            var ton = C - axis * sp + side * dodge;
+            var boi = C + axis * sp;
             if (invE >= 0)
             {   // investida: o Boi passa ao lado do Tonho (que sai de capa) e os lados ficam trocados
                 float e = invE * invE * (3 - 2 * invE);
-                boi = C + axis * (spacing - e * 2 * spacing) + side * (0.7f * Mathf.Sin(invE * Mathf.PI));
-                ton += side * (-1.5f * Mathf.Sin(invE * Mathf.PI));
+                boi = C + axis * (sp - e * 2 * sp) + side * (0.7f * Sizes.Boi * Mathf.Sin(invE * Mathf.PI));
+                // CAMERA: o Tonho tambem cruza (antes ficava e teleportava 2x spacing quando o eixo vira); passa por fora (-side)
+                ton = C + axis * (-sp + e * 2 * sp) + side * (dodge - 1.5f * Mathf.Sin(invE * Mathf.PI));
             }
             if (g.boi != null) g.boi.DanceIdle = g.st.boiDown ? "caido" : "bambole";   // PANCADA: o Boi cai e fica
             bool ciranda = sec == "bossB" && InFight(sb);
@@ -471,10 +496,10 @@ namespace LevantaBoi.Fight
             {   // V3 10 CIRANDA (protoF SG.ringAt): o Tonho corre no anel em volta do Boi (1 volta a cada 16 batidas, as setas
                 // escolhem o sentido); o Boi fica no meio e investe pelo raio na direcao dele
                 var (rp, rf) = RingAt(sb, ton);
-                float lunge = Mathf.Clamp(-Vector3.Dot(boi - C, axis) + spacing, 0, 6.6f);
+                float lunge = Mathf.Clamp(-Vector3.Dot(boi - C, axis) + sp, 0, 6.6f);
                 var toT = rp - C; toT.y = 0; var dT = toT.sqrMagnitude > 1e-4f ? toT.normalized : axis;
                 // o Boi investe pelo raio mas para a ~2 u do Tonho (sem atravessar o corpo dele no cordao de dentro)
-                float maxL = Mathf.Max(0, toT.magnitude - 2.1f);
+                float maxL = Mathf.Max(0, toT.magnitude - 2.1f * Sizes.Boi);
                 ton = rp; boi = C + dT * Mathf.Min(lunge * 0.8f, maxL);
                 g.stage.tonPos = ton; g.stage.boiPos = boi; g.stage.fightCenter = C; g.stage.fightAxis = axis; g.stage.fightPhrase0 = firstPhraseSb;
                 g.tonho?.SetPose(ton, rf, 0, 0, 0);

@@ -6,6 +6,7 @@
         "LevantaBoi.Rhythm",
         "LevantaBoi.Gameplay",
         "LevantaBoi.Fight",
+        "LevantaBoi.Camera",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

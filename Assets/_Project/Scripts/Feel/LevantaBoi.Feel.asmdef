@@ -1,0 +1,22 @@
+{
+    "name": "LevantaBoi.Feel",
+    "rootNamespace": "LevantaBoi.Feel",
+    "references": [
+        "LevantaBoi.Core",
+        "LevantaBoi.Rhythm",
+        "LevantaBoi.Gameplay",
+        "LevantaBoi.Rendering",
+        "LevantaBoi.UI",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

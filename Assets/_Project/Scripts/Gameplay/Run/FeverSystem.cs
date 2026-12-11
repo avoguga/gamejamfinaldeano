@@ -27,7 +27,7 @@ namespace LevantaBoi.Gameplay
             var e = g.events;
             e.RunCollect += n => Hit(n.j == Judgement.Miss ? Judgement.Bom : n.j);
             e.RunGolpe += a => { if (a.ok && !string.IsNullOrEmpty(a.target)) Hit(Judgement.Espelho); };   // contra no cesto
-            e.RunJump += a => { if (a.ok) Hit(Judgement.Bom); };
+            e.RunJump += a => { if (a.ok && a.target != "vazio") Hit(Judgement.Bom); };   // pulo no vazio e aviso de erro nao contam
             e.FightJudge += j => { if (j.j == Judgement.Miss || j.wrong) Miss("briga"); else Hit(j.j); };
             e.FocusJudge += j => { if (j.j == Judgement.Miss) Miss("foco"); else Hit(j.j); };
             g.feverHit = Hit;   // floreio/ENTRADA no tempo nas rodas (V4 C3)

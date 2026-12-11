@@ -79,6 +79,16 @@ class Rig:
         p = self.parent(n)
         return self.rest[n]['wpos'] - (self.rest[p]['wpos'] if p else Vector())
 
+    def lowest(self, D, off, scl=None):
+        """z minimo (mundo) das malhas visiveis na pose dada (ignora as tiras *_strip, que viram verlet)."""
+        self.write(D, off, scl); bpy.context.view_layer.update()
+        z = 1e9
+        for o in bpy.data.objects:
+            if o.type != 'MESH' or o.name.endswith('_strip') or '_strip' in o.name: continue
+            mw = o.matrix_world
+            for v in o.data.vertices: z = min(z, (mw @ v.co).z)
+        return z
+
     def write(self, D, off, scl=None):
         """D/off por osso (espaco alinhado) -> empties do Blender (para a previa)."""
         if self.arm:
@@ -230,7 +240,8 @@ def mirror_name(n):
 
 # ------------------------------------------------------------------ clipes: chaves -> quadros
 class Clip:
-    def __init__(self, cid, length, keys, loop=False, contact=0.0, legs=1.0, hold=False, expr=None, fpb=FPB, squash=False, rig='person'):
+    def __init__(self, cid, length, keys, loop=False, contact=0.0, legs=1.0, hold=False, expr=None, fpb=FPB, squash=False, rig='person', floor=False):
+        self.floor = floor
         self.id, self.len, self.keys, self.loop, self.contact, self.legs, self.hold = cid, length, keys, loop, contact, legs, hold
         self.expr = expr or []; self.fpb = fpb; self.squash = squash; self.rig = rig
 
@@ -272,13 +283,23 @@ def to_unity_v(v):
     u = C @ v
     return [round(u.x, 4), round(u.y, 4), round(u.z, 4)]
 
+def frame_pose(rig, clip, solver, f):
+    """Pose do quadro f; com clip.floor o ponto mais baixo da malha nunca fica abaixo do chao (sobe o rig o necessario)."""
+    P = clip.params_at(f / clip.fpb)
+    D, off, scl, _ = solver(rig, P)
+    if getattr(clip, 'floor', False):
+        low = rig.lowest(D, off, scl)
+        if low < 0:
+            P = dict(P); P['by'] = P.get('by', 0.0) - low + 0.005
+            D, off, scl, _ = solver(rig, P)
+    return D, off, scl
+
 def bake(rig, clip, solver, bones):
     """Quadros da clip em convencao Unity: {bone: {r:[...], p:[...]?, s:[...]?}}."""
     n = clip.nframes()
     tracks = {b: {'r': [], 'p': [], 's': []} for b in bones if rig.has(b)}
     for f in range(n):
-        P = clip.params_at(f / clip.fpb)
-        D, off, scl, _ = solver(rig, P)
+        D, off, scl = frame_pose(rig, clip, solver, f)
         for b, tr in tracks.items():
             tr['r'] += to_unity_q(D.get(b, QI))
             tr['p'] += to_unity_v(off.get(b, Vector()))
@@ -331,6 +352,8 @@ VIEWS = {
     'game': (Vector((2.0, 5.0, 3.4)), Vector((0, 0, 0.9))),   # camera do jogo: atras e acima
     'sideR': (Vector((6, 0, 1.0)), Vector((0, 0, 1.0))),
     'bside': (Vector((0.9, -8, 1.3)), Vector((0.9, 0, 1.3))),   # Boi de perfil (olha para +X)
+    'bgF': (Vector((6.41, 9.84, 4.51)), Vector((0.5, 0, 0.9))),   # camera do duelo A: frente-esquerda do Boi (59 graus da frente, 17 de elevacao)
+    'bgB': (Vector((-5.41, -9.84, 4.51)), Vector((0.5, 0, 0.9))),   # camera do duelo B (troca a cada 16 batidas): tras-direita (121 graus)
     'bq': (Vector((6.4, -5.0, 2.8)), Vector((0.9, 0, 1.1))),     # Boi 3/4 de frente
 }
 
@@ -373,7 +396,10 @@ def solve_boi(rig, P):
         p = rig.parent(n); Ap = A.get(p, QI); pp = pos.get(p, rig.rest[p]['wpos'] if p in rig.rest else Vector())
         o = o if o is not None else Vector()
         D[n] = d; off[n] = o; A[n] = Ap @ d; pos[n] = pp + Ap @ (rig.rel(n) + o)
-    fk('rig', brot(g('bpitch'), g('broll'), g('byaw')), Vector((g('bx'), g('bz'), g('by'))))
+    Rr = brot(g('bpitch'), g('broll'), g('byaw')); o = Vector((g('bx'), g('bz'), g('by')))
+    if g('pivot'):   # gira em torno de um ponto a 'pivot' m de altura (quadril), nao do chao
+        pv = Vector((0, 0, g('pivot'))); o = o + pv - Rr @ pv
+    fk('rig', Rr, o)
     if g('sqy', 1) != 1:
         sy = g('sqy', 1); sx = 1 / math.sqrt(sy); scl['rig'] = (sx, sx, sy)
     fk('body', brot(g('tpitch'), g('troll'), g('tyaw')))
@@ -394,6 +420,8 @@ def solve_boi(rig, P):
         h = pos['rig'] + Ar @ rig.rel(th)
         rest_ank = rig.rest[ft]['wpos'] - rig.rest['rig']['wpos']
         t = pos['rig'] + Ar @ (rest_ank + Vector((g(s + 'x'), out * g(s + 'z'), g(s + 'y'))))
+        # os pes do brincante pisam o chao: o quique/agachamento do boi (by < 0) nao afunda o pe; no pulo (by > 0) ele sobe junto
+        if abs(g('broll')) < 15: t.z = max(t.z, rig.rest[ft]['wpos'].z + max(0.0, g(s + 'y')))   # (deitado: os pes ficam encolhidos)
         pole = Ar @ (Quaternion((0, 0, 1), RAD(out * g(s + 'knee'))) @ Vector((1, 0, 0)))
         At, As, knee, t = ik2(h, t, rig.rel(sh).length, rig.rel(ft).length, pole, Vector((1, 0, 0)))
         Af = Ar @ qy(g(s + 'pitch'))

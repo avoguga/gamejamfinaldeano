@@ -73,6 +73,9 @@ namespace LevantaBoi.UI
             return rows != null;
         }
 
+        /// <summary>Tem glifo (ou letra base + acento) para ch?</summary>
+        public static bool Has(char ch) => TryGet(char.ToUpperInvariant(ch), out _);
+
         public static int CharW(char ch)
         {
             if (ch == ' ') return 3;

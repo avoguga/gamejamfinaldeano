@@ -45,3 +45,21 @@ portadas. O próprio protoF já não as usa.
   protoF/tools/unity_export/GLTFExporter.classic.js. Só a ferramenta de exportação o usa;
   não está no jogo nem neste projeto Unity.
 - glTFast 6.10.2 (Unity Technologies, Apache 2.0), para importar os .glb.
+
+------------------------------------------------------------
+4. FONTES E UI (kit "folheto de cordel", AbreARoda/ideias/v4/UI_REF.md)
+------------------------------------------------------------
+Fontes rasterizadas em 1 bit (Tools~/ui/bake_fonts.py) para Assets/_Project/Resources/UI/Fonts/*.txt.
+Os .ttf originais e as licenças ficam em Tools~/ui/fonts/; os textos OFL também vão no build
+(Resources/UI/Fonts/OFL_*.txt). Todas sob a SIL Open Font License 1.1 (https://openfontlicense.org).
+- Rye, Copyright (c) 2011 Sorkin Type Co (Nicole Fally, Eben Sorkin), Reserved Font Name "Rye".
+  https://fonts.google.com/specimen/Rye  ·  https://github.com/google/fonts/tree/main/ofl/rye
+  Usada nos títulos, julgamentos e carimbos. Por causa do nome reservado, os arquivos derivados se
+  chamam cartaz18/24/30/46 (sem o nome "Rye").
+- Pixelify Sans, Copyright 2021 The Pixelify Sans Project Authors (https://github.com/eifetx/Pixelify-Sans).
+  https://fonts.google.com/specimen/Pixelify+Sans  ·  derivado: texto16
+- Jersey 10, Copyright 2023 The Soft Type Project Authors (https://github.com/scfried/soft-type-jersey).
+  https://fonts.google.com/specimen/Jersey+10  ·  derivado: num20
+O resto da UI (papel de folheto, chita, bandeirinhas, fita, espelho, teclas, estrelas, carimbo e
+ícones) é desenhado por código (Assets/_Project/Scripts/UI/UiKit.cs, UiIcons.cs). Original, CC0.
+A fonte 5x7 (PixelFont.cs) é própria do projeto.

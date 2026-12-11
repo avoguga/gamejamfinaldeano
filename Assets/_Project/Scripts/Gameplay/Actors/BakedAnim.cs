@@ -64,7 +64,7 @@ namespace LevantaBoi.Gameplay
         /// <summary>Puxa a pose para o repouso (amp 0..1).</summary>
         public void Scale(float amp)
         {
-            for (int i = 0; i < Count; i++) { q[i] = Quaternion.Slerp(Quaternion.identity, q[i], amp); p[i] *= amp; s[i] = Vector3.Lerp(Vector3.one, s[i], amp); }
+            for (int i = 0; i < Count; i++) { q[i] = Quaternion.SlerpUnclamped(Quaternion.identity, q[i], amp); p[i] *= amp; s[i] = Vector3.LerpUnclamped(Vector3.one, s[i], amp); }   // amp > 1 exagera
         }
 
         int[] mirrorIx;
@@ -206,10 +206,11 @@ namespace LevantaBoi.Gameplay
                 bB.Sample(mv, lt);
                 ex = MoveExprBaked(mv, mv.loop ? Mod(lt, mv.len) : lt);
                 if (!mv.loop) contactPhase = lt - mv.contact;
-                if (alt == 1 && FlipMoves.Contains(mode)) bB.Mirror();
+                if (alt == 1 && (FlipMoves.Contains(mode) || mode == "corteForte")) bB.Mirror();
                 bA.Blend(bB, fade, mv.legs * fade, bind.legMask);
             }
 
+            ApplyPosture(bA);
             bind.Apply(bA, true);
             if (!bA.hasScale)
             {
@@ -258,6 +259,7 @@ namespace LevantaBoi.Gameplay
             }
             bA.Sample(c, lt);
             if (alt == 1 && BoiSide.Contains(mode)) bA.Mirror();
+            XFade(mode + (alt == 1 ? "/L" : ""), sb);
             bind.Apply(bA, true);
 
             // olhos (expr do clipe: 0 aberto, 1 meio, 2 arregalado, 3 fechado, 4 tonto) e piscar
@@ -273,18 +275,71 @@ namespace LevantaBoi.Gameplay
         // ------------------------------------------------------------ Povo assado: loop por pessoa (variacao pela fase), pulinho quando pedem
         /// <summary>0..1 estavel por ator (povo): escolhe o loop e a amplitude.</summary>
         public float variant;
+        static readonly int HypeId = Shader.PropertyToID("_PSX_Hype");
         static readonly string[] CrowdIdle = { "palmas", "balanco", "acena", "palmas" };
         bool PoseCrowdBaked(double sb, bool req, double t0, float lenB)
         {
             double qb = Step12(sb + phase);
             float h = variant;                                                            // sorteio estavel por pessoa (ActorRig)
             bool alive = req && sb < t0 + lenB;
-            var c = alive ? clips.Get("povo", "pulinho") : null;
+            // empolgacao global do JUICE (0..1): amplitude cresce com ela; acima de 0,7 uma parte crescente do povo pula
+            float hype = Mathf.Clamp01(Shader.GetGlobalFloat(HypeId));
+            bool cheer = alive || (hype > 0.7f && ((h * 3.7f) % 1f) < (hype - 0.7f) / 0.3f * 0.8f);
+            var c = cheer ? clips.Get("povo", "pulinho") : null;
             if (c == null) c = clips.Get("povo", CrowdIdle[(int)(h * CrowdIdle.Length) % CrowdIdle.Length]) ?? clips.Get("povo", "palmas");
             bA.Sample(c, Mod((float)qb, c.len));
-            bA.Scale(0.8f + 0.4f * ((h * 7.13f) % 1f));                                // amplitude +-20%
+            float amp = (0.8f + 0.4f * ((h * 7.13f) % 1f)) * Mathf.Lerp(0.85f, 1.2f, hype); // +-20% por pessoa, x0,85..1,2 pela empolgacao
+            if (cheer) amp = Mathf.Min(amp, 1f);   // o pulinho ja tem os bracos no alto: nao passa da vertical
+            bA.Scale(amp);
             bind.Apply(bA, true);
             return alive;
+        }
+
+        // ------------------------------------------------------------ crossfade curto entre clipes assados (Boi)
+        // Quando o clipe muda, os 2 quadros seguintes (12 fps) misturam a ultima pose mostrada com a nova (50%, 85%),
+        // e no 3o quadro a nova assume inteira. Nao mexe no tempo dos clipes (contato continua em hit).
+        BakedPose bLast, bFrom; string xKey; double xStart = double.NaN;
+        static readonly float[] XFadeW = { 0.5f, 0.85f };
+        void XFade(string key, double sb)
+        {
+            if (bLast == null) { bLast = new BakedPose(bind.rig); bFrom = new BakedPose(bind.rig); xKey = key; bLast.CopyFrom(bA); return; }
+            if (key != xKey) { bFrom.CopyFrom(bLast); xKey = key; xStart = sb; }
+            int f = double.IsNaN(xStart) ? 99 : (int)Math.Floor((sb - xStart) * 6 + 1e-4);
+            if (f >= 0 && f < XFadeW.Length)
+            {
+                bFrom.Blend(bA, XFadeW[f], XFadeW[f], null);   // bFrom <- lerp(bFrom, bA, w)
+                bA.CopyFrom(bFrom);
+                bFrom.CopyFrom(bLast);                          // a origem fica fixa durante a mistura
+            }
+            else
+            {
+                if (f < 0) xStart = double.NaN;                 // o tempo voltou (seek/captura): sem mistura
+                bLast.CopyFrom(bA);                             // durante a mistura bLast guarda a origem
+            }
+        }
+
+        // ------------------------------------------------------------ postura do personagem (por cima de todos os clipes)
+        // O bind pose dos modelos e ereto; quem tem corpo proprio (Dede: corcunda de ~20 graus, ref-personagens) recebe aqui
+        // uma curva fixa somada a qualquer passo. As rotacoes do assado sao absolutas no espaco do modelo: curvar o peito leva
+        // ombros e cabeca junto; a cabeca mantem a orientacao (olha para a frente) e os bracos curvam so metade.
+        /// <summary>Nome do modelo (ActorRig): escolhe a postura. null = ereto.</summary>
+        public string posture;
+        int[] postureIx;
+        void ApplyPosture(BakedPose pose)
+        {
+            if (posture != "dede") return;
+            if (postureIx == null)
+            {
+                var names = new[] { "hips", "chest", "head", "uArmL", "uArmR" };
+                postureIx = new int[names.Length];
+                for (int i = 0; i < names.Length; i++) postureIx[i] = System.Array.IndexOf(bind.rig.bones, names[i]);
+            }
+            float[] deg = { 5f, 20f, 6f, 10f, 10f };   // quadril, peito (a corcunda), cabeca (so um pouco para baixo), bracos
+            for (int i = 0; i < postureIx.Length; i++)
+            {
+                int k = postureIx[i]; if (k < 0) continue;
+                pose.q[k] = Quaternion.AngleAxis(deg[i], Vector3.right) * pose.q[k];   // +X do modelo = curva para a frente (+Z)
+            }
         }
 
         static int MoveExprBaked(AnimClipsSO.Clip c, float lt) { int ex = -1; foreach (var e in c.expr) if (lt >= e.x) ex = (int)e.y; return ex; }

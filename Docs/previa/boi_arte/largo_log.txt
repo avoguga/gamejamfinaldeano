@@ -1,0 +1,142 @@
+  1o giro: sb124,08 modo=Run mv=run/run RAIZ girou 180 graus num quadro
+  1o teleporte: sb100,50 modo=Run mv=run/run RAIZ pulou 1,83 u num quadro (de (349.58, 0.00, -7.46) para (347.76, 0.00, -7.46))
+  1o fitas: sb99,24 modo=Run mv=run/run FITAS: vertice a 3,76 u da raiz
+  1o pop: sb99,21 modo=Run mv=run/run POP dancer_shL: 46 graus / 0,00 u num quadro (antes mv=run/run)
+  1o chao: sb99,01 modo=Run mv=run/run CHAO: ponto mais baixo -0,07 u abaixo do chao (parte perto de (351.45, -0.07, -7.21))
+[BoiArte] largo: quadros=3060 fps=147 sbFim=131,0 minChao=-0,37 maxTonhoDentro=0 minCamera=11,23 maxFita=4,17 chao=1622 pop=81 fitas=179 teleporte=6 giro=1
+[largo] partes=62 ossos=12 fitas=296 legivel=True
+sb99,01 modo=Run mv=run/run CHAO: ponto mais baixo -0,07 u abaixo do chao (parte perto de (351.45, -0.07, -7.21))
+sb99,03 modo=Run mv=run/run CHAO: ponto mais baixo -0,07 u abaixo do chao (parte perto de (351.45, -0.07, -7.21))
+sb99,04 modo=Run mv=run/run CHAO: ponto mais baixo -0,07 u abaixo do chao (parte perto de (351.45, -0.07, -7.21))
+sb99,05 modo=Run mv=run/run CHAO: ponto mais baixo -0,07 u abaixo do chao (parte perto de (351.44, -0.07, -7.21))
+sb99,06 modo=Run mv=run/run CHAO: ponto mais baixo -0,07 u abaixo do chao (parte perto de (351.44, -0.07, -7.21))
+sb99,07 modo=Run mv=run/run CHAO: ponto mais baixo -0,07 u abaixo do chao (parte perto de (351.44, -0.07, -7.21))
+sb99,09 modo=Run mv=run/run CHAO: ponto mais baixo -0,08 u abaixo do chao (parte perto de (351.49, -0.08, -7.76))
+sb99,10 modo=Run mv=run/run CHAO: ponto mais baixo -0,08 u abaixo do chao (parte perto de (351.48, -0.08, -7.76))
+sb99,11 modo=Run mv=run/run CHAO: ponto mais baixo -0,08 u abaixo do chao (parte perto de (351.48, -0.08, -7.76))
+sb99,12 modo=Run mv=run/run CHAO: ponto mais baixo -0,08 u abaixo do chao (parte perto de (351.47, -0.08, -7.76))
+sb99,14 modo=Run mv=run/run CHAO: ponto mais baixo -0,08 u abaixo do chao (parte perto de (351.47, -0.08, -7.76))
+sb99,15 modo=Run mv=run/run CHAO: ponto mais baixo -0,08 u abaixo do chao (parte perto de (351.46, -0.08, -7.76))
+sb99,16 modo=Run mv=run/run CHAO: ponto mais baixo -0,08 u abaixo do chao (parte perto de (351.45, -0.08, -7.76))
+sb99,17 modo=Run mv=run/run CHAO: ponto mais baixo -0,08 u abaixo do chao (parte perto de (351.44, -0.08, -7.76))
+sb99,18 modo=Run mv=run/run CHAO: ponto mais baixo -0,09 u abaixo do chao (parte perto de (351.44, -0.09, -7.76))
+sb99,19 modo=Run mv=run/run CHAO: ponto mais baixo -0,09 u abaixo do chao (parte perto de (351.43, -0.09, -7.76))
+sb99,21 modo=Run mv=run/run POP dancer_shL: 46 graus / 0,00 u num quadro (antes mv=run/run)
+sb99,24 modo=Run mv=run/run FITAS: vertice a 3,76 u da raiz
+sb99,25 modo=Run mv=run/run FITAS: vertice a 3,76 u da raiz
+sb99,26 modo=Run mv=run/run FITAS: vertice a 3,74 u da raiz
+sb99,28 modo=Run mv=run/run FITAS: vertice a 3,72 u da raiz
+sb99,29 modo=Run mv=run/run FITAS: vertice a 3,68 u da raiz
+sb99,30 modo=Run mv=run/run FITAS: vertice a 3,61 u da raiz
+sb99,53 modo=Run mv=run/run CHAO: ponto mais baixo -0,09 u abaixo do chao (parte perto de (350.85, -0.09, -7.76))
+sb99,57 modo=Run mv=run/run CHAO: ponto mais baixo -0,09 u abaixo do chao (parte perto de (350.82, -0.09, -7.76))
+sb99,58 modo=Run mv=run/run CHAO: ponto mais baixo -0,09 u abaixo do chao (parte perto de (350.71, -0.09, -7.76))
+sb99,62 modo=Run mv=run/run CHAO: ponto mais baixo -0,09 u abaixo do chao (parte perto de (350.68, -0.09, -7.76))
+sb99,64 modo=Run mv=run/run CHAO: ponto mais baixo -0,09 u abaixo do chao (parte perto de (350.58, -0.09, -7.76))
+sb99,68 modo=Run mv=run/run CHAO: ponto mais baixo -0,09 u abaixo do chao (parte perto de (350.54, -0.09, -7.76))
+sb99,75 modo=Run mv=run/run FITAS: vertice a 3,74 u da raiz
+sb99,79 modo=Run mv=run/run FITAS: vertice a 3,95 u da raiz
+sb99,82 modo=Run mv=run/run FITAS: vertice a 3,92 u da raiz
+sb99,88 modo=Run mv=run/run FITAS: vertice a 3,88 u da raiz
+sb99,90 modo=Run mv=run/run POP dancer_shL: 40 graus / 0,00 u num quadro (antes mv=run/run)
+sb99,90 modo=Run mv=run/run POP dancer_shR: 48 graus / 0,00 u num quadro (antes mv=run/run)
+sb99,90 modo=Run mv=run/run FITAS: vertice a 3,65 u da raiz
+sb100,04 modo=Run mv=run/run CHAO: ponto mais baixo -0,09 u abaixo do chao (parte perto de (349.41, -0.09, -7.21))
+sb100,04 modo=Run mv=run/run POP dancer_shR: 43 graus / 0,00 u num quadro (antes mv=run/run)
+sb100,06 modo=Run mv=run/run CHAO: ponto mais baixo -0,09 u abaixo do chao (parte perto de (349.28, -0.09, -7.21))
+seq00 pedido sb99,4: [0] sb99,40 run/run t=1,32 [1] sb99,47 run/run t=1,36 [2] sb99,53 run/run t=1,39 [3] sb99,58 run/run t=1,43 [4] sb99,64 run/run t=1,46 [5] sb99,69 run/run t=1,50 [6] sb99,75 run/run t=1,53 [7] sb99,82 run/run t=1,59 [8] sb99,90 run/run t=1,62 [9] sb99,95 run/run t=1,66 [10] sb100,01 run/run t=1,69 [11] sb100,06 run/run t=1,72
+sb100,49 modo=Run mv=run/run CHAO: ponto mais baixo -0,09 u abaixo do chao (parte perto de (349.23, -0.09, -7.21))
+sb100,50 modo=Run mv=run/run RAIZ pulou 1,83 u num quadro (de (349.58, 0.00, -7.46) para (347.76, 0.00, -7.46))
+sb100,50 modo=Run mv=run/run POP dancer_shR: 40 graus / 0,00 u num quadro (antes mv=run/run)
+sb100,52 modo=Run mv=run/run CHAO: ponto mais baixo -0,09 u abaixo do chao (parte perto de (347.33, -0.09, -7.76))
+sb100,52 modo=Run mv=run/run POP dancer_shL: 43 graus / 0,00 u num quadro (antes mv=run/run)
+sb100,53 modo=Run mv=run/run CHAO: ponto mais baixo -0,09 u abaixo do chao (parte perto de (347.28, -0.09, -7.76))
+sb100,54 modo=Run mv=run/run CHAO: ponto mais baixo -0,09 u abaixo do chao (parte perto de (347.23, -0.09, -7.76))
+sb100,55 modo=Run mv=run/run CHAO: ponto mais baixo -0,09 u abaixo do chao (parte perto de (347.17, -0.09, -7.76))
+sb100,56 modo=Run mv=run/run CHAO: ponto mais baixo -0,09 u abaixo do chao (parte perto de (347.13, -0.09, -7.76))
+sb100,57 modo=Run mv=run/run CHAO: ponto mais baixo -0,09 u abaixo do chao (parte perto de (347.08, -0.09, -7.76))
+sb100,58 modo=Run mv=run/run CHAO: ponto mais baixo -0,09 u abaixo do chao (parte perto de (347.03, -0.09, -7.76))
+sb100,59 modo=Run mv=run/run CHAO: ponto mais baixo -0,09 u abaixo do chao (parte perto de (346.99, -0.09, -7.76))
+sb100,60 modo=Run mv=run/run CHAO: ponto mais baixo -0,09 u abaixo do chao (parte perto de (346.94, -0.09, -7.76))
+sb100,61 modo=Run mv=run/run CHAO: ponto mais baixo -0,09 u abaixo do chao (parte perto de (346.89, -0.09, -7.76))
+sb100,62 modo=Run mv=run/run CHAO: ponto mais baixo -0,09 u abaixo do chao (parte perto de (346.84, -0.09, -7.76))
+sb100,63 modo=Run mv=run/run CHAO: ponto mais baixo -0,09 u abaixo do chao (parte perto de (346.79, -0.09, -7.76))
+sb100,64 modo=Run mv=run/run CHAO: ponto mais baixo -0,09 u abaixo do chao (parte perto de (346.74, -0.09, -7.76))
+sb100,65 modo=Run mv=run/run CHAO: ponto mais baixo -0,09 u abaixo do chao (parte perto de (346.69, -0.09, -7.76))
+sb100,66 modo=Run mv=run/run CHAO: ponto mais baixo -0,09 u abaixo do chao (parte perto de (346.64, -0.09, -7.76))
+sb100,70 modo=Run mv=run/run FITAS: vertice a 3,69 u da raiz
+sb100,71 modo=Run mv=run/run FITAS: vertice a 3,88 u da raiz
+sb100,72 modo=Run mv=run/run FITAS: vertice a 3,85 u da raiz
+sb100,73 modo=Run mv=run/run FITAS: vertice a 3,80 u da raiz
+sb100,74 modo=Run mv=run/run FITAS: vertice a 3,74 u da raiz
+sb100,75 modo=Run mv=run/run FITAS: vertice a 3,66 u da raiz
+sb100,86 modo=Run mv=run/run POP dancer_shL: 40 graus / 0,00 u num quadro (antes mv=run/run)
+sb100,86 modo=Run mv=run/run POP dancer_shR: 48 graus / 0,00 u num quadro (antes mv=run/run)
+sb101,03 modo=Run mv=run/run POP dancer_shR: 43 graus / 0,00 u num quadro (antes mv=run/run)
+sb101,21 modo=Run mv=run/run FITAS: vertice a 3,77 u da raiz
+sb101,22 modo=Run mv=run/run FITAS: vertice a 3,92 u da raiz
+sb101,24 modo=Run mv=run/run FITAS: vertice a 3,95 u da raiz
+sb101,25 modo=Run mv=run/run FITAS: vertice a 3,92 u da raiz
+sb101,26 modo=Run mv=run/run FITAS: vertice a 3,88 u da raiz
+sb101,27 modo=Run mv=run/run FITAS: vertice a 3,86 u da raiz
+sb101,29 modo=Run mv=run/run FITAS: vertice a 3,84 u da raiz
+sb101,30 modo=Run mv=run/run FITAS: vertice a 3,79 u da raiz
+sb101,31 modo=Run mv=run/run FITAS: vertice a 3,71 u da raiz
+sb101,32 modo=Run mv=run/run FITAS: vertice a 3,62 u da raiz
+sb101,36 modo=Run mv=run/run POP dancer_shL: 48 graus / 0,00 u num quadro (antes mv=run/run)
+sb101,36 modo=Run mv=run/run POP dancer_shR: 40 graus / 0,00 u num quadro (antes mv=run/run)
+sb101,57 modo=Run mv=run/run POP dancer_shL: 43 graus / 0,00 u num quadro (antes mv=run/run)
+sb101,74 modo=Run mv=run/run FITAS: vertice a 3,67 u da raiz
+sb101,75 modo=Run mv=run/run FITAS: vertice a 3,75 u da raiz
+sb101,76 modo=Run mv=run/run FITAS: vertice a 3,79 u da raiz
+sb101,77 modo=Run mv=run/run FITAS: vertice a 3,80 u da raiz
+sb101,79 modo=Run mv=run/run FITAS: vertice a 3,78 u da raiz
+sb101,80 modo=Run mv=run/run FITAS: vertice a 3,72 u da raiz
+sb101,81 modo=Run mv=run/run FITAS: vertice a 3,65 u da raiz
+sb101,85 modo=Run mv=run/run POP dancer_shL: 40 graus / 0,00 u num quadro (antes mv=run/run)
+sb101,85 modo=Run mv=run/run POP dancer_shR: 48 graus / 0,00 u num quadro (antes mv=run/run)
+sb102,01 modo=Run mv=run/run POP dancer_shR: 43 graus / 0,00 u num quadro (antes mv=run/run)
+sb102,20 modo=Run mv=run/run FITAS: vertice a 3,70 u da raiz
+sb102,21 modo=Run mv=run/run FITAS: vertice a 3,78 u da raiz
+sb102,22 modo=Run mv=run/run FITAS: vertice a 3,81 u da raiz
+sb102,23 modo=Run mv=run/run FITAS: vertice a 3,82 u da raiz
+sb102,25 modo=Run mv=run/run FITAS: vertice a 3,80 u da raiz
+sb102,26 modo=Run mv=run/run FITAS: vertice a 3,76 u da raiz
+sb102,35 modo=Run mv=run/run POP dancer_shL: 48 graus / 0,00 u num quadro (antes mv=run/run)
+sb102,35 modo=Run mv=run/run POP dancer_shR: 40 graus / 0,00 u num quadro (antes mv=run/run)
+sb102,52 modo=Run mv=run/run POP dancer_shL: 43 graus / 0,00 u num quadro (antes mv=run/run)
+sb102,85 modo=Run mv=run/run POP dancer_shL: 40 graus / 0,00 u num quadro (antes mv=run/run)
+sb102,85 modo=Run mv=run/run POP dancer_shR: 48 graus / 0,00 u num quadro (antes mv=run/run)
+seq01 pedido sb103,0: [0] sb103,00 run/scrape t=3,56 [1] sb103,05 scrape/scrape t=3,59 [2] sb103,09 scrape/scrape t=3,61 [3] sb103,13 scrape/scrape t=3,64 [4] sb103,17 scrape/scrape t=3,67 [5] sb103,22 scrape/scrape t=3,70 [6] sb103,26 scrape/scrape t=3,72 [7] sb103,30 scrape/scrape t=3,75 [8] sb103,35 scrape/scrape t=3,78 [9] sb103,40 scrape/scrape t=3,81 [10] sb103,45 scrape/scrape t=3,84 [11] sb103,49 scrape/scrape t=3,87
+sb103,88 modo=Run mv=scrape/scrape POP dancer_thR: 53 graus / 0,00 u num quadro (antes mv=scrape/scrape)
+sb103,88 modo=Run mv=scrape/scrape POP dancer_shR: 45 graus / 0,00 u num quadro (antes mv=scrape/scrape)
+sb105,01 modo=Fight mv=bambole/bambole POP dancer_shL: 54 graus / 0,00 u num quadro (antes mv=bambole/bambole)
+sb106,01 modo=Fight mv=bambole/bambole POP dancer_shR: 54 graus / 0,00 u num quadro (antes mv=bambole/bambole)
+sb107,01 modo=Fight mv=bambole/bambole POP dancer_shL: 54 graus / 0,00 u num quadro (antes mv=bambole/bambole)
+sb108,01 modo=Fight mv=bambole/bambole POP dancer_shR: 54 graus / 0,00 u num quadro (antes mv=bambole/bambole)
+seq02 pedido sb107,6: [0] sb107,61 bambole/bambole t=6,45 [1] sb107,68 bambole/bambole t=6,48 [2] sb107,72 bambole/bambole t=6,51 [3] sb107,75 bambole/bambole t=6,53 [4] sb107,79 bambole/bambole t=6,55 [5] sb107,82 bambole/bambole t=6,58 [6] sb107,86 bambole/bambole t=6,60 [7] sb107,90 bambole/bambole t=6,62 [8] sb107,94 bambole/bambole t=6,65 [9] sb107,98 bambole/bambole t=6,67 [10] sb108,01 bambole/bambole t=6,69 [11] sb108,05 bambole/bambole t=6,72
+sb109,01 modo=Fight mv=bambole/bambole POP dancer_shL: 54 graus / 0,00 u num quadro (antes mv=bambole/bambole)
+sb110,02 modo=Fight mv=bambole/bambole POP dancer_shR: 54 graus / 0,00 u num quadro (antes mv=bambole/bambole)
+sb111,01 modo=Fight mv=bambole/bambole POP dancer_shL: 54 graus / 0,00 u num quadro (antes mv=bambole/bambole)
+seq03 pedido sb111,6: [0] sb111,61 bambole/bambole t=8,95 [1] sb111,66 bambole/bambole t=9,00 [2] sb111,75 bambole/bambole t=9,03 [3] sb111,79 bambole/bambole t=9,06 [4] sb111,83 bambole/bambole t=9,08 [5] sb111,86 bambole/bambole t=9,10 [6] sb111,90 bambole/bambole t=9,12 [7] sb111,94 bambole/bambole t=9,14 [8] sb111,97 bambole/bambole t=9,16 [9] sb112,01 chifrada/bambole t=9,19 [10] sb112,04 chifrada/bambole t=9,21 [11] sb112,08 chifrada/bambole t=9,24
+sb112,47 modo=Fight mv=chifrada/bambole POP dancer_shR: 59 graus / 0,00 u num quadro (antes mv=chifrada/bambole)
+sb114,18 modo=Fight mv=chifrada/bambole POP dancer_shR: 51 graus / 0,00 u num quadro (antes mv=chifrada/bambole)
+sb115,35 modo=Fight mv=chifrada/bambole POP dancer_shL: 50 graus / 0,00 u num quadro (antes mv=chifrada/bambole)
+sb115,87 modo=Fight mv=chifrada/bambole POP neck: 51 graus / 0,00 u num quadro (antes mv=chifrada/bambole)
+sb115,87 modo=Fight mv=chifrada/bambole POP head: 76 graus / 0,00 u num quadro (antes mv=chifrada/bambole)
+sb115,87 modo=Fight mv=chifrada/bambole POP dancer_shL: 59 graus / 0,00 u num quadro (antes mv=chifrada/bambole)
+sb115,87 modo=Fight mv=chifrada/bambole POP dancer_shR: 64 graus / 0,00 u num quadro (antes mv=chifrada/bambole)
+sb116,04 modo=Fight mv=tonto/bambole POP dancer_shR: 64 graus / 0,00 u num quadro (antes mv=chifrada/bambole)
+seq04 pedido sb115,6: [0] sb115,61 chifrada/bambole t=11,44 [1] sb115,65 chifrada/bambole t=11,47 [2] sb115,70 chifrada/bambole t=11,50 [3] sb115,75 chifrada/bambole t=11,53 [4] sb115,79 chifrada/bambole t=11,56 [5] sb115,84 chifrada/bambole t=11,59 [6] sb115,88 chifrada/bambole t=11,61 [7] sb115,92 chifrada/bambole t=11,64 [8] sb115,96 chifrada/bambole t=11,66 [9] sb116,00 chifrada/bambole t=11,69 [10] sb116,05 tonto/bambole t=11,71 [11] sb116,09 tonto/bambole t=11,74
+sb117,35 modo=Fight mv=chifrada/bambole POP dancer_shL: 43 graus / 0,00 u num quadro (antes mv=chifrada/bambole)
+sb117,85 modo=Fight mv=chifrada/bambole POP neck: 51 graus / 0,00 u num quadro (antes mv=chifrada/bambole)
+sb117,85 modo=Fight mv=chifrada/bambole POP head: 76 graus / 0,00 u num quadro (antes mv=chifrada/bambole)
+seq05 pedido sb119,6: [0] sb119,61 bambole/bambole t=13,94 [1] sb119,65 bambole/bambole t=13,97 [2] sb119,69 bambole/bambole t=13,99 [3] sb119,72 bambole/bambole t=14,01 [4] sb119,77 bambole/bambole t=14,04 [5] sb119,81 bambole/bambole t=14,06 [6] sb119,85 bambole/bambole t=14,09 [7] sb119,88 bambole/bambole t=14,11 [8] sb119,91 bambole/bambole t=14,13 [9] sb119,95 bambole/bambole t=14,15 [10] sb119,99 bambole/bambole t=14,18 [11] sb120,02 bambole/bambole t=14,20
+sb124,04 modo=Run mv=bambole/run RAIZ pulou 253,76 u num quadro (de (333.11, 0.00, -7.46) para (586.76, 0.00, 0.00))
+sb124,08 modo=Run mv=run/run RAIZ pulou 253,76 u num quadro (de (586.76, 0.00, 0.00) para (333.11, 0.00, -7.46))
+sb124,08 modo=Run mv=run/run RAIZ girou 180 graus num quadro
+seq06 pedido sb123,9: [0] sb123,91 bambole/bambole t=16,63 [1] sb123,96 bambole/bambole t=16,66 [2] sb124,00 bambole/bambole t=16,68 [3] sb124,04 bambole/run t=16,71 [4] sb124,09 run/run t=16,74 [5] sb124,14 run/run t=16,78 [6] sb124,19 run/run t=16,80 [7] sb124,23 run/run t=16,83 [8] sb124,28 run/run t=16,86 [9] sb124,33 run/run t=16,89 [10] sb124,38 run/run t=16,92 [11] sb124,43 run/run t=16,95
+sb124,89 modo=Run mv=run/run RAIZ pulou 1,24 u num quadro (de (333.49, 0.00, -7.46) para (334.74, 0.00, -7.46))
+seq07 pedido sb127,0: [0] sb127,00 run/run t=18,57 [1] sb127,05 run/run t=18,59 [2] sb127,09 run/run t=18,62 [3] sb127,13 run/run t=18,64 [4] sb127,17 run/run t=18,67 [5] sb127,22 run/run t=18,70 [6] sb127,26 run/run t=18,72 [7] sb127,30 run/run t=18,75 [8] sb127,34 run/run t=18,77 [9] sb127,38 run/run t=18,80 [10] sb127,43 run/run t=18,83 [11] sb127,47 run/run t=18,85
+sb127,93 modo=Run mv=run/run RAIZ pulou 7,04 u num quadro (de (358.75, 0.00, -7.46) para (365.79, 0.00, -7.46))
+sb128,02 modo=Run mv=run/run RAIZ pulou 53,37 u num quadro (de (367.02, 0.00, -7.46) para (313.66, 0.41, -8.23))

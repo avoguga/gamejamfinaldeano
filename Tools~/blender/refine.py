@@ -201,9 +201,13 @@ def process(fn, report):
            'nodes': len([o for o in bpy.data.objects if o.type == 'EMPTY']), 'meshes': n_mesh if name == 'povo' else len(meshes), 'added': [a.name for a in added], 'file': os.path.relpath(dst, UNITY).replace('\\', '/')}
     report.append(rec); print('REFINED', json.dumps(rec))
 
+# names built by the skinned cast generator (Tools~/blender/cast/build_cast.py, owner: modelador) are never overwritten here
+_owned = os.path.join(HERE, 'cast', 'OWNED.txt')
+OWNED = {l.strip() for l in open(_owned, encoding='utf-8') if l.strip() and not l.startswith('#')} if os.path.exists(_owned) else set()
 report = []
 for fn in sorted(os.listdir(RAW)):
     if not fn.endswith('.glb'): continue
+    if fn[:-4] in OWNED: print('SKIP (cast/OWNED.txt)', fn); continue
     if FILT and not __import__('re').search(FILT, fn): continue
     try: process(fn, report)
     except Exception as e:

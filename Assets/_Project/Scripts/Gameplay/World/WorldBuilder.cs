@@ -420,6 +420,19 @@ namespace LevantaBoi.Gameplay
                 }
             m = Instantiate(src); m.name = $"{src.name}_{palId}_{wall}{flag}{(dark ? "d" : "")}{(lit ? "L" : "")}";
             m.SetColors(cols);
+            // pulso de hype: bandeirolas das pecas de festa balancam (peso pela altura abaixo do fio), lanterna/lampiao brilha
+            string sn = src.name.ToLowerInvariant(); bool festa = sn.Contains("bandeir") || sn.Contains("cordao") || sn.Contains("estandarte") || sn.Contains("serpentina");
+            if (uv1.Count == n)
+            {
+                var pu = new Vector2[n]; bool any = false; var vs = src.vertices; float top = src.bounds.max.y, hh = Mathf.Max(0.05f, src.bounds.size.y * 0.35f);
+                for (int i = 0; i < n; i++)
+                {
+                    int r = roles[i];
+                    if (festa && r >= R.flag && r < R.flag + 5) { pu[i] = new Vector2(1, Mathf.Clamp01((top - vs[i].y) / hh)); any = true; }
+                    else if (r == R.lantern) { pu[i] = new Vector2(2, (i % 7) / 7f); any = true; }
+                }
+                if (any) m.SetUVs(3, pu);
+            }
             variants[key] = m; return m;
         }
 
@@ -565,9 +578,32 @@ namespace LevantaBoi.Gameplay
             for (int i = 0; i < n; i++)
             {
                 var p = At((i + 0.5f) / n); float hw = size * 0.5f;
-                T(k, p - dir * hw, p + dir * hw, p + Vector3.down * size * 1.15f, cols[(i + phase) % cols.Length], perp);
+                Vector3 ta = p - dir * hw, tb = p + dir * hw, tc = p + Vector3.down * size * 1.15f;
+                bool sw = Vector3.Dot(Vector3.Cross(tb - ta, tc - ta), perp) < 0; int i0 = k.VertexCount;
+                T(k, ta, tb, tc, cols[(i + phase) % cols.Length], perp);
+                PulseTag(k, i0 + (sw ? 1 : 2), new Vector2(1, 1));   // so a ponta balanca (a borda de cima fica presa no fio)
             }
         }
+
+        // ---- pulso de hype (contrato juice/arte): TEXCOORD3.x = tipo (1 bandeirinha balanca, 2 brilho de lampiao), y = peso/fase; 0 = nada
+        readonly Dictionary<MeshKit, List<(int i, Vector2 p)>> pulseTags = new();
+        void PulseTag(MeshKit k, int vi, Vector2 p)
+        {
+            if (!pulseTags.TryGetValue(k, out var l)) pulseTags[k] = l = new List<(int, Vector2)>();
+            l.Add((vi, p));
+        }
+        Mesh BuildPulse(MeshKit k, string name)
+        {
+            var m = k.Build(name);
+            if (pulseTags.TryGetValue(k, out var l))
+            {
+                var uv = new Vector2[m.vertexCount];
+                foreach (var (i, p) in l) if (i < uv.Length) uv[i] = p;
+                m.SetUVs(3, uv); pulseTags.Remove(k);
+            }
+            return m;
+        }
+        static void PulseAll(Mesh m, Vector2 p) { var uv = new Vector2[m.vertexCount]; for (int i = 0; i < uv.Length; i++) uv[i] = p; m.SetUVs(3, uv); }
 
         // ------------------------------------------------------------ zonas (env.js:356-377)
         Spine sp;
@@ -632,7 +668,7 @@ namespace LevantaBoi.Gameplay
         {
             foreach (var q in c.pending) if (!q.drop) Commit(c, q);
             c.pending.Clear();
-            if (c.ground.VertexCount > 0) MeshKit.Spawn("Chao", c.ground.Build("chao"), groundMat, c.root);
+            if (c.ground.VertexCount > 0) MeshKit.Spawn("Chao", BuildPulse(c.ground, "chao"), groundMat, c.root);
             if (c.floor.v.Count > 0)
             {
                 var fm = c.floor.Build("piso_" + c.root.name, out var pats);
@@ -1477,12 +1513,15 @@ namespace LevantaBoi.Gameplay
                 switch (o.kind)
                 {
                     case "banco" when (e = kit.Get("banco")) != null:
-                        SpawnProp(e, parent, Matrix4x4.TRS(pos, across, new Vector3(o.w * 2 / Mathf.Max(0.2f, e.width), 1, 1))).name = $"Obst_banco_{o.b}";
+                        SpawnProp(e, parent, Matrix4x4.TRS(pos, across, new Vector3(o.w * 2 / Mathf.Max(0.2f, e.width), 1, Mathf.Min(1, 1.2f / Mathf.Max(0.2f, e.boundsMax.z - e.boundsMin.z))))).name = $"Obst_banco_{o.b}";   // fundo <= 1,2 u (P3)
                         continue;
                     case "carroca" when (e = kit.Get("carroca")) != null:
                         {
-                            float wz = Mathf.Max(0.2f, e.boundsMax.z - e.boundsMin.z);
-                            SpawnProp(e, parent, Matrix4x4.TRS(pos, along, Vector3.one * Mathf.Clamp(o.w * 2 / wz, 0.8f, 1.4f))).name = $"Obst_carroca_{o.b}";
+                            // atravessada na rua (P3 do playtest: o pulo e julgado no centro; profundidade ao longo da rua <= 1,2 u)
+                            float wx = Mathf.Max(0.2f, e.boundsMax.x - e.boundsMin.x), wz = Mathf.Max(0.2f, e.boundsMax.z - e.boundsMin.z);
+                            float sc = Mathf.Clamp(o.w * 2 / wx, 0.8f, 1.4f);
+                            float cx = (e.boundsMin.x + e.boundsMax.x) * 0.5f * sc;   // pivo da carroca fora do centro: centraliza na raia o.x
+                            SpawnProp(e, parent, Matrix4x4.TRS(pos - across * Vector3.right * cx, across, new Vector3(sc, sc, Mathf.Min(sc, 1.2f / wz)))).name = $"Obst_carroca_{o.b}";
                             continue;
                         }
                     case "cesto" when (e = kit.Get("cesto")) != null:
@@ -1583,7 +1622,7 @@ namespace LevantaBoi.Gameplay
                     B.QuadToward(Pz(8.55f, a0, 0.135f), Pz(8.95f, a0, 0.135f), Pz(8.95f, a1, 0.135f), Pz(8.55f, a1, 0.135f), cc, up);
                 }
             }
-            for (int k = 0; k < 40; k++)
+            for (int k = 0; k < 0; k++)   // riscos longos removidos (lead: tracos escuros no chao); confete carrega o chao
             {
                 float a = rnd.Next() * 6.283f, r = 7 + rnd.Next() * 8.5f, l = 0.4f + rnd.Next() * 0.6f;
                 var cc = Pz(r, a, 0.134f); var t = new Vector3(-Mathf.Sin(a), 0, -Mathf.Cos(a)) * l; var nn = new Vector3(Mathf.Cos(a), 0, -Mathf.Sin(a)) * 0.05f;
@@ -1638,7 +1677,7 @@ namespace LevantaBoi.Gameplay
                 FlagLine(B, Pz(12.8f, a, 4.6f), Pz(12.8f, a1, 4.6f), 0.55f, 9, flagCols, 0.5f, i);
             }
             Finish(ch, FloorMat(), FacadeMat());
-            if (glow.VertexCount > 0) MeshKit.Spawn("Lanternas_Brilho", glow.Build("lanternas"), PsxMaterials.Lit(Color.white, 1), arena);
+            if (glow.VertexCount > 0) { var gmesh = glow.Build("lanternas"); PulseAll(gmesh, new Vector2(2, 0)); MeshKit.Spawn("Lanternas_Brilho", gmesh, PsxMaterials.Lit(Color.white, 1), arena); }
             // povo: fileiras densas na borda da arena
             var povo = kit.Get("povo"); var back = new List<ActorRig>(); var fans = new List<(Vector3 p, Vector3 f, int col)>();
             for (int row = 0; row < crowdRows + crowdExtraRows; row++)
@@ -1685,11 +1724,11 @@ namespace LevantaBoi.Gameplay
                 B.QuadToward(p - u, p - v, p + u, p + v, Color.Lerp(Col(role), g, 0.35f), up);
             }
             // marcas de pisada: arcos curtos escuros em volta do centro (onde a briga gira)
-            for (int i = 0; i < 30; i++)
+            for (int i = 0; i < 0; i++)   // arcos removidos: liam como tracos escuros (lead/arte)
             {   // sutis (a 1a captura lia como gravetos pretos)
                 float a = rnd.Next() * Mathf.PI * 2, r = 2 + rnd.Next() * 7, l = 0.2f + rnd.Next() * 0.25f;
-                var cc = Pz(r, a, 0.137f); var t = new Vector3(-Mathf.Sin(a), 0, -Mathf.Cos(a)) * l; var nn = new Vector3(Mathf.Cos(a), 0, -Mathf.Sin(a)) * 0.035f;
-                B.QuadToward(cc - t - nn, cc + t - nn, cc + t + nn, cc - t + nn, Color.Lerp(g, Color.black, 0.1f), up);
+                var cc = Pz(r, a, 0.137f); var t = new Vector3(-Mathf.Sin(a), 0, -Mathf.Cos(a)) * l; var nn = new Vector3(Mathf.Cos(a), 0, -Mathf.Sin(a)) * 0.025f;
+                B.QuadToward(cc - t - nn, cc + t - nn, cc + t + nn, cc - t + nn, Color.Lerp(g, Color.black, 0.08f), up);
             }
             // cordao: estacas baixas (0,9 u) a cada 15 graus em r 12,9, corda clara com bandeirolas, bem legivel contra o povo
             const int NP = 24; float rc = 12.9f;

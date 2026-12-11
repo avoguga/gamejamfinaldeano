@@ -13,8 +13,7 @@ scn, cam = lib.setup_render(*getattr(M, 'RES', (200, 270)))
 for c in M.CLIPS:
     if only and c.id not in only: continue
     for f in range(c.nframes()):
-        P = c.params_at(f / c.fpb)
-        D, off, scl, pos = M.SOLVER(rig, P) if hasattr(M, 'SOLVER') else lib.solve_person(rig, P)
+        D, off, scl = lib.frame_pose(rig, c, getattr(M, 'SOLVER', lib.solve_person), f)
         rig.write(D, off, scl)
         for v in views: lib.shoot(scn, cam, v, OUT + '%s_%s_%02d.png' % (c.id, v, f), getattr(M, 'ORTHO', 2.6))
     print('CLIP', c.id, c.nframes())

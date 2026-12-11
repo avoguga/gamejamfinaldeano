@@ -64,6 +64,7 @@ namespace LevantaBoi.Gameplay
         SongConductor cond; AudioScheduler sched; PlayerInputReader input;
         readonly StageContext stage = new();
         readonly List<(Obstacle o, ActorRig rig)> mascs = new();
+        readonly HashSet<Obstacle> mascArmado = new(), mascApanhou = new();   // ANIMADOR: golpe telegrafado / recuo, 1 vez por mascarado
         string lastClip;
         bool transitionArmed, fightJumped, fadePending;
 
@@ -122,7 +123,7 @@ namespace LevantaBoi.Gameplay
             Grades = new ClipGrades(Ctx);
             Cp.onCarried = sb => { Grades.MarkCarried(sb); Ctx.Caption("O POVO CARREGOU"); };
             events.Fever += OnFever;
-            events.CpRewind += _ => Ctx.BotForget();   // bot humano: decide de novo a cada tentativa
+            events.CpRewind += _ => { Ctx.BotForget(); mascArmado.Clear(); mascApanhou.Clear(); foreach (var (_, r) in mascs) r.ResetMask(); };   // bot humano: decide de novo a cada tentativa
             events.RunMiss += e => { double s = cond.Sb; if (s >= 128 && s < 158) boiGap = Math.Max(6f, boiGap - 1); };   // protoF: cada fita perdida traz o Boi 1 u
             fight = Services.Get<IFightMode>();
             fight?.Build(Ctx);
@@ -163,11 +164,7 @@ namespace LevantaBoi.Gameplay
             input.Pressed += OnPressed;
             input.Pause += OnPauseKey;
             cond.Resumed += OnAudioResumed;
-            input.Skip += () =>
-            {
-                if (Mode == GamePhase.Rewind || Mode == GamePhase.CountIn) { Cp.AcceptSkip(); return; }   // "o mestre deixa passar"
-                if (Mode == GamePhase.Run || Mode == GamePhase.Focus) JumpToFight();
-            };
+            input.Skip += OnSkipKey;
             PlaceAtStart();
             if (!startOnPress) Begin(); else { SetMode(GamePhase.Title); OpenMenu(MenuState.Page.Main); if (menuAudio) menuAudio.TituloMusica(true); }
         }
@@ -184,7 +181,7 @@ namespace LevantaBoi.Gameplay
             {
                 if (o.kind != "masc") continue;
                 var go = new GameObject("Mascarado_" + o.id); go.transform.SetParent(world.transform, false);
-                var rig = go.AddComponent<ActorRig>(); rig.kind = ActorRig.Kind.Mascarado; rig.DanceIdle = "pisada"; rig.Speed01 = 0.8f;
+                var rig = go.AddComponent<ActorRig>(); rig.kind = ActorRig.Kind.Mascarado; rig.DanceIdle = "mascGinga";   // ANIMADOR: ginga larga provocativa (laco de 2 tempos) rig.Speed01 = 0.8f;
                 var s = Ctx.track.Sample((float)Ctx.beatMap.TB(o.b));
                 rig.SetPose(s.Lateral(o.x), -s.tangent, 0, 0, 0);
                 mascs.Add((o, rig));
@@ -210,6 +207,18 @@ namespace LevantaBoi.Gameplay
             // comecando numa secao adiantada: as fitas que uma run boa ja teria amarrado (protoF main.js preTie)
             int preTie = startSb >= 416 ? 24 : startSb >= 352 ? 21 : startSb >= 304 ? 18 : startSb >= 256 ? 12 : startSb >= 192 ? 6 : startSb >= 128 ? 2 : 0;
             Ctx.st.tied = Math.Max(Ctx.st.tied, preTie);
+            if (Ctx.Facil) { Ctx.st.folegoMax = 4; Ctx.st.folego = 4; Ctx.PublishScore(); }   // PLAYTEST_1 P7: FACIL tem 4 de folego
+            {   // PLAYTEST_1 P7: no FACIL, 1 a cada 2 obstaculos de tecla na 1a frase de cada secao sai (o prop fica de cenario)
+                string clip = null; int n = 0;
+                foreach (var o in Ctx.chart.obst)
+                {
+                    o.easy = false;
+                    if (!Ctx.FacilThin(o.b) || !(o.jumpable || o.golpe || o.kind == "cesto")) continue;
+                    var c = Ctx.clips.At(o.b)?.id; if (c != clip) { clip = c; n = 0; }
+                    if (n++ % 2 == 1) { o.easy = true; if (o.state == ItemState.None) o.state = ItemState.Skip; }
+                }
+                Focus.ResetFrom(startSb);
+            }
             if (startSb >= 352) { Ctx.st.boiDown = startSb < 383; Ctx.st.boiUp = !Ctx.st.boiDown; Ctx.st.boiDownSb = startSb - 4; }
             Finale?.ResetFrom(startSb);
             Focus.ResetFrom(startSb);
@@ -306,7 +315,7 @@ namespace LevantaBoi.Gameplay
                     if (Ctx.auto) Run.AutoPress(sb, Ctx.Heard);
                     if (sb >= runEndSb && !transitionArmed) JumpToFight();
                     StageBoiRun(sb, dt);
-                    if (fight != null && fight.InFight(sb)) SetMode(GamePhase.Fight);
+                    if (fight != null && fight.InFight(sb)) { SetMode(GamePhase.Fight); fight.Tick(dt, sb); }   // CAMERA: posa a briga no mesmo quadro (sem 1 quadro na arena)
                     break;
                 case GamePhase.Focus:
                     Focus.Update(sb); Focus.AutoStep();
@@ -361,7 +370,7 @@ namespace LevantaBoi.Gameplay
             stage.playerPos = Mode == GamePhase.Fight || Mode == GamePhase.Cine || (Mode == GamePhase.Focus && stage.focusWhere != "run") ? stage.tonPos : Run.Pos;
             stage.playerFwd = Run.Fwd; stage.playerSide = Run.Side; stage.playerX = Ctx.st.x; stage.playerV = Ctx.st.v; stage.jumpY = Run.JumpY; stage.lean = Run.Lean;
             stage.inFight = Mode == GamePhase.Fight || (Mode == GamePhase.Focus && stage.focusWhere == "fight") || (Mode == GamePhase.Transition && fightJumped);
-            stage.clipId = lastClip;
+            stage.clipId = lastClip; stage.autoPlay = Ctx != null && Ctx.auto;
             stage.rewindTargetSb = Cp.Rw != null ? Cp.Rw.sbTarget : double.NaN;
         }
 
@@ -372,7 +381,7 @@ namespace LevantaBoi.Gameplay
             if (!boi || fight == null || sb >= 190) return;
             var bm = Ctx.beatMap; var tr = Ctx.track;
             var (bc, bax) = fight.BoiLargo;
-            var spot = bc + bax * 3.2f;   // onde o Boi fica na frase do largo
+            var spot = bc + bax * (3.2f * (0.5f + 0.5f * Sizes.Boi));   // BoiScale: mesma distancia da briga   // onde o Boi fica na frase do largo
             Vector3 p, f = bax; float jumpY = 0;
             if (sb < 99) { boi.SetPose(spot + Vector3.down * 60, bax, 0, 0, 0); return; }   // fora de cena
             if (sb < 104) { float e = LBMath.Smooth((float)((sb - 99) / 5)); p = spot + bax * ((1 - e) * 14 * 1.33f); f = -bax; boi.DanceIdle = sb < 103 ? "run" : "scrape"; }
@@ -386,10 +395,10 @@ namespace LevantaBoi.Gameplay
                 double ahead; float lat = Mathf.Sin((float)sb * 0.5f) * 1.4f;
                 if (sb < 158)
                 {   // CORRE: o Boi vem atras, a distancia segue o jogador (6..14 u)
-                    boiGapS += (Mathf.Clamp(boiGap, 6, 14) - boiGapS) * Mathf.Min(1, dt * 3);
+                    boiGapS += (Mathf.Clamp(boiGap, 6 * Sizes.Boi, 14) - boiGapS) * Mathf.Min(1, dt * 3);
                     ahead = bm.TB(sb) - boiGapS / 4 - (sb < 130 ? (130 - sb) * 0.8 : 0); lat *= 0.6f;
                 }
-                else if (sb < 161) { float k = LBMath.Smooth((float)((sb - 158) / 3)); ahead = bm.TB(sb) + Mathf.Lerp(-1.5f, 4.5f, k); jumpY = Mathf.Sin(k * Mathf.PI) * 3.4f * 1.33f; }   // salta por cima do Tonho
+                else if (sb < 161) { float k = LBMath.Smooth((float)((sb - 158) / 3)); ahead = bm.TB(sb) + Mathf.Lerp(-1.5f, 4.5f, k); jumpY = Mathf.Sin(k * Mathf.PI) * 3.4f * 1.33f * Sizes.Boi; }   // salta por cima do Tonho
                 else ahead = bm.TB(Math.Min(sb, 184)) + 4.5;
                 var s = tr.Sample((float)ahead); f = new Vector3(s.tangent.x, 0, s.tangent.z).normalized;
                 p = s.pos + s.side * lat;
@@ -401,7 +410,7 @@ namespace LevantaBoi.Gameplay
                 boi.DanceIdle = "run";
                 if (sb < 184) foreach (var o in Ctx.chart.obst) if (o.kind == "cesto" && !double.IsNaN(o.kick) && sb >= o.kick - 0.25 && sb < o.kick + 0.4) { boi.DanceIdle = "kick"; break; }   // coice no cesto
             }
-            p.y += jumpY;
+            // (o pulo NAO entra em p: o ActorRig ja soma up*jumpY no LateUpdate; antes ia 2x alto, BOI-ARTE)
             boi.SetPose(p, f, 0, jumpY, 0);
         }
 
@@ -413,7 +422,10 @@ namespace LevantaBoi.Gameplay
                 bool joined = o.state == ItemState.Ok;
                 bool passed = o.state != ItemState.None && !joined;
                 var p = s.Lateral(o.x);
-                if (joined) { p = s.Lateral(o.x + 3.2f) ; rig.DanceIdle = "giro"; }
+                if (joined) { p = s.Lateral(o.x + 3.2f) ; rig.DanceIdle = "giro"; } else rig.DanceIdle = "mascGinga";
+                // ANIMADOR: o golpe do mascarado arma 1 tempo antes, contato em o.b; quando o Tonho acerta, recua (a mascara voa)
+                if (o.state == ItemState.None && sb >= o.b - 1 && sb < o.b && mascArmado.Add(o)) rig.SetMove("mascGolpe", o.b, 1.5f);
+                if (joined && mascApanhou.Add(o)) { rig.SetMove("mascApanha", sb, 1.5f); rig.FlyMask(s.tangent); }   // a mascara voa ao longo da rua (ANIMADOR MaskFly)
                 rig.SetPose(p, joined ? s.tangent : -s.tangent, 0, 0, 0);
                 // depois que passa, sai de cena antes de a camera (3 tb atras) chegar nele
                 rig.gameObject.SetActive(sb < o.b + 1.5);
@@ -495,7 +507,7 @@ namespace LevantaBoi.Gameplay
             Fever.Off("fim");
             Grades.Final(cond.Sb);
             string grades = string.Join("\n", Grades.Lines());
-            events.RaiseResults($"{(cond.Sb >= FinaleSystem.Fim - 0.5 ? "FIM DA BRINCADEIRA" : "FIM DA FATIA")}\n\nPONTOS  {st.score}\nMAIOR CORRENTE  {st.maxChain}\nREBOBINADAS  {st.rewinds}\n\n{grades}\n\naperte ESPACO para jogar de novo");
+            events.RaiseResults($"{(Ctx.auto ? "AUTOMÁTICO\n" : "")}{(Ctx.Facil ? "MODO FÁCIL\n" : "")}{(cond.Sb >= FinaleSystem.Fim - 0.5 ? "FIM DA BRINCADEIRA" : "FIM DA FATIA")}\n\nPONTOS  {st.score}\nMAIOR CORRENTE  {st.maxChain}\nREBOBINADAS  {st.rewinds}\n\n{grades}\n\naperte ESPACO para jogar de novo");
             double t = cond.DspOfSb(Quantizer.NextBar(cond.Sb + 2));
             Ctx.At(t, () => cond.Stop());
         }
@@ -514,17 +526,18 @@ namespace LevantaBoi.Gameplay
             void Tog(string k, string t, bool on, string hint = null) => L.Add(new MenuState.Item { key = k, label = t, on = on, value = on ? "LIGADO" : "DESLIGADO", hint = hint });
             switch (Menu.page)
             {
-                case MenuState.Page.Main: Add("jogar", "JOGAR"); Add("como", "COMO JOGAR"); Add("opc", "OPÇÕES"); Add("calib", "CALIBRAR"); break;
+                case MenuState.Page.Main: Add("jogar", "JOGAR"); Add("assistir", "ASSISTIR (AUTOMÁTICO)"); Add("como", "COMO JOGAR"); Add("opc", "OPÇÕES"); Add("calib", "CALIBRAR"); break;
                 case MenuState.Page.Pause: Add("continuar", "CONTINUAR"); Add("recomecar", "RECOMEÇAR TRECHO"); Add("opc", "OPÇÕES"); Add("sair", "SAIR PARA O TÍTULO"); break;
                 case MenuState.Page.Opc:
                     // protoF GM.MENU_OPC: a mesma lista no titulo e na pausa (FILTRO PSX so no titulo)
-                    Tog("brincante", "MODO BRINCANTE", cond.Latency.brincante, "JANELAS DE TEMPO 2X MAIORES");
+                    // PLAYTEST_1 P7: um so ajuste de facil = o MODO BRINCANTE
+                    L.Add(new MenuState.Item { key = "brincante", label = "DIFICULDADE", value = cond.Latency.brincante ? "FÁCIL (BRINCANTE)" : "NORMAL", on = cond.Latency.brincante, hint = "FÁCIL: JANELAS 2X, AVISO MAIS CEDO, MAIS FÔLEGO, INÍCIO MAIS CALMO" });
                     Tog("assist", "AJUDA AUTOMÁTICA", GameOptions.Assist, "ERROU MUITO? O JOGO FACILITA O TRECHO");
                     int ms = Mathf.RoundToInt((float)(cond.Latency.inputOffset * 1000));
                     L.Add(new MenuState.Item { key = "offset", label = "AJUSTE DO TEMPO", value = (ms > 0 ? "+" : "") + ms + " MS", slider = true, on = ms != 0, hint = "← → DE 5 EM 5 MS · OU USE CALIBRAR" });
                     if (Menu.optFrom != MenuState.Page.Pause) Tog("psx", "FILTRO PSX", GameOptions.Psx);
                     Tog("flash", "REDUZIR FLASHES", GameOptions.ReduceFlash);
-                    Tog("tremida", "REDUZIR TREMIDA", GameOptions.ReduceShake);
+                    Tog("tremida", "REDUZIR MOVIMENTO", GameOptions.ReduceShake, "MENOS TREMIDA NA CÂMERA E MENOS ANIMAÇÃO NA TELA");   // UI_REF: movimento reduzido (camera + HUD)
                     Tog("pontos", "MOSTRAR PONTOS", GameOptions.ShowScore);
                     Add("voltar", "VOLTAR");
                     break;
@@ -551,8 +564,8 @@ namespace LevantaBoi.Gameplay
         public void MenuNav(bool up, bool dn, bool lf, bool rt, bool ok, bool back)
         {
             var M = Menu; int n = M.items.Length;
-            if (M.page == MenuState.Page.Como) { if (ok || back) OpenMenu(MenuState.Page.Main, 1); return; }
-            if (M.page == MenuState.Page.Calib) { if (calib != null && calib.Tick(ok, lf, rt, ok, back)) { if (back && menuAudio) menuAudio.Voltar(); OpenMenu(MenuState.Page.Main, 3); } return; }
+            if (M.page == MenuState.Page.Como) { if (ok || back) OpenMenu(MenuState.Page.Main, 2); return; }
+            if (M.page == MenuState.Page.Calib) { if (calib != null && calib.Tick(ok, lf, rt, ok, back)) { if (back && menuAudio) menuAudio.Voltar(); OpenMenu(MenuState.Page.Main, 4); } return; }
             if (n == 0) return;
             if (up || dn) { M.sel = (M.sel + (dn ? 1 : n - 1)) % n; if (menuAudio) menuAudio.Mover(M.sel); return; }
             if (back) { MenuBack(); return; }
@@ -567,7 +580,7 @@ namespace LevantaBoi.Gameplay
             if (!ok) return;
             if (menuAudio)
             {
-                if (it.key == "jogar") menuAudio.Jogar();
+                if (it.key == "jogar" || it.key == "assistir") menuAudio.Jogar();
                 else if (it.key == "voltar") { }   // MenuBack toca o voltar
                 else if (it.key == "continuar" || it.key == "recomecar") menuAudio.Despausa(true);
                 else if (it.key == "sair") menuAudio.Despausa(false);
@@ -577,6 +590,7 @@ namespace LevantaBoi.Gameplay
             switch (it.key)
             {
                 case "jogar": Begin(); break;
+                case "assistir": autoPlay = true; Ctx.auto = true; Begin(); break;   // pedido do usuario: o piloto perfeito joga sozinho (pausa/Esc seguem)
                 case "como": OpenMenu(MenuState.Page.Como); break;
                 case "calib": StartCalib(); break;
                 case "assist": GameOptions.Assist = !GameOptions.Assist; GameOptions.Save(); RebuildMenu(); break;
@@ -598,8 +612,8 @@ namespace LevantaBoi.Gameplay
             var M = Menu;
             if (M.page == MenuState.Page.Calib) { MenuNav(false, false, false, false, false, true); return; }   // o Tick toca o voltar
             if (menuAudio && M.page != MenuState.Page.Pause) menuAudio.Voltar();
-            if (M.page == MenuState.Page.Opc) OpenMenu(M.optFrom, 2);
-            else if (M.page == MenuState.Page.Como) OpenMenu(MenuState.Page.Main, 1);
+            if (M.page == MenuState.Page.Opc) OpenMenu(M.optFrom, M.optFrom == MenuState.Page.Main ? 3 : 2);
+            else if (M.page == MenuState.Page.Como) OpenMenu(MenuState.Page.Main, 2);
             else if (M.page == MenuState.Page.Pause) { if (menuAudio) menuAudio.Despausa(true); Resume(); }
         }
 
@@ -610,6 +624,17 @@ namespace LevantaBoi.Gameplay
             if (Mode != GamePhase.Title) return;
             calib ??= new CalibrationFlow(cond, menuAudio, Menu.calib);
             OpenMenu(MenuState.Page.Calib); calib.Start();
+        }
+
+        /// <summary>
+        /// ↓/S/dpad-baixo ("PularTrecho"). PLAYTEST_1 P1: era tambem um atalho de teste para a briga, e a mesma tecla navega
+        /// o menu de pausa, entao pausar e descer no menu levava o jogo para o boss. Agora so aceita o "o mestre deixa passar"
+        /// no rebobinar/contagem, e nunca com menu aberto. O atalho para a briga virou F8 (DebugKeys).
+        /// </summary>
+        public void OnSkipKey()
+        {
+            if (Ctx == null || Paused || Menu.page != MenuState.Page.None) return;
+            if (Mode == GamePhase.Rewind || Mode == GamePhase.CountIn) Cp.AcceptSkip();   // "o mestre deixa passar"
         }
 
         void OnPauseKey()
@@ -643,6 +668,9 @@ namespace LevantaBoi.Gameplay
         void DebugKeys()
         {
             var kb = Keyboard.current; if (kb == null) return;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (kb.f8Key.wasPressedThisFrame && (Mode == GamePhase.Run || Mode == GamePhase.Focus)) JumpToFight();   // atalho de teste (antes era ↓); nunca no jogo publicado
+#endif
             if (kb.f9Key.wasPressedThisFrame) { Ctx.auto = !Ctx.auto; Ctx.Caption(Ctx.auto ? "PILOTO AUTOMATICO" : "MAOS NO TECLADO"); }
             if (kb.bKey.wasPressedThisFrame) { cond.Latency.brincante = !cond.Latency.brincante; cond.SaveLatency(); Ctx.Caption(cond.Latency.brincante ? "MODO BRINCANTE (janelas x2)" : "MODO NORMAL"); }
             if (kb.leftBracketKey.wasPressedThisFrame) { cond.Latency.audioOffset -= 0.01; cond.SaveLatency(); Ctx.Caption($"ATRASO DO SOM {cond.Latency.audioOffset * 1000:0} ms"); }

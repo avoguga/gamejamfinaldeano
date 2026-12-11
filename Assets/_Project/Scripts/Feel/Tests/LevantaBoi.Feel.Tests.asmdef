@@ -1,0 +1,26 @@
+{
+    "name": "LevantaBoi.Feel.Tests",
+    "rootNamespace": "LevantaBoi.Feel.Tests",
+    "references": [
+        "LevantaBoi.Core",
+        "LevantaBoi.Rhythm",
+        "LevantaBoi.Gameplay",
+        "LevantaBoi.Rendering",
+        "LevantaBoi.Feel",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

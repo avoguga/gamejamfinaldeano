@@ -16,39 +16,11 @@ namespace LevantaBoi.UI
 
         static Color32 Tinta => HudStyle.Tinta;
 
-        // tecla generica: contorno, face, sombra de 1 px embaixo; pressed = desce 1 px e perde a sombra
-        static PixelSprite KeyBase(int w, int h, Color32 face, Color32 shadow, bool pressed, out int oy)
-        {
-            var s = new PixelSprite(w + 2, h + 2); oy = pressed ? 1 : 0;
-            s.Rect(0, oy, w + 2, h + 1 - oy, Tinta);
-            s.Rect(1, 1 + oy, w, h - 1 - (pressed ? 0 : 1), face);
-            if (!pressed) s.Rect(1, h - 1, w, 1, shadow);
-            s.Rect(0, h + 1, w + 2, 1, Tinta);
-            s.Rect(2, 2 + oy, w - 2, 1, HudStyle.Brilho);
-            return s;
-        }
+        /// <summary>1. Tecla creme do kit de cordel (UiKit.Key): rotulo na fonte Texto, 22 px de altura com a lateral.</summary>
+        public static PixelSprite Keycap(string label = Espaco, bool pressed = false, int minW = 44) => UiKit.Key(label, pressed, Mathf.Min(minW, 30));
 
-        /// <summary>1. Tecla creme 44x13 (+1 de sombra) com rotulo 5x7 em tinta.</summary>
-        public static PixelSprite Keycap(string label = Espaco, bool pressed = false, int minW = 44)
-        {
-            string k = "kc" + label + pressed + minW;
-            if (memo.TryGetValue(k, out var s)) return s;
-            int tw = PixelFont.TextW(label), w = Mathf.Max(minW, tw + 8) - 2;
-            s = KeyBase(w, 12, HudStyle.Creme, HudStyle.SombraTecla, pressed, out int oy);
-            PixelFont.Draw(s, label, (w + 2) / 2 - tw / 2, 3 + oy, Tinta);
-            return memo[k] = s;
-        }
-
-        /// <summary>2/3. Tecla amarela 13x13 (+1) com o glifo de seta. dir = 'L' | 'R' | 'U' | 'D'.</summary>
-        public static PixelSprite ArrowKey(char dir, bool pressed = false)
-        {
-            string k = "ak" + dir + pressed;
-            if (memo.TryGetValue(k, out var s)) return s;
-            s = KeyBase(11, 12, HudStyle.Direcao, HudStyle.DirecaoS, pressed, out int oy);
-            string g = dir == 'L' ? "←" : dir == 'R' ? "→" : dir == 'U' ? "↑" : "↓";
-            PixelFont.Draw(s, g, 6 - PixelFont.TextW(g) / 2, 3 + oy, Tinta);
-            return memo[k] = s;
-        }
+        /// <summary>2/3. Tecla amarela de seta do kit (UiKit.Arrow), 20x22. dir = 'L' | 'R' | 'U' | 'D'.</summary>
+        public static PixelSprite ArrowKey(char dir, bool pressed = false) => UiKit.Arrow(dir, pressed);
 
         /// <summary>Tecla pequena 11x9 (dentro da bandeirinha): seta = glifo, ESPACO = risco de "tecla larga".</summary>
         public static PixelSprite MiniKey(char label)
@@ -108,18 +80,17 @@ namespace LevantaBoi.UI
         {
             string k = "st" + level + withKey;
             if (memo.TryGetValue(k, out var s)) return s;
-            int extra = withKey ? (level == 'm' ? 46 : 15) : 0;
-            s = new PixelSprite(48 + extra, 19);
-            s.Rect(0, 0, 48, 19, Tinta); s.Rect(1, 1, 46, 17, HudStyle.PautaFundo);
-            s.Rect(3, 4, 42, 1, HudStyle.CremeS); s.Rect(3, 9, 42, 1, HudStyle.CremeS); s.Rect(3, 14, 42, 1, HudStyle.CremeS);
+            var key = withKey ? (level == 'h' ? ArrowKey('R') : level == 'l' ? ArrowKey('L') : Keycap()) : null;
+            int extra = withKey ? key.w + 2 : 0, sh = withKey ? Mathf.Max(19, key.h) : 19, sy = (sh - 19) / 2;
+            s = new PixelSprite(48 + extra, sh);
+            var st = new PixelSprite(48, 19);
+            st.Rect(0, 0, 48, 19, Tinta); st.Rect(1, 1, 46, 17, HudStyle.PautaFundo);
+            st.Rect(3, 4, 42, 1, HudStyle.CremeS); st.Rect(3, 9, 42, 1, HudStyle.CremeS); st.Rect(3, 14, 42, 1, HudStyle.CremeS);
             int ny = level == 'h' ? 4 : level == 'l' ? 14 : 9;
-            s.Rect(21, ny - 3, 7, 7, Tinta); s.Rect(22, ny - 2, 5, 5, HudStyle.Ouro); s.Rect(22, ny - 2, 2, 1, HudStyle.NotaBrilho);
-            s.Rect(27, Mathf.Max(1, ny - 9), 1, ny - 2 - Mathf.Max(1, ny - 9), HudStyle.Creme);
-            if (withKey)
-            {
-                var key = level == 'h' ? ArrowKey('R') : level == 'l' ? ArrowKey('L') : Keycap();
-                s.Blit(key, 49, (19 - key.h) / 2);
-            }
+            st.Rect(21, ny - 3, 7, 7, Tinta); st.Rect(22, ny - 2, 5, 5, HudStyle.Ouro); st.Rect(22, ny - 2, 2, 1, HudStyle.NotaBrilho);
+            st.Rect(27, Mathf.Max(1, ny - 9), 1, ny - 2 - Mathf.Max(1, ny - 9), HudStyle.Creme);
+            s.Blit(st, 0, sy);
+            if (withKey) s.Blit(key, 50, (sh - key.h) / 2);
             return memo[k] = s;
         }
 
@@ -164,15 +135,16 @@ namespace LevantaBoi.UI
             return memo[k] = s;
         }
 
-        /// <summary>8. Espelho de folego 8x9: moldura ouro, miolo azul-espelho (apagado = escuro).</summary>
+        /// <summary>8. Espelho de folego: losango 11x11 do kit (moldura de tinta, miolo azul-espelho; apagado = escuro e rachado).</summary>
         public static PixelSprite Mirror(bool on)
         {
             string k = "mi" + on;
             if (memo.TryGetValue(k, out var s)) return s;
-            s = new PixelSprite(8, 9);
-            s.Rect(0, 0, 8, 9, Tinta); s.Rect(1, 1, 6, 7, HudStyle.Ouro); s.Rect(2, 2, 4, 5, on ? HudStyle.Espelho : HudStyle.EspelhoOff);
-            if (on) s.Rect(2, 2, 1, 2, HudStyle.Branco);
-            else { s.Px(3, 2, HudStyle.Creme); s.Px(4, 3, HudStyle.Creme); s.Px(3, 4, HudStyle.Creme); s.Px(4, 5, HudStyle.Creme); }   // rachado
+            s = new PixelSprite(11, 11);
+            for (int j = -5; j <= 5; j++) { int w = 5 - Mathf.Abs(j); s.Rect(5 - w, 5 + j, 2 * w + 1, 1, Tinta); }
+            for (int j = -4; j <= 4; j++) { int w = 4 - Mathf.Abs(j); s.Rect(5 - w, 5 + j, 2 * w + 1, 1, on ? HudStyle.Espelho : HudStyle.EspelhoOff); }
+            if (on) { s.Rect(4, 2, 2, 1, HudStyle.Branco); s.Px(3, 3, HudStyle.Branco); }
+            else { s.Px(5, 3, HudStyle.Cinza); s.Px(6, 4, HudStyle.Cinza); s.Px(5, 5, HudStyle.Cinza); s.Px(4, 6, HudStyle.Cinza); s.Px(5, 7, HudStyle.Cinza); }   // rachado
             return memo[k] = s;
         }
 

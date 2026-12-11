@@ -23,7 +23,9 @@ namespace LevantaBoi.Core
 
     public struct HitEvent { public double sb, dsp; public Vector3 pos; public int folego; public string kind; }
 
-    public struct ActionEvent { public double sb, dsp; public Vector3 pos; public string target; public bool ok; }
+    public struct ActionEvent { public double sb, dsp; public Vector3 pos; public string target; public bool ok;
+        /// <summary>PLAYTEST_1: desvio do toque em segundos (+ = TARDE, - = CEDO); NaN = sem toque. 0 quando nao se aplica.</summary>
+        public double err; }
 
     public struct ObstacleWarnEvent { public double sb, dsp, hitSb; public string kind; public int side; public Vector3 pos; public bool press; }
 
@@ -32,6 +34,8 @@ namespace LevantaBoi.Core
         public string source, id, act; public int index; public Judgement j; public double sb, dsp; public int midi; public Vector3 pos;
         /// <summary>V4: seta errada = raspou fraco (passo torto); train = 1a frase da roda (erro sem custo); why = motivo do erro.</summary>
         public bool wrong, train; public string why;
+        /// <summary>PLAYTEST_1: desvio do toque em segundos (+ = TARDE, - = CEDO); NaN no erro sem toque (passou da janela).</summary>
+        public double err;
     }
 
     /// <summary>pos = pe do Tonho no instante (VFX do estouro do foco).</summary>

@@ -70,3 +70,4 @@ crashlytics-build.properties
 Thumbs.db
 desktop.ini
 __pycache__/
+Assets/InitTestScene*

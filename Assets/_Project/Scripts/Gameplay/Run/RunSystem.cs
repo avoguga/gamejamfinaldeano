@@ -49,7 +49,10 @@ namespace LevantaBoi.Gameplay
                 {
                     bool one = Math.Abs(d - 1) < 1e-6;
                     g.Sfx("zab", dsp, one ? 0.55f : 0.4f, one ? 1.12f : 1f);
-                    if (!one) g.events.RaiseRunObstacleWarn(new ObstacleWarnEvent { sb = sb, dsp = dsp, kind = o.kind, side = Math.Sign(o.x), hitSb = o.b, press = o.jumpable || o.golpe, pos = ObstPos(o) });
+                }
+                if (o.kind != "cesto" && Math.Abs(d - g.CueLead) < 1e-6)
+                {   // PLAYTEST_1 P3: a marca no objeto sai CueLead batidas antes (FACIL 3); os zabumbas continuam em 2 e 1
+                    g.events.RaiseRunObstacleWarn(new ObstacleWarnEvent { sb = sb, dsp = dsp, kind = o.kind, side = Math.Sign(o.x), hitSb = o.b, press = o.jumpable || o.golpe, pos = ObstPos(o) });
                 }
                 if (o.kind == "cesto" && (Math.Abs(d - 2) < 1e-6 || Math.Abs(d - 1) < 1e-6)) g.Sfx("chocalho", dsp, 0.6f, Math.Abs(d - 1) < 1e-6 ? 1.26f : 1f);
             }
@@ -88,9 +91,30 @@ namespace LevantaBoi.Gameplay
 
         Vector3 ObstPos(Obstacle o) => g.track.Sample((float)g.beatMap.TB(o.b)).Lateral(o.hasX ? o.x : 0);
 
+        // PLAYTEST_1 (lider): o obstaculo de tecla que fecha sem ser vencido avisa o HUD/juice. RunJump ok=false, sb = hitSb,
+        // pos = obstaculo, target = "cedo" (apertou antes da janela, ate 1 batida), "nenhum"; um aperto logo depois do fechamento
+        // (ate 1/2 batida) manda um 2o RunJump ok=false target "tarde" para o mesmo obstaculo.
+        double lastPressHeard = double.NegativeInfinity; Obstacle lastMissed;
+        void MissCue(Obstacle o, double sb)
+        {
+            if (!(o.jumpable || o.golpe)) return;
+            double d = lastPressHeard - g.HeardOf(o.b), spbH = g.Spb(o.b);
+            string why = d < -g.Win.dodgeEarly - 0.05 && d >= -spbH - g.Win.dodgeEarly ? "cedo" : "nenhum";
+            lastMissed = o;
+            g.events.RaiseRunJump(new ActionEvent { sb = o.b, dsp = AudioSettings.dspTime, pos = ObstPos(o), ok = false, target = why, err = why == "cedo" ? d : double.NaN });
+        }
+        void LateCheck(double heard)
+        {
+            var o = lastMissed; if (o == null) return;
+            double d = heard - g.HeardOf(o.b);
+            if (d > 0 && d <= g.Win.dodgeLate + 0.5 * g.Spb(o.b)) g.events.RaiseRunJump(new ActionEvent { sb = o.b, dsp = AudioSettings.dspTime, pos = ObstPos(o), ok = false, target = "tarde", err = d });
+            lastMissed = null;
+        }
+
         public void Press(string act, double heard)
         {
             if (act == "L" || act == "R") return;
+            LateCheck(heard); lastPressHeard = heard;
             if (g.oneButton) act = CtxAct(heard);
             var st = g.st; var w = g.Win; var ch = g.chart;
             if (act == "golpe")
@@ -138,15 +162,24 @@ namespace LevantaBoi.Gameplay
                 return;
             }
             st.jumpT0 = g.SbOfHeard(heard); st.jumpLen = 0.9f;
+            bool over = false, onTime = false; Vector3 at = Pos; double jErr = double.NaN;
             foreach (var o in ch.obst)
             {
                 if (o.state != ItemState.None || !o.jumpable) continue;
                 double d = heard - g.HeardOf(o.b);
-                if (d >= -w.dodgeEarly - 0.05 && d <= w.dodgeLate + 0.04) o.jumped = true;
+                if (d >= -w.dodgeEarly - 0.05 && d <= w.dodgeLate + 0.04)
+                {
+                    o.jumped = true; over = true;
+                    if (Math.Abs(d) <= w.bom) { onTime = true; at = ObstPos(o); }
+                    if (double.IsNaN(jErr) || Math.Abs(d) < Math.Abs(jErr)) jErr = d;   // PLAYTEST_1 P3: no lugar e na hora certa = buff
+                }
             }
             g.Sfx("ganza", sj.dsp, 0.8f); g.Sfx("sino", sj.dsp, 0.25f, 1.5f);
             g.tonho?.SetMove("salto", qj.sb, 0.9f);
-            g.events.RaiseRunJump(new ActionEvent { sb = qj.sb, dsp = sj.dsp, pos = Pos, ok = true });
+            // ok = pulo de verdade; target "notempo" = venceu um obstaculo dentro do BOM, null = venceu, "vazio" = pulou sem obstaculo
+            // (o vazio nao conta pro FEVER nem pra nota do clipe). ok=false = aviso de erro (MissCue: cedo/nenhum/tarde).
+            g.events.RaiseRunJump(new ActionEvent { sb = qj.sb, dsp = sj.dsp, pos = onTime ? at : Pos, ok = true, target = onTime ? "notempo" : over ? null : "vazio", err = over ? jErr : 0 });
+            if (onTime) { g.AddScore(150); g.At(sj.dsp, () => g.Reward("NO TEMPO!")); }
             g.stage.Kick(5);
         }
 
@@ -206,7 +239,7 @@ namespace LevantaBoi.Gameplay
             foreach (var o in ch.obst)
             {
                 if (o.state != ItemState.None) continue;
-                if (o.kind == "cesto" && !o.hasX && sb >= o.kick) { o.x = Mathf.Clamp(st.x, -XMAX + 0.4f, XMAX - 0.4f); o.hasX = true; }
+                if (o.kind == "cesto" && !o.hasX && sb >= o.kick) { o.x = Mathf.Clamp(st.x, -XMAX + 0.4f, XMAX - 0.4f); o.hasX = true; g.events.RaiseRunObstacleWarn(new ObstacleWarnEvent { sb = sb, dsp = AudioSettings.dspTime, kind = o.kind, hitSb = o.b, press = true, pos = ObstPos(o) }); }   // P3: posicao final do cesto (o HUD atualiza a marca)
                 if (sb < o.b + (w.dodgeLate + 0.06) / spb) continue;
                 bool over = Mathf.Abs(st.x - o.x) < o.w + TON_W;
                 if (o.golpe && o.struck) { o.state = ItemState.Ok; Unmask(o, false); continue; }
@@ -214,6 +247,7 @@ namespace LevantaBoi.Gameplay
                 if (over)
                 {
                     o.state = ItemState.Hit; g.tonho?.SetMove("tropeco", sb, 2);
+                    MissCue(o, sb);
                     g.events.RaiseRunHit(new HitEvent { sb = sb, dsp = AudioSettings.dspTime, pos = Pos, folego = st.folego - 1, kind = o.kind });
                     g.Sfx("tum", AudioSettings.dspTime + 0.01, 0.6f);
                     if (o.golpe) Unmask(o, true);

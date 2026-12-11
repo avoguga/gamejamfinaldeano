@@ -21,6 +21,7 @@ namespace LevantaBoi.Core
         public double focusBar;
         // briga
         public bool inFight;
+        public bool autoPlay;   // ASSISTIR (AUTOMATICO): o HUD mostra a etiqueta
         public Vector3 fightCenter, fightAxis = Vector3.right, tonPos, boiPos;
         /// <summary>sb da 1a frase do duelo (frases de 16 batidas): a camera fecha o two-shot na CHAMA/RESPONDE.</summary>
         public double fightPhrase0 = double.NaN;

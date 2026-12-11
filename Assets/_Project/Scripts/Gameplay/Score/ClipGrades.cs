@@ -29,7 +29,7 @@ namespace LevantaBoi.Gameplay
             e.RunMiss += n => Hit(n.sb, false, false, 0.5f);
             e.RunGolpe += a => { if (a.ok && !string.IsNullOrEmpty(a.target)) Hit(a.sb, true, true, 1); };
             e.RunHit += h => Hit(h.sb, false, false, 1);
-            e.RunJump += a => Hit(a.sb, true, false, 1);
+            e.RunJump += a => { if (a.ok && a.target != "vazio") Hit(a.sb, true, false, 1); };   // ok=false = aviso de erro do obstaculo (o RunHit ja conta)
             e.FightJudge += j => Hit(j.sb, j.j != Judgement.Miss, j.j == Judgement.Espelho, 1);
             e.FocusJudge += j => Hit(j.sb, j.j != Judgement.Miss, j.j == Judgement.Espelho, 1);
             e.ClipEnter += OnClipEnter;

@@ -10,6 +10,7 @@ Shader "LevantaBoi/PSX FX"
         [Enum(UnityEngine.Rendering.BlendMode)] _DstBlend ("Dst", Float) = 0
         _SnapK ("Tremor do vertice", Range(0,1)) = 1
         _FogK ("Nevoa", Range(0,1)) = 0.3
+        _Exact ("Cor exata no pos (sem paleta; marcas de deixa)", Float) = 0
     }
     SubShader
     {
@@ -26,7 +27,7 @@ Shader "LevantaBoi/PSX FX"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             CBUFFER_START(UnityPerMaterial)
-                float4 _BaseMap_ST; half _SnapK, _FogK, _SrcBlend, _DstBlend;
+                float4 _BaseMap_ST; half _SnapK, _FogK, _SrcBlend, _DstBlend, _Exact;
             CBUFFER_END
             float4 _PSX_SnapGrid; float4 _PSX_Fog; half4 _PSX_FogColor;
             struct A { float4 positionOS : POSITION; float2 uv : TEXCOORD0; half4 color : COLOR; };
@@ -48,7 +49,7 @@ Shader "LevantaBoi/PSX FX"
                 half3 c = t.rgb * i.color.rgb;
                 bool add = _DstBlend > 0.5;
                 c = add ? c * (1 - i.fog) : lerp(c, _PSX_FogColor.rgb, i.fog);   // na soma, a nevoa apaga em vez de tingir
-                return half4(c, 1);
+                return half4(c, _Exact > 0.5 ? 0 : 1);   // alfa 0 = o pos nao passa pela paleta (a cor da deixa nao pula de tom)
             }
             ENDHLSL
         }

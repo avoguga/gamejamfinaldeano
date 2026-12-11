@@ -95,7 +95,13 @@ namespace LevantaBoi.Gameplay
         public int Assist => assistLevel();
         static readonly double[] AssistKs = { 1, 1.5, 2, 2 };
         public double AssistK => AssistKs[Mathf.Clamp(Assist, 0, 3)];
-        double WinK => (cond.Latency.brincante ? 2 : 1) * AssistK;
+        double WinK => (Facil ? 2 : 1) * AssistK;
+        /// <summary>DIFICULDADE FACIL = MODO BRINCANTE (cond.Latency.brincante), a unica chave. GameOptions.Facil e o espelho para a UI.</summary>
+        public bool Facil => cond.Latency.brincante;
+        /// <summary>PLAYTEST_1 P3/P4: quantas batidas antes do toque a marca da tecla aparece (corrida e foco). FACIL: 3.</summary>
+        public double CueLead => Facil ? 3 : 2;
+        /// <summary>PLAYTEST_1 P7: FACIL afina a 1a frase (16 batidas) de cada secao (clipe).</summary>
+        public bool FacilThin(double b) { if (!Facil || clips == null) return false; var c = clips.At(b); return c != null && b >= c.b0 && b < c.b0 + 16; }
         public JudgeWindows Win => WinK == 1 ? JudgeWindows.Default : JudgeWindows.Default.Scaled(WinK);
         public JudgeWindows WinFocus => WinK == 1 ? JudgeWindows.Focus : JudgeWindows.Focus.Scaled(WinK);
         public double Heard => cond.DspHeard;

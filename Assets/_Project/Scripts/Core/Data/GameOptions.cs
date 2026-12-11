@@ -14,6 +14,12 @@ namespace LevantaBoi.Core
         public static bool Psx = true, ReduceFlash, ReduceShake, ShowScore = true;
         /// <summary>AJUDA AUTOMATICA (protoF GM.OPT.assist): escada de assistencia e passe automatico depois de 5 falhas.</summary>
         public static bool Assist = true;
+        /// <summary>
+        /// PLAYTEST_1 P7: DIFICULDADE FACIL = o MODO BRINCANTE (um so ajuste). A fonte e LatencySettings.brincante do maestro
+        /// (salvo la); o SongConductor espelha aqui ao carregar/salvar. So leitura para HUD/UI; quem muda e o menu (cond.Latency).
+        /// FACIL: janelas x2, aviso das teclas 3 batidas antes, 4 de folego, 1a frase de cada secao afinada, "deixa passar" na 1a falha.
+        /// </summary>
+        public static bool Facil;
         static bool loaded;
 
         /// <summary>Disparado depois de qualquer mudanca (quem aplica: PSXOptionBridge, Hud, CameraRig).</summary>

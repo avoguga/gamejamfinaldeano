@@ -413,7 +413,7 @@ namespace LevantaBoi.Gameplay
         const int Nodes = 4;
         sealed class Rb
         {
-            public Transform anchor; public float len, width, stiff; public Vector3 dir; public Color[] cols; public int index; public bool on = true, init;
+            public Transform anchor; public float len, width, stiff; public Vector3 dir; public Color[] cols; public int index; public bool on = true, init; public Vector3 lastA;
             public readonly Vector3[] p = new Vector3[Nodes], q = new Vector3[Nodes];
         }
 
@@ -423,6 +423,33 @@ namespace LevantaBoi.Gameplay
         readonly List<Vector3> vs = new(), ns = new();
         int lastBeat = int.MinValue;
         bool topology;
+
+        // BOI-ARTE: colisor da saia (cone eliptico no espaco local da malha da saia, segue escala/giro animados do skirtG),
+        // chao e reinicio no teleporte. Sem isso as 24 fitas da vida penduravam por dentro da saia e piscavam.
+        Transform skirt; float sY0, sY1, sX0, sX1, sZ0, sZ1;
+        /// <summary>Cone eliptico da saia em espaco local de t: topo (y0, raios x0/z0) ate a barra (y1, raios x1/z1). As fitas ficam por fora.</summary>
+        public void SetSkirt(Transform t, float y0, float x0, float z0, float y1, float x1, float z1) { skirt = t; sY0 = y0; sX0 = x0; sZ0 = z0; sY1 = y1; sX1 = x1; sZ1 = z1; }
+
+        Vector3 Collide(Vector3 p, float floorY)
+        {
+            if (skirt && skirt.gameObject.activeInHierarchy)
+            {
+                var l = skirt.InverseTransformPoint(p);
+                if (l.y < sY0 && l.y > sY1 - 0.15f)
+                {
+                    float t = Mathf.Clamp01((sY0 - l.y) / Mathf.Max(1e-3f, sY0 - sY1));
+                    float rx = Mathf.Lerp(sX0, sX1, t), rz = Mathf.Lerp(sZ0, sZ1, t);
+                    float e = l.x * l.x / (rx * rx) + l.z * l.z / (rz * rz);
+                    if (e < 1f)
+                    {
+                        if (e < 1e-6f) l.x = rx; else { float k = 1f / Mathf.Sqrt(e); l.x *= k; l.z *= k; }
+                        p = skirt.TransformPoint(l);
+                    }
+                }
+            }
+            if (p.y < floorY) p.y = floorY;
+            return p;
+        }
 
         public int Count => list.Count;
 
@@ -480,12 +507,15 @@ namespace LevantaBoi.Gameplay
             dt = Mathf.Clamp(dt, 0.001f, 1f / 30);
             int beat = (int)Math.Floor(sb); bool kick = beat != lastBeat; lastBeat = beat;
             Vector3 g = Vector3.down * (5f * dt * dt);
+            float floorY = owner.position.y + 0.02f;
             for (int k = 0; k < list.Count; k++)
             {
                 var r = list[k];
                 int v0 = k * Nodes * 2;
                 if (!r.anchor) continue;
                 Vector3 a = r.anchor.position;
+                if (r.init && (a - r.lastA).sqrMagnitude > 2.25f) r.init = false;   // teleporte (entrada de secao, rebobinar): sem chicote
+                r.lastA = a;
                 if (!r.on)
                 {
                     var la = owner.InverseTransformPoint(a);
@@ -513,6 +543,7 @@ namespace LevantaBoi.Gameplay
                     {
                         Vector3 s = r.p[i] - r.p[i - 1]; float m = s.magnitude;
                         r.p[i] = r.p[i - 1] + (m > 1e-5f ? s / m : d) * seg;
+                        r.p[i] = Collide(r.p[i], floorY);
                     }
                 for (int i = 0; i < Nodes; i++)
                 {

@@ -124,7 +124,7 @@ namespace LevantaBoi.Rendering
             if (e.j >= Judgement.Bom && e.source == "fight") Dust(TonhoPos(), 5);
         }
         void OnCollect(NoteEvent e) => Collect(e.pos == Vector3.zero ? TonhoPos() + Vector3.up * 1.2f : e.pos, e.gold, Tonho());
-        void OnJump(ActionEvent e) => Dust(Feet(e.pos), 6);
+        void OnJump(ActionEvent e) { if (e.ok) Dust(Feet(e.pos), 6); }   // ok=false = aviso de erro do obstaculo (GAMEPLAY), sem poeira
         void OnGolpe(ActionEvent e) => Smear(Feet(e.pos) + Vector3.up * 1.1f, Vector3.zero);
         void OnHit(HitEvent e) => Judge(Judgement.Miss, Feet(e.pos) + Vector3.up);
         void OnFocusExit(FocusEvent e) { if (e.ok) { FocusBurst(Feet(e.pos) + Vector3.up * 1.4f); if (e.id == "salto") SunFrame(); } }   // salto -> onSuccess cortaSol (focus.json)

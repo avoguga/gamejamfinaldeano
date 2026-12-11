@@ -84,7 +84,7 @@ namespace LevantaBoi.Gameplay
             else if (ride)
             {
                 var (p, f) = RideAt(sb);
-                boiP = p; boiF = f; tonP = p + Vector3.up * 1.45f; tonF = f; tIdle = "sentado"; bIdle = "correPovo";
+                boiP = p; boiF = f; var seat = (g.boi as ActorRig)?.Seat; tonP = seat != null ? seat.position : p + Vector3.up * (1.45f * Sizes.Boi);   // BoiScale: o assento do modelo tonF = f; tIdle = "sentado"; bIdle = "correPovo";
             }
             else
             {   // festa: trupe / ginga / giro / pisada alternando por 4 batidas (protoF stage.js groove festa)
@@ -199,11 +199,11 @@ namespace LevantaBoi.Gameplay
         }
 
         // ------------------------------------------------------------ LV32-64: a garupa
-        const float RideIn = 2.4f * K, RideOut = 4.8f * K, RideMid = 3.6f * K;
+        const float RideIn = 2.4f * K * Sizes.Boi, RideOut = 4.8f * K, RideMid = 3.6f * K;
         (Vector3 pos, Vector3 fwd) RideAt(double sb)
         {
             float a = Mathf.PI + (float)(sb - LV(32)) * Mathf.PI * 2 / 16;
-            float r = Mathf.Lerp(1.8f * K, rideR, LBMath.Smooth((float)((sb - LV(32)) / 4)));
+            float r = Mathf.Lerp(1.8f * K * Sizes.Boi, rideR, LBMath.Smooth((float)((sb - LV(32)) / 4)));
             var o = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a));
             return (C + o * r, new Vector3(-Mathf.Sin(a), 0, Mathf.Cos(a)));
         }

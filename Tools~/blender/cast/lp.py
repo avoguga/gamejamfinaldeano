@@ -22,6 +22,8 @@ RAMP = {  # dark -> mid -> light (all palette entries)
     'verde': ['folhaS', 'verde', 'verde'], 'rosa': ['encS', 'rosa', 'rosaChita'], 'laranja': ['telha', 'laranja', 'ouroL'],
     'breu': ['breu', 'peleS', 'marrom'], 'sola': ['taipa', 'areia', 'calQ'], 'aco': ['anil', 'azulC', 'cal'],
     'anil': ['breu', 'anilT', 'azul'], 'marrom': ['peleS', 'marrom', 'telha'],
+    'anilT': ['breu', 'anilT', 'azul'], 'lilas': ['anil', 'lilas', 'lavanda'], 'folha': ['folhaS', 'folha', 'verde'],
+    'azulC': ['azul', 'azulC', 'cal'], 'lavanda': ['lilas', 'lavanda', 'calQ'], 'telha': ['peleS', 'telha', 'laranja'],
 }
 FITAS = ['enc', 'ouro', 'verde', 'azul', 'rosa', 'cal']
 
@@ -368,7 +370,7 @@ KEY = Vector((-0.35, -0.55, 0.76)).normalized()  # baked light: front-left-top (
 
 def tone(ramp, x, px, py, band=0.14):
     """x in [0, len-1] continuous; dithered threshold between neighbours inside a narrow band (painterly blocks)"""
-    cols = RAMP[ramp] if isinstance(ramp, str) else ramp
+    cols = RAMP.get(ramp, [ramp]) if isinstance(ramp, str) else ramp   # a bare palette key = one flat tone
     x = max(0.0, min(len(cols) - 1.0, x))
     i = int(math.floor(x)); f = x - i
     if i >= len(cols) - 1: return srgb(cols[-1])

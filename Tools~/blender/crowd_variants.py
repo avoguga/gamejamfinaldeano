@@ -8,6 +8,13 @@
 # ActorRig.VaryCrowd); role 5 = FIXED colour (VaryCrowd skips roles >= 5): straw, leather, cane, white hair, eyes, shoes.
 # Blender is Z-up, front = -Y (glTF +Z). The importer/exporter flips V, so uv1.v is written as 1 - role/255.
 import bpy, os, sys, math, json, random
+
+# RETIRED (11/12/2026): the povo variants are now built by MODELADOR's Tools~/blender/cast/povo.py (same contract, new craft).
+# Running this file would overwrite them with the old crowd, so it stops unless --force is given.
+if '--force' not in sys.argv:
+    print('crowd_variants.py is retired: the povo glbs are produced by  blender --background --factory-startup --python '
+          'Tools~/blender/cast/build_cast.py -- povo   (see Tools~/blender/cast/OWNED.txt). Pass --force to run the old builder anyway.')
+    sys.exit(0)
 from mathutils import Vector
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))

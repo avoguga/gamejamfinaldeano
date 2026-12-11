@@ -11,7 +11,7 @@ namespace LevantaBoi.Gameplay
     /// provisorio procedural (hip, chest, head, hat, armL/foreL, armR/foreR, sword, thighL/shinL, thighR/shinR;
     /// Boi: body, neck, head, tail, skirt) e anima por codigo.
     /// </summary>
-    public sealed class ActorRig : MonoBehaviour, IActorAnimator
+    public sealed partial class ActorRig : MonoBehaviour, IActorAnimator
     {
         public enum Kind { Tonho, Boi, Mascarado, Povo }
         public Kind kind = Kind.Tonho;
@@ -39,6 +39,7 @@ namespace LevantaBoi.Gameplay
 
         DancePlayer player;
         RibbonStrips ribbons;
+        Transform sombra;
         int lastTied = -1;
         Vector3 lastPos; bool hasLastPos; float measuredSpeed;
 
@@ -148,6 +149,7 @@ namespace LevantaBoi.Gameplay
             bool skinned = false;
             foreach (var smr in m.GetComponentsInChildren<SkinnedMeshRenderer>(true)) { smr.updateWhenOffscreen = true; skinned = true; }
             player = new DancePlayer(dance, nodes, skinned, clips);
+            player.posture = model ? model.name.ToLowerInvariant() : null;   // ANIMADOR: postura propria (Dede curvado)
             foreach (var f in faces) player.AddFace(f.r, f.i, f.st);
             if (kind == Kind.Povo) player.phase = new[] { 0f, 0f, 1f / 12, -1f / 12, 1f / 6 }[Hash(3) % 5];   // palma no tempo, com folga humana
             if (kind == Kind.Povo) player.variant = (Hash(7) % 1000) / 1000f;   // ANIMADOR: loop/amplitude do povo assado
@@ -157,7 +159,7 @@ namespace LevantaBoi.Gameplay
 
             float sr = kind == Kind.Boi ? 1.3f * BoiScale : kind == Kind.Povo ? 0.4f : 0.45f;
             var shadow = new MeshKit(); shadow.Cylinder(new Vector3(0, 0.02f, 0), 0.001f, sr, sr, kind == Kind.Boi ? 12 : 10, H("#0E0B1F"), true);
-            MeshKit.Spawn("Sombra", shadow.Build("sombra"), PsxMaterials.Lit(Color.white, 1), transform);
+            sombra = MeshKit.Spawn("Sombra", shadow.Build("sombra"), PsxMaterials.Lit(Color.white, 1), transform).transform;
         }
 
         void BuildRibbons()
@@ -180,6 +182,11 @@ namespace LevantaBoi.Gameplay
                 if (ribbonMat.HasProperty("_RimK")) ribbonMat.SetFloat("_RimK", 0.5f);
             }
             ribbons = new RibbonStrips(transform, ribbonMat);
+            if (N("boi_saia") && N("boi_saia").GetComponent<MeshFilter>() is MeshFilter smf && smf.sharedMesh)
+            {   // BOI-ARTE: saia em cone (topo ~0,77/0,71 da barra no boi.glb); 0,03 u de folga
+                var sb = smf.sharedMesh.bounds; float x1 = sb.extents.x + 0.03f, z1 = sb.extents.z + 0.03f;
+                ribbons.SetSkirt(N("boi_saia"), sb.max.y, x1 * 0.77f, z1 * 0.71f, sb.min.y, x1, z1);
+            }
             string modelId = model ? model.name : "";
             int n = 0;
             foreach (var a in anchors)
@@ -327,6 +334,7 @@ namespace LevantaBoi.Gameplay
         {
             double sb = cond ? HitStop.Sb(cond.Sb) : Time.time * 1.6;   // V4: hitstop segura a pose
             transform.SetPositionAndRotation(pos + Vector3.up * jumpY, Quaternion.LookRotation(fwd, Vector3.up) * Quaternion.Euler(0, yawJitter, 0));
+            if (sombra) sombra.localPosition = new Vector3(0, -jumpY, 0);   // a sombra fica no chao durante o pulo (BOI-ARTE #1; raiz so gira em y)
             NearLens();
             if (player != null) { AnimateModel(sb); return; }
             float k = (float)((sb - moveStart) / moveLen);
@@ -503,7 +511,7 @@ namespace LevantaBoi.Gameplay
             }
             // sombra redonda
             var shadow = new MeshKit(); shadow.Cylinder(new Vector3(0, 0.02f, 0), 0.001f, 0.45f, 0.45f, 10, H("#0E0B1F"), true);
-            MeshKit.Spawn("Sombra", shadow.Build("sombra"), PsxMaterials.Lit(new Color(1, 1, 1, 1), 1), transform);
+            sombra = MeshKit.Spawn("Sombra", shadow.Build("sombra"), PsxMaterials.Lit(new Color(1, 1, 1, 1), 1), transform).transform;
         }
 
         void BuildBoi()
@@ -542,7 +550,7 @@ namespace LevantaBoi.Gameplay
             var tail = Node("tail", body, new Vector3(0, 0.2f, -1.15f));
             Part(tail, k => { k.Box(new Vector3(0, -0.35f, -0.05f), new Vector3(0.06f, 0.7f, 0.06f), veludo); for (int i = 0; i < 4; i++) k.Box(new Vector3(0, -0.75f, -0.05f), new Vector3(0.05f + i * 0.02f, 0.25f, 0.02f), chita[i]); });
             var shadow = new MeshKit(); shadow.Cylinder(new Vector3(0, 0.02f, 0), 0.001f, 1.3f, 1.3f, 12, H("#0E0B1F"), true);
-            MeshKit.Spawn("Sombra", shadow.Build("sombra"), PsxMaterials.Lit(Color.white, 1), transform);
+            sombra = MeshKit.Spawn("Sombra", shadow.Build("sombra"), PsxMaterials.Lit(Color.white, 1), transform).transform;
         }
     }
 }
