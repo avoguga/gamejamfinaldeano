@@ -30,6 +30,7 @@ SAMPLER(sampler_point_repeat);
 #endif
 
 float  _BeatPhase;         // batida da musica (sb continuo), escrito pelo condutor
+half   _PSX_Hype;          // JUICE (global) 0..1: povo pula mais com a corrente/FEVER; 0 = como antes
 float4 _PSX_SnapGrid;      // xy = grade (240,135), z = liga
 float4 _PSX_Fog;           // x = perto, y = longe, z = liga
 half4  _PSX_FogColor;
@@ -113,14 +114,15 @@ float3 PSXCrowdWobble(float3 p, float4 piv)
 {
     float h = frac(sin(dot(piv.xz, float2(12.9898, 78.233))) * 43758.5453);
     float ph = h < 0.5 ? 0.0 : 0.5, amp = 0.6 + 0.4 * frac(h * 7.0);
+    float hy = 1.0 + 1.5 * saturate(_PSX_Hype); amp *= hy;
     float f = frac(_BeatPhase + ph);
     float bob = (f < 0.5 ? 1.0 : 0.0) * 0.06 * amp;      // sobe na 1a metade da batida
     float clap = f < 0.25 ? 1.0 : 0.0;                    // maos juntas no 1o quarto (palma seca)
     float up = saturate((p.y - piv.y) / 0.3);             // pe preso no chao
     p.y += bob * up;
     float w = saturate(piv.w);
-    p.xz -= (p.xz - piv.xz) * 0.45 * clap * w;            // bracos fecham para o eixo do corpo
-    p.y += 0.06 * clap * w;
+    p.xz -= (p.xz - piv.xz) * min(0.45 * hy, 0.8) * clap * w;            // bracos fecham para o eixo do corpo
+    p.y += 0.06 * hy * clap * w;
     return p;
 }
 
@@ -128,10 +130,21 @@ PSXVaryings PSXVert(PSXAttributes v)
 {
     PSXVaryings o;
     o.crowd = half2(0, -1);
+    half lampK = 1.0;
     if (_CrowdWobble > 0.5)
     {
         o.crowd = half2(frac(sin(dot(v.uv3.xz, float2(12.9898, 78.233))) * 43758.5453), v.positionOS.y - v.uv3.y);
         v.positionOS.xyz = PSXCrowdWobble(v.positionOS.xyz, v.uv3);
+    }
+    else if (_PSX_Hype > 0.001 && v.uv3.x > 0.5)
+    {   // JUICE/CENARIO: mundo pulsa na batida (uv3.x 1 = bandeirinha balanca, peso em uv3.y; 2 = brilho do lampiao, fase em uv3.y). Degrau, sem seno.
+        float hp = saturate(_PSX_Hype);
+        if (v.uv3.x < 1.5)
+        {   // ao longo da normal (objeto), num hemisferio so: frente e verso de bandeira dupla andam juntos
+            float3 sn = v.normalOS * (v.normalOS.x + v.normalOS.z < 0 ? -1.0 : 1.0);
+            v.positionOS.xyz += sn * ((frac(_BeatPhase * 0.5) < 0.5 ? 0.04 : -0.04) * hp * saturate(v.uv3.y));
+        }
+        else if (v.uv3.x < 2.5) lampK = 1.0 + 0.15 * hp * (frac(_BeatPhase + v.uv3.y) < 0.5 ? 1.0 : 0.0);
     }
     float3 pW = TransformObjectToWorld(v.positionOS.xyz);
     float3 nW = TransformObjectToWorldNormal(v.normalOS);
@@ -140,7 +153,7 @@ PSXVaryings PSXVert(PSXAttributes v)
     o.uv = TRANSFORM_TEX(v.uv, _BaseMap);
     if (_UVScroll.x != 0) { float b = _BeatPhase + _UVScroll.z; if (_UVScroll.y > 0.5) b = floor(b * _UVScroll.y) / _UVScroll.y; o.uv.x += frac(b * _UVScroll.x); }   // rolagem em degraus na batida (PSX)
     o.uvAff = o.uv;
-    o.color = v.color;
+    o.color = half4(v.color.rgb * lampK, v.color.a);
     o.light = PSXGouraud(nW);
 #ifdef PSX_ENV
     o.fog = PSXEnvFog(pW) * _FogK;

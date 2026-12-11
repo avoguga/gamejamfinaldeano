@@ -26,6 +26,8 @@ Shader "Hidden/LevantaBoi/PSX Post"
             static const float BAYER4[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
             float4 _PSX_EnvTint;      // tinta do clipe no cenario de cor exata e no ceu (fim de tarde da abertura); branco = nada
             float4 _PSX_Flash;        // rgb linear, a opacidade (flash de corte: <= 0,35, 2 quadros, so no miolo; REV_UX 19)
+            float4 _PSX_Feel;         // JUICE (global): x dessatura 0..0,6 (erro), y vinheta de borda 0..0,5, z mistura da tinta de borda 0..0,25; 0 = nada
+            float4 _PSX_FeelTint;     // rgb linear da tinta de borda
 
             static const float PSX_DITHER[16] = { -4, 0, -3, 1, 2, -2, 3, -1, -3, 1, -4, 0, 3, -1, 2, -2 };
 
@@ -71,6 +73,16 @@ Shader "Hidden/LevantaBoi/PSX Post"
                     float3 s0 = LinearToSRGB(saturate(c));
                     float l0 = dot(s0, float3(0.299, 0.587, 0.114));
                     c = SRGBToLinear(lerp(l0.xxx, s0, _PSX_PostParams2.x));
+                }
+                if (dot(_PSX_Feel.xyz, 1) > 0)
+                {   // JUICE: tetos de seguranca aqui no shader, nao so no driver
+                    float3 s0 = LinearToSRGB(saturate(c));
+                    float l0 = dot(s0, float3(0.299, 0.587, 0.114));
+                    c = SRGBToLinear(lerp(s0, l0.xxx, min(_PSX_Feel.x, 0.6)));
+                    float2 q = (i.texcoord - 0.5) * float2(_ScreenParams.x / _ScreenParams.y, 1.0);
+                    float e = smoothstep(0.55, 0.95, length(q));
+                    c *= 1.0 - e * min(_PSX_Feel.y, 0.5);
+                    c = lerp(c, _PSX_FeelTint.rgb, e * min(_PSX_Feel.z, 0.25));
                 }
                 if (_PSX_Flash.a > 0)
                 {   // depois da gradacao (o creme nao vira lilas na paleta da noite); mascara radial: cobre < 60% do quadro
