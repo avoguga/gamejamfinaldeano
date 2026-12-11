@@ -21,6 +21,8 @@ namespace LevantaBoi.Gameplay
             int i = System.Array.IndexOf(args, "-lbsmoke"); if (i < 0 || i + 1 >= args.Length) return;
             var go = new GameObject("BuildSmoke"); DontDestroyOnLoad(go);
             go.AddComponent<BuildSmoke>().dir = args[i + 1];
+            // a fumaca roda sem foco (outra janela pode roubar o foco): sem isso o player para de atualizar e a fumaca "trava"
+            Application.runInBackground = true;
             GameDirector.BeforeStart = d => { d.startSb = 20; d.autoPlay = true; d.startOnPress = true; };
         }
 
@@ -42,6 +44,7 @@ namespace LevantaBoi.Gameplay
             d.Resume(); yield return Wait(3); Shot("05_depois_da_pausa"); Note(d);
             // piloto automatico ate a roda: largo do Boi, ladeira e o SALTO no caminho (sem pulo de cena)
             d.Ctx.auto = true;
+            StartCoroutine(UnpauseOnFocusLoss(d));
             float tR = Time.realtimeSinceStartup;
             while (d.Ctx.SbNow < 110 && Time.realtimeSinceStartup - tR < 60) yield return null;
             Shot("06_largo_do_boi"); Note(d);
@@ -63,6 +66,16 @@ namespace LevantaBoi.Gameplay
             File.WriteAllText(Path.Combine(dir, "smoke.txt"), log.ToString());
             yield return Wait(0.5f);
             Application.Quit();
+        }
+
+        // a perda de foco abre a PAUSA (comportamento do jogador); na fumaca, depois da pausa de teste, despausa e anota
+        IEnumerator UnpauseOnFocusLoss(GameDirector d)
+        {
+            while (d)
+            {
+                if (d.Paused) { log.AppendLine($"{Time.realtimeSinceStartup:0.0}s pausa por foco em sb={d.Ctx.SbNow:0.00}: despausando"); d.Resume(); }
+                yield return null;
+            }
         }
 
         static IEnumerator Wait(float s) { float t = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t < s) yield return null; }
