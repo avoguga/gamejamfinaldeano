@@ -27,6 +27,8 @@ namespace LevantaBoi.Gameplay
         public bool easy;
         /// <summary>Playtest do usuario: pular corda/varal nao faz sentido como tecla. auto = o Tonho pula sozinho (so animacao): sem marca, sem julgamento, sem erro.</summary>
         public bool auto;
+        /// <summary>Rodada 5: momento de tensao (tecla 3D, tarjas, camera lenta). tensionOn = a contagem ja comecou nesta tentativa.</summary>
+        public bool tension, tensionOn;
         public ItemState state;
     }
 
@@ -63,7 +65,8 @@ namespace LevantaBoi.Gameplay
             for (int i = 0; i < src.Count; i++)
             {
                 var o = src[i];
-                var d = new Obstacle { i = i, b = o.b, kind = o.kind, id = o.id ?? (o.kind + "@" + o.b), x = o.side * 1.9f, w = o.w > 0 ? o.w : 0.85f };
+                var d = new Obstacle { i = i, b = o.b, kind = o.kind, id = string.IsNullOrEmpty(o.id) ? o.kind + "@" + o.b : o.id,   // JsonUtility deixa "" (nao null): todos os do tl dividiam a chave ""
+                     x = o.side * 1.9f, w = o.w > 0 ? o.w : 0.85f };
                 switch (o.kind)
                 {
                     case "carroca": d.w = o.w > 0 ? o.w : 1.25f; d.jumpable = false; break;
@@ -106,8 +109,30 @@ namespace LevantaBoi.Gameplay
             ch.fitas.Sort((a, b) => a.b.CompareTo(b.b));
             foreach (var f in ch.fitas) if (f.line >= 0) ch.lineCount[f.line] = ch.lineCount.TryGetValue(f.line, out var k) ? k + 1 : 1;
             foreach (var f in tl.focus) if (f.where == "run") ch.focus.Add(f);
+            ch.ApplyTensionPlan();
             ch.Validate();
             return ch;
+        }
+
+        /// <summary>
+        /// Rodada 5 (REV_GAMEPLAY_UNITY, momentos de tensao): poucas teclas, grandes. Estes obstaculos de tecla viram TENSAO;
+        /// todo outro obstaculo de tecla (banco, platibanda, mascarado, cesto) passa a AUTOMATICO: o Tonho passa sozinho
+        /// (pulo so de animacao, espelho de chao, sem julgamento, sem erro, sem pontos). Desvio (carroca, varal alto) nao muda.
+        /// </summary>
+        public static readonly (string kind, double b)[] TensionPress = { ("banco", 44), ("masc", 60), ("platibanda", 90), ("cesto", 140), ("cesto", 172) };
+
+        public static bool IsKeyObstacle(Obstacle o) => o.jumpable || o.golpe || o.kind == "cesto";
+
+        public void ApplyTensionPlan()
+        {
+            foreach (var o in obst)
+            {
+                o.tension = false;
+                if (o.auto || !IsKeyObstacle(o)) continue;
+                bool press = false;
+                foreach (var (k, b) in TensionPress) if (k == o.kind && Math.Abs(b - o.b) < 0.01) press = true;
+                if (press) o.tension = true; else o.auto = true;
+            }
         }
 
         void Validate()

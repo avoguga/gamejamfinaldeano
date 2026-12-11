@@ -47,6 +47,9 @@ namespace LevantaBoi.Gameplay
         public readonly Dictionary<string, int> itemFails = new();
         string assistKey; double assistUntil;
         public const int Multa = 100;
+        /// <summary>Rodada 5: errar um momento de tensao custa mais (aviso de 4 batidas, momento maior) e volta a contagem inteira.</summary>
+        public const int MultaTensao = 250;
+        public int MultaOf(string key) => key != null && g.tensionKeys.Contains(key) ? MultaTensao : Multa;
         /// <summary>Rebobinadas no mesmo item ate o "mestre deixa passar" automatico (AJUDA AUTOMATICA ligada). FACIL: 2.</summary>
         public int PassAfter => g.Facil ? 2 : GameOptions.Assist ? 4 : int.MaxValue;
 
@@ -67,7 +70,8 @@ namespace LevantaBoi.Gameplay
                 g.events.RaiseCpSkip(new CheckpointEvent { id = key, sb = g.SbNow, targetSb = g.SbNow, carried = true, reason = reason });
                 g.PublishScore(); return;
             }
-            double want = itemSb - g.CueLead; Snapshot snap = null;
+            bool tension = key != null && g.tensionKeys.Contains(key);
+            double want = itemSb - (tension ? g.TensionLead : g.CueLead); Snapshot snap = null;   // tensao: a contagem inteira passa de novo
             for (int i = micro.Count - 1; i >= 0; i--) if (micro.Keys[i] <= want + 1e-6) { snap = micro.Values[i]; break; }
             snap ??= snaps.GetValueOrDefault("__start");
             if (snap == null) return;
@@ -78,7 +82,7 @@ namespace LevantaBoi.Gameplay
             g.Sfx("apito", now + 0.02, 0.45f);
             g.tonho?.SetMove("tropeco", g.SbNow, 1);
             Begin(snap, snap.sb, now, false, null, true);
-            g.st.score = Math.Max(0, g.st.score - Multa); g.PublishScore();
+            g.st.score = Math.Max(0, g.st.score - MultaOf(key)); g.PublishScore();
         }
 
         void TakeMicro(double k)
@@ -142,7 +146,7 @@ namespace LevantaBoi.Gameplay
             {
                 var o = ch.obst[i]; var so = s.obst[i];
                 bool before = o.b < s.sb;
-                o.struck = before && so.struck; o.jumped = before && so.jumped;
+                o.struck = before && so.struck; o.jumped = before && so.jumped; o.tensionOn = false;
                 o.state = o.b < sbT ? (before ? so.s : ItemState.Skip) : ItemState.None;
                 if (o.b < sbT && o.state == ItemState.None) o.state = ItemState.Skip;
                 if (o.easy) o.state = ItemState.Skip;   // FACIL: afinado no inicio da secao (vira cenario)

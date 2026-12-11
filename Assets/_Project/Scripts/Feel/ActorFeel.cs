@@ -19,6 +19,8 @@ namespace LevantaBoi.Feel
 
         /// <summary>Ganho do squash: os clipes assados ja amassam no contato (ANIMADOR), entao o nosso fica por cima e pequeno.</summary>
         public float gain = 1;
+        /// <summary>Rodada 5: pose segurada (soma ao squash; &lt; 0 = agachado de antecipacao na contagem da tensao). Zera no Reset.</summary>
+        public float hold;
         public ActorFeel(string rootName, float gain = 1) { this.rootName = rootName; this.gain = gain; }
 
         public Transform Root { get { Find(); return root; } }
@@ -51,7 +53,7 @@ namespace LevantaBoi.Feel
 
         public void Flash(float amp) { if (amp <= 0) return; Find(); flashN = 1; flashAmp = amp; }
 
-        public void Reset() { sq = default; rec = default; flashN = 0; Write(1); }
+        public void Reset() { sq = default; rec = default; flashN = 0; hold = 0; Write(1); }
 
         public void Step(float dt, float motionK)
         {
@@ -63,7 +65,7 @@ namespace LevantaBoi.Feel
         void Write(float motionK)
         {
             if (!model) return;
-            float s = Mathf.Clamp(sq.x, -0.3f, 0.3f) * motionK;
+            float s = Mathf.Clamp(sq.x + hold, -0.3f, 0.3f) * motionK;
             s = Mathf.Round(s * 48f) / 48f;   // degrau PSX (nada de seno liso)
             model.localScale = Vector3.Scale(baseScale, new Vector3(1 - s * 0.5f, 1 + s, 1 - s * 0.5f));
             model.localPosition = basePos + rec.x * motionK;

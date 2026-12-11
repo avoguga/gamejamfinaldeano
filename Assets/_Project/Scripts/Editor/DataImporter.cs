@@ -115,7 +115,7 @@ namespace LevantaBoi.EditorTools
                     break;
                 }
             // torcida (FeelAudio do AUDIO): nome exato (o prefixo "ee" pegaria o SFX_Ee_Fraco)
-            foreach (var (id, file) in new[] { ("aplauso", "SFX_Aplauso"), ("ee", "SFX_Ee"), ("ee_forte", "SFX_Ee_Forte"), ("rebobina", "SFX_Rebobina"), ("ooo", "SFX_Ooo") })
+            foreach (var (id, file) in new[] { ("aplauso", "SFX_Aplauso"), ("ee", "SFX_Ee"), ("ee_forte", "SFX_Ee_Forte"), ("rebobina", "SFX_Rebobina"), ("ooo", "SFX_Ooo"), ("coracao", "SFX_Boi_BumboGrave"), ("pratoInv", "SFX_PratoInvertido_1s") })   // coracao/pratoInv: momentos de tensao (Rodada 5)
             {
                 var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(Root + "/Audio/SFX/" + file + ".wav");
                 if (clip) bank.entries.Add(new SfxBankSO.Entry { id = id, clip = clip, gain = 1 }); else Debug.LogWarning("[Importar] sem " + file);

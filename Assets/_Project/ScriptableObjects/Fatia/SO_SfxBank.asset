@@ -76,3 +76,9 @@ MonoBehaviour:
   - id: cal_toque
     clip: {fileID: 8300000, guid: 40feed056537a8132f52d61b599157f0, type: 3}
     gain: 1
+  - id: coracao
+    clip: {fileID: 8300000, guid: 46153243b09cbca45808aea0488e91ea, type: 3}
+    gain: 1
+  - id: pratoInv
+    clip: {fileID: 8300000, guid: d36764437c7e8e54993ef4d9f9bbc447, type: 3}
+    gain: 1

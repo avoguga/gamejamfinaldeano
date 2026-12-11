@@ -26,7 +26,7 @@ namespace LevantaBoi.Feel
         sealed class Pad
         {
             public Vector3 pos, right, fwd, up; public double hitSb, lead; public string kind; public float halfW, laneX; public bool laneLocked;
-            public St st; public float t; public bool bright;
+            public St st; public float t; public bool bright; public bool auto;
         }
         readonly List<Pad> pads = new();
         Mesh mesh; Material mat; Texture2D tex; GameObject go;
@@ -47,7 +47,7 @@ namespace LevantaBoi.Feel
         public int Count => pads.Count;
 
         /// <summary>Aviso do gameplay. O 2o aviso do mesmo item (cesto: posicao final do chute) so atualiza a posicao.</summary>
-        public void Add(Vector3 pos, Vector3 right, Vector3 fwd, double hitSb, double warnSb, string kind, float halfW)
+        public void Add(Vector3 pos, Vector3 right, Vector3 fwd, double hitSb, double warnSb, string kind, float halfW, bool auto = false)
         {
             if (right.sqrMagnitude < 1e-4f) right = Vector3.right;
             if (fwd.sqrMagnitude < 1e-4f) fwd = Vector3.Cross(right, Vector3.up);
@@ -56,7 +56,7 @@ namespace LevantaBoi.Feel
             foreach (var p in pads)
                 if (p.kind == kind && System.Math.Abs(p.hitSb - hitSb) < 0.01) { p.pos = pos; p.right = right; p.fwd = fwd; p.up = up; return; }
             if (halfW >= 2.5f) pos -= fwd * (R0 + 0.35f);
-            pads.Add(new Pad { pos = pos, right = right, fwd = fwd, up = up, hitSb = hitSb, lead = System.Math.Max(1, System.Math.Min(3, hitSb - warnSb)), kind = kind, halfW = halfW });
+            pads.Add(new Pad { pos = pos, right = right, fwd = fwd, up = up, hitSb = hitSb, lead = System.Math.Max(1, System.Math.Min(3, hitSb - warnSb)), kind = kind, halfW = halfW, auto = auto });
         }
 
         /// <summary>Resolve o espelho mais perto de sb (ate 1 batida). kind null = qualquer.</summary>
@@ -65,7 +65,7 @@ namespace LevantaBoi.Feel
             Pad best = null; double bd = 1.0;
             foreach (var p in pads)
             {
-                if (p.st != St.Wait || (kind != null && p.kind != kind)) continue;
+                if (p.st != St.Wait || p.auto || (kind != null && p.kind != kind)) continue;   // o automatico se resolve sozinho
                 double d = System.Math.Abs(p.hitSb - sb); if (d < bd) { bd = d; best = p; }
             }
             if (best != null) { best.st = ok ? St.Ok : St.Miss; best.t = 0; best.bright = false; }
@@ -139,6 +139,7 @@ namespace LevantaBoi.Feel
             for (int i = pads.Count - 1; i >= 0; i--)
             {
                 var p = pads[i]; double k = p.hitSb - sb;
+                if (p.st == St.Wait && p.auto && k <= 0) { p.st = St.Ok; p.t = 0; p.bright = false; }   // Rodada 5: o Tonho passou sozinho: ouro e abre
                 if (p.st != St.Wait) p.t += dt;
                 bool gone = p.st == St.Ok ? p.t > 0.35f : p.st == St.Miss ? p.t > 0.6f : k < -0.9;
                 if (gone) { pads.RemoveAt(i); continue; }

@@ -115,6 +115,12 @@ namespace LevantaBoi.Gameplay
                 double sbq = ab + o; if (sbq >= sb - 0.01) g.Sfx("sino", g.cond.DspOfSb(sbq), 0.6f, p.hold > 0 ? 0.8f : 1.2f);
             }
             g.events.RaiseFocusAnticipa(new FocusEvent { id = d.id, sb = sb, dsp = dsp, title = d.def.title, bars = (int)d.def.bars, where = d.def.where, target = d.def.target, timeScale = d.def.timeScale });
+            if (d.def.where == "run" && d.prompts.Count > 0)
+            {   // Rodada 5: o foco da corrida e um momento de tensao (tarjas, tecla 3D, musica rala); a camera e a do proprio foco
+                var last = d.prompts[^1];
+                g.events.RaiseTension(new TensionEvent { kind = "start", id = d.id, where = "focus", obj = "foco", act = d.prompts[0].act, verb = d.def.title, sb = sb, dsp = dsp,
+                    startSb = d.bar - 2, hitSb = d.prompts[0].b, endSb = last.b + last.hold, pos = g.stage.playerPos, right = g.stage.playerSide, fwd = g.stage.playerFwd });
+            }
         }
 
         void Warn(Live d, int i, double sb, double dsp)
@@ -180,6 +186,7 @@ namespace LevantaBoi.Gameplay
         {
             Cur = null; g.stage.focusActive = false; g.stage.focusId = null;
             g.events.RaiseFocusExit(new FocusEvent { id = d.id, sb = sb, dsp = AudioSettings.dspTime, ok = ok, where = d.def.where, title = d.def.title, pos = g.stage.playerPos });
+            if (d.def.where == "run") g.events.RaiseTension(new TensionEvent { kind = ok ? "ok" : "end", id = d.id, where = "focus", obj = "foco", sb = sb, dsp = AudioSettings.dspTime, hitSb = sb, endSb = sb, pos = g.stage.playerPos });
             var back = d.def.where == "fight" || d.prev == GamePhase.Fight ? GamePhase.Fight : d.def.where == "cine" || d.prev == GamePhase.Cine ? GamePhase.Cine : GamePhase.Run;
             if (!ok) { g.Pop("QUASE!", g.stage.playerPos + Vector3.up * 2.6f, "#E8879C"); g.setMode(back); return; }   // sem arremate, segue
             g.st.focusDone[d.id] = true;

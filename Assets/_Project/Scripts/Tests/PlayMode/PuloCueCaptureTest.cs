@@ -25,6 +25,10 @@ namespace LevantaBoi.Tests
         [UnityTest, Explicit, Timeout(400000)]
         public IEnumerator PuloCue_Tiras() => Run(38, 96, true, null);
 
+        /// <summary>Cestos de frutas da ladeira (sb 140-156): coice do Boi e contra. Explicito (arte dos obstaculos, 12/2026).</summary>
+        [UnityTest, Explicit, Timeout(400000)]
+        public IEnumerator PuloCue_TirasCesto() => Run(136, 158, true, null);
+
         /// <summary>Bot que erra (autoMiss alto): mostra a marca cinza de erro e o rebobinar. Explicito.</summary>
         [UnityTest, Explicit, Timeout(400000)]
         public IEnumerator PuloCue_TirasErro() => Run(38, 64, true, 0.9f);

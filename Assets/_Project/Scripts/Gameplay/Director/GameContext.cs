@@ -71,8 +71,11 @@ namespace LevantaBoi.Gameplay
         /// e aperta com erro gaussiano de autoSd segundos. 0 = piloto perfeito.</summary>
         public float autoMiss; public double autoSd; public int autoSeed = 7;
         System.Random botRng; readonly Dictionary<object, bool> botSkip = new();
+        /// <summary>Teste (TensionCaptureTest): decide sozinho quais itens o piloto erra (null = a regra do autoMiss).</summary>
+        public Func<object, bool> botSkipOverride;
         public bool BotSkip(object key)
         {
+            if (auto && botSkipOverride != null && key != null) return botSkipOverride(key);
             if (!auto || autoMiss <= 0 || key == null) return false;
             botRng ??= new System.Random(autoSeed);
             if (!botSkip.TryGetValue(key, out var v)) { v = botRng.NextDouble() < autoMiss; botSkip[key] = v; }
@@ -102,6 +105,10 @@ namespace LevantaBoi.Gameplay
         public bool Facil => cond.Latency.brincante;
         /// <summary>PLAYTEST_1 P3/P4: quantas batidas antes do toque a marca da tecla aparece (corrida e foco). FACIL: 3.</summary>
         public double CueLead => Facil ? 3 : 2;
+        /// <summary>Rodada 5: batidas de contagem de um momento de tensao (a tecla 3D, as tarjas e a camera lenta). FACIL: 5.</summary>
+        public double TensionLead => Facil ? 5 : 4;
+        /// <summary>Rodada 5: chaves (Obstacle.id) dos momentos de tensao; a falha neles custa CheckpointSystem.MultaTensao e volta a contagem inteira.</summary>
+        public readonly HashSet<string> tensionKeys = new();
         /// <summary>PLAYTEST_1 P7: FACIL afina a 1a frase (16 batidas) de cada secao (clipe).</summary>
         public bool FacilThin(double b) { if (!Facil || clips == null) return false; var c = clips.At(b); return c != null && b >= c.b0 && b < c.b0 + 16; }
         public JudgeWindows Win => WinK == 1 ? JudgeWindows.Default : JudgeWindows.Default.Scaled(WinK);

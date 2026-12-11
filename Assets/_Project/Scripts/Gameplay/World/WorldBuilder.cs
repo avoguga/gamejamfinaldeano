@@ -1688,6 +1688,11 @@ namespace LevantaBoi.Gameplay
                     case "cesto" when (e = kit.Get("cesto")) != null:
                         SpawnProp(e, parent, Matrix4x4.TRS(pos, across, Vector3.one * Mathf.Clamp(o.w * 2 / Mathf.Max(0.2f, e.width), 0.8f, 1.6f))).name = $"Obst_cesto_{o.b}";
                         continue;
+                    case "platibanda" when (e = kit.Get("platibanda")) != null:
+                        // mureta colonial de terraco (prop_platibanda.glb, 8,3 u como a procedural): azul + cal, coroamento LIMA (cor do pulo),
+                        // vasos e bandeirinhas; pinhas so nas pontas, fora das raias. Fundo <= 1,2 u (P3); escala 1 (o .glb ja tem a largura)
+                        SpawnProp(e, parent, Matrix4x4.TRS(pos, across, new Vector3(1, 1, Mathf.Min(1, 1.2f / Mathf.Max(0.2f, e.boundsMax.z - e.boundsMin.z))))).name = $"Obst_platibanda_{o.b}";
+                        continue;
                 }
                 var k = new MeshKit(); var kl = new MeshKit();
                 var m = Matrix4x4.TRS(pos, across, Vector3.one);

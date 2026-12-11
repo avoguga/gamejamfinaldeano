@@ -146,3 +146,30 @@ Mesmas convenções da seção 7 (pivô na base, frente +Z, unlit, vertex colour
 | `env_largo_titulo` | boi | cenário do título ao entardecer: chão em disco (pedra portuguesa no uv), cruzeiro, bancos, 2 postes com lanterna, bandeirinhas; a igreja herói 12 u atrás e 2 coqueiros em malhas separadas | 1610 | malhas `igreja`, `coqueiros`; `camera_titulo` (0; 1,7; 14), `logo` (0; 9; −6), `spawn_tonho` (0; 0; 5) |
 
 Prévias: `Docs/previews/<nome>.png` (4 vistas orto). Closes em perspectiva: `Docs/previews/closeup_{boi_maos,roda_velas,largo_titulo,igreja_hero,estandarte}.png`, gerados por `Tools~/blender/closeups.py` (só renderiza, não exporta).
+
+## 8. Teclas 3D e obstáculos da corrida (ARTISTA 3D, 12/12)
+
+Gerados do zero por código (CC0) em `Tools~/blender/props/` (`pk.py` é o kit de faces; `sheet.py` monta as prévias):
+```
+blender --background --factory-startup --python Tools~/blender/props/teclas.py -- <pasta_celulas>
+blender --background --factory-startup --python Tools~/blender/props/obstaculos.py -- <pasta_celulas>
+python Tools~/blender/props/sheet.py <pasta_celulas> Docs/previews/teclas.png espaco,esquerda,direita,cima,baixo,esc,r,enter a_rest,b_now,c_side,d_top,e_small
+```
+
+### 8.1 Teclas (`Art/Models/UI/tecla_<id>.glb`, para o cinemático dos momentos de ESPAÇO)
+
+Ids: `espaco` (cap de 3,6 u, "ESPAÇO"), `esquerda`/`direita`/`cima`/`baixo` (1,0 u, setas), `esc` (1,5 u), `r` (1,0 u), `enter` (2,25 u). Profundidade 1,0 u, altura 0,69 u, 176 tris.
+- Nós: `tecla_<id>` (pivô no centro da base, frente +Z, rótulo lido de +Z para baixo) > `base` (chapa de tinta e haste, estática), `cap` (tampa) > `rim` (aro dourado do AGORA: começa desligado) e `contorno` (casco invertido de tinta, precisa de cull back).
+- Apertar: `cap` desce 0,147 u (35% dos 0,42 u do cap), de y 0,27 para 0,123. Clipe glTF `press` (0,25 s, linear): 0 ms → 40 ms desce → fica até 120 ms → 200 ms sobe com +0,015 → 250 ms repouso.
+- 1 material por tecla, `M_tecla_<id>_unlit` (KHR_materials_unlit), com textura pequena em point (rótulo em fonte 5x7 a 2x, letras altas 2x3 em ESC/ENTER e 3x3 no R) e uma fileira de amostras (rampa creme, rampa tinta, rampa ouro). O sombreado já vem assado por face.
+- Prévia: `Docs/previews/teclas.png` (repouso, AGORA, lado, topo e escala 480x270 com 1 u = 22 px).
+
+### 8.2 Obstáculos (`Art/Models/Props/`)
+
+Mesmo quadro do `WorldBuilder.ObstaclesKit`: X atravessa a rua, a câmera de perseguição olha a face Blender +Y (glTF/Unity −Z). Lit (PSX Lit pelo `SpawnProp`), só cor de vértice (`COLOR_0` linear), 1 material.
+| peça | o que é | medidas | tris |
+|---|---|---|---|
+| `prop_platibanda` (novo, entra no kit como `platibanda`) | mureta colonial de terraço: socle escuro, parede azul colonial com almofadas e losangos de cal, pilastras de cal, cornija de cal, **coroamento LIMA** (a cor do pulo, igual à corda do varal baixo), bandeirinhas na cornija, 2 vasos de barro com planta; pinhas de barro e ouro só nas pontas | 8,36 × 0,52 × 1,34 u (nas raias, `|x|` ≤ 3,8, no máximo 1,02 u) | 282 |
+| `prop_banco` | banco de madeira com pano de chita da festa (barra em zigue-zague e flores), **travessa de cima LIMA** | 1,64 × 0,52 × 0,92 u | 130 |
+| `prop_cesto` | cesto de palha com frutas (laranjas, abacaxi, bananas, pitangas), alça | 0,77 × 0,71 × 0,80 u | 346 |
+A platibanda antes era procedural. Agora o `WorldBuilder` usa o .glb quando o kit tem a peça; sem ele, cai no procedural antigo. A profundidade ao longo da rua continua ≤ 1,2 u.

@@ -45,6 +45,7 @@ namespace LevantaBoi.EditorTools
             ("banco", M + "Props/prop_banco.glb"),
             ("carroca", M + "Props/prop_carroca.glb"),
             ("cesto", M + "Props/prop_cesto.glb"),
+            ("platibanda", M + "Props/prop_platibanda.glb"),
             ("povo", M + "Characters/povo.glb"),
             ("povo_leque", M + "Characters/povo_leque.glb"),
             ("povo_crianca", M + "Characters/povo_crianca.glb"),

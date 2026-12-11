@@ -250,7 +250,7 @@ namespace LevantaBoi.Gameplay
             // ANIMADOR: passo ja pre-armado (telegrafia) com o mesmo alvo: o toque so confirma, a antecipacao continua
             bool armed = m == move && alt == moveAlt && System.Math.Abs(hitSb - moveHit) < 1e-3 && cond && cond.Sb >= moveStart && cond.Sb < hitSb + 0.25;
             move = m; moveHit = hitSb; moveLen = Mathf.Max(0.25f, lenBeats); moveAlt = alt;
-            if (!armed) moveStart = cond ? cond.Sb : hitSb;
+            if (!armed) moveStart = cond ? (HitStop.Slow ? HitStop.Sb(cond.Sb) : cond.Sb) : hitSb;   // Rodada 5: na camera lenta o passo anda no relogio visual
         }
 
         public void SetPose(Vector3 p, Vector3 f, float leanRad, float jy, float bk)
@@ -345,7 +345,7 @@ namespace LevantaBoi.Gameplay
 
         void AnimateModel(double sb)
         {
-            float dt = HitStop.Active ? 0 : Time.deltaTime;
+            float dt = Time.deltaTime * HitStop.DtK;   // hitstop 0, camera lenta da tensao 0,4
             if (!hasLastPos) { lastPos = pos; hasLastPos = true; }
             float sp = dt > 1e-5f ? Vector3.Distance(new Vector3(pos.x, 0, pos.z), new Vector3(lastPos.x, 0, lastPos.z)) / dt : 0;
             lastPos = pos; measuredSpeed = Mathf.Lerp(measuredSpeed, Mathf.Min(sp, 30), 1 - Mathf.Exp(-dt * 6));

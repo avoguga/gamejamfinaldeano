@@ -29,6 +29,8 @@ Shader "Hidden/LevantaBoi/PSX Post"
             float4 _PSX_Feel;         // JUICE (global): x dessatura 0..0,6 (erro), y vinheta de borda 0..0,5, z mistura da tinta de borda 0..0,25; 0 = nada
             float4 _PSX_FeelTint;     // rgb linear da tinta de borda
             float4 _PSX_Rewind;       // JUICE rebobinar VHS (global): x quantidade 0..1 (0 = nada), y tempo (s), z rasgo horizontal em px (<= 6), w escurecer linhas 0..0,5
+            float4 _PSX_Tension;      // Rodada 5 (global): xy centro do Tonho (viewport, y de baixo), z raio (fracao da altura), w forca 0..1 (0 = nada)
+            float4 _PSX_Tension2;     // xy centro do alvo, z raio do alvo; fora dos dois circulos o mundo perde cor e escurece
 
             static const float PSX_DITHER[16] = { -4, 0, -3, 1, 2, -2, 3, -1, -3, 1, -4, 0, 3, -1, 2, -2 };
 
@@ -59,6 +61,7 @@ Shader "Hidden/LevantaBoi/PSX Post"
                 float4 src = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_PointClamp, suv);
                 float3 c = src.rgb;
                 bool exact = src.a < 0.5;   // cenario de cor exata (PSX Lit com _Unlit >= 0,5): sem gradacao, so o dither (protoF tinta 9)
+                bool keyUI = src.a > 0.15 && src.a < 0.45;   // tecla 3D da tensao (PSX FX _Exact 2): cor exata e fora do escurecer/dessaturar
                 int n = (int)_PSX_PostParams.z;
                 // REV_ARTE #21: troca de paleta do clipe em dissolve ordenado (Bayer 4x4 no pixel do RT), como o wipe do protoF
                 uint2 bp = uint2(i.positionCS.xy) & 3;
@@ -86,7 +89,17 @@ Shader "Hidden/LevantaBoi/PSX Post"
                     float l0 = dot(s0, float3(0.299, 0.587, 0.114));
                     c = SRGBToLinear(lerp(l0.xxx, s0, _PSX_PostParams2.x));
                 }
-                if (dot(_PSX_Feel.xyz, 1) > 0)
+                if (_PSX_Tension.w > 0 && !keyUI)
+                {   // Rodada 5: o mundo perde cor e escurece fora do Tonho e do alvo (tetos: 80% de cinza, 45% mais escuro)
+                    float2 asp = float2(_ScreenParams.x / _ScreenParams.y, 1.0);
+                    float d1 = length((i.texcoord - _PSX_Tension.xy) * asp) / max(1e-3, _PSX_Tension.z);
+                    float d2 = length((i.texcoord - _PSX_Tension2.xy) * asp) / max(1e-3, _PSX_Tension2.z);
+                    float k = min(_PSX_Tension.w, 1.0) * smoothstep(0.8, 1.4, min(d1, d2));
+                    float3 s0 = LinearToSRGB(saturate(c));
+                    float l0 = dot(s0, float3(0.299, 0.587, 0.114));
+                    c = SRGBToLinear(lerp(s0, l0.xxx, 0.8 * k) * (1.0 - 0.45 * k));
+                }
+                if (dot(_PSX_Feel.xyz, 1) > 0 && !keyUI)
                 {   // JUICE: tetos de seguranca aqui no shader, nao so no driver
                     float3 s0 = LinearToSRGB(saturate(c));
                     float l0 = dot(s0, float3(0.299, 0.587, 0.114));

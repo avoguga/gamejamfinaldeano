@@ -74,7 +74,7 @@ namespace LevantaBoi.UI
         string lastWord; float lastWordAt = -9;
 
         // corrida
-        sealed class RunCue { public string kind, verb; public double hitSb, hitAt = double.NaN; public int side; public bool showVerb; public Vector3 pos; public bool hasPos; public double lead = 2, okAt = double.NaN; public string missTag; }
+        sealed class RunCue { public string kind, verb; public double hitSb, hitAt = double.NaN; public int side; public bool showVerb, tension; public Vector3 pos; public bool hasPos; public double lead = 2, okAt = double.NaN; public string missTag; }
         readonly List<RunCue> runCues = new();
         readonly Dictionary<string, int> verbShown = new();
         bool introDone; float introSteer;
@@ -369,7 +369,7 @@ namespace LevantaBoi.UI
                 if (c.kind == e.kind && Math.Abs(c.hitSb - e.hitSb) < 0.01) { if (hp) { c.pos = e.pos; c.hasPos = true; } return; }   // 2o aviso do cesto: a posicao final do chute
             int n = verbShown.TryGetValue(e.kind, out var v) ? v : 0;
             verbShown[e.kind] = n + 1;
-            runCues.Add(new RunCue { kind = e.kind, verb = verb, hitSb = e.hitSb, side = e.side, showVerb = n < 2, pos = e.pos, hasPos = hp, lead = Math.Max(1.0, Math.Min(4.0, e.hitSb - e.sb)) });
+            runCues.Add(new RunCue { kind = e.kind, verb = verb, hitSb = e.hitSb, side = e.side, showVerb = n < 2, pos = e.pos, hasPos = hp, lead = Math.Max(1.0, Math.Min(4.0, e.hitSb - e.sb)), tension = e.tension });
         }
 
         void OnRunHit(HitEvent e)
@@ -619,6 +619,7 @@ namespace LevantaBoi.UI
         void DrawGame()
         {   // SPEC §5: A tag do trecho/AUTO, B placar+barra, C faixa de evento, D frase do Boi, E alvo e +N, F julgamento+combo
             bool rewinding = mode == StageContext.Mode.Rewind || mode == StageContext.Mode.CountIn;
+            DrawLetterbox();
             DrawFeverEdge();
             DrawZoneA();
             if (showScore && GameOptions.ShowScore) DrawZoneB();
@@ -639,6 +640,25 @@ namespace LevantaBoi.UI
             DrawZoneC();
             DrawRewind(rewinding);
             if (!rewinding) DrawCallout();
+            DrawTensionText();
+        }
+
+        // ---------------- Rodada 5: momento de tensao. Tarjas pretas (letterbox) em cima e embaixo, 26 px, entrando em degraus
+        // (o Feel ja quantiza o envelope; REDUZIR MOVIMENTO: inteiras); a legenda curta (PULA! / GOLPE! / REBATE! / -250) na tarja de baixo.
+        public const int LetterboxH = 26;
+        static readonly Color32 cBarra = new(6, 5, 10, 255);
+        bool TensionFocus => stage != null && stage.tensionK > 0.01f && !InFight;
+        int LetterboxPx => stage == null ? 0 : Mathf.RoundToInt(LetterboxH * Mathf.Clamp01(stage.tensionK) / 2f) * 2;
+        void DrawLetterbox()
+        {
+            int h = LetterboxPx; if (h <= 0) return;
+            cv.Rect(0, 0, W, h, cBarra); cv.Rect(0, H - h, W, h, cBarra);
+        }
+        void DrawTensionText()
+        {
+            if (stage == null || string.IsNullOrEmpty(stage.tensionText) || LetterboxPx < LetterboxH) return;
+            bool pen = stage.tensionText.StartsWith("-");
+            UiKit.GText(cv, BitmapFont.Jogo16, stage.tensionText, W / 2, H - LetterboxH + 5, pen ? HudStyle.Falha : cCreme, TextAlign.Center);
         }
 
         // espelhos do chapeu: 8x9 opacos no canto; ao tomar dano sobem na cabeca do Tonho por 2 batidas
@@ -682,6 +702,13 @@ namespace LevantaBoi.UI
                 if ((p.state == 2 || p.state == 3) && now - p.tEnd < 0.45f) res = p;
             }
             var a = FocusAnchor(CueR); promptPos = a; havePromptPos = true; cueOnTonho = true;
+            if (TensionFocus)
+            {   // Rodada 5: no foco de tensao a tecla e 3D (Feel/KeyCap3D); aqui so a barra de segurar embaixo dela
+                var kv = stage.tensionKeyVp; var kp = new Vector2Int(Mathf.RoundToInt(kv.x * W), Mathf.RoundToInt((1 - kv.y) * H));
+                promptPos = kp;
+                if (stage.tensionHold >= 0) UiIcons.HoldBar(cv, kp.x, kp.y + 30, stage.tensionHold);
+                return;
+            }
             if (hold != null)
             {   // segurando: o aro rosa fica no alvo e a barra enche embaixo
                 float k = Mathf.Clamp01((float)((sb - hold.b) / Math.Max(0.05, hold.hold)));
@@ -749,6 +776,7 @@ namespace LevantaBoi.UI
                     continue;
                 }
                 double t = sb - c.hitSb;
+                if (c.tension) continue;   // Rodada 5: a tecla 3D + a legenda na tarja fazem esse papel
                 if (!c.showVerb || t > -WinBeats(false)) continue;
                 CueKey("golpe", p.x, p.y - 6, false);
                 UiKit.GText(cv, BitmapFont.Jogo11, c.verb, p.x, p.y + 6, cCreme, TextAlign.Center);
@@ -765,7 +793,7 @@ namespace LevantaBoi.UI
             if (Mathf.Abs(stage.playerV) > 2f) { introSteer += dt; if (introSteer > 0.4f) { introDone = true; return; } }
             if (!Hero(out var head, out var feet)) return;
             int hw = HalfWidth(head, feet), y = (head.y + feet.y) / 2, pulse = BeatPulse() ? 1 : 0;
-            Callout("inicio", new[] { "← → CORRE PROS LADOS", "ESPAÇO: QUANDO O ARO FECHAR" }, new Vector2Int(head.x, head.y - 4));
+            Callout("inicio", new[] { "← → CORRE PROS LADOS", "ESPAÇO: NO TEMPO DA TECLA" }, new Vector2Int(head.x, head.y - 4));
             cv.BlitC(UiIcons.ArrowKey('L'), head.x - hw - 18, y - pulse);
             cv.BlitC(UiIcons.ArrowKey('R'), head.x + hw + 18, y - pulse);
         }

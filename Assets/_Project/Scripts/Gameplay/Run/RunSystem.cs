@@ -45,8 +45,29 @@ namespace LevantaBoi.Gameplay
                 if (o.state != ItemState.None) continue;
                 double d = o.b - sb;
                 if (o.auto)
-                {   // varal/corda: o Tonho pula sozinho meio tempo antes, so animacao (sem marca, som de aviso nem julgamento)
+                {   // automatico (varal, Rodada 5: platibanda/cesto fora da tensao): o Tonho pula sozinho meio tempo antes, so animacao
+                    // (sem julgamento nem erro). O espelho de chao (Feel/PressPads) mostra a passagem; o cesto ainda e chutado pelo Boi.
+                    if (o.kind == "cesto" && Math.Abs(sb - o.kick) < 1e-6) g.Sfx("casco", dsp, 0.8f);
+                    if (Math.Abs(d - g.CueLead) < 1e-6 && (o.hasX || o.kind != "cesto")) g.events.RaiseRunObstacleWarn(Warn(o, sb, dsp, false, true));
                     if (Math.Abs(d - 0.5) < 1e-6) { var oo = o; double t0 = o.b - 0.45; g.At(dsp, () => { if (oo.state != ItemState.None) return; g.st.jumpT0 = t0; g.st.jumpLen = 0.9f; g.tonho?.SetMove("salto", t0, 0.9f); }); }
+                    continue;
+                }
+                if (o.tension)
+                {   // Rodada 5, momento de tensao: coracao (bumbo grave, tum-tum) em cada batida da contagem e o prato invertido que
+                    // termina NA tecla. Sem zabumba/chocalho de aviso: a contagem e o coracao. A marca e a tecla 3D (Feel).
+                    if (o.kind == "cesto" && Math.Abs(sb - o.kick) < 1e-6) g.Sfx("casco", dsp, 0.8f);
+                    double st0 = TensionStart(o);
+                    if (d > 0.99 && Math.Abs(d - Math.Round(d)) < 1e-6 && sb > st0 + 1e-6)
+                    {
+                        float v = d < 1.01 ? 0.9f : 0.7f;
+                        g.Sfx("coracao", dsp, v); g.Sfx("coracao", dsp + 0.25 * g.Spb(sb), v * 0.5f, 1.08f);
+                    }
+                    if (Math.Abs(d - 2) < 1e-6)
+                    {
+                        var rc = g.sfx ? g.sfx.Get("pratoInv").clip : null;
+                        if (rc) { double end = g.cond.DspOfSb(o.b); if (end - rc.length > dsp - 0.05) g.Sfx("pratoInv", end - rc.length, 0.6f); }
+                    }
+                    if (Math.Abs(d - g.CueLead) < 1e-6) g.events.RaiseRunObstacleWarn(Warn(o, sb, dsp, true, false, true));
                     continue;
                 }
                 if (o.kind == "cesto" && Math.Abs(sb - o.kick) < 1e-6) { g.Sfx("casco", dsp, 0.8f); g.events.RaiseRunObstacleWarn(Warn(o, sb, dsp, true)); }
@@ -95,10 +116,30 @@ namespace LevantaBoi.Gameplay
         }
 
         Vector3 ObstPos(Obstacle o) => g.track.Sample((float)g.beatMap.TB(o.b)).Lateral(o.hasX ? o.x : 0);
-        ObstacleWarnEvent Warn(Obstacle o, double sb, double dsp, bool press)
+        ObstacleWarnEvent Warn(Obstacle o, double sb, double dsp, bool press, bool auto = false, bool tension = false)
         {
             var fr = g.track.Sample((float)g.beatMap.TB(o.b));
-            return new ObstacleWarnEvent { sb = sb, dsp = dsp, kind = o.kind, side = Math.Sign(o.x), hitSb = o.b, press = press, pos = fr.Lateral(o.hasX ? o.x : 0), right = fr.side, fwd = fr.tangent, halfW = o.w };
+            return new ObstacleWarnEvent { sb = sb, dsp = dsp, kind = o.kind, side = Math.Sign(o.x), hitSb = o.b, press = press, pos = fr.Lateral(o.hasX ? o.x : 0), right = fr.side, fwd = fr.tangent, halfW = o.w, auto = auto, tension = tension };
+        }
+
+        // ------------------------------------------------------------ Rodada 5: momentos de tensao
+        /// <summary>Inicio da contagem: TensionLead batidas antes (FACIL 5), mas nunca antes de um obstaculo de DESVIO (carroca) ter passado.</summary>
+        public double TensionStart(Obstacle o)
+        {
+            double s = o.b - g.TensionLead;
+            foreach (var p in g.chart.obst)
+                if (p != o && !p.auto && !RunChart.IsKeyObstacle(p) && p.b < o.b && p.b > s - 1e-6) s = Math.Max(s, p.b + 0.25);
+            return s;
+        }
+        public static string VerbOf(Obstacle o) => o.kind == "masc" ? "GOLPE!" : o.kind == "cesto" ? "REBATE!" : "PULA!";
+        void Tension(string kind, Obstacle o, double sb, double dsp)
+        {
+            var fr = g.track.Sample((float)g.beatMap.TB(o.b));
+            g.events.RaiseTension(new TensionEvent
+            {
+                kind = kind, id = o.id, where = "run", obj = o.kind, act = o.golpe ? "golpe" : "ginga", verb = VerbOf(o), sb = sb, dsp = dsp,
+                startSb = TensionStart(o), hitSb = o.b, endSb = o.b, pos = fr.Lateral(o.hasX ? o.x : g.st.x), right = fr.side, fwd = fr.tangent,
+            });
         }
 
         // PLAYTEST_1 (lider): o obstaculo de tecla que fecha sem ser vencido avisa o HUD/juice. RunJump ok=false, sb = hitSb,
@@ -124,6 +165,7 @@ namespace LevantaBoi.Gameplay
         public void Press(string act, double heard)
         {
             if (act == "L" || act == "R") return;
+            if (HitStop.Slow) HitStop.EndSlow();   // Rodada 5: a tecla quebra a camera lenta da tensao (o passo do Tonho anda no relogio real)
             LateCheck(heard); lastPressHeard = heard;
             if (g.oneButton) act = CtxAct(heard);
             var st = g.st; var w = g.Win; var ch = g.chart;
@@ -144,6 +186,7 @@ namespace LevantaBoi.Gameplay
                         var pp = Pos + Vector3.up * 2.2f;
                         g.At(s.dsp, () => { g.JudgePop(j, pp, "#E8F7FF"); g.stage.Kick(7); HitStop.Freeze(0.05, g.SbNow); });
                         g.AddScore(250, ObstPos(o) + Vector3.up * 1.6f, "mascarado");
+                        if (o.tension) Tension("ok", o, q.sb, s.dsp);
                         return;
                     }
                 }
@@ -158,7 +201,7 @@ namespace LevantaBoi.Gameplay
             var qj = g.Quantize(heard); var sj = g.SchedAt(qj.sb);
             foreach (var o in ch.obst)
             {
-                if (o.state != ItemState.None || o.kind != "cesto" || !o.hasX) continue;
+                if (o.state != ItemState.None || o.kind != "cesto" || !o.hasX || o.auto) continue;
                 double d = heard - g.HeardOf(o.b);
                 if (Math.Abs(d) > w.contra * 1.6 || Mathf.Abs(st.x - o.x) >= 1.2f) continue;
                 o.state = ItemState.Ok; st.contras++;
@@ -169,17 +212,18 @@ namespace LevantaBoi.Gameplay
                 var op = ObstPos(o) + Vector3.up * 1.5f;
                 g.events.RaiseRunGolpe(new ActionEvent { sb = cb, dsp = sc.dsp, pos = op, target = o.id, ok = true });
                 g.At(sj.dsp, () => { g.Pop("ESTRELA!", op, "#E8F7FF"); g.stage.Kick(7); HitStop.Freeze(0.06, g.SbNow); });
+                if (o.tension) Tension("ok", o, cb, sc.dsp);
                 return;
             }
             st.jumpT0 = g.SbOfHeard(heard); st.jumpLen = 0.9f;
-            bool over = false, onTime = false; Vector3 at = Pos; double jErr = double.NaN;
+            bool over = false, onTime = false; Vector3 at = Pos; double jErr = double.NaN; Obstacle tOk = null;
             foreach (var o in ch.obst)
             {
-                if (o.state != ItemState.None || !o.jumpable) continue;
+                if (o.state != ItemState.None || !o.jumpable || o.auto) continue;   // Rodada 5: o automatico nao e julgado nem pontua
                 double d = heard - g.HeardOf(o.b);
                 if (d >= -w.dodgeEarly - 0.05 && d <= w.dodgeLate + 0.04)
                 {
-                    o.jumped = true; over = true;
+                    o.jumped = true; over = true; if (o.tension) tOk = o;
                     if (Math.Abs(d) <= w.bom) { onTime = true; at = ObstPos(o); }
                     if (double.IsNaN(jErr) || Math.Abs(d) < Math.Abs(jErr)) jErr = d;   // PLAYTEST_1 P3: no lugar e na hora certa = buff
                 }
@@ -191,6 +235,7 @@ namespace LevantaBoi.Gameplay
             g.events.RaiseRunJump(new ActionEvent { sb = qj.sb, dsp = sj.dsp, pos = onTime ? at : Pos, ok = true, target = onTime ? "notempo" : over ? null : "vazio", err = over ? jErr : 0 });
             if (onTime) { g.AddScore(150, at + Vector3.up * 1.2f, "notempo"); g.At(sj.dsp, () => g.Reward("NO TEMPO!")); }
             g.stage.Kick(5);
+            if (tOk != null) Tension("ok", tOk, qj.sb, sj.dsp);
         }
 
         // ------------------------------------------------------------ quadro a quadro
@@ -235,6 +280,12 @@ namespace LevantaBoi.Gameplay
             if (!double.IsNaN(st.jumpT0)) { double k = (sb - st.jumpT0) / st.jumpLen; if (k >= 1 || k < -1) st.jumpT0 = double.NaN; else if (k > 0) jy = Mathf.Sin((float)k * Mathf.PI) * 1.25f; }
             JumpY = jy; Lean = Mathf.Clamp(-st.v * 3f * Mathf.Deg2Rad, -0.5f, 0.5f);
             if (!active) return;
+            // Rodada 5: a contagem da tensao comeca (pelo quadro, para tambem pegar a volta do rebobinar que cai em cima do inicio)
+            foreach (var o in ch.obst)
+            {
+                if (!o.tension || o.tensionOn || o.state != ItemState.None) continue;
+                if (sb >= TensionStart(o) - 0.02 && sb < o.b) { o.tensionOn = true; Tension("start", o, sb, AudioSettings.dspTime); }
+            }
             // fitas que passaram
             foreach (var f in ch.fitas)
             {
@@ -252,7 +303,7 @@ namespace LevantaBoi.Gameplay
             foreach (var o in ch.obst)
             {
                 if (o.state != ItemState.None) continue;
-                if (o.kind == "cesto" && !o.hasX && sb >= o.kick) { o.x = Mathf.Clamp(st.x, -XMAX + 0.4f, XMAX - 0.4f); o.hasX = true; g.events.RaiseRunObstacleWarn(Warn(o, sb, AudioSettings.dspTime, true)); }   // P3: posicao final do cesto (o HUD atualiza a marca)
+                if (o.kind == "cesto" && !o.hasX && sb >= o.kick) { o.x = Mathf.Clamp(st.x, -XMAX + 0.4f, XMAX - 0.4f); o.hasX = true; g.events.RaiseRunObstacleWarn(Warn(o, sb, AudioSettings.dspTime, !o.auto, o.auto, o.tension)); if (o.tension) Tension("move", o, sb, AudioSettings.dspTime); }   // P3: posicao final do cesto (o HUD atualiza a marca)
                 if (sb < o.b + (w.dodgeLate + 0.06) / spb) continue;
                 bool over = Mathf.Abs(st.x - o.x) < o.w + TON_W;
                 if (o.golpe && o.struck) { o.state = ItemState.Ok; Unmask(o, false); continue; }
@@ -260,7 +311,9 @@ namespace LevantaBoi.Gameplay
                 if (o.auto) { o.state = ItemState.Ok; continue; }   // pulo automatico: nunca erra
                 if (over)
                 {
-                    o.state = ItemState.Hit; g.tonho?.SetMove("tropeco", sb, 2);
+                    o.state = ItemState.Hit;
+                    if (o.tension) { HitStop.EndSlow(); Tension("miss", o, sb, AudioSettings.dspTime); }
+                    g.tonho?.SetMove("tropeco", sb, 2);
                     MissCue(o, sb);
                     g.events.RaiseRunHit(new HitEvent { sb = sb, dsp = AudioSettings.dspTime, pos = Pos, folego = st.folego - 1, kind = o.kind });
                     g.Sfx("tum", AudioSettings.dspTime + 0.01, 0.6f);
@@ -269,6 +322,7 @@ namespace LevantaBoi.Gameplay
                     continue;
                 }
                 o.state = ItemState.Pass;
+                if (o.tension) { HitStop.EndSlow(); Tension("end", o, sb, AudioSettings.dspTime); }   // desviou pela raia: sem tecla e sem batida
                 if (Mathf.Abs(st.x - o.x) < o.w + TON_W + 0.25f) { g.AddScore(50); g.Pop("UI!", Pos + Vector3.up * 2.4f, "#E8F7FF"); g.Sfx("triangulo", AudioSettings.dspTime + 0.01, 0.4f); g.events.RaiseRunGraze(new ActionEvent { sb = sb, pos = Pos }); }
                 if (o.golpe) Unmask(o, true);
             }

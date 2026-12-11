@@ -20,6 +20,9 @@ namespace LevantaBoi.Core
         public event Action<ActionEvent> RunGolpe;
         public event Action<ObstacleWarnEvent> RunObstacleWarn;
         public event Action<ActionEvent> RunGraze;
+        /// <summary>Rodada 5: momento de tensao (start/move/ok/miss/end).</summary>
+        public event Action<TensionEvent> Tension;
+        public void RaiseTension(TensionEvent e) => Tension?.Invoke(e);
         // foco
         public event Action<FocusEvent> FocusAnticipa;
         public event Action<FocusEvent> FocusEnter;
@@ -102,7 +105,7 @@ namespace LevantaBoi.Core
         /// <summary>Solta todos os ouvintes (troca de cena / fim de partida). Em play mode o asset sobrevive.</summary>
         public void ClearAll()
         {
-            RunCollect = RunMiss = RunLineFull = null; RunHit = null; RunJump = RunGolpe = RunGraze = null; RunObstacleWarn = null;
+            RunCollect = RunMiss = RunLineFull = null; RunHit = null; RunJump = RunGolpe = RunGraze = null; RunObstacleWarn = null; Tension = null;
             FocusAnticipa = FocusEnter = FocusExit = null; FocusPrompt = null; FocusJudge = null;
             CpReached = CpFail = CpRewind = CpCountIn = CpResume = CpSkip = null; Fever = null; ClipGrade = null; ClipEnter = null; Fight = null; FightJudge = null;
             ScoreChanged = null; Caption = null; Pop = null; TitleCard = null; Fade = null; CutFlash = null; Results = null; LevantaPalma = null; Finale = null; Reward = null; LateHint = null; ScoreGain = null;

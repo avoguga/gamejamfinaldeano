@@ -28,7 +28,16 @@ namespace LevantaBoi.Core
         public double err; }
 
     /// <summary>Aviso de obstaculo da corrida. right/fwd = eixos da pista no obstaculo (o espelho de chao 3D se deita neles); halfW = meia largura do obstaculo.</summary>
-    public struct ObstacleWarnEvent { public double sb, dsp, hitSb; public string kind; public int side; public Vector3 pos, right, fwd; public float halfW; public bool press; }
+    public struct ObstacleWarnEvent { public double sb, dsp, hitSb; public string kind; public int side; public Vector3 pos, right, fwd; public float halfW; public bool press;
+        /// <summary>Rodada 5: auto = o Tonho passa sozinho (espelho de chao); tension = momento de tensao (tecla 3D, sem aro/chip).</summary>
+        public bool auto, tension; }
+
+    /// <summary>
+    /// Rodada 5, momento de tensao (Gameplay -> Feel/UI). kind: start (comeca a contagem: startSb..hitSb), move (o alvo mudou: cesto),
+    /// ok (a tecla venceu; dsp = quando soa), miss (bateu), end (passou sem tecla e sem batida). where: run (obstaculo) | focus.
+    /// obj = banco | masc | platibanda | cesto | foco; act = ginga | golpe; verb = legenda (PULA!, GOLPE!, REBATE!...).
+    /// </summary>
+    public struct TensionEvent { public string kind, id, where, obj, act, verb; public double sb, dsp, startSb, hitSb, endSb; public Vector3 pos, right, fwd; }
 
     public struct JudgeEvent
     {

@@ -72,11 +72,11 @@ namespace LevantaBoi.Rendering
 
         void LateUpdate()
         {
-            Step(Time.deltaTime);
+            Step(Time.deltaTime * TimeK);
             var cam = Camera.main; if (cam) MirrorSparks(cam);
             if (cam) Rebuild(cam);
             var tn = Tonho(); if (tn && !tn.GetComponent<PSXXrayTarget>()) tn.gameObject.AddComponent<PSXXrayTarget>();   // silhueta do Tonho atras do que o tapa
-            if (cutFlashN > 0) { var fc = new Color(0.949f, 0.886f, 0.769f).linear; PSXFeature.Flash = new Vector4(fc.r, fc.g, fc.b, 0.35f * cutFlashN / 2f); cutFlashN--; }
+            if (cutFlashN > 0) { var fc = (goldFlash ? new Color(1f, 0.761f, 0.2f) : new Color(0.949f, 0.886f, 0.769f)).linear; PSXFeature.Flash = new Vector4(fc.r, fc.g, fc.b, (goldFlash ? 0.3f : 0.35f) * cutFlashN / 2f); cutFlashN--; if (cutFlashN == 0) goldFlash = false; }
             else PSXFeature.Flash.w = 0;
             if (Time.unscaledTime < sunUntil && cam)
             {
@@ -131,7 +131,12 @@ namespace LevantaBoi.Rendering
         void OnClip(ClipEvent e) { var id = (e.id ?? "") + (e.mec ?? ""); SetConfetti(id.Contains("levanta") || id.Contains("festa")); }
         // REV_UX 19: flash de corte a 35% no miolo da tela, 2 quadros (35%, 17%), nunca com REDUZIR FLASHES. A cor e o creme do HUD (#F2E2C4).
         int cutFlashN;
-        void OnCutFlash(float sec) { if (!LevantaBoi.Core.GameOptions.ReduceFlash) cutFlashN = 2; }
+        void OnCutFlash(float sec) { if (!LevantaBoi.Core.GameOptions.ReduceFlash) { cutFlashN = 2; goldFlash = false; } }
+        /// <summary>Rodada 5 (acerto da tensao): flash DOURADO de 2 quadros, 30%, so no miolo (mesma mascara do flash de corte). Nunca com REDUZIR FLASHES.</summary>
+        public void GoldFlash() { if (!LevantaBoi.Core.GameOptions.ReduceFlash) { cutFlashN = 2; goldFlash = true; } }
+        bool goldFlash;
+        /// <summary>Rodada 5: relogio das particulas (camera lenta da tensao 0,4; 1 = normal).</summary>
+        public static float TimeK = 1f;
         Vector3 Feet(Vector3 p) => p == Vector3.zero ? TonhoPos() : p;
 
         Transform Tonho()

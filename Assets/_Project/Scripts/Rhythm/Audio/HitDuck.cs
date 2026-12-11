@@ -154,23 +154,39 @@ namespace LevantaBoi.Rhythm
 
         /// <summary>Fator de volume em TODOS os stems (FeelAudio no WebGL, onde nao ha filtros de audio). 1 = nada.</summary>
         public float MusicMul = 1f;
-        float lastMul = 1f;
+        float lastMul = 1f, lastTk;
+
+        /// <summary>
+        /// Rodada 5 (momento de tensao): 0..1, a musica "rala". Sem AudioMixer no web: volume por stem. Fica a percussao (alfaias,
+        /// caixas); a base desce ate TensionBase e o resto (guia, coro, sanfona 8va, boi, agbe, gongue, apito) ate TensionRest.
+        /// O Feel (TensionFx) sobe em ~1 batida e zera de uma vez no instante em que a tecla soa (a banda volta inteira).
+        /// </summary>
+        public static float TensionK;
+        public const float TensionBase = 0.35f, TensionRest = 0.18f;
+        public static readonly string[] TensionKeep = { "alfaias", "caixas" };
+        /// <summary>Ganho de um stem com a tensao tk (puro, testado).</summary>
+        public static float TensionMul(string id, float tk)
+        {
+            tk = Mathf.Clamp01(tk); if (tk <= 0) return 1f;
+            float depth = Array.IndexOf(TensionKeep, id) >= 0 ? 1f : id == "base" ? TensionBase : TensionRest;
+            return 1f - tk * (1f - depth);
+        }
 
         void LateUpdate()
         {
             if (!conductor) return;
             if (boundCount != conductor.StemCount) Rebind();
             double now = conductor.DspNow;
-            float mul = Mathf.Clamp01(MusicMul);
-            if (mul < 0.9999f || lastMul < 0.9999f)
+            float mul = Mathf.Clamp01(MusicMul), tk = Mathf.Clamp01(TensionK);
+            if (mul < 0.9999f || lastMul < 0.9999f || tk > 1e-4f || lastTk > 1e-4f)
             {   // fator global ativo (ou acabou de voltar a 1): escreve todos os stems
                 foreach (var kv in src)
                 {
                     float g = env.TryGetValue(kv.Key, out var e) ? e.Gain(now) : 1f;
-                    Write(kv.Value, conductor.StemGain(kv.Key) * g * mul);
+                    Write(kv.Value, conductor.StemGain(kv.Key) * g * mul * TensionMul(kv.Key, tk));
                     if (g < 0.9999f) dirty.Add(kv.Key); else dirty.Remove(kv.Key);
                 }
-                lastMul = mul; return;
+                lastMul = mul; lastTk = tk; return;
             }
             foreach (var kv in env)
             {

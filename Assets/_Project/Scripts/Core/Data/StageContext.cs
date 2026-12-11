@@ -44,6 +44,19 @@ namespace LevantaBoi.Core
         /// <summary>Placar por secao (ui-ux): pontos da secao ate agora e os 4 limiares ascendentes BRONZE/PRATA/OURO/MESTRE (null = sem regua).</summary>
         public int clipScore; public int[] clipRanks;
         public double rewindTargetSb = double.NaN;
+        // Rodada 5 (momentos de tensao): o Feel (TensionFx) escreve, a Camera e o HUD leem
+        /// <summary>0..1: envelope da tensao (tarjas do HUD). 0 = nada.</summary>
+        public float tensionK;
+        /// <summary>0..1: peso do plano de tensao no CameraRig (0 com REDUZIR MOVIMENTO e nos focos, que tem camera propria).</summary>
+        public float tensionCamK;
+        /// <summary>0..1: push-in lento ao longo da contagem.</summary>
+        public float tensionPush;
+        /// <summary>Alvo do plano (obstaculo/mascarado/cesto), lado da camera (+1/-1) e plano: 0 banco, 1 mascarado, 2 platibanda, 3 cesto.</summary>
+        public Vector3 tensionTarget; public int tensionSide = 1, tensionShot;
+        /// <summary>Legenda da tarja de baixo (ex. "PULA!"); null = sem legenda.</summary>
+        public string tensionText;
+        /// <summary>Segurar no foco de tensao: 0..1 enchendo, &lt; 0 = sem barra. tensionKeyVp = viewport da tecla 3D (x, y de baixo para cima).</summary>
+        public float tensionHold = -1; public Vector2 tensionKeyVp;
 
         public void Kick(float deg) { if (deg > fovKickRequest) fovKickRequest = deg; }
         public bool Is(Mode m) => mode == m;

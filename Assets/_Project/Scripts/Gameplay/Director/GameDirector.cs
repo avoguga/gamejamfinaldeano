@@ -102,6 +102,7 @@ namespace LevantaBoi.Gameplay
         {
             if (replaySb is double rs) { startSb = rs; startOnPress = false; replaySb = null; }   // Resultados > R TRECHO
             BeforeStart?.Invoke(this);
+            HitStop.Clear();   // estatico: a camera lenta de uma tensao nao sobrevive a troca de cena
             cond = Services.Get<SongConductor>(); sched = Services.Get<AudioScheduler>(); input = Services.Get<PlayerInputReader>();
             cond.Bind(song);
             var beat = timeline.BuildBeatMap();
@@ -218,7 +219,7 @@ namespace LevantaBoi.Gameplay
                 foreach (var o in Ctx.chart.obst)
                 {
                     o.easy = false;
-                    if (!Ctx.FacilThin(o.b) || !(o.jumpable || o.golpe || o.kind == "cesto")) continue;
+                    if (o.auto || !Ctx.FacilThin(o.b) || !(o.jumpable || o.golpe || o.kind == "cesto")) continue;   // Rodada 5: automatico nao conta nem some (o Tonho precisa pular)
                     var c = Ctx.clips.At(o.b)?.id; if (c != clip) { clip = c; n = 0; }
                     if (n++ % 2 == 1) { o.easy = true; if (o.state == ItemState.None) o.state = ItemState.Skip; }
                 }
@@ -227,13 +228,15 @@ namespace LevantaBoi.Gameplay
                 double gap = Ctx.Facil ? 2 : 1, prev = double.NegativeInfinity;
                 foreach (var o in Ctx.chart.obst)
                 {
-                    if (o.easy || !(o.jumpable || o.golpe || o.kind == "cesto")) continue;
+                    if (o.easy || o.auto || !(o.jumpable || o.golpe || o.kind == "cesto")) continue;
                     bool nearFocus = false;
                     foreach (var f in Ctx.chart.focus) if (f.where == "run" && o.b >= f.bar - Ctx.CueLead - 1 && o.b <= f.bar + f.bars * 2 + 1) nearFocus = true;
                     if (o.b - prev < gap - 1e-6 || nearFocus) { o.easy = true; if (o.state == ItemState.None) o.state = ItemState.Skip; Debug.Log($"[Densidade] {o.kind}@{o.b} vira cenario ({(nearFocus ? "colado no foco" : "colado no anterior")})"); }
                     else prev = o.b;
                 }
                 Focus.ResetFrom(startSb);
+                Ctx.tensionKeys.Clear();
+                foreach (var o in Ctx.chart.obst) if (o.tension && !o.easy) Ctx.tensionKeys.Add(o.id);
             }
             if (startSb >= 352) { Ctx.st.boiDown = startSb < 383; Ctx.st.boiUp = !Ctx.st.boiDown; Ctx.st.boiDownSb = startSb - 4; }
             Finale?.ResetFrom(startSb);

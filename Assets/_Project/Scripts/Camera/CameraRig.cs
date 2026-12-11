@@ -118,6 +118,20 @@ namespace LevantaBoi.CameraSystem
                 w.look = Vector3.Lerp(w0.look, w.look, kk); w.fov = Mathf.Lerp(w0.fov, w.fov, kk); w.ty = Mathf.Lerp(w0.ty, w.ty, kk);
                 if (!w.hasSubj && w0.hasSubj) { w.hasSubj = true; w.subj = w0.subj; }
             }
+            // Rodada 5: plano de tensao por cima do modo do clipe (o Feel escreve tensionCamK; 0 com REDUZIR MOVIMENTO e nos focos)
+            float tck = stage.tensionCamK;
+            if (tck > 0.001f && !stage.focusActive && !stage.inFight && stage.mode != StageContext.Mode.Rewind && stage.mode != StageContext.Mode.CountIn && stage.mode != StageContext.Mode.Results)
+            {
+                wT.Reset(); TensionPose(tb, wT);
+                float kk = LBMath.Smoother(Mathf.Clamp01(tck));
+                // camera do clipe na FRENTE do Tonho (corre, tunel): o blend atravessaria o Tonho; entra e sai em corte seco
+                if (Vector3.Dot(w.pos - TonhoCenter(), stage.playerFwd) > 0) kk = tck >= 0.5f ? 1 : 0;
+                w.pos = Vector3.Lerp(w.pos, wT.pos, kk); w.look = Vector3.Lerp(w.look, wT.look, kk); w.fov = Mathf.Lerp(w.fov, wT.fov, kk);
+                w.ty = Mathf.Lerp(w.ty, wT.ty, kk); w.tx = Mathf.Lerp(w.tx, wT.tx, kk); w.dead = Mathf.Lerp(w.dead, wT.dead, kk);
+                if (!w.hasSubj) { w.hasSubj = true; w.subj = wT.subj; }
+                if (kk > 0.5f) { w.rail = false; w.up = null; }
+                CurrentMode = "tensao";
+            }
             stage.steerSign = steer;
             kick = LBMath.Damp(kick, kickT, 0.03f, dt); kickT = LBMath.Damp(kickT, 0, 0.4f, dt);
             float shakeK = GameOptions.ReduceShake ? 0.25f : 1f;   // opcao REDUZIR TREMIDA: kick de FOV e roll a 1/4
@@ -163,7 +177,7 @@ namespace LevantaBoi.CameraSystem
         }
         static bool IsActor(Transform t)
         {
-            for (int i = 0; t != null && i < 8; t = t.parent, i++) { var n = t.name; if (n.StartsWith("Tonho") || n.StartsWith("Boi") || n.StartsWith("Zefa") || n.StartsWith("Mascarado")) return true; }
+            for (int i = 0; t != null && i < 8; t = t.parent, i++) { var n = t.name; if (n.StartsWith("Tonho") || n.StartsWith("Boi") || n.StartsWith("Zefa") || n.StartsWith("Mascarado") || n.StartsWith("Tecla")) return true; }
             return false;
         }
 
@@ -220,6 +234,37 @@ namespace LevantaBoi.CameraSystem
             if (!live) return ringTonInit ? ringTon : stage.tonPos;
             ringTon = snap || !ringTonInit ? stage.tonPos : LBMath.Damp(ringTon, stage.tonPos, 0.08f, dt); ringTonInit = true;
             return ringTon;
+        }
+
+        // ------------------------------------------------------------ Rodada 5: plano de tensao
+        readonly W wT = new();
+        struct Shot { public float back, side, h, fov0, fov1, mix, lookUp; public Shot(float b, float s, float hh, float f0, float f1, float m, float lu) { back = b; side = s; h = hh; fov0 = f0; fov1 = f1; mix = m; lookUp = lu; } }
+        /// <summary>Por plano (StageContext.tensionShot): 0 banco, 1 mascarado, 2 platibanda, 3 cesto. Baixo e perto, atras e de lado do Tonho,
+        /// olhando entre ele e o alvo; o push-in fecha o recuo 20% e o FOV de fov0 a fov1 ao longo da contagem.</summary>
+        static readonly Shot[] Shots =
+        {
+            new(5.5f, 1.6f, 1.0f, 48, 40, 0.5f, 0.6f),
+            new(5.0f, 1.8f, 1.2f, 44, 36, 0.55f, 1.3f),
+            new(6.0f, 2.0f, 0.8f, 52, 44, 0.5f, 0.9f),
+            new(5.5f, 1.8f, 1.0f, 50, 42, 0.35f, 1.8f),
+        };
+        [Tooltip("Rodada 5: limite lateral (u, a partir do meio da pista) da camera de tensao: fica dentro da rua.")]
+        public float tensionLatMax = 3.1f;
+
+        void TensionPose(float tb, W o)
+        {
+            var f = track.Sample(tb); var feet = stage.playerPos; var c = TonhoCenter();
+            var P = Shots[Mathf.Clamp(stage.tensionShot, 0, Shots.Length - 1)];
+            float push = Mathf.Clamp01(stage.tensionPush), s = stage.tensionSide >= 0 ? 1 : -1;
+            float back = P.back * Mathf.Lerp(1, 0.8f, push);
+            var tan = new Vector3(f.tangent.x, 0, f.tangent.z).normalized; if (tan.sqrMagnitude < 1e-4f) tan = Vector3.forward;
+            float latNow = Vector3.Dot(feet - f.pos, f.side);
+            float lat = Mathf.Clamp(latNow + s * P.side, -tensionLatMax, tensionLatMax);
+            var p = f.pos - tan * back + f.side * lat; p.y = feet.y + P.h;
+            o.pos = p;
+            o.look = Vector3.Lerp(c + Vector3.up * 0.1f, stage.tensionTarget + Vector3.up * P.lookUp, P.mix);
+            o.fov = Mathf.Lerp(P.fov0, P.fov1, push);
+            o.subj = c; o.hasSubj = true; o.ty = -0.25f; o.tx = -s * 0.12f; o.dead = 0.16f; o.rail = false;
         }
 
         Vector3 TonhoCenter() => stage.playerPos + Vector3.up * (1.1f - stage.jumpY * 0.7f);

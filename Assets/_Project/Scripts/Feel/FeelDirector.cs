@@ -33,6 +33,8 @@ namespace LevantaBoi.Feel
         internal readonly PressPads marks = new();
         internal readonly MirrorShards shards = new();
         internal readonly RewindFx rewind = new();
+        TensionFx tension;
+        internal TensionFx Tension => tension ??= new TensionFx(this);
         SongConductor cond; StageContext stage;
         readonly List<(double dsp, Action a)> timed = new();
 
@@ -68,12 +70,14 @@ namespace LevantaBoi.Feel
             events.Fever += OnFever; events.Reward += OnReward; events.ClipGrade += OnGrade; events.Finale += OnFinale; events.Results += OnResults;
             events.CpRewind += OnRewind; events.CpFail += OnFail;
             events.FocusAnticipa += OnFocusAnticipa; events.RunObstacleWarn += OnWarn;
+            events.Tension += OnTension; events.FocusPrompt += OnFocusPrompt;
             LevantaBoi.UI.Hud.UiCue += OnUiCue;
         }
 
         void OnDisable()
         {
             if (Feel.Dir == this) Feel.Dir = null;
+            Tension.Reset(); PSXVfx.TimeK = 1; HitDuck.TensionK = 0;
             if (stage != null) stage.feelOffset = Vector3.zero; tonho.Restore(); boi.Restore(); frame.Hide(); rewind.Stop(); Shader.SetGlobalVector(RewindId, Vector4.zero);
             Shader.SetGlobalFloat(Feel.HypeId, 0); Feel.Hype = 0; Shader.SetGlobalVector(FeelId, Vector4.zero);
             LevantaBoi.UI.Hud.UiCue -= OnUiCue;
@@ -83,9 +87,10 @@ namespace LevantaBoi.Feel
             events.Fever -= OnFever; events.Reward -= OnReward; events.ClipGrade -= OnGrade; events.Finale -= OnFinale; events.Results -= OnResults;
             events.CpRewind -= OnRewind; events.CpFail -= OnFail;
             events.FocusAnticipa -= OnFocusAnticipa; events.RunObstacleWarn -= OnWarn;
+            events.Tension -= OnTension; events.FocusPrompt -= OnFocusPrompt;
         }
 
-        void OnDestroy() { frame.Destroy(); marks.Destroy(); shards.Destroy(); rewind.Destroy(); }
+        void OnDestroy() { frame.Destroy(); marks.Destroy(); shards.Destroy(); rewind.Destroy(); tension?.Destroy(); }
 
         // ------------------------------------------------------------ ciclo
 
@@ -112,7 +117,24 @@ namespace LevantaBoi.Feel
             shards.Build(c, dt, Feel.FlashK > 0);
             rewind.Ensure(transform, FxShader());
             rewind.Build(c, Mathf.Min(0.05f, Time.unscaledDeltaTime), mk);   // tempo real: o rebobinar corre com a musica arrastando
+            // Rodada 5: momento de tensao (tarjas, plano, cor, camera lenta, musica rala, tecla 3D)
+            Tension.key.Ensure(transform, FxShader());
+            Tension.Step(c, cond, stage, Mathf.Min(0.05f, Time.unscaledDeltaTime));
+            if (HitStop.Slow && cond) Shader.SetGlobalFloat(BeatPhaseId, (float)(HitStop.Sb(cond.Sb) % 4096.0));   // o povo assado balanca na camera lenta
         }
+        static readonly int BeatPhaseId = Shader.PropertyToID("_BeatPhase");
+
+        // ------------------------------------------------------------ ganchos do TensionFx
+        internal SongConductor Cond => cond;
+        internal StageContext Stage => stage;
+        internal Vector3 TonPosPublic => TonPos;
+        internal void FireAt(double dsp, Action a) => At(dsp, a);
+        internal void ShardsAt(Vector3 at, int n) => Shards(at, n);
+        internal void PulseTonho(float a) => tonho.Pulse(a);
+        internal void Confetti(Vector3 at, int n, float r) => Vfx()?.ConfettiBurst(at, n, r);
+        internal void HypeSpike(float a) => Spike(a);
+        void OnTension(TensionEvent e) => Tension.OnTension(e);
+        void OnFocusPrompt(PromptEvent e) => Tension.OnFocusPrompt(e);
 
         /// <summary>Ordem 450 (antes do CameraRig, 500; pedido da CAMERA): dispara o que soou e escreve o empurrao no
         /// StageContext.feelOffset no MESMO quadro do impacto (junto do hitstop e do kick de FOV). O resto (malhas presas a
@@ -232,7 +254,8 @@ namespace LevantaBoi.Feel
 
         // ------------------------------------------------------------ corrida
         // Playtest 12/2026: espelho de chao 3D no obstaculo de apertar (PressPads), no lugar do aro 2D do HUD
-        void OnWarn(ObstacleWarnEvent e) { if (pressPads && e.press && e.pos != Vector3.zero) marks.Add(e.pos, e.right, e.fwd, e.hitSb, e.sb, e.kind, e.halfW); }
+        // Rodada 5 (pedido do usuario): o espelho so fica nos obstaculos que o Tonho passa SEM tecla (automaticos); a tecla e a 3D da tensao
+        void OnWarn(ObstacleWarnEvent e) { if (pressPads && e.auto && e.pos != Vector3.zero) marks.Add(e.pos, e.right, e.fwd, e.hitSb, e.sb, e.kind, e.halfW, true); }
         /// <summary>Acerto no espelho: confete de chita sobe do chao dele (alem do estilhaco do acerto).</summary>
         void PadConfetti(double sb, double dsp) { if (pressPads && marks.PosOf(sb, out var pp)) At(dsp, () => Vfx()?.ConfettiBurst(pp, Feel.MotionK > 0 ? 14 : 6, 1.1f)); }
 
@@ -339,6 +362,7 @@ namespace LevantaBoi.Feel
         // ------------------------------------------------------------ foco
         void OnFocusJudge(JudgeEvent e)
         {
+            Tension.OnFocusJudge(e);
             if (e.j == Judgement.Miss) { Bad(0.35f); Desat(0.5f); tonho.Pulse(-0.1f); return; }
             Good();
             At(e.dsp, () => { tonho.Pulse(e.j == Judgement.Espelho ? 0.12f : 0.07f); Shards(e.pos, ShardsOf(e.j)); });
@@ -421,7 +445,7 @@ namespace LevantaBoi.Feel
             // o confete do resultado agora sai no carimbo da medalha grande / no recorde (UiCue), em sincronia com a revelacao
         }
 
-        void OnRewind(CheckpointEvent e) { marks.Clear(); shards.Clear(); nowT = 99; vig = vigTarget = tint = 0; introUntilSb = double.NegativeInfinity; timed.Clear(); streak = 0; spike = 0; dip = 0; fever = false; frame.Hide(); cam.Reset(); tonho.Reset(); boi.Reset();
+        void OnRewind(CheckpointEvent e) { Tension.Reset(); marks.Clear(); shards.Clear(); nowT = 99; vig = vigTarget = tint = 0; introUntilSb = double.NegativeInfinity; timed.Clear(); streak = 0; spike = 0; dip = 0; fever = false; frame.Hide(); cam.Reset(); tonho.Reset(); boi.Reset();
             // REBOBINAR estilo Sayonara (pedido do usuario): fita VHS voltando, < 0,5 s; a camera da um tranco para tras
             // Rodada 4 (gameplay): CpRewind sai logo apos o CpFail; e.dsp = re-ancora (~0,35 s depois), enquanto o mundo volta (TbOverride).
             // A fita dura o arrasto + 1 respiro, e nunca passa de 0,45 s (fica fora da contagem de 1 batida).
@@ -433,7 +457,7 @@ namespace LevantaBoi.Feel
         void OnFail(CheckpointEvent e) { Bad(0.6f); Desat(0.6f); vigTarget = 0; fever = false; frame.Exit(); }   // o tranco fica com o rebobinar (CpRewind)
 
         PSXVfx vfx;
-        PSXVfx Vfx() { if (!vfx) vfx = FindFirstObjectByType<PSXVfx>(); return vfx; }
+        internal PSXVfx Vfx() { if (!vfx) vfx = FindFirstObjectByType<PSXVfx>(); return vfx; }
 
         // ------------------------------------------------------------ teste/previa
         internal float HypeNow => hype;
