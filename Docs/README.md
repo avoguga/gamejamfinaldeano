@@ -67,3 +67,9 @@ LevantaBoi-Unity/
 - AudioMixer: expor os parâmetros e acertar os volumes dos snapshots (`AUDIO.md`, seção "Passo manual").
 - Nomear as Rendering Layers (Cenario, Personagem, FX, Povo) em *Project Settings > Tags and Layers* (`RENDER_POSTPROCESSING.md`).
 - Se for publicar: criar um remote. Este repositório **não tem remote** de propósito.
+
+## Build Windows da fatia (para jogar)
+
+- Gerar: menu **LevantaBoi > Build Windows da Fatia** ou em batch `Unity.exe -batchmode -quit -projectPath <projeto> -executeMethod LevantaBoi.EditorTools.BuildFatia.Windows`. Sai em `Builds/Windows/LEVANTA_BOI.exe` (pasta fora do Git).
+- Controles: setas/A-D dirigem, **Espaço** (ou J/F) é o botão único, **Esc** pausa (CONTINUAR, RECOMEÇAR TRECHO, OPÇÕES, SAIR PARA O TÍTULO). No título: ↑ ↓ escolhem, Espaço confirma. Opções: modo brincante, atraso do áudio (← → de 10 em 10 ms), filtro PSX, reduzir flashes, reduzir tremida, mostrar pontos (salvas no PlayerPrefs).
+- Fumaça do build: `LEVANTA_BOI.exe -screen-fullscreen 0 -screen-width 960 -screen-height 540 -lbsmoke <pasta>` tira prints do próprio jogo (título, corrida, pausa) e grava `smoke.txt`. Último resultado em `Docs/previa/build_*`.

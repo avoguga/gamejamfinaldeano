@@ -1,0 +1,7 @@
+7,4s modo=Title sb=0,00 pontos=0 menu=Main pausado=False
+14,4s modo=Run sb=31,25 pontos=310 menu=None pausado=False
+18,4s modo=Run sb=37,92 pontos=920 menu=None pausado=False
+19,9s modo=Run sb=37,92 pontos=920 menu=Pause pausado=True
+pausa: sb 37,920 -> 37,920 em 1,5 s
+24,4s modo=Run sb=42,94 pontos=920 menu=None pausado=False
+tela 960x540 gpu=AMD Radeon RX 6750 XT api=Direct3D12 fps~219
