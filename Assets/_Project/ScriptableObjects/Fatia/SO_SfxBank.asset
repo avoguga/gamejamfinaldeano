@@ -55,3 +55,12 @@ MonoBehaviour:
   - id: alfaiaUnissono
     clip: {fileID: 8300000, guid: 64467b1e79f7b8e4b9da9710ed5cab7b, type: 3}
     gain: 1
+  - id: palma
+    clip: {fileID: 8300000, guid: 8b0d524728f915b458a908bcb8f831c1, type: 3}
+    gain: 1
+  - id: tamanco
+    clip: {fileID: 8300000, guid: 7f1bf54fc0e1dc24d83e28a0fe9b2745, type: 3}
+    gain: 1
+  - id: ee_fraco
+    clip: {fileID: 8300000, guid: fb64e401f7981a5428053a98789f1d9c, type: 3}
+    gain: 1

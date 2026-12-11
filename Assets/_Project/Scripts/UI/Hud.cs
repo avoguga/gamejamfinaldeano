@@ -395,7 +395,7 @@ namespace LevantaBoi.UI
             if (mode == StageContext.Mode.Title) { DrawTitle(); }
             else if (mode != StageContext.Mode.Results) DrawGame();
             if (fadeA > 0.01f) cv.Dither(0, 0, W, H, HudStyle.Tinta, fadeA);
-            if (now < flashUntil && !GameOptions.ReduceFlash) cv.RectHalf(0, 0, W, H, HudStyle.Creme);   // flash de corte: 50/50, <= 0,15 s
+            // flash de corte: agora no pos do PSXVfx (ARTE: 35%, 2 quadros, so o centro, respeita REDUZIR FLASHES)
             if (cur != null) DrawMsg(cur);
             if (mode == StageContext.Mode.Results) DrawResults();
             if (menu != null && menu.Paused) DrawPause();

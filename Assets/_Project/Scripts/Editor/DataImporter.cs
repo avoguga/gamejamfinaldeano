@@ -103,7 +103,7 @@ namespace LevantaBoi.EditorTools
         static void BindSfx(SfxBankSO bank)
         {
             bank.entries.Clear();
-            string[] ids = { "zab", "tum", "alfaia", "sino", "gongue", "triangulo", "espadas", "ganza", "chocalho", "casco", "prato", "apito", "rufo", "alfaiaUnissono" };
+            string[] ids = { "zab", "tum", "alfaia", "sino", "gongue", "triangulo", "espadas", "ganza", "chocalho", "casco", "prato", "apito", "rufo", "alfaiaUnissono", "palma", "tamanco", "ee_fraco" };   // palma/tamanco/ee_fraco: LevantaClap do AUDIO
             foreach (var id in ids)
                 foreach (var guid in AssetDatabase.FindAssets("t:AudioClip SFX_" + id, new[] { Root + "/Audio/SFX" }))
                 {

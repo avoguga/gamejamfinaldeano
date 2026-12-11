@@ -163,6 +163,11 @@ namespace LevantaBoi.EditorTools
             dir.song = d.song; dir.timeline = d.timeline; dir.clips = d.clips; dir.events = d.events; dir.noteBank = d.notes; dir.sfxBank = d.sfx;
             dir.track = track; dir.world = world; dir.visuals = visuals; dir.tonho = tonho; dir.boi = boi;
             dir.menuAudio = BuildMenuAudio(sys);
+            // AUDIO: duck por toque nos stems e a palma do Levanta (os dois assinam os eventos sozinhos)
+            var duck = sys.AddComponent<HitDuck>(); duck.conductor = cond; duck.events = d.events;
+            var clap = sys.AddComponent<LevantaClap>(); clap.bank = d.sfx; clap.events = d.events; clap.duck = duck;
+            foreach (var o in AssetDatabase.LoadAllAssetsAtPath("Assets/_Project/Audio/Mixers/LevantaBoi_Mixer.mixer"))
+                if (o is UnityEngine.Audio.AudioMixerGroup mg && mg.name == "Jogador") clap.group = mg;
             dir.estandartePrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Art/Models/Env/env_estandarte.glb");
 
             // camera
