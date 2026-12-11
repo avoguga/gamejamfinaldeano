@@ -1,0 +1,737 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0eda0bc2387ff474ab2d8d3b1f93bf5f, type: 3}
+  m_Name: SO_Clips
+  m_EditorClassIdentifier: LevantaBoi.Core::LevantaBoi.Core.ClipSetSO
+  clips:
+  - id: apito
+    title: 
+    mec: cine
+    pal: apito
+    b0: -99
+    b1: 16
+    cam:
+    - b: -99
+      mode: hero
+      cut: 0
+      blend: 0
+      via: 
+      side: 1
+      poses:
+      - default
+      swayDeg: 0
+      swayBeats: 0
+      craneB0: NaN
+      craneB1: 0
+      craneStep: 0
+      dist: 5.2
+      h: 0.55
+      fov: 30
+      fov2: NaN
+      ty: NaN
+      look: 1.35
+      lead: 0
+      dir: 1
+      yaw: 0.55
+      yaw2: NaN
+      elev: NaN
+      elev2: NaN
+      drift: 0
+      ringStep: 22.5
+      bob: 0
+      yawRate: 0
+      dolly0: 0
+      dolly1: -1.6
+      flip: 0
+      center: 
+      bEnd: 16
+    - b: 8
+      mode: hero
+      cut: 1
+      blend: 0
+      via: 
+      side: 1
+      poses:
+      - default
+      swayDeg: 0
+      swayBeats: 0
+      craneB0: NaN
+      craneB1: 0
+      craneStep: 0
+      dist: 6.5
+      h: 0.9
+      fov: 32
+      fov2: NaN
+      ty: NaN
+      look: 1
+      lead: 0
+      dir: 1
+      yaw: 0.35
+      yaw2: NaN
+      elev: NaN
+      elev2: NaN
+      drift: 0
+      ringStep: 22.5
+      bob: 0
+      yawRate: 0
+      dolly0: 0
+      dolly1: 0
+      flip: 0
+      center: 
+      bEnd: 16
+    - b: 12
+      mode: orbit
+      cut: 1
+      blend: 0
+      via: 
+      side: 1
+      poses:
+      - default
+      swayDeg: 0
+      swayBeats: 0
+      craneB0: NaN
+      craneB1: 0
+      craneStep: 0
+      dist: 8
+      h: 1.6
+      fov: 34
+      fov2: NaN
+      ty: NaN
+      look: 1
+      lead: 0
+      dir: 1
+      yaw: 0.9
+      yaw2: -1.2
+      elev: NaN
+      elev2: NaN
+      drift: 0
+      ringStep: 22.5
+      bob: 0
+      yawRate: 0
+      dolly0: 0
+      dolly1: 0
+      flip: 0
+      center: 
+      bEnd: 16
+    - b: 14
+      mode: chase
+      cut: 0
+      blend: 2
+      via: 
+      side: 1
+      poses:
+      - default
+      swayDeg: 0
+      swayBeats: 0
+      craneB0: NaN
+      craneB1: 0
+      craneStep: 0
+      dist: NaN
+      h: NaN
+      fov: NaN
+      fov2: NaN
+      ty: NaN
+      look: NaN
+      lead: 0
+      dir: 1
+      yaw: NaN
+      yaw2: NaN
+      elev: NaN
+      elev2: NaN
+      drift: 0
+      ringStep: 22.5
+      bob: 0
+      yawRate: 0
+      dolly0: 0
+      dolly1: 0
+      flip: 0
+      center: 
+      bEnd: 16
+    check:
+    - 0
+    eventos: []
+  - id: cortejo
+    title: CORTEJO
+    mec: pista
+    pal: rua_manha
+    b0: 16
+    b1: 48
+    cam:
+    - b: 16
+      mode: chase
+      cut: 0
+      blend: 0
+      via: 
+      side: 1
+      poses:
+      - default
+      - close
+      - default
+      - wide
+      swayDeg: 15
+      swayBeats: 8
+      craneB0: 40
+      craneB1: 48
+      craneStep: 0.05
+      dist: NaN
+      h: NaN
+      fov: NaN
+      fov2: NaN
+      ty: NaN
+      look: NaN
+      lead: 0
+      dir: 1
+      yaw: NaN
+      yaw2: NaN
+      elev: NaN
+      elev2: NaN
+      drift: 0
+      ringStep: 22.5
+      bob: 0
+      yawRate: 0
+      dolly0: 0
+      dolly1: 0
+      flip: 0
+      center: 
+      bEnd: 48
+    check:
+    - 16
+    - 32
+    eventos: []
+  - id: tunel
+    title: TUNEL DE BANDEIRINHAS
+    mec: tunel
+    pal: rua_tarde
+    b0: 48
+    b1: 80
+    cam:
+    - b: 48
+      mode: front
+      cut: 1
+      blend: 0
+      via: 
+      side: 1
+      poses:
+      - default
+      swayDeg: 0
+      swayBeats: 0
+      craneB0: NaN
+      craneB1: 0
+      craneStep: 0
+      dist: 8.5
+      h: 1
+      fov: 56
+      fov2: NaN
+      ty: -0.4
+      look: NaN
+      lead: 0
+      dir: 1
+      yaw: NaN
+      yaw2: NaN
+      elev: NaN
+      elev2: NaN
+      drift: 0
+      ringStep: 22.5
+      bob: 0
+      yawRate: 0
+      dolly0: 0
+      dolly1: 0
+      flip: 0
+      center: 
+      bEnd: 80
+    - b: 62
+      mode: chase
+      cut: 0
+      blend: 4
+      via: arc
+      side: 1
+      poses:
+      - close
+      - default
+      - wide
+      - default
+      swayDeg: 0
+      swayBeats: 0
+      craneB0: NaN
+      craneB1: 0
+      craneStep: 0
+      dist: NaN
+      h: NaN
+      fov: NaN
+      fov2: NaN
+      ty: NaN
+      look: NaN
+      lead: 0
+      dir: 1
+      yaw: NaN
+      yaw2: NaN
+      elev: NaN
+      elev2: NaN
+      drift: 0
+      ringStep: 22.5
+      bob: 0
+      yawRate: 0
+      dolly0: 0
+      dolly1: 0
+      flip: 0
+      center: 
+      bEnd: 80
+    check:
+    - 48
+    - 64
+    eventos:
+    - b: 52
+      tipo: varal
+      id: 
+      side: 0
+    - b: 56
+      tipo: varal
+      id: 
+      side: 0
+    - b: 60
+      tipo: masc
+      id: masc1
+      side: 0
+    - b: 68
+      tipo: varal
+      id: 
+      side: 0
+    - b: 72
+      tipo: varal
+      id: 
+      side: 0
+    - b: 74
+      tipo: varal
+      id: 
+      side: 0
+    - b: 78
+      tipo: varal
+      id: 
+      side: 0
+  - id: telhados
+    title: TELHADOS
+    mec: pista
+    pal: rua_tarde
+    b0: 80
+    b1: 96
+    cam:
+    - b: 80
+      mode: chase
+      cut: 0
+      blend: 0
+      via: 
+      side: 1
+      poses:
+      - default
+      - wide
+      - default
+      - close
+      swayDeg: 0
+      swayBeats: 0
+      craneB0: NaN
+      craneB1: 0
+      craneStep: 0
+      dist: NaN
+      h: NaN
+      fov: NaN
+      fov2: NaN
+      ty: NaN
+      look: NaN
+      lead: 0
+      dir: 1
+      yaw: NaN
+      yaw2: NaN
+      elev: NaN
+      elev2: NaN
+      drift: 0
+      ringStep: 22.5
+      bob: 0
+      yawRate: 0
+      dolly0: 0
+      dolly1: 0
+      flip: 0
+      center: 
+      bEnd: 96
+    check:
+    - 80
+    - 92
+    eventos: []
+  - id: boi
+    title: O BOI ESTRELA
+    mec: duelo
+    pal: rua_noite
+    b0: 96
+    b1: 128
+    cam:
+    - b: 96
+      mode: chase
+      cut: 0
+      blend: 0
+      via: 
+      side: 1
+      poses:
+      - default
+      swayDeg: 0
+      swayBeats: 0
+      craneB0: NaN
+      craneB1: 0
+      craneStep: 0
+      dist: NaN
+      h: NaN
+      fov: NaN
+      fov2: NaN
+      ty: NaN
+      look: NaN
+      lead: 0
+      dir: 1
+      yaw: NaN
+      yaw2: NaN
+      elev: NaN
+      elev2: NaN
+      drift: 0
+      ringStep: 22.5
+      bob: 0
+      yawRate: 0
+      dolly0: 0
+      dolly1: 0
+      flip: 0
+      center: 
+      bEnd: 128
+    - b: 100
+      mode: duel
+      cut: 1
+      blend: 0
+      via: 
+      side: 1
+      poses:
+      - default
+      swayDeg: 0
+      swayBeats: 0
+      craneB0: NaN
+      craneB1: 0
+      craneStep: 0
+      dist: NaN
+      h: NaN
+      fov: 40
+      fov2: NaN
+      ty: NaN
+      look: NaN
+      lead: 0
+      dir: 1
+      yaw: 0.55
+      yaw2: NaN
+      elev: 0.3
+      elev2: NaN
+      drift: 0.02
+      ringStep: 22.5
+      bob: 0
+      yawRate: 0
+      dolly0: 0
+      dolly1: 0
+      flip: 0
+      center: 
+      bEnd: 128
+    - b: 124
+      mode: chase
+      cut: 1
+      blend: 0
+      via: 
+      side: 1
+      poses:
+      - default
+      - wide
+      swayDeg: 0
+      swayBeats: 0
+      craneB0: NaN
+      craneB1: 0
+      craneStep: 0
+      dist: NaN
+      h: NaN
+      fov: NaN
+      fov2: NaN
+      ty: NaN
+      look: NaN
+      lead: 0
+      dir: 1
+      yaw: NaN
+      yaw2: NaN
+      elev: NaN
+      elev2: NaN
+      drift: 0
+      ringStep: 22.5
+      bob: 0
+      yawRate: 0
+      dolly0: 0
+      dolly1: 0
+      flip: 0
+      center: 
+      bEnd: 128
+    check:
+    - 104
+    eventos: []
+  - id: corre
+    title: CORRE, MATEUS!
+    mec: fuga
+    pal: ladeira_sol
+    b0: 128
+    b1: 160
+    cam:
+    - b: 128
+      mode: front
+      cut: 1
+      blend: 0
+      via: 
+      side: 1
+      poses:
+      - default
+      swayDeg: 9
+      swayBeats: 8
+      craneB0: NaN
+      craneB1: 0
+      craneStep: 0
+      dist: 9
+      h: 4.2
+      fov: 58
+      fov2: NaN
+      ty: -0.55
+      look: NaN
+      lead: 0
+      dir: 1
+      yaw: NaN
+      yaw2: NaN
+      elev: NaN
+      elev2: NaN
+      drift: 0
+      ringStep: 22.5
+      bob: 0.35
+      yawRate: 0
+      dolly0: 0
+      dolly1: 0
+      flip: 0
+      center: 
+      bEnd: 160
+    check:
+    - 128
+    - 144
+    eventos: []
+  - id: mirante
+    title: SALTO DO MIRANTE
+    mec: pista
+    pal: ladeira_sol
+    b0: 160
+    b1: 192
+    cam:
+    - b: 160
+      mode: chase
+      cut: 1
+      blend: 0
+      via: 
+      side: 1
+      poses:
+      - default
+      - close
+      - default
+      - wide
+      swayDeg: 0
+      swayBeats: 0
+      craneB0: NaN
+      craneB1: 0
+      craneStep: 0
+      dist: NaN
+      h: NaN
+      fov: NaN
+      fov2: NaN
+      ty: NaN
+      look: NaN
+      lead: 0
+      dir: 1
+      yaw: NaN
+      yaw2: NaN
+      elev: NaN
+      elev2: NaN
+      drift: 0
+      ringStep: 22.5
+      bob: 0
+      yawRate: 0
+      dolly0: 0
+      dolly1: 0
+      flip: 0
+      center: 
+      bEnd: 192
+    - b: 186
+      mode: chase
+      cut: 0
+      blend: 0
+      via: 
+      side: 1
+      poses:
+      - wide
+      swayDeg: 0
+      swayBeats: 0
+      craneB0: NaN
+      craneB1: 0
+      craneStep: 0
+      dist: NaN
+      h: NaN
+      fov: NaN
+      fov2: NaN
+      ty: NaN
+      look: NaN
+      lead: 0
+      dir: 1
+      yaw: NaN
+      yaw2: NaN
+      elev: NaN
+      elev2: NaN
+      drift: 0
+      ringStep: 22.5
+      bob: 0
+      yawRate: 0
+      dolly0: 0
+      dolly1: 0
+      flip: 0
+      center: 
+      bEnd: 192
+    check:
+    - 160
+    - 176
+    - 182
+    eventos: []
+  - id: embaixada
+    title: EMBAIXADA
+    mec: duelo
+    pal: roda_a
+    b0: 192
+    b1: 256
+    cam:
+    - b: 192
+      mode: duel
+      cut: 1
+      blend: 0
+      via: 
+      side: 1
+      poses:
+      - default
+      swayDeg: 0
+      swayBeats: 0
+      craneB0: NaN
+      craneB1: 0
+      craneStep: 0
+      dist: NaN
+      h: NaN
+      fov: 40
+      fov2: NaN
+      ty: NaN
+      look: NaN
+      lead: 0
+      dir: 1
+      yaw: 0.55
+      yaw2: NaN
+      elev: 0.3
+      elev2: NaN
+      drift: 0.012
+      ringStep: 22.5
+      bob: 0
+      yawRate: 0
+      dolly0: 0
+      dolly1: 0
+      flip: 1
+      center: 
+      bEnd: 256
+    check: []
+    eventos: []
+  - id: ciranda
+    title: CIRANDA
+    mec: ciranda
+    pal: roda_b
+    b0: 256
+    b1: 304
+    cam:
+    - b: 256
+      mode: ring
+      cut: 1
+      blend: 0
+      via: 
+      side: 1
+      poses:
+      - default
+      swayDeg: 0
+      swayBeats: 0
+      craneB0: NaN
+      craneB1: 0
+      craneStep: 0
+      dist: NaN
+      h: 11
+      fov: 46
+      fov2: NaN
+      ty: NaN
+      look: NaN
+      lead: 0
+      dir: 1
+      yaw: NaN
+      yaw2: NaN
+      elev: 1.1
+      elev2: NaN
+      drift: 0
+      ringStep: 22.5
+      bob: 0
+      yawRate: 0
+      dolly0: 0
+      dolly1: 0
+      flip: 0
+      center: 
+      bEnd: 304
+    check: []
+    eventos: []
+  - id: canta
+    title: CANTA, BOI
+    mec: duelo
+    pal: roda_c
+    b0: 304
+    b1: 352
+    cam:
+    - b: 304
+      mode: duel
+      cut: 1
+      blend: 0
+      via: 
+      side: 1
+      poses:
+      - default
+      swayDeg: 0
+      swayBeats: 0
+      craneB0: NaN
+      craneB1: 0
+      craneStep: 0
+      dist: NaN
+      h: NaN
+      fov: 42
+      fov2: NaN
+      ty: NaN
+      look: NaN
+      lead: 0
+      dir: 1
+      yaw: -0.55
+      yaw2: NaN
+      elev: 0.26
+      elev2: NaN
+      drift: -0.015
+      ringStep: 22.5
+      bob: 0
+      yawRate: 0
+      dolly0: 0
+      dolly1: 0
+      flip: 1
+      center: 
+      bEnd: 352
+    check: []
+    eventos: []

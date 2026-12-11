@@ -1,0 +1,3021 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4101a1444140be64c9b04858a8022922, type: 3}
+  m_Name: SO_Song
+  m_EditorClassIdentifier: LevantaBoi.Rhythm::LevantaBoi.Rhythm.SongDataSO
+  beatsPerBar: 2
+  startOffsetSec: 0
+  plan:
+  - b: 0
+    bpm: 100
+  - b: 96
+    bpm: 96
+  - b: 128
+    bpm: 108
+  - b: 192
+    bpm: 96
+  - b: 256
+    bpm: 100
+  - b: 304
+    bpm: 104
+  - b: 352
+    bpm: 90
+  - b: 360
+    bpm: 72
+  - b: 368
+    bpm: 80
+  - b: 370
+    bpm: 84
+  - b: 372
+    bpm: 88
+  - b: 374
+    bpm: 92
+  - b: 376
+    bpm: 96
+  - b: 378
+    bpm: 99
+  - b: 380
+    bpm: 102
+  - b: 382
+    bpm: 105
+  - b: 384
+    bpm: 108
+  - b: 388
+    bpm: 111
+  - b: 392
+    bpm: 114
+  - b: 396
+    bpm: 116
+  - b: 400
+    bpm: 118
+  - b: 404
+    bpm: 120
+  - b: 416
+    bpm: 120
+  sections:
+  - id: apito
+    name: APITO
+    b0: 0
+    b1: 16
+  - id: rua
+    name: RUA
+    b0: 16
+    b1: 96
+  - id: boi
+    name: O BOI
+    b0: 96
+    b1: 128
+  - id: ladeira
+    name: LADEIRA
+    b0: 128
+    b1: 192
+  - id: bossA
+    name: RODA A
+    b0: 192
+    b1: 256
+  - id: bossB
+    name: RODA B
+    b0: 256
+    b1: 304
+  - id: bossC
+    name: RODA C
+    b0: 304
+    b1: 352
+  - id: levanta
+    name: LEVANTA
+    b0: 352
+    b1: 416
+  - id: festa
+    name: FESTA
+    b0: 416
+    b1: 448
+  - id: fim
+    name: FIM
+    b0: 448
+    b1: 456
+  phraseTune:
+  - 
+  - ABRE
+  - ABRE2
+  - PISA
+  - PISA
+  - ABRE
+  - BOI
+  - BOI2
+  - CORRE
+  - CORRE2
+  - CORRE
+  - CORRE2
+  - PISA
+  - PISA
+  - ABRE2
+  - PISA
+  - FITA
+  - FITA2
+  - FITA3
+  - CANTA
+  - CANTA2
+  - CANTA3
+  - CAIU
+  - LEV
+  - LEVP
+  - LEVP
+  - ABRE
+  - DESP
+  - ABRE
+  tunes:
+  - id: ABRE
+    root: 55
+    scale: 0000000002000000040000000500000007000000090000000a000000
+    who: MMMMPPPP
+  - id: ABRE2
+    root: 55
+    scale: 0000000002000000040000000500000007000000090000000a000000
+    who: MMMMPPPP
+  - id: PISA
+    root: 55
+    scale: 0000000002000000040000000500000007000000090000000a000000
+    who: MMPPMMPP
+  - id: BOI
+    root: 55
+    scale: 0000000002000000040000000600000007000000090000000a000000
+    who: MMMMMMMM
+  - id: BOI2
+    root: 55
+    scale: 0000000002000000040000000600000007000000090000000a000000
+    who: PPMMPPMM
+  - id: CORRE
+    root: 57
+    scale: 0000000002000000040000000500000007000000090000000a000000
+    who: MMMMPPPP
+  - id: CORRE2
+    root: 57
+    scale: 0000000002000000040000000500000007000000090000000a000000
+    who: MMMMPPPP
+  - id: FITA
+    root: 55
+    scale: 0000000002000000040000000500000007000000090000000a000000
+    who: MMMMMMPP
+  - id: FITA2
+    root: 55
+    scale: 0000000002000000040000000500000007000000090000000a000000
+    who: MMMMMMPP
+  - id: FITA3
+    root: 55
+    scale: 0000000002000000040000000500000007000000090000000a000000
+    who: MMMMMMPP
+  - id: CANTA
+    root: 55
+    scale: 0000000002000000040000000600000007000000090000000a000000
+    who: MMBBMMMM
+  - id: CANTA2
+    root: 55
+    scale: 0000000002000000040000000600000007000000090000000a000000
+    who: MMBBMMMM
+  - id: CANTA3
+    root: 55
+    scale: 0000000002000000040000000600000007000000090000000a000000
+    who: MMBBMMMM
+  - id: CAIU
+    root: 52
+    scale: 0000000002000000030000000500000007000000080000000a000000
+    who: MMMMMMMM
+  - id: LEV
+    root: 55
+    scale: 0000000002000000040000000500000007000000090000000a000000
+    who: MMMMMMMM
+  - id: LEVP
+    root: 55
+    scale: 0000000002000000040000000500000007000000090000000a000000
+    who: PPPPPPPP
+  - id: DESP
+    root: 57
+    scale: 0000000002000000040000000500000007000000090000000a000000
+    who: MMMMPPPP
+  notes:
+  - b: 16
+    dur: 0.5
+    m: 74
+    who: 77
+  - b: 16.5
+    dur: 0.5
+    m: 79
+    who: 77
+  - b: 17
+    dur: 0.75
+    m: 83
+    who: 77
+  - b: 17.75
+    dur: 0.25
+    m: 81
+    who: 77
+  - b: 18
+    dur: 0.5
+    m: 79
+    who: 77
+  - b: 18.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 19
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 19.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 20
+    dur: 0.5
+    m: 79
+    who: 77
+  - b: 20.5
+    dur: 0.5
+    m: 77
+    who: 77
+  - b: 21
+    dur: 0.5
+    m: 79
+    who: 77
+  - b: 21.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 22
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 22.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 23
+    dur: 1
+    m: 81
+    who: 77
+  - b: 24
+    dur: 1
+    m: 86
+    who: 80
+  - b: 25
+    dur: 0.5
+    m: 83
+    who: 80
+  - b: 25.5
+    dur: 0.5
+    m: 84
+    who: 80
+  - b: 26
+    dur: 1
+    m: 86
+    who: 80
+  - b: 28
+    dur: 0.5
+    m: 83
+    who: 80
+  - b: 28.5
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 29
+    dur: 1
+    m: 79
+    who: 80
+  - b: 32
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 32.5
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 33
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 33.5
+    dur: 0.5
+    m: 84
+    who: 77
+  - b: 34
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 34.5
+    dur: 0.5
+    m: 84
+    who: 77
+  - b: 35
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 35.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 36
+    dur: 0.5
+    m: 84
+    who: 77
+  - b: 36.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 37
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 37.5
+    dur: 0.5
+    m: 77
+    who: 77
+  - b: 38
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 38.5
+    dur: 0.25
+    m: 83
+    who: 77
+  - b: 38.75
+    dur: 0.25
+    m: 81
+    who: 77
+  - b: 39
+    dur: 1
+    m: 79
+    who: 77
+  - b: 40
+    dur: 1
+    m: 86
+    who: 80
+  - b: 41
+    dur: 0.5
+    m: 83
+    who: 80
+  - b: 41.5
+    dur: 0.5
+    m: 84
+    who: 80
+  - b: 42
+    dur: 1
+    m: 86
+    who: 80
+  - b: 44
+    dur: 0.5
+    m: 83
+    who: 80
+  - b: 44.5
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 45
+    dur: 1
+    m: 79
+    who: 80
+  - b: 48
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 48.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 49
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 49.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 50
+    dur: 0.5
+    m: 84
+    who: 77
+  - b: 50.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 51
+    dur: 1
+    m: 83
+    who: 77
+  - b: 52
+    dur: 0.5
+    m: 79
+    who: 80
+  - b: 52.5
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 53
+    dur: 0.5
+    m: 83
+    who: 80
+  - b: 53.5
+    dur: 0.5
+    m: 84
+    who: 80
+  - b: 54
+    dur: 0.5
+    m: 86
+    who: 80
+  - b: 54.5
+    dur: 0.5
+    m: 84
+    who: 80
+  - b: 55
+    dur: 1
+    m: 81
+    who: 80
+  - b: 56
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 56.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 57
+    dur: 0.5
+    m: 84
+    who: 77
+  - b: 57.5
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 58
+    dur: 0.75
+    m: 88
+    who: 77
+  - b: 58.75
+    dur: 0.25
+    m: 86
+    who: 77
+  - b: 59
+    dur: 0.5
+    m: 84
+    who: 77
+  - b: 59.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 60
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 60.5
+    dur: 0.5
+    m: 83
+    who: 80
+  - b: 61
+    dur: 0.5
+    m: 84
+    who: 80
+  - b: 61.5
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 62
+    dur: 0.5
+    m: 83
+    who: 80
+  - b: 62.5
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 63
+    dur: 1
+    m: 79
+    who: 80
+  - b: 64
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 64.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 65
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 65.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 66
+    dur: 0.5
+    m: 84
+    who: 77
+  - b: 66.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 67
+    dur: 1
+    m: 83
+    who: 77
+  - b: 68
+    dur: 0.5
+    m: 79
+    who: 80
+  - b: 68.5
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 69
+    dur: 0.5
+    m: 83
+    who: 80
+  - b: 69.5
+    dur: 0.5
+    m: 84
+    who: 80
+  - b: 70
+    dur: 0.5
+    m: 86
+    who: 80
+  - b: 70.5
+    dur: 0.5
+    m: 84
+    who: 80
+  - b: 71
+    dur: 1
+    m: 81
+    who: 80
+  - b: 72
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 72.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 73
+    dur: 0.5
+    m: 84
+    who: 77
+  - b: 73.5
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 74
+    dur: 0.75
+    m: 88
+    who: 77
+  - b: 74.75
+    dur: 0.25
+    m: 86
+    who: 77
+  - b: 75
+    dur: 0.5
+    m: 84
+    who: 77
+  - b: 75.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 76
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 76.5
+    dur: 0.5
+    m: 83
+    who: 80
+  - b: 77
+    dur: 0.5
+    m: 84
+    who: 80
+  - b: 77.5
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 78
+    dur: 0.5
+    m: 83
+    who: 80
+  - b: 78.5
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 79
+    dur: 1
+    m: 79
+    who: 80
+  - b: 80
+    dur: 0.5
+    m: 74
+    who: 77
+  - b: 80.5
+    dur: 0.5
+    m: 79
+    who: 77
+  - b: 81
+    dur: 0.75
+    m: 83
+    who: 77
+  - b: 81.75
+    dur: 0.25
+    m: 81
+    who: 77
+  - b: 82
+    dur: 0.5
+    m: 79
+    who: 77
+  - b: 82.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 83
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 83.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 84
+    dur: 0.5
+    m: 79
+    who: 77
+  - b: 84.5
+    dur: 0.5
+    m: 77
+    who: 77
+  - b: 85
+    dur: 0.5
+    m: 79
+    who: 77
+  - b: 85.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 86
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 86.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 87
+    dur: 1
+    m: 81
+    who: 77
+  - b: 88
+    dur: 1
+    m: 86
+    who: 80
+  - b: 89
+    dur: 0.5
+    m: 83
+    who: 80
+  - b: 89.5
+    dur: 0.5
+    m: 84
+    who: 80
+  - b: 90
+    dur: 1
+    m: 86
+    who: 80
+  - b: 92
+    dur: 0.5
+    m: 83
+    who: 80
+  - b: 92.5
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 93
+    dur: 1
+    m: 79
+    who: 80
+  - b: 96
+    dur: 0.5
+    m: 79
+    who: 77
+  - b: 96.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 97
+    dur: 1
+    m: 86
+    who: 77
+  - b: 98
+    dur: 0.5
+    m: 85
+    who: 77
+  - b: 98.5
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 99
+    dur: 0.5
+    m: 88
+    who: 77
+  - b: 99.5
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 100
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 100.5
+    dur: 0.5
+    m: 85
+    who: 77
+  - b: 101
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 101.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 102
+    dur: 1.5
+    m: 81
+    who: 77
+  - b: 104
+    dur: 0.5
+    m: 79
+    who: 77
+  - b: 104.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 105
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 105.5
+    dur: 0.5
+    m: 85
+    who: 77
+  - b: 106
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 106.5
+    dur: 0.5
+    m: 89
+    who: 77
+  - b: 107
+    dur: 1
+    m: 88
+    who: 77
+  - b: 108
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 108.5
+    dur: 0.5
+    m: 85
+    who: 77
+  - b: 109
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 109.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 110
+    dur: 1
+    m: 79
+    who: 77
+  - b: 112
+    dur: 0.5
+    m: 79
+    who: 80
+  - b: 112.5
+    dur: 0.5
+    m: 83
+    who: 80
+  - b: 113
+    dur: 1
+    m: 86
+    who: 80
+  - b: 114
+    dur: 0.5
+    m: 88
+    who: 80
+  - b: 114.5
+    dur: 0.5
+    m: 86
+    who: 80
+  - b: 115
+    dur: 0.5
+    m: 83
+    who: 80
+  - b: 115.5
+    dur: 0.5
+    m: 79
+    who: 80
+  - b: 116
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 116.5
+    dur: 0.5
+    m: 85
+    who: 77
+  - b: 117
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 117.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 118
+    dur: 1.5
+    m: 81
+    who: 77
+  - b: 120
+    dur: 0.5
+    m: 79
+    who: 80
+  - b: 120.5
+    dur: 0.5
+    m: 83
+    who: 80
+  - b: 121
+    dur: 1
+    m: 86
+    who: 80
+  - b: 122
+    dur: 0.5
+    m: 88
+    who: 80
+  - b: 122.5
+    dur: 0.5
+    m: 86
+    who: 80
+  - b: 123
+    dur: 0.5
+    m: 83
+    who: 80
+  - b: 123.5
+    dur: 0.5
+    m: 79
+    who: 80
+  - b: 124
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 124.5
+    dur: 0.5
+    m: 85
+    who: 77
+  - b: 125
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 125.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 126
+    dur: 1
+    m: 79
+    who: 77
+  - b: 128
+    dur: 0.25
+    m: 76
+    who: 77
+  - b: 128.25
+    dur: 0.25
+    m: 76
+    who: 77
+  - b: 128.5
+    dur: 0.25
+    m: 76
+    who: 77
+  - b: 128.75
+    dur: 0.25
+    m: 76
+    who: 77
+  - b: 129
+    dur: 0.5
+    m: 79
+    who: 77
+  - b: 129.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 130
+    dur: 0.25
+    m: 81
+    who: 77
+  - b: 130.25
+    dur: 0.25
+    m: 81
+    who: 77
+  - b: 130.5
+    dur: 0.25
+    m: 79
+    who: 77
+  - b: 130.75
+    dur: 0.25
+    m: 76
+    who: 77
+  - b: 131
+    dur: 1
+    m: 74
+    who: 77
+  - b: 132
+    dur: 0.25
+    m: 78
+    who: 77
+  - b: 132.25
+    dur: 0.25
+    m: 78
+    who: 77
+  - b: 132.5
+    dur: 0.25
+    m: 78
+    who: 77
+  - b: 132.75
+    dur: 0.25
+    m: 78
+    who: 77
+  - b: 133
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 133.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 134
+    dur: 0.25
+    m: 83
+    who: 77
+  - b: 134.25
+    dur: 0.25
+    m: 83
+    who: 77
+  - b: 134.5
+    dur: 0.25
+    m: 81
+    who: 77
+  - b: 134.75
+    dur: 0.25
+    m: 78
+    who: 77
+  - b: 135
+    dur: 1
+    m: 76
+    who: 77
+  - b: 136
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 136.5
+    dur: 0.5
+    m: 85
+    who: 80
+  - b: 137
+    dur: 1
+    m: 88
+    who: 80
+  - b: 138
+    dur: 0.5
+    m: 86
+    who: 80
+  - b: 138.5
+    dur: 0.5
+    m: 85
+    who: 80
+  - b: 139
+    dur: 1
+    m: 81
+    who: 80
+  - b: 140
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 140.5
+    dur: 0.5
+    m: 85
+    who: 80
+  - b: 141
+    dur: 1
+    m: 88
+    who: 80
+  - b: 142
+    dur: 0.5
+    m: 91
+    who: 80
+  - b: 142.5
+    dur: 0.5
+    m: 88
+    who: 80
+  - b: 143
+    dur: 1
+    m: 81
+    who: 80
+  - b: 144
+    dur: 0.25
+    m: 81
+    who: 77
+  - b: 144.25
+    dur: 0.25
+    m: 81
+    who: 77
+  - b: 144.5
+    dur: 0.25
+    m: 81
+    who: 77
+  - b: 144.75
+    dur: 0.25
+    m: 81
+    who: 77
+  - b: 145
+    dur: 0.5
+    m: 85
+    who: 77
+  - b: 145.5
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 146
+    dur: 0.25
+    m: 86
+    who: 77
+  - b: 146.25
+    dur: 0.25
+    m: 86
+    who: 77
+  - b: 146.5
+    dur: 0.25
+    m: 85
+    who: 77
+  - b: 146.75
+    dur: 0.25
+    m: 81
+    who: 77
+  - b: 147
+    dur: 1
+    m: 79
+    who: 77
+  - b: 148
+    dur: 0.25
+    m: 83
+    who: 77
+  - b: 148.25
+    dur: 0.25
+    m: 83
+    who: 77
+  - b: 148.5
+    dur: 0.25
+    m: 83
+    who: 77
+  - b: 148.75
+    dur: 0.25
+    m: 83
+    who: 77
+  - b: 149
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 149.5
+    dur: 0.5
+    m: 88
+    who: 77
+  - b: 150
+    dur: 0.25
+    m: 88
+    who: 77
+  - b: 150.25
+    dur: 0.25
+    m: 86
+    who: 77
+  - b: 150.5
+    dur: 0.25
+    m: 85
+    who: 77
+  - b: 150.75
+    dur: 0.25
+    m: 83
+    who: 77
+  - b: 151
+    dur: 1
+    m: 81
+    who: 77
+  - b: 152
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 152.5
+    dur: 0.5
+    m: 85
+    who: 80
+  - b: 153
+    dur: 1
+    m: 88
+    who: 80
+  - b: 154
+    dur: 0.5
+    m: 86
+    who: 80
+  - b: 154.5
+    dur: 0.5
+    m: 85
+    who: 80
+  - b: 155
+    dur: 1
+    m: 81
+    who: 80
+  - b: 156
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 156.5
+    dur: 0.5
+    m: 85
+    who: 80
+  - b: 157
+    dur: 1
+    m: 88
+    who: 80
+  - b: 158
+    dur: 0.5
+    m: 91
+    who: 80
+  - b: 158.5
+    dur: 0.5
+    m: 88
+    who: 80
+  - b: 159
+    dur: 1
+    m: 81
+    who: 80
+  - b: 160
+    dur: 0.25
+    m: 76
+    who: 77
+  - b: 160.25
+    dur: 0.25
+    m: 76
+    who: 77
+  - b: 160.5
+    dur: 0.25
+    m: 76
+    who: 77
+  - b: 160.75
+    dur: 0.25
+    m: 76
+    who: 77
+  - b: 161
+    dur: 0.5
+    m: 79
+    who: 77
+  - b: 161.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 162
+    dur: 0.25
+    m: 81
+    who: 77
+  - b: 162.25
+    dur: 0.25
+    m: 81
+    who: 77
+  - b: 162.5
+    dur: 0.25
+    m: 79
+    who: 77
+  - b: 162.75
+    dur: 0.25
+    m: 76
+    who: 77
+  - b: 163
+    dur: 1
+    m: 74
+    who: 77
+  - b: 164
+    dur: 0.25
+    m: 78
+    who: 77
+  - b: 164.25
+    dur: 0.25
+    m: 78
+    who: 77
+  - b: 164.5
+    dur: 0.25
+    m: 78
+    who: 77
+  - b: 164.75
+    dur: 0.25
+    m: 78
+    who: 77
+  - b: 165
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 165.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 166
+    dur: 0.25
+    m: 83
+    who: 77
+  - b: 166.25
+    dur: 0.25
+    m: 83
+    who: 77
+  - b: 166.5
+    dur: 0.25
+    m: 81
+    who: 77
+  - b: 166.75
+    dur: 0.25
+    m: 78
+    who: 77
+  - b: 167
+    dur: 1
+    m: 76
+    who: 77
+  - b: 168
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 168.5
+    dur: 0.5
+    m: 85
+    who: 80
+  - b: 169
+    dur: 1
+    m: 88
+    who: 80
+  - b: 170
+    dur: 0.5
+    m: 86
+    who: 80
+  - b: 170.5
+    dur: 0.5
+    m: 85
+    who: 80
+  - b: 171
+    dur: 1
+    m: 81
+    who: 80
+  - b: 172
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 172.5
+    dur: 0.5
+    m: 85
+    who: 80
+  - b: 173
+    dur: 1
+    m: 88
+    who: 80
+  - b: 174
+    dur: 0.5
+    m: 91
+    who: 80
+  - b: 174.5
+    dur: 0.5
+    m: 88
+    who: 80
+  - b: 175
+    dur: 1
+    m: 81
+    who: 80
+  - b: 176
+    dur: 0.25
+    m: 81
+    who: 77
+  - b: 176.25
+    dur: 0.25
+    m: 81
+    who: 77
+  - b: 176.5
+    dur: 0.25
+    m: 81
+    who: 77
+  - b: 176.75
+    dur: 0.25
+    m: 81
+    who: 77
+  - b: 177
+    dur: 0.5
+    m: 85
+    who: 77
+  - b: 177.5
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 178
+    dur: 0.25
+    m: 86
+    who: 77
+  - b: 178.25
+    dur: 0.25
+    m: 86
+    who: 77
+  - b: 178.5
+    dur: 0.25
+    m: 85
+    who: 77
+  - b: 178.75
+    dur: 0.25
+    m: 81
+    who: 77
+  - b: 179
+    dur: 1
+    m: 79
+    who: 77
+  - b: 180
+    dur: 0.25
+    m: 83
+    who: 77
+  - b: 180.25
+    dur: 0.25
+    m: 83
+    who: 77
+  - b: 180.5
+    dur: 0.25
+    m: 83
+    who: 77
+  - b: 180.75
+    dur: 0.25
+    m: 83
+    who: 77
+  - b: 181
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 181.5
+    dur: 0.5
+    m: 88
+    who: 77
+  - b: 182
+    dur: 0.25
+    m: 88
+    who: 77
+  - b: 182.25
+    dur: 0.25
+    m: 86
+    who: 77
+  - b: 182.5
+    dur: 0.25
+    m: 85
+    who: 77
+  - b: 182.75
+    dur: 0.25
+    m: 83
+    who: 77
+  - b: 183
+    dur: 1
+    m: 81
+    who: 77
+  - b: 184
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 184.5
+    dur: 0.5
+    m: 85
+    who: 80
+  - b: 185
+    dur: 1
+    m: 88
+    who: 80
+  - b: 186
+    dur: 0.5
+    m: 86
+    who: 80
+  - b: 186.5
+    dur: 0.5
+    m: 85
+    who: 80
+  - b: 187
+    dur: 1
+    m: 81
+    who: 80
+  - b: 188
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 188.5
+    dur: 0.5
+    m: 85
+    who: 80
+  - b: 189
+    dur: 1
+    m: 88
+    who: 80
+  - b: 190
+    dur: 0.5
+    m: 91
+    who: 80
+  - b: 190.5
+    dur: 0.5
+    m: 88
+    who: 80
+  - b: 191
+    dur: 1
+    m: 81
+    who: 80
+  - b: 192
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 192.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 193
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 193.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 194
+    dur: 0.5
+    m: 84
+    who: 77
+  - b: 194.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 195
+    dur: 1
+    m: 83
+    who: 77
+  - b: 196
+    dur: 0.5
+    m: 79
+    who: 80
+  - b: 196.5
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 197
+    dur: 0.5
+    m: 83
+    who: 80
+  - b: 197.5
+    dur: 0.5
+    m: 84
+    who: 80
+  - b: 198
+    dur: 0.5
+    m: 86
+    who: 80
+  - b: 198.5
+    dur: 0.5
+    m: 84
+    who: 80
+  - b: 199
+    dur: 1
+    m: 81
+    who: 80
+  - b: 200
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 200.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 201
+    dur: 0.5
+    m: 84
+    who: 77
+  - b: 201.5
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 202
+    dur: 0.75
+    m: 88
+    who: 77
+  - b: 202.75
+    dur: 0.25
+    m: 86
+    who: 77
+  - b: 203
+    dur: 0.5
+    m: 84
+    who: 77
+  - b: 203.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 204
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 204.5
+    dur: 0.5
+    m: 83
+    who: 80
+  - b: 205
+    dur: 0.5
+    m: 84
+    who: 80
+  - b: 205.5
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 206
+    dur: 0.5
+    m: 83
+    who: 80
+  - b: 206.5
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 207
+    dur: 1
+    m: 79
+    who: 80
+  - b: 208
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 208.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 209
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 209.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 210
+    dur: 0.5
+    m: 84
+    who: 77
+  - b: 210.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 211
+    dur: 1
+    m: 83
+    who: 77
+  - b: 212
+    dur: 0.5
+    m: 79
+    who: 80
+  - b: 212.5
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 213
+    dur: 0.5
+    m: 83
+    who: 80
+  - b: 213.5
+    dur: 0.5
+    m: 84
+    who: 80
+  - b: 214
+    dur: 0.5
+    m: 86
+    who: 80
+  - b: 214.5
+    dur: 0.5
+    m: 84
+    who: 80
+  - b: 215
+    dur: 1
+    m: 81
+    who: 80
+  - b: 216
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 216.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 217
+    dur: 0.5
+    m: 84
+    who: 77
+  - b: 217.5
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 218
+    dur: 0.75
+    m: 88
+    who: 77
+  - b: 218.75
+    dur: 0.25
+    m: 86
+    who: 77
+  - b: 219
+    dur: 0.5
+    m: 84
+    who: 77
+  - b: 219.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 220
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 220.5
+    dur: 0.5
+    m: 83
+    who: 80
+  - b: 221
+    dur: 0.5
+    m: 84
+    who: 80
+  - b: 221.5
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 222
+    dur: 0.5
+    m: 83
+    who: 80
+  - b: 222.5
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 223
+    dur: 1
+    m: 79
+    who: 80
+  - b: 224
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 224.5
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 225
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 225.5
+    dur: 0.5
+    m: 84
+    who: 77
+  - b: 226
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 226.5
+    dur: 0.5
+    m: 84
+    who: 77
+  - b: 227
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 227.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 228
+    dur: 0.5
+    m: 84
+    who: 77
+  - b: 228.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 229
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 229.5
+    dur: 0.5
+    m: 77
+    who: 77
+  - b: 230
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 230.5
+    dur: 0.25
+    m: 83
+    who: 77
+  - b: 230.75
+    dur: 0.25
+    m: 81
+    who: 77
+  - b: 231
+    dur: 1
+    m: 79
+    who: 77
+  - b: 232
+    dur: 1
+    m: 86
+    who: 80
+  - b: 233
+    dur: 0.5
+    m: 83
+    who: 80
+  - b: 233.5
+    dur: 0.5
+    m: 84
+    who: 80
+  - b: 234
+    dur: 1
+    m: 86
+    who: 80
+  - b: 236
+    dur: 0.5
+    m: 83
+    who: 80
+  - b: 236.5
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 237
+    dur: 1
+    m: 79
+    who: 80
+  - b: 240
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 240.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 241
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 241.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 242
+    dur: 0.5
+    m: 84
+    who: 77
+  - b: 242.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 243
+    dur: 1
+    m: 83
+    who: 77
+  - b: 244
+    dur: 0.5
+    m: 79
+    who: 80
+  - b: 244.5
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 245
+    dur: 0.5
+    m: 83
+    who: 80
+  - b: 245.5
+    dur: 0.5
+    m: 84
+    who: 80
+  - b: 246
+    dur: 0.5
+    m: 86
+    who: 80
+  - b: 246.5
+    dur: 0.5
+    m: 84
+    who: 80
+  - b: 247
+    dur: 1
+    m: 81
+    who: 80
+  - b: 248
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 248.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 249
+    dur: 0.5
+    m: 84
+    who: 77
+  - b: 249.5
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 250
+    dur: 0.75
+    m: 88
+    who: 77
+  - b: 250.75
+    dur: 0.25
+    m: 86
+    who: 77
+  - b: 251
+    dur: 0.5
+    m: 84
+    who: 77
+  - b: 251.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 252
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 252.5
+    dur: 0.5
+    m: 83
+    who: 80
+  - b: 253
+    dur: 0.5
+    m: 84
+    who: 80
+  - b: 253.5
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 254
+    dur: 0.5
+    m: 83
+    who: 80
+  - b: 254.5
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 255
+    dur: 1
+    m: 79
+    who: 80
+  - b: 256
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 256.5
+    dur: 0.5
+    m: 84
+    who: 77
+  - b: 257
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 257.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 258
+    dur: 0.5
+    m: 79
+    who: 77
+  - b: 258.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 259
+    dur: 1
+    m: 83
+    who: 77
+  - b: 260
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 260.5
+    dur: 0.5
+    m: 84
+    who: 77
+  - b: 261
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 261.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 262
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 262.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 263
+    dur: 1
+    m: 79
+    who: 77
+  - b: 264
+    dur: 0.5
+    m: 76
+    who: 77
+  - b: 264.5
+    dur: 0.5
+    m: 79
+    who: 77
+  - b: 265
+    dur: 1
+    m: 83
+    who: 77
+  - b: 266
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 266.5
+    dur: 0.5
+    m: 79
+    who: 77
+  - b: 267
+    dur: 1
+    m: 76
+    who: 77
+  - b: 268
+    dur: 1
+    m: 86
+    who: 80
+  - b: 269
+    dur: 1
+    m: 83
+    who: 80
+  - b: 270
+    dur: 0.5
+    m: 79
+    who: 80
+  - b: 270.5
+    dur: 0.5
+    m: 83
+    who: 80
+  - b: 271
+    dur: 1
+    m: 79
+    who: 80
+  - b: 272
+    dur: 0.5
+    m: 79
+    who: 77
+  - b: 272.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 273
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 273.5
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 274
+    dur: 0.5
+    m: 88
+    who: 77
+  - b: 274.5
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 275
+    dur: 1
+    m: 83
+    who: 77
+  - b: 276
+    dur: 0.5
+    m: 84
+    who: 77
+  - b: 276.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 277
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 277.5
+    dur: 0.5
+    m: 77
+    who: 77
+  - b: 278
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 278.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 279
+    dur: 1
+    m: 79
+    who: 77
+  - b: 280
+    dur: 0.5
+    m: 79
+    who: 77
+  - b: 280.5
+    dur: 0.5
+    m: 76
+    who: 77
+  - b: 281
+    dur: 1
+    m: 83
+    who: 77
+  - b: 282
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 282.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 283
+    dur: 1
+    m: 76
+    who: 77
+  - b: 284
+    dur: 1
+    m: 86
+    who: 80
+  - b: 285
+    dur: 1
+    m: 84
+    who: 80
+  - b: 286
+    dur: 0.5
+    m: 83
+    who: 80
+  - b: 286.5
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 287
+    dur: 1
+    m: 79
+    who: 80
+  - b: 288
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 288.5
+    dur: 0.5
+    m: 88
+    who: 77
+  - b: 289
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 289.5
+    dur: 0.5
+    m: 84
+    who: 77
+  - b: 290
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 290.5
+    dur: 0.5
+    m: 84
+    who: 77
+  - b: 291
+    dur: 1
+    m: 86
+    who: 77
+  - b: 292
+    dur: 0.5
+    m: 88
+    who: 77
+  - b: 292.5
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 293
+    dur: 0.5
+    m: 84
+    who: 77
+  - b: 293.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 294
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 294.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 295
+    dur: 1
+    m: 79
+    who: 77
+  - b: 296
+    dur: 0.5
+    m: 76
+    who: 77
+  - b: 296.5
+    dur: 0.5
+    m: 79
+    who: 77
+  - b: 297
+    dur: 1
+    m: 83
+    who: 77
+  - b: 298
+    dur: 0.5
+    m: 84
+    who: 77
+  - b: 298.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 299
+    dur: 1
+    m: 79
+    who: 77
+  - b: 300
+    dur: 0.5
+    m: 86
+    who: 80
+  - b: 300.5
+    dur: 0.5
+    m: 83
+    who: 80
+  - b: 301
+    dur: 0.5
+    m: 84
+    who: 80
+  - b: 301.5
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 302
+    dur: 0.5
+    m: 83
+    who: 80
+  - b: 302.5
+    dur: 0.5
+    m: 86
+    who: 80
+  - b: 303
+    dur: 1
+    m: 79
+    who: 80
+  - b: 304
+    dur: 0.5
+    m: 79
+    who: 77
+  - b: 304.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 305
+    dur: 1
+    m: 86
+    who: 77
+  - b: 306
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 306.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 307
+    dur: 1
+    m: 79
+    who: 77
+  - b: 308
+    dur: 0.5
+    m: 79
+    who: 66
+  - b: 308.5
+    dur: 0.5
+    m: 83
+    who: 66
+  - b: 309
+    dur: 1
+    m: 86
+    who: 66
+  - b: 310
+    dur: 0.5
+    m: 85
+    who: 66
+  - b: 310.5
+    dur: 0.5
+    m: 86
+    who: 66
+  - b: 311
+    dur: 1
+    m: 83
+    who: 66
+  - b: 312
+    dur: 0.5
+    m: 79
+    who: 77
+  - b: 312.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 313
+    dur: 1
+    m: 86
+    who: 77
+  - b: 314
+    dur: 0.5
+    m: 85
+    who: 77
+  - b: 314.5
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 315
+    dur: 1
+    m: 83
+    who: 77
+  - b: 316
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 316.5
+    dur: 0.5
+    m: 85
+    who: 77
+  - b: 317
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 317.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 318
+    dur: 1
+    m: 79
+    who: 77
+  - b: 320
+    dur: 0.5
+    m: 74
+    who: 77
+  - b: 320.5
+    dur: 0.5
+    m: 79
+    who: 77
+  - b: 321
+    dur: 1
+    m: 83
+    who: 77
+  - b: 322
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 322.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 323
+    dur: 1
+    m: 79
+    who: 77
+  - b: 324
+    dur: 0.5
+    m: 83
+    who: 66
+  - b: 324.5
+    dur: 0.5
+    m: 86
+    who: 66
+  - b: 325
+    dur: 1
+    m: 88
+    who: 66
+  - b: 326
+    dur: 0.5
+    m: 86
+    who: 66
+  - b: 326.5
+    dur: 0.5
+    m: 85
+    who: 66
+  - b: 327
+    dur: 1
+    m: 81
+    who: 66
+  - b: 328
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 328.5
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 329
+    dur: 1
+    m: 88
+    who: 77
+  - b: 330
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 330.5
+    dur: 0.5
+    m: 85
+    who: 77
+  - b: 331
+    dur: 1
+    m: 81
+    who: 77
+  - b: 332
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 332.5
+    dur: 0.5
+    m: 85
+    who: 77
+  - b: 333
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 333.5
+    dur: 0.5
+    m: 88
+    who: 77
+  - b: 334
+    dur: 1
+    m: 86
+    who: 77
+  - b: 336
+    dur: 0.5
+    m: 79
+    who: 77
+  - b: 336.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 337
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 337.5
+    dur: 0.5
+    m: 88
+    who: 77
+  - b: 338
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 338.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 339
+    dur: 1
+    m: 79
+    who: 77
+  - b: 340
+    dur: 0.5
+    m: 86
+    who: 66
+  - b: 340.5
+    dur: 0.5
+    m: 88
+    who: 66
+  - b: 341
+    dur: 1
+    m: 86
+    who: 66
+  - b: 342
+    dur: 0.5
+    m: 85
+    who: 66
+  - b: 342.5
+    dur: 0.5
+    m: 83
+    who: 66
+  - b: 343
+    dur: 1
+    m: 81
+    who: 66
+  - b: 344
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 344.5
+    dur: 0.5
+    m: 88
+    who: 77
+  - b: 345
+    dur: 1
+    m: 86
+    who: 77
+  - b: 346
+    dur: 0.5
+    m: 85
+    who: 77
+  - b: 346.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 347
+    dur: 1
+    m: 81
+    who: 77
+  - b: 348
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 348.5
+    dur: 0.5
+    m: 85
+    who: 77
+  - b: 349
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 349.5
+    dur: 0.5
+    m: 85
+    who: 77
+  - b: 350
+    dur: 0.5
+    m: 86
+    who: 77
+  - b: 350.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 351
+    dur: 1
+    m: 79
+    who: 77
+  - b: 356
+    dur: 1
+    m: 71
+    who: 77
+  - b: 357
+    dur: 1
+    m: 76
+    who: 77
+  - b: 358
+    dur: 1
+    m: 79
+    who: 77
+  - b: 359
+    dur: 0.5
+    m: 78
+    who: 77
+  - b: 359.5
+    dur: 0.5
+    m: 76
+    who: 77
+  - b: 360
+    dur: 1
+    m: 72
+    who: 77
+  - b: 361
+    dur: 1
+    m: 76
+    who: 77
+  - b: 362
+    dur: 1
+    m: 81
+    who: 77
+  - b: 363
+    dur: 0.5
+    m: 79
+    who: 77
+  - b: 363.5
+    dur: 0.5
+    m: 78
+    who: 77
+  - b: 364
+    dur: 1
+    m: 76
+    who: 77
+  - b: 365
+    dur: 0.5
+    m: 74
+    who: 77
+  - b: 365.5
+    dur: 0.5
+    m: 72
+    who: 77
+  - b: 366
+    dur: 2
+    m: 71
+    who: 77
+  - b: 368
+    dur: 0.5
+    m: 74
+    who: 77
+  - b: 368.5
+    dur: 1
+    m: 79
+    who: 77
+  - b: 369.5
+    dur: 0.5
+    m: 79
+    who: 77
+  - b: 370
+    dur: 1
+    m: 83
+    who: 77
+  - b: 371
+    dur: 1
+    m: 79
+    who: 77
+  - b: 372
+    dur: 0.5
+    m: 74
+    who: 77
+  - b: 372.5
+    dur: 1
+    m: 79
+    who: 77
+  - b: 373.5
+    dur: 0.5
+    m: 79
+    who: 77
+  - b: 374
+    dur: 1.5
+    m: 83
+    who: 77
+  - b: 376
+    dur: 0.5
+    m: 84
+    who: 77
+  - b: 376.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 377
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 377.5
+    dur: 0.5
+    m: 79
+    who: 77
+  - b: 378
+    dur: 1
+    m: 81
+    who: 77
+  - b: 379
+    dur: 1
+    m: 83
+    who: 77
+  - b: 380
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 380.5
+    dur: 0.5
+    m: 79
+    who: 77
+  - b: 381
+    dur: 0.5
+    m: 77
+    who: 77
+  - b: 381.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 382
+    dur: 1.5
+    m: 79
+    who: 77
+  - b: 384
+    dur: 0.5
+    m: 74
+    who: 80
+  - b: 384.5
+    dur: 1
+    m: 79
+    who: 80
+  - b: 385.5
+    dur: 0.5
+    m: 79
+    who: 80
+  - b: 386
+    dur: 1
+    m: 83
+    who: 80
+  - b: 387
+    dur: 1
+    m: 79
+    who: 80
+  - b: 388
+    dur: 0.5
+    m: 74
+    who: 80
+  - b: 388.5
+    dur: 1
+    m: 79
+    who: 80
+  - b: 389.5
+    dur: 0.5
+    m: 79
+    who: 80
+  - b: 390
+    dur: 1.5
+    m: 83
+    who: 80
+  - b: 392
+    dur: 0.5
+    m: 84
+    who: 80
+  - b: 392.5
+    dur: 0.5
+    m: 83
+    who: 80
+  - b: 393
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 393.5
+    dur: 0.5
+    m: 79
+    who: 80
+  - b: 394
+    dur: 1
+    m: 81
+    who: 80
+  - b: 395
+    dur: 1
+    m: 83
+    who: 80
+  - b: 396
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 396.5
+    dur: 0.5
+    m: 79
+    who: 80
+  - b: 397
+    dur: 0.5
+    m: 77
+    who: 80
+  - b: 397.5
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 398
+    dur: 1.5
+    m: 79
+    who: 80
+  - b: 400
+    dur: 0.5
+    m: 74
+    who: 80
+  - b: 400.5
+    dur: 1
+    m: 79
+    who: 80
+  - b: 401.5
+    dur: 0.5
+    m: 79
+    who: 80
+  - b: 402
+    dur: 1
+    m: 83
+    who: 80
+  - b: 403
+    dur: 1
+    m: 79
+    who: 80
+  - b: 404
+    dur: 0.5
+    m: 74
+    who: 80
+  - b: 404.5
+    dur: 1
+    m: 79
+    who: 80
+  - b: 405.5
+    dur: 0.5
+    m: 79
+    who: 80
+  - b: 406
+    dur: 1.5
+    m: 83
+    who: 80
+  - b: 408
+    dur: 0.5
+    m: 84
+    who: 80
+  - b: 408.5
+    dur: 0.5
+    m: 83
+    who: 80
+  - b: 409
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 409.5
+    dur: 0.5
+    m: 79
+    who: 80
+  - b: 410
+    dur: 1
+    m: 81
+    who: 80
+  - b: 411
+    dur: 1
+    m: 83
+    who: 80
+  - b: 412
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 412.5
+    dur: 0.5
+    m: 79
+    who: 80
+  - b: 413
+    dur: 0.5
+    m: 77
+    who: 80
+  - b: 413.5
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 414
+    dur: 1.5
+    m: 79
+    who: 80
+  - b: 416
+    dur: 0.5
+    m: 74
+    who: 77
+  - b: 416.5
+    dur: 0.5
+    m: 79
+    who: 77
+  - b: 417
+    dur: 0.75
+    m: 83
+    who: 77
+  - b: 417.75
+    dur: 0.25
+    m: 81
+    who: 77
+  - b: 418
+    dur: 0.5
+    m: 79
+    who: 77
+  - b: 418.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 419
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 419.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 420
+    dur: 0.5
+    m: 79
+    who: 77
+  - b: 420.5
+    dur: 0.5
+    m: 77
+    who: 77
+  - b: 421
+    dur: 0.5
+    m: 79
+    who: 77
+  - b: 421.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 422
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 422.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 423
+    dur: 1
+    m: 81
+    who: 77
+  - b: 424
+    dur: 1
+    m: 86
+    who: 80
+  - b: 425
+    dur: 0.5
+    m: 83
+    who: 80
+  - b: 425.5
+    dur: 0.5
+    m: 84
+    who: 80
+  - b: 426
+    dur: 1
+    m: 86
+    who: 80
+  - b: 428
+    dur: 0.5
+    m: 83
+    who: 80
+  - b: 428.5
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 429
+    dur: 1
+    m: 79
+    who: 80
+  - b: 432
+    dur: 0.5
+    m: 76
+    who: 77
+  - b: 432.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 433
+    dur: 0.5
+    m: 85
+    who: 77
+  - b: 433.5
+    dur: 0.5
+    m: 88
+    who: 77
+  - b: 434
+    dur: 1
+    m: 86
+    who: 77
+  - b: 435
+    dur: 0.5
+    m: 85
+    who: 77
+  - b: 435.5
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 436
+    dur: 0.5
+    m: 85
+    who: 77
+  - b: 436.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 437
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 437.5
+    dur: 0.5
+    m: 79
+    who: 77
+  - b: 438
+    dur: 1.5
+    m: 81
+    who: 77
+  - b: 440
+    dur: 0.5
+    m: 88
+    who: 80
+  - b: 440.5
+    dur: 0.5
+    m: 88
+    who: 80
+  - b: 441
+    dur: 0.5
+    m: 86
+    who: 80
+  - b: 441.5
+    dur: 0.5
+    m: 85
+    who: 80
+  - b: 442
+    dur: 0.5
+    m: 86
+    who: 80
+  - b: 442.5
+    dur: 0.5
+    m: 83
+    who: 80
+  - b: 443
+    dur: 1
+    m: 85
+    who: 80
+  - b: 444
+    dur: 0.5
+    m: 83
+    who: 80
+  - b: 444.5
+    dur: 0.5
+    m: 81
+    who: 80
+  - b: 445
+    dur: 0.5
+    m: 79
+    who: 80
+  - b: 445.5
+    dur: 0.5
+    m: 83
+    who: 80
+  - b: 446
+    dur: 1
+    m: 81
+    who: 80
+  - b: 447
+    dur: 1
+    m: 76
+    who: 80
+  - b: 448
+    dur: 0.5
+    m: 74
+    who: 77
+  - b: 448.5
+    dur: 0.5
+    m: 79
+    who: 77
+  - b: 449
+    dur: 0.75
+    m: 83
+    who: 77
+  - b: 449.75
+    dur: 0.25
+    m: 81
+    who: 77
+  - b: 450
+    dur: 0.5
+    m: 79
+    who: 77
+  - b: 450.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 451
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 451.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 452
+    dur: 0.5
+    m: 79
+    who: 77
+  - b: 452.5
+    dur: 0.5
+    m: 77
+    who: 77
+  - b: 453
+    dur: 0.5
+    m: 79
+    who: 77
+  - b: 453.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 454
+    dur: 0.5
+    m: 83
+    who: 77
+  - b: 454.5
+    dur: 0.5
+    m: 81
+    who: 77
+  - b: 455
+    dur: 1
+    m: 81
+    who: 77
+  stems: []

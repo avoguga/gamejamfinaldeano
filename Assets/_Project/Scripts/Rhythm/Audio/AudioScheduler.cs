@@ -49,7 +49,10 @@ namespace LevantaBoi.Rhythm
         void Update()
         {
             if (cond == null || !cond.Playing) return;
-            double horizonSb = cond.SbOfHeard(cond.DspHeard + lookahead + cond.OutputLatency);
+            double horizonDsp = cond.DspNow + lookahead;
+            // rewind pendente (ancora nova no futuro): nao emite a grade da tomada velha com o relogio da nova
+            if (cond.Timeline.Last.dsp > horizonDsp) return;
+            double horizonSb = cond.Timeline.SbAt(horizonDsp);
             if (double.IsNegativeInfinity(lastGrid)) lastGrid = Math.Floor(cond.Sb * 4) / 4 - 1e-6;
             int guard = 0;
             for (double g = Math.Floor(lastGrid * 4 + 1 + 1e-6) / 4; g <= horizonSb && guard < 64; g += 0.25, guard++)

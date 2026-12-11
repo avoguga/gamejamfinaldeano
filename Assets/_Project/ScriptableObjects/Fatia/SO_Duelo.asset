@@ -1,0 +1,319 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 954cce63ba6e4aa438e4f9052c3390fc, type: 3}
+  m_Name: SO_Duelo
+  m_EditorClassIdentifier: LevantaBoi.Fight::LevantaBoi.Fight.DuelDataSO
+  moves:
+  - id: chifrada
+    act: ginga
+    tonho: estrela
+    boiCall: chifrada
+    hold: 0
+    wide: 0
+    hurt: 1
+    color: {r: 1, g: 0.8235294, b: 0.24705882, a: 1}
+  - id: oferta
+    act: golpe
+    tonho: laco
+    boiCall: oferta
+    hold: 0
+    wide: 0
+    hurt: 0
+    color: {r: 0.29411766, g: 0.9411765, b: 0.78431374, a: 1}
+  - id: rodada
+    act: golpe
+    tonho: lacoLongo
+    boiCall: rodada
+    hold: 1
+    wide: 0
+    hurt: 0
+    color: {r: 1, g: 0.24705882, b: 0.6431373, a: 1}
+  - id: investida
+    act: ginga
+    tonho: capa
+    boiCall: raspada
+    hold: 0
+    wide: 1
+    hurt: 1
+    color: {r: 1, g: 0.23137255, b: 0.1882353, a: 1}
+  - id: toada
+    act: auto
+    tonho: cruzado
+    boiCall: toada
+    hold: 0
+    wide: 0
+    hurt: 0
+    color: {r: 1, g: 0.8235294, b: 0.24705882, a: 1}
+  poses:
+  - idx: 0
+    name: LICENCA, BOI!
+    color: {r: 1, g: 0.7607843, b: 0.2, a: 1}
+  - idx: 1
+    name: TROCA!
+    color: {r: 0.29411766, g: 0.9411765, b: 0.78431374, a: 1}
+  - idx: 2
+    name: RODADA!
+    color: {r: 1, g: 0.24705882, b: 0.6431373, a: 1}
+  - idx: 4
+    name: ESPELHO!
+    color: {r: 0.9098039, g: 0.96862745, b: 1, a: 1}
+  - idx: 6
+    name: MESURA!
+    color: {r: 0.49019608, g: 0.74509805, b: 0.3529412, a: 1}
+  - idx: 5
+    name: BALANCO!
+    color: {r: 1, g: 0.47843137, b: 0.101960786, a: 1}
+  phases:
+  - id: boi
+    phrases:
+    - name: O BOI CHAMA
+      focus: 
+      swap: 0
+      call:
+      - o: 0
+        move: chifrada
+        side: 
+        hold: 0
+      - o: 2
+        move: chifrada
+        side: 
+        hold: 0
+    focusPhrase:
+      name: 
+      focus: 
+      swap: 0
+      call: []
+  - id: A
+    phrases:
+    - name: LICENCA, BOI
+      focus: 
+      swap: 0
+      call:
+      - o: 0
+        move: chifrada
+        side: 
+        hold: 0
+      - o: 2
+        move: chifrada
+        side: 
+        hold: 0
+    - name: TROCA
+      focus: 
+      swap: 0
+      call:
+      - o: 0
+        move: chifrada
+        side: 
+        hold: 0
+      - o: 1
+        move: oferta
+        side: 
+        hold: 0
+      - o: 2
+        move: chifrada
+        side: 
+        hold: 0
+    - name: RODADA
+      focus: 
+      swap: 0
+      call:
+      - o: 0
+        move: oferta
+        side: 
+        hold: 0
+      - o: 1
+        move: chifrada
+        side: 
+        hold: 0
+      - o: 2
+        move: rodada
+        side: 
+        hold: 1
+    focusPhrase:
+      name: EMBAIXADA
+      focus: embaixada
+      swap: 0
+      call:
+      - o: 0
+        move: chifrada
+        side: 
+        hold: 0
+      - o: 0.5
+        move: chifrada
+        side: 
+        hold: 0
+      - o: 1
+        move: oferta
+        side: 
+        hold: 0
+  - id: B
+    phrases:
+    - name: INVESTIDA
+      focus: 
+      swap: 1
+      call:
+      - o: 0
+        move: investida
+        side: 
+        hold: 0
+      - o: 2
+        move: oferta
+        side: 
+        hold: 0
+      - o: 3
+        move: oferta
+        side: 
+        hold: 0
+    - name: BALANCO
+      focus: 
+      swap: 0
+      call:
+      - o: 0.5
+        move: chifrada
+        side: 
+        hold: 0
+      - o: 1.5
+        move: oferta
+        side: 
+        hold: 0
+      - o: 2.5
+        move: chifrada
+        side: 
+        hold: 0
+      - o: 3
+        move: oferta
+        side: 
+        hold: 0
+    - name: ESPELHO
+      focus: 
+      swap: 1
+      call:
+      - o: 0
+        move: oferta
+        side: 
+        hold: 0
+      - o: 1
+        move: chifrada
+        side: 
+        hold: 0
+      - o: 1.5
+        move: oferta
+        side: 
+        hold: 0
+      - o: 3
+        move: investida
+        side: 
+        hold: 0
+    focusPhrase:
+      name: RODOPIO
+      focus: rodopio
+      swap: 0
+      call:
+      - o: 0
+        move: oferta
+        side: 
+        hold: 0
+      - o: 1
+        move: chifrada
+        side: 
+        hold: 0
+      - o: 2
+        move: rodada
+        side: 
+        hold: 1
+  - id: C
+    phrases:
+    - name: TOADA
+      focus: 
+      swap: 0
+      call:
+      - o: 0
+        move: toada
+        side: 
+        hold: 0
+      - o: 1
+        move: toada
+        side: 
+        hold: 0
+      - o: 1.5
+        move: toada
+        side: 
+        hold: 0
+      - o: 3
+        move: toada
+        side: 
+        hold: 0
+    - name: CANTORIA
+      focus: 
+      swap: 1
+      call:
+      - o: 0
+        move: toada
+        side: 
+        hold: 0
+      - o: 0.5
+        move: toada
+        side: 
+        hold: 0
+      - o: 1
+        move: toada
+        side: 
+        hold: 0
+      - o: 2
+        move: investida
+        side: 
+        hold: 0
+      - o: 3
+        move: toada
+        side: 
+        hold: 0
+    - name: O POVO CANTA
+      focus: 
+      swap: 0
+      call:
+      - o: 0
+        move: toada
+        side: 
+        hold: 0
+      - o: 1
+        move: toada
+        side: 
+        hold: 0
+      - o: 2
+        move: toada
+        side: 
+        hold: 0
+      - o: 2.5
+        move: toada
+        side: 
+        hold: 0
+      - o: 3
+        move: chifrada
+        side: 
+        hold: 0
+    focusPhrase:
+      name: PANCADA
+      focus: pancada
+      swap: 0
+      call:
+      - o: 0
+        move: toada
+        side: 
+        hold: 0
+      - o: 1
+        move: toada
+        side: 
+        hold: 0
+      - o: 2
+        move: toada
+        side: 
+        hold: 0

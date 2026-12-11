@@ -1,0 +1,253 @@
+using System;
+using LevantaBoi.Core;
+using LevantaBoi.Rhythm;
+using UnityEngine;
+
+namespace LevantaBoi.CameraSystem
+{
+    /// <summary>
+    /// Rig de camera V3 (porte de js/game/camera.js, PLANO_V3 §2-3): UMA camera de perseguicao presa ao trilho que
+    /// respira (close/padrao/aberto a cada 2 compassos, mola critica w=3), compositor com o Tonho no terco de baixo
+    /// (ty -0,45, zona morta 0,2, molas de 0,12 s), roll pela curva (ate 7 graus) e FOV kick. Modos alternativos
+    /// (front, side, top, duel, ring, qte, hero, orbit) vem das chaves dos clipes: corte seco com flash de 0,15 s ou
+    /// blend continuo (via "arc" = arco alto em volta do Tonho). Procedural de proposito: nao usa Cinemachine.
+    /// </summary>
+    [DefaultExecutionOrder(500)]
+    public sealed class CameraRig : MonoBehaviour
+    {
+        public Camera cam;
+        public ClipSetSO clips;
+        public GameEventsSO events;
+        [Tooltip("Camada do cenario (escondida no QTE: fundo chapado).")]
+        public int sceneryLayer = 8;
+        public bool reduceFlash;
+
+        struct Pose { public float back, up, fov; public Pose(float b, float u, float f) { back = b; up = u; fov = f; } }
+        static Pose PoseOf(string n) => n switch { "close" => new Pose(9.5f, 2.7f, 62), "wide" => new Pose(14, 5.2f, 57), _ => new Pose(11.5f, 3.6f, 60) };
+
+        sealed class W { public Vector3 pos, look; public float fov = 60, ty = -0.45f, tx, dead = 0.2f, phi = 0.3f; public bool rail, hasSubj; public Vector3 subj; public Vector3? up; public void Reset() { up = null; hasSubj = false; ty = -0.45f; tx = 0; dead = 0.2f; rail = false; phi = 0.3f; } }
+        readonly W w = new(), w0 = new();
+        float backX = 10.6f, backV, upX = 3.5f, upV, fovX = 60, fovV, lat, roll, yawC, pitchC, duelD = 10, kick, kickT;
+        bool snap;
+        string lastId; double lastCutSb = -1e9;
+        StageContext stage; ITrack track; SongConductor cond;
+        int fullMask;
+        public string CurrentMode { get; private set; }
+
+        void Start()
+        {
+            if (!cam) cam = GetComponent<Camera>();
+            cam.nearClipPlane = 0.3f; cam.farClipPlane = 260;
+            fullMask = cam.cullingMask;
+        }
+
+        void LateUpdate()
+        {
+            stage ??= Services.Get<StageContext>(); track ??= Services.Get<ITrack>(); cond ??= Services.Get<SongConductor>();
+            if (stage == null || track == null || !track.Ready || cond == null) return;
+            float dt = Mathf.Min(0.05f, Time.unscaledDeltaTime);
+            double sb = stage.mode == StageContext.Mode.Title ? stage.sb : (cond.Playing ? cond.Sb : stage.sb);
+            float tb = stage.tb;
+            lat = LBMath.Damp(lat, stage.playerX, 0.22f, dt);
+            if (stage.fovKickRequest > 0) { kickT = Mathf.Max(kickT, stage.fovKickRequest); stage.fovKickRequest = 0; }
+
+            var (key, prev, k, id, forcedCut) = Pick(sb);
+            bool changed = id != lastId;
+            bool isCut = changed && (forcedCut || key.cut || lastId == null);
+            if (changed)
+            {
+                if (isCut)
+                {
+                    if (key.mode == "chase") { var p = PoseOf(key.poses != null && key.poses.Length > 0 ? key.poses[0] : "default"); backX = p.back; upX = p.up; fovX = p.fov; backV = upV = fovV = 0; }
+                    duelD = 10; yawC = pitchC = 0; snap = true;
+                    bool rewinding = stage.mode == StageContext.Mode.Rewind || stage.mode == StageContext.Mode.CountIn;
+                    if (lastId != null && !rewinding && !reduceFlash) events?.RaiseCutFlash(0.15f);
+                }
+                lastId = id; lastCutSb = sb;
+            }
+            CurrentMode = key.mode;
+            w.Reset(); Solve(key, sb, tb, dt, w, true);
+            float steer = key.mode == "front" ? -1 : 1;
+            bool blending = prev != null && k < 1;
+            if (blending)
+            {
+                w0.Reset(); Solve(prev, sb, tb, dt, w0, false);
+                float kk = LBMath.Smoother(k);
+                if (key.via == "arc")
+                {
+                    var f = track.Sample(tb); var c = TonhoCenter();
+                    float YawOf(Vector3 p) { var d = p - c; return Mathf.Atan2(Vector3.Dot(d, f.side), -Vector3.Dot(d, f.tangent)); }
+                    float ElOf(Vector3 p) { var d = p - c; return Mathf.Atan2(d.y, new Vector2(Vector3.Dot(d, f.side), Vector3.Dot(d, f.tangent)).magnitude); }
+                    float y0 = YawOf(w0.pos), y1 = YawOf(w.pos); int side = key.side == 0 ? 1 : key.side;
+                    if (side > 0 && y0 < y1) y0 += 2 * Mathf.PI; if (side < 0 && y0 > y1) y0 -= 2 * Mathf.PI;
+                    float yaw = Mathf.Lerp(y0, y1, kk), el = Mathf.Lerp(ElOf(w0.pos), ElOf(w.pos), kk) + Mathf.Sin(Mathf.PI * kk) * 0.55f;
+                    float rr = Mathf.Lerp((w0.pos - c).magnitude, (w.pos - c).magnitude, kk);
+                    w.pos = c + f.tangent * (-Mathf.Cos(yaw) * Mathf.Cos(el) * rr) + f.side * (Mathf.Sin(yaw) * Mathf.Cos(el) * rr) + Vector3.up * (Mathf.Sin(el) * rr);
+                    steer = Mathf.Cos(yaw) < 0 ? -1 : 1;
+                }
+                else w.pos = Vector3.Lerp(w0.pos, w.pos, kk);
+                w.look = Vector3.Lerp(w0.look, w.look, kk); w.fov = Mathf.Lerp(w0.fov, w.fov, kk); w.ty = Mathf.Lerp(w0.ty, w.ty, kk);
+                if (!w.hasSubj && w0.hasSubj) { w.hasSubj = true; w.subj = w0.subj; }
+            }
+            stage.steerSign = steer;
+            kick = LBMath.Damp(kick, kickT, 0.03f, dt); kickT = LBMath.Damp(kickT, 0, 0.4f, dt);
+            float fov = w.fov + (w.rail ? kick : kick * 0.3f);
+            roll = LBMath.Damp(roll, w.rail && !blending ? RailRoll(tb) * (steer < 0 ? -0.5f : 1) : 0, 0.3f, dt);
+            cam.cullingMask = key.mode == "qte" ? fullMask & ~(1 << sceneryLayer) : fullMask;
+            Apply(fov, roll, dt);
+            snap = false;
+        }
+
+        (CameraKey key, CameraKey prev, float k, string id, bool cut) Pick(double sb)
+        {
+            if (stage.focusActive)
+            {
+                var q = new CameraKey { mode = "qte", cut = true, b = stage.focusBar };
+                return (q, null, 1, "QTE:" + stage.focusId, true);
+            }
+            double sbK = sb;
+            if (!double.IsNaN(stage.rewindTargetSb) && (stage.mode == StageContext.Mode.Rewind || stage.mode == StageContext.Mode.CountIn)) sbK = Math.Max(sb, stage.rewindTargetSb - 0.01);
+            var r = clips ? clips.CamAt(sbK) : (null, null, 1);
+            var key = r.key ?? new CameraKey { mode = "chase", b = 0 };
+            // a briga sempre em duelo; a corrida nunca em duelo (fatia pula da rua para a roda)
+            if (stage.inFight && key.mode != "duel" && key.mode != "ring") key = new CameraKey { mode = "duel", b = sb, cut = true, yaw = 0.55f, elev = 0.3f, fov = 40, drift = 0.012f, flip = true, uid = "duel_fatia" };
+            if (!stage.inFight && (key.mode == "duel" || key.mode == "ring")) key = new CameraKey { mode = "chase", b = sb, cut = true, uid = "chase_fatia" };
+            return (key, r.prev, r.k, key.uid ?? key.mode + key.b, false);
+        }
+
+        Vector3 TonhoCenter() => stage.playerPos + Vector3.up * (1.1f - stage.jumpY * 0.7f);
+
+        float RailRoll(float tb)
+        {
+            var a = track.Sample(tb).tangent; var b = track.Sample(tb + 2.5f).tangent;
+            float d = Vector3.SignedAngle(new Vector3(a.x, 0, a.z), new Vector3(b.x, 0, b.z), Vector3.up);   // + = vira a direita
+            return -Mathf.Clamp(d * 0.25f, -7, 7);
+        }
+
+        static float Arr(float a, float b, float k) => float.IsNaN(b) ? a : Mathf.Lerp(a, b, k);
+        static Vector3 YawDir(float yaw) => new(Mathf.Cos(yaw), 0, -Mathf.Sin(yaw));   // angulo do protoF (destro) -> Unity
+
+        void Solve(CameraKey key, double sb, float tb, float dt, W o, bool live)
+        {
+            switch (key.mode)
+            {
+                case "front": Front(key, sb, tb, o); break;
+                case "side": { var f = track.Sample(tb); var s = TonhoCenter(); float d = key.dir == 0 ? 1 : key.dir; o.pos = s + f.side * d * CameraKey.Or(key.dist, 8) + f.tangent * key.lead + Vector3.up * CameraKey.Or(key.h, 1.5f); o.look = s + f.tangent * key.lead; o.fov = CameraKey.Or(key.fov, 30); o.subj = s; o.hasSubj = true; o.ty = -0.3f; o.tx = -0.2f; o.dead = 0.15f; break; }
+                case "top": { var f = track.Sample(tb); var s = TonhoCenter(); o.pos = s - f.tangent * 1.5f + Vector3.up * CameraKey.Or(key.h, 20); o.look = s + f.tangent * 2; o.up = f.tangent; o.fov = CameraKey.Or(key.fov, 38); break; }
+                case "duel": Duel(key, sb, dt, o, live); break;
+                case "ring": { var c = stage.fightCenter; float a = Mathf.Atan2(stage.fightAxis.x, stage.fightAxis.z) + key.ringStep * Mathf.Deg2Rad * (float)(sb - key.b) / 2, e = CameraKey.Or(key.elev, 1.1f), h = CameraKey.Or(key.h, 15); o.pos = c + YawDir(a) * (Mathf.Cos(e) * h) + Vector3.up * (Mathf.Sin(e) * h); o.look = c + Vector3.up * 0.4f; o.fov = CameraKey.Or(key.fov, 50); break; }
+                case "qte": Qte(o); break;
+                case "hero":
+                    {
+                        var P = stage.playerPos; float k = Mathf.Clamp01((float)((sb - key.b) / Math.Max(1, (double.IsNaN(key.bEnd) ? key.b + 8 : key.bEnd) - key.b)));
+                        float baseY = Mathf.Atan2(-stage.playerFwd.z, stage.playerFwd.x);
+                        float yaw = baseY + CameraKey.Or(key.yaw, 0), d = CameraKey.Or(key.dist, 6) + Mathf.Lerp(key.dolly0, key.dolly1, k);
+                        o.pos = P + YawDir(yaw) * d + Vector3.up * (CameraKey.Or(key.h, 0.5f) + 0.12f); o.look = P + Vector3.up * CameraKey.Or(key.look, 1.2f); o.fov = Arr(CameraKey.Or(key.fov, 34), key.fov2, k);
+                        break;
+                    }
+                case "orbit":
+                    {
+                        var P = stage.playerPos; float k = Mathf.Clamp01((float)(sb - key.b) / 2);
+                        float baseY = Mathf.Atan2(-stage.playerFwd.z, stage.playerFwd.x);
+                        float yaw = baseY + (key.yawRate != 0 ? key.yawRate * (float)(sb - key.b) : Arr(CameraKey.Or(key.yaw, 0), key.yaw2, k));
+                        o.pos = P + YawDir(yaw) * CameraKey.Or(key.dist, 8) + Vector3.up * CameraKey.Or(key.h, 1.5f); o.look = P + Vector3.up * CameraKey.Or(key.look, 1); o.fov = Arr(CameraKey.Or(key.fov, 40), key.fov2, k);
+                        break;
+                    }
+                default: Chase(key, sb, tb, dt, o, live); break;
+            }
+        }
+
+        void Chase(CameraKey key, double sb, float tb, float dt, W o, bool live)
+        {
+            var poses = key.poses != null && key.poses.Length > 0 ? key.poses : new[] { "default" };
+            int idx = (int)Math.Floor(Math.Max(0, sb - key.b) / 4 + 1e-6) % poses.Length;
+            var P = PoseOf(poses[idx]);
+            float back = P.back, up = P.up, fov = P.fov;
+            if (!float.IsNaN(key.craneB0) && sb >= key.craneB0) { float n = Mathf.Min((float)(sb - key.craneB0) / 2, (key.craneB1 - key.craneB0) / 2); up += key.craneStep * back * (Mathf.Floor(n) + LBMath.Smooth((n % 1) * 4)); }
+            if (live) { back = LBMath.Critical(ref backX, ref backV, back, 3, dt); up = LBMath.Critical(ref upX, ref upV, up, 3, dt); fov = LBMath.Critical(ref fovX, ref fovV, fov, 3, dt); }
+            else { back = backX; up = upX; fov = fovX; }
+            float sway = key.swayDeg != 0 ? key.swayDeg * Mathf.Deg2Rad * Mathf.Cos(2 * Mathf.PI * (float)(sb - key.b) / Mathf.Max(1, key.swayBeats)) : 0;
+            float l = lat * 0.25f;
+            var a = track.Sample(tb - back / 4);
+            o.pos = a.pos + a.side * (l + Mathf.Sin(sway) * back) + Vector3.up * up;
+            var b = track.Sample(tb + 3); o.look = b.pos + b.side * l + Vector3.up * 0.8f;
+            o.fov = fov; o.subj = TonhoCenter(); o.hasSubj = true; o.ty = -0.45f; o.tx = 0; o.dead = 0.2f; o.rail = true; o.phi = Mathf.Atan2(up, back);
+        }
+
+        void Front(CameraKey key, double sb, float tb, W o)
+        {
+            float dist = CameraKey.Or(key.dist, 8.5f), h = CameraKey.Or(key.h, 1);
+            float sway = key.swayDeg != 0 ? key.swayDeg * Mathf.Deg2Rad * Mathf.Cos(2 * Mathf.PI * (float)(sb - key.b) / Mathf.Max(1, key.swayBeats)) : 0;
+            float bob = key.bob != 0 ? key.bob * Mathf.Sin(Mathf.PI * (float)sb) : 0;
+            var a = track.Sample(tb + dist / 4);
+            o.pos = a.pos + a.side * (lat * 0.25f + Mathf.Sin(sway) * dist) + Vector3.up * (h + bob);
+            var s = TonhoCenter(); o.look = s - a.tangent * 2;
+            o.fov = CameraKey.Or(key.fov, 52); o.subj = s; o.hasSubj = true; o.ty = CameraKey.Or(key.ty, -0.4f); o.dead = 0.25f; o.rail = true;
+        }
+
+        static readonly (int boi, int s, float h)[] DuelPts = { (0, -1, 0), (0, 1, 2.4f), (1, -1, 0), (1, 1, 0), (1, -1, 2.6f), (1, 1, 2.6f), (0, 1, 0), (0, -1, 2.4f) };
+
+        void Duel(CameraKey key, double sb, float dt, W o, bool live)
+        {
+            var C = stage.fightCenter; var u = stage.fightAxis;
+            float rel = (float)Math.Max(0, sb - key.b);
+            float yaw = Mathf.Atan2(u.x, u.z) + CameraKey.Or(key.yaw, 0.55f) + key.drift * rel;
+            if (key.flip) { int n = Mathf.FloorToInt(rel / 16); float r = rel % 16; yaw += Mathf.PI * (n + LBMath.Smoother(Mathf.Clamp01((r - 14) / 2))); }
+            float fov = CameraKey.Or(key.fov, 40), e = CameraKey.Or(key.elev, 0.3f);
+            float th = Mathf.Tan(fov * Mathf.Deg2Rad / 2), tw = th * cam.aspect;
+            var M = (stage.tonPos + stage.boiPos) * 0.5f; M.y = C.y;
+            var dir = YawDir(yaw) * Mathf.Cos(e) + Vector3.up * Mathf.Sin(e);
+            bool Fit(float d)
+            {
+                var cp = M + Vector3.up * 1.0f + dir * d;
+                var fw = (M + Vector3.up * 1.15f - cp).normalized; var rt = Vector3.Cross(Vector3.up, fw).normalized; var up = Vector3.Cross(fw, rt);
+                foreach (var p in DuelPts)
+                {
+                    var bse = p.boi == 1 ? stage.boiPos : stage.tonPos; float R0 = p.boi == 1 ? 1.8f : 0.7f;
+                    var q = new Vector3(bse.x, M.y + p.h, bse.z) + rt * (R0 * p.s) - cp;
+                    float z = Vector3.Dot(q, fw); if (z < 1) return false;
+                    if (Mathf.Abs(Vector3.Dot(q, rt) / z) > tw * 0.82f || Mathf.Abs(Vector3.Dot(q, up) / z) > th * 0.82f) return false;
+                }
+                return true;
+            }
+            float dd = 6; while (dd < 34 && !Fit(dd)) dd += 0.5f;
+            if (live) duelD = snap ? dd : LBMath.Damp(duelD, dd, dd > duelD ? 0.25f : 0.9f, dt);
+            o.pos = M + Vector3.up * 1.0f + dir * duelD; o.look = M + Vector3.up * 1.15f; o.fov = fov; o.phi = e;
+        }
+
+        void Qte(W o)
+        {
+            bool two = stage.focusWhere == "fight" || stage.inFight;
+            const float fov = 30; float th = Mathf.Tan(fov * Mathf.Deg2Rad / 2);
+            Vector3 C, n;
+            if (two) { C = stage.fightCenter; n = new Vector3(stage.fightAxis.z, 0, -stage.fightAxis.x); }
+            else { var f = track.Sample(stage.tb); C = TonhoCenter() - Vector3.up * 1.1f; n = -f.side; }
+            float sep = two ? Vector3.Distance(stage.tonPos, stage.boiPos) : 0;
+            float d = Mathf.Max((sep / 2 + 1.6f) / (th * cam.aspect), (two ? 3.9f : 2.9f) / th);
+            o.pos = C + n * d + Vector3.up * 1.25f; o.look = C + Vector3.up * (two ? 1.25f : 1.05f); o.fov = fov; o.phi = 0.05f;
+        }
+
+        void Apply(float fov, float rollDeg, float dt)
+        {
+            var t = cam.transform;
+            t.position = w.pos;
+            var fwd = w.look - w.pos; if (fwd.sqrMagnitude < 1e-6f) fwd = Vector3.forward;
+            t.rotation = Quaternion.LookRotation(fwd, w.up ?? Vector3.up);
+            cam.fieldOfView = fov;
+            if (w.hasSubj)
+            {
+                var v = t.InverseTransformPoint(w.subj);
+                float zf = Mathf.Max(0.5f, v.z), tv = Mathf.Tan(fov * Mathf.Deg2Rad / 2), thz = tv * cam.aspect;
+                float ay = Mathf.Atan2(v.y, zf), ax = Mathf.Atan2(v.x, zf);
+                float pT = ay - Mathf.Atan(w.ty * tv);
+                float nx = Mathf.Tan(ax) / thz, yT = 0;
+                if (nx > w.tx + w.dead) yT = ax - Mathf.Atan((w.tx + w.dead) * thz); else if (nx < w.tx - w.dead) yT = ax - Mathf.Atan((w.tx - w.dead) * thz);
+                if (snap) { pitchC = pT; yawC = yT; } else { pitchC = LBMath.Damp(pitchC, pT, 0.12f, dt); yawC = LBMath.Damp(yawC, yT, 0.12f, dt); }
+                t.Rotate(0, yawC * Mathf.Rad2Deg, 0, Space.Self);
+                t.Rotate(-pitchC * Mathf.Rad2Deg, 0, 0, Space.Self);
+            }
+            else { pitchC = 0; yawC = 0; }
+            if (Mathf.Abs(rollDeg) > 1e-4f) t.Rotate(0, 0, rollDeg, Space.Self);
+        }
+    }
+}

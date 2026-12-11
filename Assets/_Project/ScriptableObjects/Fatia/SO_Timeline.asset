@@ -1,0 +1,461 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4f47cdcddb4c3c4f8587100365be4dd, type: 3}
+  m_Name: SO_Timeline
+  m_EditorClassIdentifier: LevantaBoi.Gameplay::LevantaBoi.Gameplay.ChartDataSO
+  speed:
+  - b: 0
+    v: 0
+    ramp: 0
+  - b: 14
+    v: 1
+    ramp: 2
+  - b: 100
+    v: 0
+    ramp: 2.5
+  - b: 126
+    v: 1
+    ramp: 2
+  - b: 192
+    v: 0
+    ramp: 0.01
+  curves:
+  - b0: 22
+    b1: 32
+    amp: 0.6
+    period: 8
+  - b0: 32
+    b1: 48
+    amp: 1.1
+    period: 8
+  - b0: 64
+    b1: 80
+    amp: 1.2
+    period: 8
+  - b0: 128
+    b1: 144
+    amp: 0.8
+    period: 8
+  - b0: 144
+    b1: 160
+    amp: 1
+    period: 8
+  - b0: 160
+    b1: 176
+    amp: 1.4
+    period: 8
+  turns:
+  - b: 40
+    deg: 22
+    bars: 3
+  - b: 46
+    deg: -22
+    bars: 3
+  - b: 136
+    deg: -18
+    bars: 3
+  - b: 142
+    deg: 18
+    bars: 3
+  height:
+  - b: 0
+    h: 0
+  - b: 80
+    h: 0
+  - b: 84
+    h: 1.3
+  - b: 92
+    h: 1.3
+  - b: 95.5
+    h: 0
+  - b: 128
+    h: 0
+  - b: 182
+    h: 2.6
+  - b: 184
+    h: 2.6
+  jump:
+    b0: 184
+    b1: 192
+    arc: 2.2
+  lines:
+  - b0: 20
+    b1: 32
+    src: melodia
+    branch: 
+    flat: 0.25
+    every: 0
+    gold: []
+    skip: []
+  - b0: 32
+    b1: 48
+    src: melodia
+    branch: 
+    flat: 1
+    every: 0
+    gold:
+    - 45.5
+    skip: []
+  - b0: 48
+    b1: 64
+    src: melodia
+    branch: 
+    flat: 0.45
+    every: 0
+    gold: []
+    skip:
+    - {x: 51, y: 53}
+    - {x: 55, y: 57}
+    - {x: 59, y: 61}
+  - b0: 64
+    b1: 80
+    src: melodia
+    branch: 
+    flat: 1
+    every: 0
+    gold:
+    - 71
+    skip:
+    - {x: 67, y: 69}
+    - {x: 71.5, y: 75}
+    - {x: 77, y: 79}
+  - b0: 80
+    b1: 94
+    src: melodia
+    branch: 
+    flat: 0.8
+    every: 0
+    gold: []
+    skip: []
+  - b0: 128
+    b1: 160
+    src: melodia
+    branch: 
+    flat: 0.6
+    every: 1
+    gold:
+    - 151
+    skip: []
+  - b0: 160
+    b1: 182
+    src: melodia
+    branch: 
+    flat: 1
+    every: 0.5
+    gold:
+    - 167.5
+    skip: []
+  obst:
+  - b: 44
+    kind: banco
+    id: 
+    side: 0
+    w: 0
+    low: 0
+  - b: 82
+    kind: platibanda
+    id: 
+    side: 0
+    w: 0
+    low: 0
+  - b: 86
+    kind: platibanda
+    id: 
+    side: 0
+    w: 0
+    low: 0
+  - b: 90
+    kind: platibanda
+    id: 
+    side: 0
+    w: 0
+    low: 0
+  - b: 140
+    kind: cesto
+    id: 
+    side: 0
+    w: 0
+    low: 0
+  - b: 148
+    kind: cesto
+    id: 
+    side: 0
+    w: 0
+    low: 0
+  - b: 156
+    kind: cesto
+    id: 
+    side: 0
+    w: 0
+    low: 0
+  - b: 164
+    kind: cesto
+    id: 
+    side: 0
+    w: 0
+    low: 0
+  - b: 172
+    kind: cesto
+    id: 
+    side: 0
+    w: 0
+    low: 0
+  - b: 178
+    kind: cesto
+    id: 
+    side: 0
+    w: 0
+    low: 0
+  - b: 168
+    kind: carroca
+    id: 
+    side: -1
+    w: 0
+    low: 0
+  setPieces:
+  - id: bandeirinhas
+    b0: 48
+    b1: 80
+  - id: varandas
+    b0: 80
+    b1: 96
+  - id: abreAlas
+    b0: 94
+    b1: 104
+  - id: ladeiraSol
+    b0: 176
+    b1: 192
+  cps:
+  - id: rua1
+    kind: run
+    b: 32
+  - id: rua2
+    kind: run
+    b: 48
+  - id: rua3
+    kind: run
+    b: 64
+  - id: rua4
+    kind: run
+    b: 80
+  - id: rua5
+    kind: run
+    b: 92
+  - id: boi1
+    kind: run
+    b: 104
+  - id: lad1
+    kind: run
+    b: 128
+  - id: lad2
+    kind: run
+    b: 144
+  - id: lad3
+    kind: run
+    b: 160
+  - id: lad4
+    kind: run
+    b: 176
+  - id: lad5
+    kind: run
+    b: 180
+  focus:
+  - id: mesura
+    where: cine
+    cp: 
+    music: foco
+    camera: fo
+    target: duo
+    title: MESURA!
+    onSuccess: mesura
+    phase: 
+    bar: 0
+    barRel: 24
+    bars: 2
+    timeScale: 0.1
+    tolerance: 9
+    damage: 0
+    prompts: []
+    rel:
+    - b: 25
+      act: golpe
+      hold: 0
+    - b: 26
+      act: golpe
+      hold: 0
+    - b: 27
+      act: golpe
+      hold: 0.5
+    tonho:
+    - mesura
+    - laco
+    - mesura
+  - id: povo
+    where: run
+    cp: rua5
+    music: foco
+    camera: close
+    target: povo
+    title: ABRE ALAS!
+    onSuccess: abreAlas
+    phase: 
+    bar: 96
+    barRel: 0
+    bars: 2
+    timeScale: 0.1
+    tolerance: 1
+    damage: 1
+    prompts:
+    - b: 97
+      act: golpe
+      hold: 0
+    - b: 98
+      act: golpe
+      hold: 0
+    - b: 99
+      act: golpe
+      hold: 0.5
+    rel: []
+    tonho: []
+  - id: salto
+    where: run
+    cp: lad5
+    music: foco
+    camera: orbit
+    target: tonho
+    title: O SALTO!
+    onSuccess: cortaSol
+    phase: 
+    bar: 184
+    barRel: 0
+    bars: 2
+    timeScale: 0.1
+    tolerance: 1
+    damage: 1
+    prompts:
+    - b: 185
+      act: ginga
+      hold: 0
+    - b: 186
+      act: golpe
+      hold: 0
+    - b: 187
+      act: golpe
+      hold: 0.75
+    rel: []
+    tonho: []
+  - id: embaixada
+    where: fight
+    cp: 
+    music: foco
+    camera: fo
+    target: duo
+    title: EMBAIXADA!
+    onSuccess: lacoDeReis
+    phase: A
+    bar: 0
+    barRel: 0
+    bars: 2
+    timeScale: 0.1
+    tolerance: 1
+    damage: 1
+    prompts: []
+    rel:
+    - b: 13
+      act: golpe
+      hold: 0
+    - b: 14
+      act: ginga
+      hold: 0
+    - b: 15
+      act: golpe
+      hold: 0
+    tonho:
+    - laco
+    - estrela
+    - estocada
+  - id: rodopio
+    where: fight
+    cp: 
+    music: foco
+    camera: fo
+    target: duo
+    title: RODOPIO!
+    onSuccess: ciranda
+    phase: B
+    bar: 0
+    barRel: 0
+    bars: 2
+    timeScale: 0.1
+    tolerance: 1
+    damage: 1
+    prompts: []
+    rel:
+    - b: 13
+      act: ginga
+      hold: 0
+    - b: 13.5
+      act: ginga
+      hold: 0
+    - b: 14
+      act: golpe
+      hold: 1
+    - b: 15
+      act: ginga
+      hold: 0
+    - b: 15.5
+      act: golpe
+      hold: 0
+    tonho:
+    - giro
+    - toureio
+    - lacoLongo
+    - estrela
+    - pouso
+  - id: pancada
+    where: fight
+    cp: 
+    music: foco
+    camera: fo
+    target: duo
+    title: PANCADA!
+    onSuccess: boiCaiu
+    phase: C
+    bar: 0
+    barRel: 0
+    bars: 2
+    timeScale: 0.1
+    tolerance: 1
+    damage: 1
+    prompts: []
+    rel:
+    - b: 13
+      act: golpe
+      hold: 0
+    - b: 13.5
+      act: ginga
+      hold: 0
+    - b: 14
+      act: golpe
+      hold: 0
+    - b: 14.5
+      act: ginga
+      hold: 0
+    - b: 15
+      act: golpe
+      hold: 0.75
+    tonho:
+    - corte
+    - giro
+    - trupe
+    - estrela
+    - estocada

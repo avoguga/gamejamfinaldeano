@@ -11,6 +11,9 @@ namespace LevantaBoi.Rhythm
 
         public static JudgeWindows Default => new() { espelho = 0.045, bom = 0.090, raspou = 0.140, contra = 0.075, dodgeEarly = 0.30, dodgeLate = 0.12 };
 
+        /// <summary>Janelas do Momento de Foco (GM.WINF, B1 §4.2): um pouco mais largas.</summary>
+        public static JudgeWindows Focus => new() { espelho = 0.060, bom = 0.110, raspou = 0.160, contra = 0.075, dodgeEarly = 0.30, dodgeLate = 0.12 };
+
         public JudgeWindows Scaled(double k) => new() { espelho = espelho * k, bom = bom * k, raspou = raspou * k, contra = contra * k, dodgeEarly = dodgeEarly * k, dodgeLate = dodgeLate * k };
 
         /// <summary>Erro (s) -> julgamento; Miss se fora de todas as janelas.</summary>
@@ -23,11 +26,11 @@ namespace LevantaBoi.Rhythm
 
     /// <summary>
     /// Quantizador do som do jogador (GM.quantize): perto ou antes de uma colcheia = nela; atrasado mais de 30 ms =
-    /// proxima semicolcheia. Assim o som da mao sempre cai no grid.
+    /// proxima semicolcheia (R1: 60 ms). Assim o som da mao sempre cai no grid.
     /// </summary>
     public static class Quantizer
     {
-        public const double LateNow = 0.030;
+        public const double LateNow = 0.060;   // R1: ate 60 ms atrasado ainda soa na nota da grade
 
         /// <param name="sbPressed">batida ouvida do aperto</param>
         /// <param name="toSec">converte sb em segundos (no mesmo relogio de sbPressed)</param>

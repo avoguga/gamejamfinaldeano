@@ -5,7 +5,8 @@
         "LevantaBoi.Core",
         "LevantaBoi.Rhythm",
         "Unity.InputSystem",
-        "Unity.TextMeshPro"
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

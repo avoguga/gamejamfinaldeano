@@ -39,6 +39,15 @@ namespace LevantaBoi.Core
         // estado
         public event Action<ScoreEvent> ScoreChanged;
         public event Action<string> Caption;
+        /// <summary>Palavra que salta na tela (OURO!, LINHA!, ESPELHO!...) presa a um ponto do mundo e com cor.</summary>
+        public event Action<string, Vector3, Color> Pop;
+        /// <summary>Carta de titulo (clipe ou trecho): texto e duracao em segundos.</summary>
+        public event Action<string, float> TitleCard;
+        /// <summary>Tela preta/clara: alvo 0..1 e duracao (s).</summary>
+        public event Action<float, float> Fade;
+        /// <summary>Flash chapado de corte de camera (s).</summary>
+        public event Action<float> CutFlash;
+        public event Action<string> Results;
 
         public void RaiseRunCollect(NoteEvent e) => RunCollect?.Invoke(e);
         public void RaiseRunMiss(NoteEvent e) => RunMiss?.Invoke(e);
@@ -63,6 +72,11 @@ namespace LevantaBoi.Core
         public void RaiseFightJudge(JudgeEvent e) => FightJudge?.Invoke(e);
         public void RaiseScore(ScoreEvent e) => ScoreChanged?.Invoke(e);
         public void RaiseCaption(string s) => Caption?.Invoke(s);
+        public void RaisePop(string text, Vector3 pos, Color col) => Pop?.Invoke(text, pos, col);
+        public void RaiseTitleCard(string text, float sec) => TitleCard?.Invoke(text, sec);
+        public void RaiseFade(float target, float sec) => Fade?.Invoke(target, sec);
+        public void RaiseCutFlash(float sec) => CutFlash?.Invoke(sec);
+        public void RaiseResults(string text) => Results?.Invoke(text);
 
         /// <summary>Solta todos os ouvintes (troca de cena / fim de partida). Em play mode o asset sobrevive.</summary>
         public void ClearAll()
@@ -70,7 +84,7 @@ namespace LevantaBoi.Core
             RunCollect = RunMiss = RunLineFull = null; RunHit = null; RunJump = RunGolpe = RunGraze = null; RunObstacleWarn = null;
             FocusAnticipa = FocusEnter = FocusExit = null; FocusPrompt = null; FocusJudge = null;
             CpReached = CpFail = CpRewind = CpCountIn = CpResume = null; ClipEnter = null; Fight = null; FightJudge = null;
-            ScoreChanged = null; Caption = null;
+            ScoreChanged = null; Caption = null; Pop = null; TitleCard = null; Fade = null; CutFlash = null; Results = null;
         }
 
         void OnDisable() => ClearAll();

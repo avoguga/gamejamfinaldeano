@@ -1,0 +1,241 @@
+using System;
+using LevantaBoi.Core;
+using UnityEngine;
+
+namespace LevantaBoi.Gameplay
+{
+    /// <summary>
+    /// A corrida (porte de js/game/run.js, V3): direcao analogica em +-3,5 u, fitas que tocam a toada (coleta
+    /// preditiva no grid), obstaculos na batida (pulo, golpe no mascarado), swoop e linha completa.
+    /// O mundo anda em tb; o som fica em sb.
+    /// </summary>
+    public sealed class RunSystem
+    {
+        public const float XMAX = 3.5f, TON_W = 0.28f, RAD = 0.62f;
+        readonly GameContext g;
+        double lastLook = -1e9;
+        float swoopX; double swoopSb;
+        public Vector3 Pos, Fwd = Vector3.right, Side = Vector3.back;
+        public float Lean, JumpY, Bank;
+
+        public RunSystem(GameContext ctx) { g = ctx; }
+
+        public void Reset(double sb) { lastLook = sb - 0.25; swoopX = g.st.x; swoopSb = sb; }
+
+        float PredictX(double dt) => Mathf.Clamp(g.st.x + g.st.v * (float)dt, -XMAX, XMAX);
+
+        // ------------------------------------------------------------ lookahead (cada semicolcheia, ~120 ms antes)
+        public void Lookahead(double sb, double dsp)
+        {
+            if (sb <= lastLook + 1e-6) return; lastLook = sb;
+            var ch = g.chart; if (ch == null) return;
+            double now = AudioSettings.dspTime;
+            foreach (var f in ch.fitas)
+            {
+                if (f.b < sb - 1e-6) continue; if (f.b > sb + 1e-6) break;
+                if (f.state != ItemState.None || f.sched || g.Mode != GamePhase.Run) continue;
+                float xp = PredictX(Math.Max(0, dsp - now));
+                if (Mathf.Abs(xp - f.x) < RAD + (f.gold ? 0.1f : 0)) { f.sched = true; Collect(f, dsp, true); }
+            }
+            foreach (var o in ch.obst)
+            {
+                if (o.state != ItemState.None) continue;
+                double d = o.b - sb;
+                if (o.kind == "cesto" && Math.Abs(sb - o.kick) < 1e-6) { g.Sfx("casco", dsp, 0.8f); g.events.RaiseRunObstacleWarn(new ObstacleWarnEvent { sb = sb, dsp = dsp, kind = o.kind, hitSb = o.b }); }
+                else if ((Math.Abs(d - 2) < 1e-6 || Math.Abs(d - 1) < 1e-6) && o.kind != "cesto")
+                {
+                    bool one = Math.Abs(d - 1) < 1e-6;
+                    g.Sfx("zab", dsp, one ? 0.55f : 0.4f, one ? 1.12f : 1f);
+                    if (!one) g.events.RaiseRunObstacleWarn(new ObstacleWarnEvent { sb = sb, dsp = dsp, kind = o.kind, side = Math.Sign(o.x), hitSb = o.b });
+                }
+                if (o.kind == "cesto" && (Math.Abs(d - 2) < 1e-6 || Math.Abs(d - 1) < 1e-6)) g.Sfx("chocalho", dsp, 0.6f, Math.Abs(d - 1) < 1e-6 ? 1.26f : 1f);
+            }
+        }
+
+        void Collect(Fita f, double dsp, bool honest)
+        {
+            var st = g.st;
+            f.state = ItemState.Got; st.chain++; st.maxChain = Math.Max(st.maxChain, st.chain); st.mult = GameState.MultOf(st.chain);
+            if (st.chain % 8 == 0) g.At(dsp, () => { g.stage.Kick(3); if (g.Mode != GamePhase.Focus) g.tonho?.SetMove("giro", f.b, 1); });
+            g.AddScore(f.gold ? 500 : 10 * st.mult);
+            var pos = g.track.Lateral((float)g.beatMap.TB(f.b), f.x) + Vector3.up * 0.8f;
+            g.PlayNote(f.b, dsp, honest ? (f.gold ? 1f : 0.85f) : 0.5f, f.m);
+            if (f.gold) g.Sfx("triangulo", dsp, 0.5f, 1.5f);
+            g.events.RaiseRunCollect(new NoteEvent { sb = f.b, dsp = dsp, midi = f.m, vel = honest ? 0.85f : 0.5f, gold = f.gold, pos = pos, line = f.line });
+            if (f.gold) g.At(dsp, () => g.Pop("OURO!", pos, "#FFC233"));
+            if (f.line >= 0 && g.chart.LineComplete(f.line))
+            {
+                g.AddScore(200);
+                g.events.RaiseRunLineFull(new NoteEvent { sb = f.b, dsp = dsp, line = f.line, pos = pos });
+                g.At(dsp, () => { g.Pop("LINHA!", pos + Vector3.up, "#7DBE5A"); g.stage.Kick(10); });
+            }
+        }
+
+        // ------------------------------------------------------------ entrada
+        string CtxAct(double heard)
+        {
+            var w = g.Win;
+            foreach (var o in g.chart.obst)
+            {
+                if (o.state != ItemState.None || !o.golpe) continue;
+                double d = heard - g.HeardOf(o.b);
+                if (d > -0.55 && d < w.raspou + 0.05 && Mathf.Abs(g.st.x - o.x) < o.w + 1.0f) return "golpe";
+            }
+            return "ginga";
+        }
+
+        public void Press(string act, double heard)
+        {
+            if (act == "L" || act == "R") return;
+            if (g.oneButton) act = CtxAct(heard);
+            var st = g.st; var w = g.Win; var ch = g.chart;
+            if (act == "golpe")
+            {
+                foreach (var o in ch.obst)
+                {
+                    if (o.state != ItemState.None || !o.golpe) continue;
+                    double d = heard - g.HeardOf(o.b);
+                    if (d > -0.55 && d < w.raspou + 0.05 && Mathf.Abs(st.x - o.x) < o.w + 1.0f)
+                    {
+                        o.struck = true;
+                        var j = w.Judge(Math.Max(0, Math.Abs(d) - 0.25)); if (j == Judgement.Miss) j = Judgement.Raspou;
+                        var q = g.Quantize(heard); var s = g.SchedAt(q.sb);
+                        g.PlayNote(q.sb, s.dsp, 1); g.Sfx("espadas", s.dsp, 0.9f);
+                        g.tonho?.SetMove("golpe", q.sb, 1);
+                        g.events.RaiseRunGolpe(new ActionEvent { sb = q.sb, dsp = s.dsp, pos = Pos, target = o.id, ok = true });
+                        var pp = Pos + Vector3.up * 2.2f;
+                        g.At(s.dsp, () => { g.Pop(JudgementText.Name(j), pp, "#E8F7FF"); g.stage.Kick(7); });
+                        g.AddScore(250);
+                        return;
+                    }
+                }
+                var q2 = g.Quantize(heard); var s2 = g.SchedAt(q2.sb);
+                if (q2.sb == st.lastStrikeSb) return; st.lastStrikeSb = q2.sb;
+                g.PlayNote(q2.sb, s2.dsp, 0.45f);
+                g.tonho?.SetMove("golpe", q2.sb, 1);
+                g.events.RaiseRunGolpe(new ActionEvent { sb = q2.sb, dsp = s2.dsp, pos = Pos });
+                return;
+            }
+            // ginga = pulo
+            var qj = g.Quantize(heard); var sj = g.SchedAt(qj.sb);
+            st.jumpT0 = g.SbOfHeard(heard); st.jumpLen = 0.9f;
+            foreach (var o in ch.obst)
+            {
+                if (o.state != ItemState.None || !o.jumpable) continue;
+                double d = heard - g.HeardOf(o.b);
+                if (d >= -w.dodgeEarly - 0.05 && d <= w.dodgeLate + 0.04) o.jumped = true;
+            }
+            g.Sfx("ganza", sj.dsp, 0.8f); g.Sfx("sino", sj.dsp, 0.25f, 1.5f);
+            g.tonho?.SetMove("salto", qj.sb, 0.9f);
+            g.events.RaiseRunJump(new ActionEvent { sb = qj.sb, dsp = sj.dsp, pos = Pos, ok = true });
+            g.stage.Kick(5);
+        }
+
+        // ------------------------------------------------------------ quadro a quadro
+        public void Update(float dt, double sb, float tb, bool active)
+        {
+            var st = g.st; var ch = g.chart;
+            if (active)
+            {
+                const float vmax = 9, acc = 30, dec = 60;
+                float sgn = g.stage.steerSign;
+                float steer = g.auto ? 0 : (g.input ? g.input.Steer : 0);
+                if (g.auto) AutoSteer(sb);
+                else if (Mathf.Abs(steer) > 0.05f) { float s = steer * sgn; float a = Mathf.Sign(s) != Mathf.Sign(st.v) && st.v != 0 ? acc + dec : acc; st.v = Mathf.Clamp(st.v + s * a * dt, -vmax, vmax); }
+                else { float dv = dec * dt; st.v = Mathf.Abs(st.v) <= dv ? 0 : st.v - Mathf.Sign(st.v) * dv; }
+                if (!g.auto)
+                {
+                    bool brinc = g.cond.Latency.brincante;
+                    foreach (var f in ch.fitas)
+                    {
+                        if (f.state != ItemState.None || f.b <= sb - 0.1) continue; if (f.b >= sb + 0.75) break;
+                        if (Mathf.Abs(f.x - st.x) < (brinc ? 0.6f : 0.3f)) st.v += (f.x - st.x) * (brinc ? 14 : 6) * dt * 4;
+                        break;
+                    }
+                }
+                st.x += st.v * dt;
+                if (Mathf.Abs(st.x) > XMAX) { st.x = Mathf.Sign(st.x) * XMAX; st.v = 0; }
+                if (Mathf.Sign(st.v) != Mathf.Sign(st.x - swoopX) || Mathf.Abs(st.v) < 0.5f) { swoopX = st.x; swoopSb = sb; }
+                else if (Mathf.Abs(st.x - swoopX) > 2.5f && sb - swoopSb < 1.2)
+                {
+                    g.AddScore(50); g.stage.Kick(8); g.Pop("BALANCO!", Pos + Vector3.up * 2.4f, "#F2E2C4");
+                    swoopX = st.x; swoopSb = sb + 9;
+                }
+            }
+            var fr = g.track.Sample(tb);
+            Fwd = fr.tangent; Side = fr.side; Bank = fr.bank;
+            Pos = fr.pos + fr.side * st.x;
+            float jy = 0;
+            if (!double.IsNaN(st.jumpT0)) { double k = (sb - st.jumpT0) / st.jumpLen; if (k >= 1 || k < 0) st.jumpT0 = double.NaN; else jy = Mathf.Sin((float)k * Mathf.PI) * 1.25f; }
+            JumpY = jy; Lean = Mathf.Clamp(-st.v * 3f * Mathf.Deg2Rad, -0.5f, 0.5f);
+            if (!active) return;
+            // fitas que passaram
+            foreach (var f in ch.fitas)
+            {
+                if (f.b > sb) break; if (f.state != ItemState.None) continue;
+                if (sb - f.b > 0.6) { f.state = ItemState.Miss; continue; }
+                if (Mathf.Abs(st.x - f.x) < RAD + 0.15f) { double q = Math.Ceiling(sb * 4 + 1e-6) / 4; f.sched = true; Collect(f, g.SchedAt(q).dsp, false); }
+                else
+                {
+                    f.state = ItemState.Miss; st.chain = 0; st.mult = 1; g.PublishScore();
+                    g.events.RaiseRunMiss(new NoteEvent { sb = f.b, pos = Pos });
+                }
+            }
+            // obstaculos
+            var w = g.Win; double spb = g.Spb(sb);
+            foreach (var o in ch.obst)
+            {
+                if (o.state != ItemState.None) continue;
+                if (o.kind == "cesto" && !o.hasX && sb >= o.kick) { o.x = Mathf.Clamp(st.x, -XMAX + 0.4f, XMAX - 0.4f); o.hasX = true; }
+                if (sb < o.b + (w.dodgeLate + 0.06) / spb) continue;
+                bool over = Mathf.Abs(st.x - o.x) < o.w + TON_W;
+                if (o.golpe && o.struck) { o.state = ItemState.Ok; Unmask(o, false); continue; }
+                if (o.jumpable && o.jumped) { o.state = ItemState.Ok; g.AddScore(100); g.Pop("OPA!", Pos + Vector3.up * 2.4f, "#F2E2C4"); continue; }
+                if (over)
+                {
+                    o.state = ItemState.Hit; g.tonho?.SetMove("tropeco", sb, 2);
+                    g.events.RaiseRunHit(new HitEvent { sb = sb, dsp = AudioSettings.dspTime, pos = Pos, folego = st.folego - 1, kind = o.kind });
+                    g.Sfx("tum", AudioSettings.dspTime + 0.01, 0.6f);
+                    if (o.golpe) Unmask(o, true);
+                    if (g.Hurt(1, o.kind)) { g.fail("folego"); return; }
+                    continue;
+                }
+                o.state = ItemState.Pass;
+                if (Mathf.Abs(st.x - o.x) < o.w + TON_W + 0.25f) { g.AddScore(50); g.Pop("UI!", Pos + Vector3.up * 2.4f, "#E8F7FF"); g.Sfx("triangulo", AudioSettings.dspTime + 0.01, 0.4f); g.events.RaiseRunGraze(new ActionEvent { sb = sb, pos = Pos }); }
+                if (o.golpe) Unmask(o, true);
+            }
+        }
+
+        void Unmask(Obstacle o, bool missed)
+        {
+            g.st.mascs[o.id] = missed ? "passed" : "joined";
+            if (!missed) { g.Caption("ENTROU NA RODA!"); g.st.povo += 3; g.st.cortejo += 3; }
+        }
+
+        void AutoSteer(double sb)
+        {
+            var st = g.st; float tgt = st.x;
+            foreach (var f in g.chart.fitas) { if (f.state != ItemState.None || f.b <= sb - 0.05) continue; if (f.b >= sb + 2.5) break; tgt = f.x; break; }
+            foreach (var o in g.chart.obst)
+            {
+                if (o.state != ItemState.None || o.b < sb - 0.5 || o.b > sb + 1.6 || o.jumpable || o.golpe) continue;
+                float ox = o.hasX ? o.x : st.x;
+                if (Mathf.Abs(tgt - ox) < o.w + 0.6f) tgt = ox + (ox > 0 || (ox == 0 && tgt < 0) ? -1 : 1) * (o.w + 0.75f);
+            }
+            tgt = Mathf.Clamp(tgt, -XMAX + 0.1f, XMAX - 0.1f);
+            float want = Mathf.Clamp((tgt - st.x) * 9, -9, 9);
+            st.v += (want - st.v) * 0.5f;
+        }
+
+        /// <summary>Piloto automatico: aperta no tempo certo para obstaculos (teste e demonstracao).</summary>
+        public void AutoPress(double sb, double heard)
+        {
+            foreach (var o in g.chart.obst)
+            {
+                if (o.state != ItemState.None || o.struck || o.jumped) continue;
+                double hb = g.HeardOf(o.b);
+                if (heard >= hb - 0.02 && heard < hb + 0.05) { Press(o.golpe ? "golpe" : "ginga", hb); }
+            }
+        }
+    }
+}

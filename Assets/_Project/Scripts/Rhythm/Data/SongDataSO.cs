@@ -69,6 +69,20 @@ namespace LevantaBoi.Rhythm
                     foreach (var s in d.Get("scale").AsList()) t.scale.Add((int)s.ToNum());
                     tunes.Add(t);
                 }
+            // formato do audio (song.json oficial): "phrases":[{p, tune, root, scale, who}] no lugar de tunes/phraseTune
+            if (root.Get("phrases") is List<object> phl && phl.Count > 0)
+            {
+                foreach (var o in phl)
+                {
+                    var d = o.AsObj(); int p = (int)d.Num("p"); string k = d.Str("tune");
+                    while (phraseTune.Count <= p) phraseTune.Add(null);
+                    phraseTune[p] = k;
+                    if (k == null || tunes.Exists(t => t.id == k)) continue;
+                    var t = new TuneDef { id = k, root = (int)d.Num("root", 55), who = d.Str("who", "MMMMPPPP") };
+                    foreach (var sc in d.Get("scale").AsList()) t.scale.Add((int)sc.ToNum());
+                    tunes.Add(t);
+                }
+            }
             notes.Clear(); foreach (var o in root.Get("notes").AsList()) { var d = o.AsObj(); notes.Add(new SongNote { b = d.Num("b"), dur = (float)d.Num("dur", 0.5), m = (int)d.Num("m", 74), who = (d.Str("who", "M") + "M")[0] }); }
             notes.Sort((a, b) => a.b.CompareTo(b.b));
             stems.Clear(); foreach (var o in root.Get("stems").AsList()) { var d = o.AsObj(); stems.Add(new StemDef { id = d.Str("id"), file = d.Str("file") }); }

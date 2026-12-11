@@ -1,0 +1,332 @@
+using System;
+using System.Collections.Generic;
+using LevantaBoi.Core;
+using LevantaBoi.Rhythm;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+
+namespace LevantaBoi.Gameplay
+{
+    /// <summary>
+    /// O diretor da fatia vertical (o main.js + fsm.js do protoF): monta relogio do mundo, pista, chart e sistemas,
+    /// roda a maquina de estados (titulo, corrida, foco, briga, rebobinar, transicao, resultado) e distribui o
+    /// lookahead da grade e a entrada. Fluxo da fatia: Apito (sb 12) -> Cortejo -> Tunel -> Telhados -> Foco "ABRE ALAS!"
+    /// (bar 96) -> transicao -> Roda A (uma frase de duelo, sb 192) -> resultado.
+    /// </summary>
+    [DefaultExecutionOrder(-600)]
+    public sealed class GameDirector : MonoBehaviour
+    {
+        [Header("Dados")]
+        public SongDataSO song;
+        public ChartDataSO timeline;
+        public ClipSetSO clips;
+        public GameEventsSO events;
+        public NoteBankSO noteBank;
+        public SfxBankSO sfxBank;
+
+        [Header("Cena")]
+        public TrackComponent track;
+        public WorldBuilder world;
+        public RunVisuals visuals;
+        public ActorRig tonho, boi;
+        public ActorRig mascaradoPrefab;
+
+        [Header("Fatia")]
+        public double startSb = 12;
+        public double runEndSb = 102;
+        public double fightJumpSb = 190;
+        public double fightStartSb = 192;
+        public double fightEndSb = 224;
+        public bool autoPlay;
+        public bool startOnPress = true;
+
+        public GameContext Ctx { get; private set; }
+        public GamePhase Mode { get; private set; } = GamePhase.Title;
+        public RunSystem Run { get; private set; }
+        public FocusSystem Focus { get; private set; }
+        public CheckpointSystem Cp { get; private set; }
+        IFightMode fight;
+        SongConductor cond; AudioScheduler sched; PlayerInputReader input;
+        readonly StageContext stage = new();
+        readonly List<(Obstacle o, ActorRig rig)> mascs = new();
+        string lastClip;
+        bool transitionArmed, fightJumped, fadePending;
+
+        void Awake()
+        {
+            Services.Register(this);
+            Services.Register(stage);
+        }
+
+        void OnDestroy() { Services.Unregister(this); Services.Unregister(stage); }
+
+        /// <summary>Gancho de teste: ajusta o diretor antes do Start (ex. comecar perto do foco, piloto automatico).</summary>
+        public static Action<GameDirector> BeforeStart;
+
+        void Start()
+        {
+            BeforeStart?.Invoke(this);
+            cond = Services.Get<SongConductor>(); sched = Services.Get<AudioScheduler>(); input = Services.Get<PlayerInputReader>();
+            cond.Bind(song);
+            var beat = timeline.BuildBeatMap();
+            cond.TrackMap = beat;
+            var sampler = new TrackSampler(timeline, beat);
+            track.Init(sampler);
+            var chart = RunChart.Compile(timeline, song, clips);
+            foreach (var e in chart.Errors) Debug.LogWarning("[Timeline] " + e);
+            Ctx = new GameContext
+            {
+                cond = cond, sched = sched, events = events, stage = stage, chart = chart, track = sampler, beatMap = beat, tl = timeline, song = song, clips = clips,
+                melody = new Melody(song), notes = noteBank, sfx = sfxBank, input = input, tonho = tonho, boi = boi,
+                getMode = () => Mode, setMode = SetMode, auto = autoPlay,
+            };
+            Ctx.fail = r => Cp.Fail(r);
+            Ctx.st.startSb = startSb;
+            Run = new RunSystem(Ctx);
+            Focus = new FocusSystem(Ctx);
+            foreach (var f in chart.focus) Focus.Register(f, f.bar, f.prompts);
+            Focus.onSuccess = OnFocusSuccess;
+            Cp = new CheckpointSystem(Ctx) { playModeFor = PlayModeFor, onRestore = OnRestore };
+            fight = Services.Get<IFightMode>();
+            fight?.Build(Ctx);
+            Cp.Build(FightCps());
+            world.Build(sampler, beat, chart, startSb - 4, runEndSb + 6, timeline.setPieces);
+            world.BuildArena(sampler.ArenaCenter, out _);
+            visuals.Init(Ctx);
+            SpawnMascarados();
+            sched.OnGrid += OnGrid;
+            input.Pressed += OnPressed;
+            input.Skip += () => { if (Mode == GamePhase.Run || Mode == GamePhase.Focus) JumpToFight(); };
+            PlaceAtStart();
+            if (!startOnPress) Begin(); else { SetMode(GamePhase.Title); events.RaiseTitleCard("LEVANTA, BOI!\naperte ESPACO ou J para comecar", 9999); }
+        }
+
+        IEnumerable<CpDef> FightCps()
+        {
+            yield return new CpDef { id = "f" + fightStartSb, b = fightStartSb, kind = "fight" };
+            yield return new CpDef { id = "f" + fightStartSb + "c", b = fightStartSb + 4, kind = "fight" };
+        }
+
+        void SpawnMascarados()
+        {
+            foreach (var o in Ctx.chart.obst)
+            {
+                if (o.kind != "masc") continue;
+                var go = new GameObject("Mascarado_" + o.id); go.transform.SetParent(world.transform, false);
+                var rig = go.AddComponent<ActorRig>(); rig.kind = ActorRig.Kind.Mascarado; rig.DanceIdle = "pisada"; rig.Speed01 = 0.8f;
+                var s = Ctx.track.Sample((float)Ctx.beatMap.TB(o.b));
+                rig.SetPose(s.Lateral(o.x), -s.tangent, 0, 0, 0);
+                mascs.Add((o, rig));
+            }
+        }
+
+        void PlaceAtStart()
+        {
+            stage.tb = (float)Ctx.beatMap.TB(startSb);
+            Run.Update(0, startSb, stage.tb, false);
+            tonho.SetPose(Run.Pos, Run.Fwd, 0, 0, 0);
+            PublishStage(startSb);
+        }
+
+        void Begin()
+        {
+            events.RaiseTitleCard("", 0);
+            // comecando no meio (teste/atalho): o que ficou para tras nao conta como erro
+            foreach (var f in Ctx.chart.fitas) if (f.b < startSb - 1e-6) f.state = ItemState.Skip;
+            foreach (var o in Ctx.chart.obst) if (o.b < startSb - 1e-6) o.state = ItemState.Skip;
+            Focus.ResetFrom(startSb);
+            Run.Reset(startSb);
+            Cp.TakeStart(startSb);
+            cond.Play(startSb);
+            sched.ResetGrid(startSb);
+            SetMode(PlaymodeOrRun(startSb));
+            Ctx.PublishScore();
+        }
+
+        GamePhase PlaymodeOrRun(double sb) => PlayModeFor(sb);
+        GamePhase PlayModeFor(double sb) => fight != null && fight.InFight(sb) ? GamePhase.Fight : GamePhase.Run;
+
+        void SetMode(GamePhase m)
+        {
+            if (Mode == m) return;
+            Mode = m;
+            stage.mode = m switch
+            {
+                GamePhase.Run => StageContext.Mode.Run, GamePhase.Focus => StageContext.Mode.Focus, GamePhase.Fight => StageContext.Mode.Fight,
+                GamePhase.Rewind => StageContext.Mode.Rewind, GamePhase.CountIn => StageContext.Mode.CountIn, GamePhase.Results => StageContext.Mode.Results,
+                GamePhase.Transition => StageContext.Mode.Cine, _ => StageContext.Mode.Title,
+            };
+            tonho.DanceIdle = m == GamePhase.Fight ? "pisada" : "run";
+        }
+
+        // ------------------------------------------------------------ grade (lookahead ~120 ms)
+        void OnGrid(double sb, double dsp)
+        {
+            if (Ctx == null) return;
+            var m = Mode;
+            if (m == GamePhase.Run || m == GamePhase.Focus) { Run.Lookahead(sb, dsp); }
+            if (m == GamePhase.Run || m == GamePhase.Focus || m == GamePhase.Fight) Focus.Lookahead(sb, dsp);
+            if (fight != null && (m == GamePhase.Fight || m == GamePhase.Focus) && fight.InFight(sb)) fight.Lookahead(sb, dsp);
+            if (m != GamePhase.Rewind && m != GamePhase.CountIn && clips != null)
+            {
+                var c = clips.clips.Find(x => Math.Abs(x.b0 - sb) < 1e-6);
+                if (c != null && c.id != lastClip) EnterClip(c, sb, dsp);
+            }
+        }
+
+        void EnterClip(ClipDef c, double sb, double dsp)
+        {
+            lastClip = c.id;
+            events.RaiseClipEnter(new ClipEvent { id = c.id, sb = sb, dsp = dsp, title = c.title, mec = c.mec, pal = c.pal, bars = (int)((c.b1 - c.b0) / 2) });
+            if (!string.IsNullOrEmpty(c.title)) Ctx.At(dsp, () => events.RaiseTitleCard(c.title, 1.6f));
+        }
+
+        // ------------------------------------------------------------ entrada
+        void OnPressed(string act, double realTime)
+        {
+            if (Ctx == null) return;
+            if (Mode == GamePhase.Title) { if (act == "golpe" || act == "ginga") Begin(); return; }
+            if (Mode == GamePhase.Results) { if (act == "golpe" || act == "ginga") SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex >= 0 ? SceneManager.GetActiveScene().name : "Fatia"); return; }
+            double heard = cond.HeardOfInput(realTime);
+            switch (Mode)
+            {
+                case GamePhase.Focus: Focus.Press(act, heard); break;
+                case GamePhase.Run: Run.Press(act, heard); break;
+                case GamePhase.Fight: fight?.Press(act, heard); break;
+            }
+        }
+
+        // ------------------------------------------------------------ quadro a quadro
+        void Update()
+        {
+            if (Ctx == null) return;
+            DebugKeys();
+            if (Mode == GamePhase.Title) { PublishStage(startSb); tonho.SetPose(Run.Pos, Run.Fwd, 0, 0, 0); tonho.Speed01 = 0; return; }
+            Ctx.PumpTimed();
+            float dt = Mathf.Min(0.05f, Time.unscaledDeltaTime);
+            double sb = cond.Sb;
+            float tb = (float)cond.Tb;
+            switch (Mode)
+            {
+                case GamePhase.Run:
+                    Focus.Update(sb); if (Mode != GamePhase.Run) break;
+                    Cp.Update(sb);
+                    Run.Update(dt, sb, tb, true);
+                    if (Ctx.auto) Run.AutoPress(sb, Ctx.Heard);
+                    if (sb >= runEndSb && !transitionArmed) JumpToFight();
+                    if (fight != null && fight.InFight(sb)) SetMode(GamePhase.Fight);
+                    break;
+                case GamePhase.Focus:
+                    Focus.Update(sb); Focus.AutoStep();
+                    Cp.Update(sb);
+                    if (stage.focusWhere == "run" || Mode == GamePhase.Run) Run.Update(dt, sb, tb, false);
+                    else fight?.Tick(dt, sb);
+                    break;
+                case GamePhase.Fight:
+                    if (fadePending && sb >= fightStartSb - 0.3) { fadePending = false; events.RaiseFade(0, 0.35f); }
+                    Focus.Update(sb); Cp.Update(sb);
+                    fight?.Tick(dt, sb);
+                    if (sb >= fightEndSb) Results();
+                    break;
+                case GamePhase.Rewind:
+                case GamePhase.CountIn:
+                    Cp.TickRewind();
+                    tb = Cp.TbOverride ?? tb;
+                    if (PlayModeFor(sb) == GamePhase.Run || Mode == GamePhase.Rewind) Run.Update(dt, sb, tb, false);
+                    break;
+                case GamePhase.Transition:
+                    if (fightJumped && cond.Timeline.Last.sb >= fightJumpSb - 0.01 && Ctx.Heard >= cond.Timeline.Last.dsp && sb >= fightJumpSb)
+                    {
+                        fadePending = true;
+                        SetMode(GamePhase.Fight);
+                    }
+                    break;
+            }
+            // Tonho na pista (corrida) ou na roda (briga posiciona pelo stage)
+            if (Mode == GamePhase.Run || Mode == GamePhase.Rewind || Mode == GamePhase.CountIn || (Mode == GamePhase.Focus && stage.focusWhere == "run"))
+            {
+                tonho.Speed01 = Mathf.Clamp01((float)(Ctx.beatMap.BaseSpeed(sb) * Ctx.beatMap.FocusMul(sb)) * 1.2f);
+                tonho.SetPose(Run.Pos, Run.Fwd, Run.Lean, Run.JumpY, Run.Bank);
+            }
+            else if (Mode == GamePhase.Fight || Mode == GamePhase.Focus) tonho.Speed01 = 0.6f;
+            stage.tb = Mode == GamePhase.Rewind && Cp.TbOverride.HasValue ? Cp.TbOverride.Value : tb;
+            PublishStage(sb);
+            UpdateMascarados(sb);
+        }
+
+        void PublishStage(double sb)
+        {
+            stage.sb = (float)sb;
+            stage.playerPos = Mode == GamePhase.Fight || (Mode == GamePhase.Focus && stage.focusWhere == "fight") ? stage.tonPos : Run.Pos;
+            stage.playerFwd = Run.Fwd; stage.playerSide = Run.Side; stage.playerX = Ctx.st.x; stage.playerV = Ctx.st.v; stage.jumpY = Run.JumpY; stage.lean = Run.Lean;
+            stage.inFight = Mode == GamePhase.Fight || (Mode == GamePhase.Focus && stage.focusWhere == "fight") || (Mode == GamePhase.Transition && fightJumped);
+            stage.clipId = lastClip;
+            stage.rewindTargetSb = Cp.Rw != null ? Cp.Rw.sbTarget : double.NaN;
+        }
+
+        void UpdateMascarados(double sb)
+        {
+            foreach (var (o, rig) in mascs)
+            {
+                var s = Ctx.track.Sample((float)Ctx.beatMap.TB(o.b));
+                bool joined = o.state == ItemState.Ok;
+                bool passed = o.state != ItemState.None && !joined;
+                var p = s.Lateral(o.x);
+                if (joined) { p = s.Lateral(o.x + 3.2f) ; rig.DanceIdle = "giro"; }
+                rig.SetPose(p, joined ? s.tangent : -s.tangent, 0, 0, 0);
+                rig.gameObject.SetActive(!(passed && sb > o.b + 3));
+            }
+        }
+
+        // ------------------------------------------------------------ fluxo da fatia
+        void OnFocusSuccess(string what, double sb)
+        {
+            if (what == "abreAlas") { Ctx.Caption("ABRE ALAS!"); visuals.Burst(Run.Pos + Vector3.up * 2, 80); }
+        }
+
+        void OnRestore(double sbT)
+        {
+            Run.Reset(sbT);
+            Focus.ResetFrom(sbT);
+            fight?.ResetFrom(sbT);
+            lastClip = clips?.At(sbT)?.id;
+            if (sbT < runEndSb) { transitionArmed = false; fightJumped = false; }
+        }
+
+        /// <summary>Fim da rua: escurece, pula a musica para 2 batidas antes da Roda A e entra no duelo.</summary>
+        public void JumpToFight()
+        {
+            if (transitionArmed) return;
+            transitionArmed = true;
+            Focus.ResetFrom(1e9);
+            SetMode(GamePhase.Transition);
+            events.RaiseFade(1, 0.5f);
+            double barSb = Quantizer.NextBar(cond.Sb + 0.6);
+            double at = cond.DspOfSb(barSb);
+            cond.SeekAt(at, fightJumpSb);
+            fightJumped = true;
+            Ctx.At(at, () => events.RaiseTitleCard("RODA A\nEMBAIXADA", 1.4f));
+            Cp.TakeStart(fightStartSb);
+        }
+
+        void Results()
+        {
+            SetMode(GamePhase.Results);
+            events.RaiseFade(0.75f, 1f);
+            var st = Ctx.st;
+            events.RaiseResults($"FIM DA FATIA\n\nPONTOS  {st.score}\nMAIOR CORRENTE  {st.maxChain}\nREBOBINADAS  {st.rewinds}\n\naperte ESPACO para jogar de novo");
+            double t = cond.DspOfSb(Quantizer.NextBar(cond.Sb + 2));
+            Ctx.At(t, () => cond.Stop());
+        }
+
+        void DebugKeys()
+        {
+            var kb = Keyboard.current; if (kb == null) return;
+            if (kb.f9Key.wasPressedThisFrame) { Ctx.auto = !Ctx.auto; Ctx.Caption(Ctx.auto ? "PILOTO AUTOMATICO" : "MAOS NO TECLADO"); }
+            if (kb.bKey.wasPressedThisFrame) { cond.Latency.brincante = !cond.Latency.brincante; cond.SaveLatency(); Ctx.Caption(cond.Latency.brincante ? "MODO BRINCANTE (janelas x2)" : "MODO NORMAL"); }
+            if (kb.leftBracketKey.wasPressedThisFrame) { cond.Latency.audioOffset -= 0.01; cond.SaveLatency(); Ctx.Caption($"ATRASO DO SOM {cond.Latency.audioOffset * 1000:0} ms"); }
+            if (kb.rightBracketKey.wasPressedThisFrame) { cond.Latency.audioOffset += 0.01; cond.SaveLatency(); Ctx.Caption($"ATRASO DO SOM {cond.Latency.audioOffset * 1000:0} ms"); }
+        }
+    }
+}

@@ -1,0 +1,30 @@
+using System;
+using System.Collections.Generic;
+
+namespace LevantaBoi.Gameplay
+{
+    /// <summary>
+    /// Estado da partida (GM.st). O checkpoint guarda um recorte disto (Snapshot) e o restaura no rewind.
+    /// </summary>
+    [Serializable]
+    public sealed class GameState
+    {
+        public int score, chain, maxChain, mult = 1, folego = 3, folegoMax = 3, povo, cortejo, contras, fails, rewinds;
+        public float x, v;
+        public double startSb, lastStrikeSb = -99;
+        public double jumpT0 = double.NaN; public float jumpLen = 0.9f;
+        public Dictionary<string, bool> focusDone = new();
+        public Dictionary<string, string> mascs = new();
+        public string curSec;
+
+        public static int MultOf(int c) => c >= 32 ? 4 : c >= 16 ? 3 : c >= 8 ? 2 : 1;
+
+        public GameState Clone()
+        {
+            var s = (GameState)MemberwiseClone();
+            s.focusDone = new Dictionary<string, bool>(focusDone);
+            s.mascs = new Dictionary<string, string>(mascs);
+            return s;
+        }
+    }
+}

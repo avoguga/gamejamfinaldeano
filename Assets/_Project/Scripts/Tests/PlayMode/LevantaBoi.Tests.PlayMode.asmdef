@@ -6,8 +6,8 @@
         "LevantaBoi.Rhythm",
         "LevantaBoi.Gameplay",
         "LevantaBoi.Fight",
-        "LevantaBoi.Camera",
-        "UnityEngine.TestRunner"
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

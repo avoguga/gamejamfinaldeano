@@ -123,9 +123,9 @@ namespace LevantaBoi.Tests
             Assert.AreEqual(10, sb); Assert.Less(err, 0);
         }
 
-        [Test] public void AtrasadoPoucoAindaNaColcheia() { Assert.AreEqual(10, Quantizer.Quantize(10.05, Sec, Sec(10.05)).sb); }   // 25 ms
+        [Test] public void AtrasadoPoucoAindaNaColcheia() { Assert.AreEqual(10, Quantizer.Quantize(10.1, Sec, Sec(10.1)).sb); }   // 50 ms
 
-        [Test] public void AtrasadoMuitoVaiParaSemicolcheiaSeguinte() { Assert.AreEqual(10.25, Quantizer.Quantize(10.1, Sec, Sec(10.1)).sb); }   // 50 ms
+        [Test] public void AtrasadoMuitoVaiParaSemicolcheiaSeguinte() { Assert.AreEqual(10.25, Quantizer.Quantize(10.14, Sec, Sec(10.14)).sb); }   // 70 ms
 
         [Test] public void Minimo() { Assert.AreEqual(11, Quantizer.Quantize(10, Sec, Sec(10), 10.9).sb); }
 

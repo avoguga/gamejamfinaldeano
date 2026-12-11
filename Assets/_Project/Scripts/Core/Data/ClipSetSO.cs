@@ -43,6 +43,43 @@ namespace LevantaBoi.Core
             flat.Sort((a, b) => a.b.CompareTo(b.b));
         }
 
+
+        /// <summary>Le o clips.json exportado do protoF (js/data/clips.js). Clipes sem b0 (o LEVANTA, em lv) ficam de fora.</summary>
+        public void LoadJson(string json)
+        {
+            clips.Clear();
+            foreach (var o in MiniJson.Parse(json).AsList())
+            {
+                var d = o.AsObj();
+                if (!d.Has("b0") || !(d.Get("b0") is double)) continue;
+                var c = new ClipDef { id = d.Str("id"), title = d.Str("title"), mec = d.Str("mec"), pal = d.Str("pal"), b0 = d.Num("b0"), b1 = d.Has("b1") && d.Get("b1") is double ? d.Num("b1") : 1e5 };
+                foreach (var k in d.Get("check").AsList()) c.check.Add(k.ToNum());
+                foreach (var e in d.Get("eventos").AsList()) { var ed = e.AsObj(); c.eventos.Add(new ClipEventDef { b = ed.Num("b"), tipo = ed.Str("tipo"), id = ed.Str("id"), side = (int)ed.Num("side") }); }
+                foreach (var k in d.Get("cam").AsList())
+                {
+                    var q = k.AsObj(); if (!q.Has("b")) continue;
+                    var key = new CameraKey { b = q.Num("b"), mode = q.Str("mode", "chase"), cut = q.Bool("cut"), blend = (float)q.Num("blend"), via = q.Str("via"), side = q.Has("side") ? (int)q.Num("side") : 1, center = q.Str("center") };
+                    float F(string n) => q.Has(n) && q[n] is double v ? (float)v : float.NaN;
+                    key.dist = F("dist"); key.h = F("h"); key.fov = F("fov"); key.ty = F("ty"); key.look = F("look"); key.elev = F("elev");
+                    key.drift = q.Has("drift") ? (float)q.Num("drift") : 0; key.bob = q.Has("bob") ? (float)q.Num("bob") : 0; key.yawRate = q.Has("yawRate") ? (float)q.Num("yawRate") : 0;
+                    key.flip = q.Bool("flip"); if (q.Has("step")) key.ringStep = (float)q.Num("step"); if (q.Has("lead")) key.lead = (float)q.Num("lead"); if (q.Has("dir")) key.dir = (float)q.Num("dir");
+                    if (q.Has("yaw")) { if (q.Get("yaw") is List<object> ya) { key.yaw = (float)ya[0].ToNum(); key.yaw2 = (float)ya[1].ToNum(); } else key.yaw = F("yaw"); }
+                    if (q.Has("fov2")) key.fov2 = F("fov2");
+                    if (q.Get("dolly") is List<object> dl) { key.dolly0 = (float)dl[0].ToNum(); key.dolly1 = (float)dl[1].ToNum(); }
+                    if (q.Get("poses") is List<object> ps) { key.poses = new string[ps.Count]; for (int i = 0; i < ps.Count; i++) key.poses[i] = ps[i] as string; }
+                    if (q.Get("sway") is Dictionary<string, object> sw) { key.swayDeg = (float)sw.Num("deg"); key.swayBeats = (float)sw.Num("beats", 8); }
+                    if (q.Get("crane") is Dictionary<string, object> cr) { key.craneB0 = (float)cr.Num("b0"); key.craneB1 = (float)cr.Num("b1"); key.craneStep = (float)cr.Num("step"); }
+                    c.cam.Add(key);
+                }
+                clips.Add(c);
+            }
+            clips.Sort((a, b) => a.b0.CompareTo(b.b0));
+            for (int i = 0; i < clips.Count; i++) clips[i].bEndHint = i + 1 < clips.Count ? clips[i + 1].b0 : clips[i].b1;
+            // hero/orbit usam o fim do clipe como bEnd
+            foreach (var c in clips) foreach (var k in c.cam) if (double.IsNaN(k.bEnd)) k.bEnd = c.bEndHint;
+            flat = null;
+        }
+
         void OnEnable() => flat = null;
         void OnValidate() => flat = null;
     }
@@ -55,6 +92,7 @@ namespace LevantaBoi.Core
         public List<CameraKey> cam = new();
         public List<double> check = new();
         public List<ClipEventDef> eventos = new();
+        [NonSerialized] public double bEndHint;
     }
 
     [Serializable]

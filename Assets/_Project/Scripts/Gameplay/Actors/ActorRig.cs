@@ -1,0 +1,261 @@
+using System.Collections.Generic;
+using LevantaBoi.Core;
+using LevantaBoi.Rhythm;
+using UnityEngine;
+
+namespace LevantaBoi.Gameplay
+{
+    /// <summary>
+    /// Personagem com rig rigido de nos nomeados (contrato com unity-assets: hip, chest, head, hat, armL/foreL,
+    /// armR/foreR, sword, thighL/shinL, thighR/shinR; Boi: body, neck, head, tail, skirt). Sem modelo .glb atribuido,
+    /// monta um provisorio low-poly com cor por vertice. Anima por codigo, preso a batida (porte de GM.setMove).
+    /// </summary>
+    public sealed class ActorRig : MonoBehaviour, IActorAnimator
+    {
+        public enum Kind { Tonho, Boi, Mascarado, Povo }
+        public Kind kind = Kind.Tonho;
+        [Tooltip("Modelo .glb importado (glTFast) com os nos nomeados; vazio = provisorio procedural.")]
+        public GameObject model;
+        public Color tint = Color.white;
+
+        readonly Dictionary<string, Transform> nodes = new();
+        Transform visual;
+        string move = "run"; double moveHit, moveStart; float moveLen = 1; int moveAlt;
+        Vector3 pos, fwd = Vector3.forward; float lean, jumpY, bank;
+        SongConductor cond;
+        public string DanceIdle = "run";     // "run" na corrida, "pisada" na roda
+        public float Speed01 = 1;             // 0 = parado (sem passada)
+
+        bool built;
+        void Awake() => EnsureBuilt();
+
+        /// <summary>Monta o visual (no Awake em jogo; a previa do editor chama direto).</summary>
+        public void EnsureBuilt()
+        {
+            if (built) return; built = true;
+            visual = new GameObject("Visual").transform; visual.SetParent(transform, false);
+            if (model) { var m = Instantiate(model, visual); m.name = "Modelo"; foreach (var t in m.GetComponentsInChildren<Transform>()) nodes[t.name] = t; }
+            else if (kind == Kind.Boi) BuildBoi(); else BuildPerson();
+        }
+
+        void Start() => cond = Services.Get<SongConductor>();
+
+        Transform N(string n) => nodes.TryGetValue(n, out var t) ? t : null;
+
+        // ------------------------------------------------------------ IActorAnimator
+        public void SetMove(string m, double hitSb, float lenBeats = 1, int alt = 0)
+        {
+            move = m; moveHit = hitSb; moveLen = Mathf.Max(0.25f, lenBeats); moveAlt = alt;
+            moveStart = cond ? cond.Sb : hitSb;
+        }
+
+        public void SetPose(Vector3 p, Vector3 f, float leanRad, float jy, float bk)
+        {
+            if (!Application.isPlaying) { transform.SetPositionAndRotation(p + Vector3.up * jy, Quaternion.LookRotation(f.sqrMagnitude > 1e-4f ? new Vector3(f.x, 0, f.z) : Vector3.forward, Vector3.up)); }
+            pos = p; if (f.sqrMagnitude > 1e-4f) fwd = new Vector3(f.x, 0, f.z).normalized; lean = leanRad; jumpY = jy; bank = bk;
+        }
+
+        // ------------------------------------------------------------ animacao
+        void LateUpdate()
+        {
+            double sb = cond ? cond.Sb : Time.time * 1.6;
+            transform.SetPositionAndRotation(pos + Vector3.up * jumpY, Quaternion.LookRotation(fwd, Vector3.up));
+            float k = (float)((sb - moveStart) / moveLen);
+            bool active = move != DanceIdle && k >= 0 && k < 1;
+            if (!active) move = DanceIdle;
+            if (kind == Kind.Boi) AnimateBoi(sb, active ? move : DanceIdle, Mathf.Clamp01(k)); else AnimatePerson(sb, active ? move : DanceIdle, Mathf.Clamp01(k));
+        }
+
+        static Quaternion E(float x, float y, float z) => Quaternion.Euler(x, y, z);
+
+        void AnimatePerson(double sb, string m, float k)
+        {
+            float ph = (float)(sb % 2.0) * Mathf.PI;          // uma passada por batida
+            float s = Mathf.Sin(ph) * Speed01, bob = Mathf.Abs(Mathf.Cos(ph)) * 0.08f * Speed01;
+            Transform hip = N("hip"), chest = N("chest"), head = N("head"), aL = N("armL"), aR = N("armR"), fL = N("foreL"), fR = N("foreR"), tL = N("thighL"), tR = N("thighR"), sL = N("shinL"), sR = N("shinR");
+            if (!hip) return;
+            visual.localRotation = E(0, 0, -lean * Mathf.Rad2Deg);
+            visual.localPosition = new Vector3(0, bob, 0);
+            hip.localRotation = Quaternion.identity; chest.localRotation = E(8 * Speed01, s * 8, 0); head.localRotation = E(-4, -s * 6, 0);
+            tL.localRotation = E(-s * 38, 0, 0); tR.localRotation = E(s * 38, 0, 0);
+            sL.localRotation = E(Mathf.Max(0, s) * 50, 0, 0); sR.localRotation = E(Mathf.Max(0, -s) * 50, 0, 0);
+            aL.localRotation = E(s * 30, 0, 12); aR.localRotation = E(-s * 30 - 20, 0, -12);
+            fL.localRotation = E(-30, 0, 0); fR.localRotation = E(-50, 0, 0);
+            float e = Mathf.Sin(k * Mathf.PI);
+            switch (m)
+            {
+                case "pisada":
+                    {
+                        float st = Mathf.Sin(ph);
+                        visual.localPosition = new Vector3(st * 0.12f, Mathf.Abs(Mathf.Cos(ph)) * 0.06f, 0);
+                        tL.localRotation = E(-Mathf.Max(0, st) * 40, 0, 6); tR.localRotation = E(-Mathf.Max(0, -st) * 40, 0, -6);
+                        sL.localRotation = E(Mathf.Max(0, st) * 60, 0, 0); sR.localRotation = E(Mathf.Max(0, -st) * 60, 0, 0);
+                        aR.localRotation = E(-60, 0, -25); fR.localRotation = E(-40, 0, 0); aL.localRotation = E(-20, 0, 40);
+                        break;
+                    }
+                case "salto":
+                    tL.localRotation = E(-70 * e, 0, 0); tR.localRotation = E(-50 * e, 0, 0); sL.localRotation = E(100 * e, 0, 0); sR.localRotation = E(90 * e, 0, 0);
+                    aL.localRotation = E(-120 * e, 0, 30); aR.localRotation = E(-140 * e, 0, -30);
+                    break;
+                case "golpe": case "corte": case "estocada":
+                    {
+                        float sw = m == "estocada" ? Mathf.SmoothStep(0, 1, k * 2) : k < 0.35f ? -k / 0.35f : (k - 0.35f) / 0.65f;
+                        aR.localRotation = m == "estocada" ? E(-90, 0, -10) : E(-150 + sw * 190, 0, -20 - sw * 20);
+                        fR.localRotation = E(m == "estocada" ? 0 : -20, 0, 0);
+                        chest.localRotation = E(10, -20 + sw * 40, 0);
+                        break;
+                    }
+                case "giro": case "tesoura": case "estrela": case "toureio":
+                    visual.localRotation = E(0, (moveAlt == 1 ? -360 : 360) * Mathf.SmoothStep(0, 1, k), 0);
+                    aL.localRotation = E(-90, 0, 70); aR.localRotation = E(-90, 0, -70);
+                    if (m == "tesoura") { tL.localRotation = E(-60 * e, 0, 0); tR.localRotation = E(40 * e, 0, 0); visual.localPosition += Vector3.up * e * 0.5f; }
+                    break;
+                case "laco": case "lacoLongo": case "cruzado": case "mesura":
+                    aR.localRotation = E(-170, (float)(sb * 360 % 360), 0); aL.localRotation = E(-60, 0, 40); chest.localRotation = E(m == "mesura" ? 35 * e : 0, 0, 0);
+                    break;
+                case "tropeco":
+                    visual.localRotation = E(-25 * e, 0, 15 * e); aL.localRotation = E(-100 * e, 0, 60); aR.localRotation = E(-100 * e, 0, -60);
+                    break;
+                case "sentado":
+                    visual.localPosition = new Vector3(0, -0.55f * e, 0); tL.localRotation = E(-90 * e, 0, 0); tR.localRotation = E(-90 * e, 0, 0); sL.localRotation = E(90 * e, 0, 0); sR.localRotation = E(90 * e, 0, 0);
+                    break;
+            }
+        }
+
+        void AnimateBoi(double sb, string m, float k)
+        {
+            float ph = (float)(sb % 2.0) * Mathf.PI, s = Mathf.Sin(ph);
+            Transform body = N("body"), head = N("head"), neck = N("neck"), tail = N("tail"), skirt = N("skirt");
+            if (!body) return;
+            visual.localPosition = new Vector3(0, Mathf.Abs(Mathf.Cos(ph)) * 0.12f, 0);
+            visual.localRotation = E(0, s * 6, s * 4);
+            neck.localRotation = E(Mathf.Cos(ph) * 6, 0, 0); head.localRotation = E(-5, s * 10, 0); tail.localRotation = E(20 + s * 25, s * 30, 0);
+            skirt.localRotation = E(0, (float)(sb * 25 % 360), 0);
+            float e = Mathf.Sin(k * Mathf.PI);
+            switch (m)
+            {
+                case "chifrada": visual.localPosition += Vector3.forward * e * 1.4f; neck.localRotation = E(35 * e, (moveAlt == 1 ? -1 : 1) * 25 * e, 0); break;
+                case "oferta": neck.localRotation = E(-20 * e, 0, 0); visual.localRotation = E(-8 * e, 0, 0); break;
+                case "rodada": visual.localRotation = E(0, 360 * Mathf.SmoothStep(0, 1, k), 0); break;
+                case "investida": visual.localPosition += Vector3.forward * e * 3f; neck.localRotation = E(30 * e, 0, 0); break;
+                case "toada": neck.localRotation = E(-35 * e, 0, 0); break;
+                case "tonto": visual.localRotation = E(0, Mathf.Sin(k * 20) * 20, Mathf.Sin(k * 13) * 10); break;
+            }
+        }
+
+        // ------------------------------------------------------------ provisorios
+        Transform Node(string name, Transform parent, Vector3 lp)
+        {
+            var t = new GameObject(name).transform; t.SetParent(parent, false); t.localPosition = lp; nodes[name] = t; return t;
+        }
+
+        void Part(Transform node, System.Action<MeshKit> build, Material mat = null)
+        {
+            var kit = new MeshKit(); build(kit);
+            MeshKit.Spawn(node.name + "_Malha", kit.Build(node.name), mat ? mat : PsxMaterials.Char(Color.white, kind == Kind.Povo ? 0 : 0.012f), node);
+        }
+
+        static Color H(string hex) => LBMath.Hex(hex);
+
+        void BuildPerson()
+        {
+            bool tonho = kind == Kind.Tonho, masc = kind == Kind.Mascarado;
+            Color skin = H("#B47A52"), tunic = tonho ? H("#F1E6CC") : masc ? H("#2457D6") : H("#7473A0") * tint, sash = tonho ? H("#C21E3A") : H("#F2B822"),
+                skirtC = tonho ? H("#C21E3A") : masc ? H("#E8409A") : H("#4A4778") * tint, pants = tonho ? H("#F1E6CC") : H("#3A1E16"), gold = H("#F2B822"), boots = H("#3A1E16");
+            var hip = Node("hip", visual, new Vector3(0, 1.0f, 0));
+            var chest = Node("chest", hip, new Vector3(0, 0.05f, 0));
+            Part(chest, k =>
+            {
+                k.Box(new Vector3(0, 0.3f, 0), new Vector3(0.5f, 0.6f, 0.3f), tunic);
+                k.Box(new Vector3(0, 0.08f, 0), new Vector3(0.53f, 0.12f, 0.33f), sash);
+                k.Cylinder(new Vector3(0, -0.32f, 0), 0.36f, 0.48f, 0.3f, 8, skirtC, false);             // saiote
+                if (tonho) { k.Box(new Vector3(0, 0.38f, 0.16f), new Vector3(0.18f, 0.18f, 0.02f), gold); k.Box(new Vector3(0, 0.38f, -0.16f), new Vector3(0.3f, 0.3f, 0.02f), H("#2457D6")); }
+            });
+            var head = Node("head", chest, new Vector3(0, 0.62f, 0));
+            Part(head, k =>
+            {
+                k.Box(new Vector3(0, 0.05f, 0), new Vector3(0.12f, 0.1f, 0.12f), skin);
+                k.Sphere(new Vector3(0, 0.24f, 0), 0.17f, 8, skin);
+                k.Box(new Vector3(-0.06f, 0.27f, 0.155f), new Vector3(0.04f, 0.05f, 0.02f), H("#0E0B1F"));
+                k.Box(new Vector3(0.06f, 0.27f, 0.155f), new Vector3(0.04f, 0.05f, 0.02f), H("#0E0B1F"));
+                if (masc) { k.Box(new Vector3(0, 0.24f, 0.15f), new Vector3(0.36f, 0.4f, 0.04f), H("#FFFFFF")); k.Box(new Vector3(0, 0.3f, 0.175f), new Vector3(0.24f, 0.05f, 0.02f), H("#C21E3A")); }
+            });
+            var hat = Node("hat", head, new Vector3(0, 0.38f, 0));
+            Part(hat, k =>
+            {
+                if (tonho)
+                {
+                    k.Cylinder(Vector3.zero, 0.04f, 0.6f, 0.6f, 10, gold);                                   // aba de 10 lados
+                    k.Box(new Vector3(0, 0.44f, 0.02f), new Vector3(0.78f, 0.88f, 0.06f), gold, 1, 1);       // fachada catedral
+                    k.Box(new Vector3(0, 0.98f, 0.02f), new Vector3(0.12f, 0.2f, 0.06f), gold);              // empena central
+                    k.Box(new Vector3(-0.3f, 0.9f, 0.02f), new Vector3(0.1f, 0.14f, 0.06f), gold); k.Box(new Vector3(0.3f, 0.9f, 0.02f), new Vector3(0.1f, 0.14f, 0.06f), gold);
+                    Color[] vit = { H("#E8409A"), H("#138A4A"), H("#2457D6"), H("#6FA8FF") };
+                    for (int i = 0; i < 9; i++) k.Box(new Vector3(-0.24f + (i % 3) * 0.24f, 0.2f + (i / 3) * 0.24f, 0.06f), new Vector3(0.12f, 0.12f, 0.02f), vit[i % 4]);
+                    Color[] fit = { H("#C21E3A"), H("#F2B822"), H("#2457D6"), H("#138A4A"), H("#E8409A"), H("#FF7A1A") };
+                    for (int i = 0; i < 6; i++) k.Box(new Vector3(-0.3f + i * 0.12f, -0.35f, -0.12f), new Vector3(0.07f, 0.8f, 0.015f), fit[i]);
+                }
+                else if (masc) { k.Cylinder(Vector3.zero, 0.5f, 0.32f, 0.05f, 6, H("#F2B822")); for (int i = 0; i < 8; i++) k.Box(new Vector3(Mathf.Cos(i) * 0.3f, -0.2f, Mathf.Sin(i) * 0.3f), new Vector3(0.05f, 0.6f, 0.05f), i % 2 == 0 ? H("#C21E3A") : H("#138A4A")); }
+                else k.Cylinder(Vector3.zero, 0.18f, 0.26f, 0.22f, 8, H("#D9C4A3") * tint);
+            });
+            foreach (var side in new[] { -1, 1 })
+            {
+                string L = side < 0 ? "L" : "R";
+                var arm = Node("arm" + L, chest, new Vector3(side * 0.31f, 0.52f, 0));
+                Part(arm, k => k.Box(new Vector3(0, -0.15f, 0), new Vector3(0.13f, 0.32f, 0.13f), tunic));
+                var fore = Node("fore" + L, arm, new Vector3(0, -0.3f, 0));
+                Part(fore, k => { k.Box(new Vector3(0, -0.14f, 0), new Vector3(0.11f, 0.28f, 0.11f), tunic); k.Box(new Vector3(0, -0.32f, 0), new Vector3(0.1f, 0.1f, 0.1f), skin); });
+                if (side > 0 && (tonho || masc))
+                {
+                    var sw = Node("sword", fore, new Vector3(0, -0.34f, 0.04f));
+                    Part(sw, k => { k.Box(new Vector3(0, 0, 0.05f), new Vector3(0.16f, 0.04f, 0.04f), gold); k.Box(new Vector3(0, 0, 0.5f), new Vector3(0.04f, 0.02f, 0.85f), masc ? H("#8A5A00") : H("#E8F7FF")); });
+                }
+                var thigh = Node("thigh" + L, hip, new Vector3(side * 0.13f, -0.02f, 0));
+                Part(thigh, k => k.Box(new Vector3(0, -0.24f, 0), new Vector3(0.16f, 0.48f, 0.17f), pants));
+                var shin = Node("shin" + L, thigh, new Vector3(0, -0.48f, 0));
+                Part(shin, k => { k.Box(new Vector3(0, -0.22f, 0), new Vector3(0.14f, 0.44f, 0.15f), pants); k.Box(new Vector3(0, -0.47f, 0.05f), new Vector3(0.15f, 0.08f, 0.27f), boots); });
+            }
+            // sombra redonda
+            var shadow = new MeshKit(); shadow.Cylinder(new Vector3(0, 0.02f, 0), 0.001f, 0.45f, 0.45f, 10, H("#0E0B1F"), true);
+            MeshKit.Spawn("Sombra", shadow.Build("sombra"), PsxMaterials.Lit(new Color(1, 1, 1, 1), 1), transform);
+        }
+
+        void BuildBoi()
+        {
+            Color veludo = H("#2A1A14"), real = H("#5A3A2A"), marfim = H("#F1E6CC"), ouro = H("#F2B822"), lenco = H("#2457D6");
+            Color[] chita = { H("#C21E3A"), H("#F2B822"), H("#2457D6"), H("#138A4A"), H("#E8409A"), H("#FF7A1A"), H("#FFFFFF"), H("#7B2CBF") };
+            var body = Node("body", visual, new Vector3(0, 1.35f, 0));
+            Part(body, k =>
+            {
+                k.Box(Vector3.zero, new Vector3(1.3f, 0.75f, 2.3f), veludo);
+                k.Box(new Vector3(0, 0.39f, 0), new Vector3(1.1f, 0.06f, 2.0f), real);
+                for (int i = 0; i < 10; i++) k.Box(new Vector3(((i % 2) * 2 - 1) * 0.66f, 0.05f, -0.9f + i * 0.2f), new Vector3(0.02f, 0.14f, 0.14f), H("#6FA8FF"));   // espelhos
+            });
+            var skirt = Node("skirt", body, new Vector3(0, -0.35f, 0));
+            Part(skirt, k => { for (int i = 0; i < 16; i++) { float a0 = i * Mathf.PI * 2 / 16; var d = new Vector3(Mathf.Cos(a0), 0, Mathf.Sin(a0) * 1.55f); k.Box(d * 0.8f + Vector3.down * 0.45f, new Vector3(0.34f, 0.95f, 0.06f), chita[i % chita.Length]); } });
+            var neck = Node("neck", body, new Vector3(0, 0.2f, 1.1f));
+            Part(neck, k => k.Box(new Vector3(0, 0.15f, 0.2f), new Vector3(0.55f, 0.55f, 0.5f), veludo));
+            var head = Node("head", neck, new Vector3(0, 0.25f, 0.5f));
+            Part(head, k =>
+            {
+                k.Box(new Vector3(0, 0.05f, 0.25f), new Vector3(0.62f, 0.5f, 0.55f), veludo);
+                k.Box(new Vector3(0, -0.08f, 0.62f), new Vector3(0.4f, 0.32f, 0.3f), real);
+                k.Box(new Vector3(0, 0.22f, 0.5f), new Vector3(0.66f, 0.12f, 0.05f), lenco);
+                k.Box(new Vector3(0, 0.12f, 0.53f), new Vector3(0.14f, 0.14f, 0.03f), H("#E8F7FF"));
+                k.Box(new Vector3(-0.2f, 0.08f, 0.52f), new Vector3(0.12f, 0.12f, 0.04f), H("#FFFFFF")); k.Box(new Vector3(0.2f, 0.08f, 0.52f), new Vector3(0.12f, 0.12f, 0.04f), H("#FFFFFF"));
+                k.Box(new Vector3(-0.2f, 0.08f, 0.545f), new Vector3(0.06f, 0.07f, 0.02f), H("#0E0B1F")); k.Box(new Vector3(0.2f, 0.08f, 0.545f), new Vector3(0.06f, 0.07f, 0.02f), H("#0E0B1F"));
+                foreach (var sd in new[] { -1, 1 })
+                {
+                    k.Push(Matrix4x4.TRS(new Vector3(sd * 0.3f, 0.25f, 0.25f), Quaternion.Euler(0, 0, -sd * 55), Vector3.one));
+                    k.Cylinder(Vector3.zero, 0.42f, 0.07f, 0.035f, 5, marfim);
+                    k.Push(Matrix4x4.TRS(new Vector3(sd * 0.62f, 0.55f, 0.25f), Quaternion.Euler(0, 0, sd * 20), Vector3.one));
+                    k.Cylinder(Vector3.zero, 0.22f, 0.035f, 0.0f, 5, ouro);
+                    k.Reset();
+                }
+            });
+            var tail = Node("tail", body, new Vector3(0, 0.2f, -1.15f));
+            Part(tail, k => { k.Box(new Vector3(0, -0.35f, -0.05f), new Vector3(0.06f, 0.7f, 0.06f), veludo); for (int i = 0; i < 4; i++) k.Box(new Vector3(0, -0.75f, -0.05f), new Vector3(0.05f + i * 0.02f, 0.25f, 0.02f), chita[i]); });
+            var shadow = new MeshKit(); shadow.Cylinder(new Vector3(0, 0.02f, 0), 0.001f, 1.3f, 1.3f, 12, H("#0E0B1F"), true);
+            MeshKit.Spawn("Sombra", shadow.Build("sombra"), PsxMaterials.Lit(Color.white, 1), transform);
+        }
+    }
+}

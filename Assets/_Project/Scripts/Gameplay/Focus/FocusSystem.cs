@@ -1,0 +1,209 @@
+using System;
+using System.Collections.Generic;
+using LevantaBoi.Core;
+using UnityEngine;
+
+namespace LevantaBoi.Gameplay
+{
+    /// <summary>
+    /// Momentos de Foco (porte de js/game/focus.js): entra na linha de compasso, o mundo desacelera (TrackBeatMap),
+    /// a musica nunca. Antecipa 2 batidas antes (rufo + o ritmo dos prompts no sino), avisa cada prompt 1 batida antes,
+    /// julga com as janelas de foco, segurar (hold) exige o botao ate b+hold-0,12. Erros alem da tolerancia = falha.
+    /// </summary>
+    public sealed class FocusSystem
+    {
+        public sealed class Prompt { public double b; public string act; public float hold; public string state; public Judgement j; public bool warned, autoDone; }
+
+        public sealed class Live
+        {
+            public FocusDef def; public List<Prompt> prompts = new(); public double bar, end;
+            public bool antic, enterEmitted; public int errors; public GamePhase prev;
+            public string id => def.id;
+        }
+
+        readonly GameContext g;
+        public readonly List<Live> defs = new();
+        public Live Cur { get; private set; }
+        public Action<string, double> onSuccess;
+
+        public FocusSystem(GameContext ctx) { g = ctx; }
+
+        public void Register(FocusDef f, double bar, List<PromptDef> prompts)
+        {
+            defs.RemoveAll(d => d.def.id == f.id);
+            var l = new Live { def = f, bar = bar, end = bar + f.bars * 2 };
+            foreach (var p in prompts) l.prompts.Add(new Prompt { b = p.b, act = p.act, hold = p.hold });
+            defs.Add(l); defs.Sort((a, b) => a.bar.CompareTo(b.bar));
+        }
+
+        public void ResetFrom(double sb)
+        {
+            Cur = null; g.stage.focusActive = false;
+            foreach (var d in defs)
+                if (d.bar >= sb - 0.01) { d.antic = false; d.enterEmitted = false; d.errors = 0; foreach (var p in d.prompts) { p.state = null; p.warned = false; p.autoDone = false; } }
+        }
+
+        bool Done(Live d) => g.st.focusDone.TryGetValue(d.id, out var v) && v;
+
+        // ------------------------------------------------------------ lookahead: tudo sai NA grade
+        public void Lookahead(double sb, double dsp)
+        {
+            if (!g.Playing) return;
+            foreach (var d in defs)
+            {
+                if (Done(d) || sb > d.end) continue;
+                if (!d.antic && Math.Abs(sb - (d.bar - 2)) < 1e-6) { d.antic = true; Anticipa(d, sb, dsp); }
+                if (sb >= d.bar - 2 && sb < d.end)
+                    for (int i = 0; i < d.prompts.Count; i++) { var p = d.prompts[i]; if (!p.warned && Math.Abs(sb - (p.b - 1)) < 1e-6) { p.warned = true; Warn(d, i, sb, dsp); } }
+                if (!d.enterEmitted && Math.Abs(sb - d.bar) < 1e-6) { d.enterEmitted = true; EmitEnter(d, dsp); }
+            }
+        }
+
+        void Anticipa(Live d, double sb, double dsp)
+        {
+            double p0 = d.prompts[0].b, ab = d.bar - 2;
+            g.Sfx("rufo", dsp, 0.35f);
+            foreach (var p in d.prompts)
+            {
+                double o = p.b - p0; if (o >= 2 - 0.01) continue;
+                double sbq = ab + o; if (sbq >= sb - 0.01) g.Sfx("sino", g.cond.DspOfSb(sbq), 0.6f, p.hold > 0 ? 0.8f : 1.2f);
+            }
+            g.events.RaiseFocusAnticipa(new FocusEvent { id = d.id, sb = sb, dsp = dsp, title = d.def.title, bars = (int)d.def.bars, where = d.def.where, target = d.def.target, timeScale = d.def.timeScale });
+        }
+
+        void Warn(Live d, int i, double sb, double dsp)
+        {
+            var p = d.prompts[i];
+            g.Sfx("sino", dsp, 0.35f, p.hold > 0 ? 0.8f : 1.2f);
+            g.events.RaiseFocusPrompt(new PromptEvent { id = d.id, index = i, sb = sb, dsp = dsp, promptSb = p.b, act = p.act, hold = p.hold });
+        }
+
+        void EmitEnter(Live d, double dsp)
+        {
+            g.events.RaiseFocusEnter(new FocusEvent { id = d.id, sb = d.bar, dsp = dsp, bars = (int)d.def.bars, timeScale = d.def.timeScale, target = d.def.target, title = d.def.title, where = d.def.where });
+            g.Sfx("prato", dsp, 0.4f);
+        }
+
+        // ------------------------------------------------------------ por quadro
+        public void Update(double sb)
+        {
+            if (Cur == null)
+            {
+                foreach (var d in defs)
+                {
+                    if (Done(d) || sb > d.end) continue;
+                    if (!d.antic && sb >= d.bar - 2 && sb < d.bar) { d.antic = true; Anticipa(d, sb, g.cond.NextGridDsp(4)); }
+                    if (sb >= d.bar - 2 && sb < d.bar) WarnLate(d, sb);
+                    if (sb >= d.bar && sb < d.end && g.Playing) { Enter(d); break; }
+                }
+                return;
+            }
+            var c = Cur; double spb = g.Spb(sb); var w = g.WinFocus;
+            WarnLate(c, sb);
+            for (int i = 0; i < c.prompts.Count; i++)
+            {
+                var p = c.prompts[i];
+                if (p.state == "holding")
+                {
+                    if (sb >= p.b + p.hold - 0.12) { p.state = "ok"; g.AddScore(100); }
+                    else if (!(g.input && g.input.GolpeHeld) && !g.auto) { p.state = "x"; Error(c, i, sb, "soltou"); if (Cur == null) return; }
+                }
+                if (p.state == null && sb > p.b + w.raspou / spb + 0.02) { p.state = "x"; Error(c, i, sb, "perdeu"); if (Cur == null) return; }
+            }
+            var last = c.prompts[^1];
+            double exitB = Math.Ceiling((last.b + last.hold + 0.25) / 2) * 2;
+            if (c.prompts.TrueForAll(p => p.state == "ok" || p.state == "x") && sb >= exitB) Resolve(c, exitB, true);
+        }
+
+        void WarnLate(Live d, double sb)
+        {
+            for (int i = 0; i < d.prompts.Count; i++) { var p = d.prompts[i]; if (!p.warned && sb >= p.b - 1) { p.warned = true; Warn(d, i, sb, Math.Max(g.cond.DspOfSb(p.b - 1), g.cond.NextGridDsp(4))); } }
+        }
+
+        void Enter(Live d)
+        {
+            Cur = d; d.errors = 0; d.prev = g.Mode == GamePhase.Focus ? GamePhase.Run : g.Mode;
+            foreach (var p in d.prompts) { p.state = null; }
+            if (!d.enterEmitted) { d.enterEmitted = true; EmitEnter(d, g.cond.NextGridDsp(4)); }
+            g.stage.focusActive = true; g.stage.focusId = d.id; g.stage.focusWhere = d.def.where; g.stage.focusBar = d.bar;
+            g.setMode(GamePhase.Focus);
+        }
+
+        void Resolve(Live d, double sb, bool ok)
+        {
+            Cur = null; g.stage.focusActive = false; g.stage.focusId = null;
+            g.events.RaiseFocusExit(new FocusEvent { id = d.id, sb = sb, dsp = AudioSettings.dspTime, ok = ok, where = d.def.where, title = d.def.title });
+            if (!ok) return;
+            g.st.focusDone[d.id] = true;
+            bool perfect = d.prompts.TrueForAll(p => p.j == Judgement.Espelho);
+            g.AddScore(perfect ? 1000 : 500); g.st.povo++;
+            g.Sfx("prato", AudioSettings.dspTime + 0.02, 0.7f);
+            g.Pop(d.def.title ?? "BOA!", g.stage.playerPos + Vector3.up * 2.6f, "#FFC233");
+            onSuccess?.Invoke(d.def.onSuccess, sb);
+            g.setMode(d.def.where == "fight" || d.prev == GamePhase.Fight ? GamePhase.Fight : GamePhase.Run);
+        }
+
+        void Error(Live d, int i, double sb, string why)
+        {
+            d.errors++;
+            var p = d.prompts[i]; p.j = Judgement.Miss;
+            g.events.RaiseFocusJudge(new JudgeEvent { source = "focus", id = d.id, index = i, j = Judgement.Miss, sb = sb, dsp = AudioSettings.dspTime, act = p.act, pos = g.stage.playerPos });
+            g.Sfx("tum", AudioSettings.dspTime + 0.01, 0.4f);
+            g.Pop(JudgementText.Name(Judgement.Miss), g.stage.playerPos + Vector3.up * 2.2f, "#E8879C");
+            if (d.def.where == "cine") return;
+            g.tonho?.SetMove("tropeco", sb, 1);
+            bool dead = g.Hurt(d.def.damage, "foco:" + why);
+            if (d.errors > d.def.tolerance || dead)
+            {
+                Cur = null; g.stage.focusActive = false; g.stage.focusId = null;
+                g.events.RaiseFocusExit(new FocusEvent { id = d.id, sb = sb, ok = false, where = d.def.where });
+                g.fail("focus");
+            }
+        }
+
+        // ------------------------------------------------------------ entrada
+        public bool Press(string act, double heard)
+        {
+            var d = Cur; if (d == null) return false;
+            if (act == "L" || act == "R") return true;
+            var w = g.WinFocus;
+            Prompt best = null; int bi = -1; double bd = 1e9;
+            for (int i = 0; i < d.prompts.Count; i++)
+            {
+                var p = d.prompts[i]; if (p.state != null) continue;
+                double e = heard - g.HeardOf(p.b);
+                if (Math.Abs(e) <= w.raspou && Math.Abs(e) < bd) { bd = Math.Abs(e); best = p; bi = i; }
+            }
+            if (best == null) return true;
+            double err = heard - g.HeardOf(best.b);
+            if (act != best.act && !g.oneButton) { best.state = "x"; Error(d, bi, g.SbNow, "tecla"); return true; }
+            act = best.act;
+            var j = w.Judge(err);
+            best.j = j; best.state = best.hold > 0 ? "holding" : "ok";
+            double sb = best.b; if (err > Rhythm.Quantizer.LateNow) sb = Math.Ceiling(g.SbOfHeard(heard) * 4 + 1e-6) / 4;
+            var s = g.SchedAt(sb);
+            int m = g.PlayNote(best.b, s.dsp, j == Judgement.Espelho ? 1 : 0.85f);
+            g.Sfx(act == "ginga" ? "espadas" : "triangulo", s.dsp, act == "ginga" ? 0.8f : 0.4f);
+            g.AddScore(j == Judgement.Espelho ? 250 : j == Judgement.Bom ? 100 : 50);
+            string mv = d.def.tonho.Count > bi && d.def.tonho[bi] != null ? d.def.tonho[bi] : act == "ginga" ? "tesoura" : (best.hold > 0 ? "lacoLongo" : "corte");
+            g.tonho?.SetMove(mv, best.b, best.hold > 0 ? best.hold + 0.5f : 1, bi % 2);
+            g.events.RaiseFocusJudge(new JudgeEvent { source = "focus", id = d.id, index = bi, j = j, sb = sb, dsp = s.dsp, midi = m, act = act, pos = g.stage.playerPos });
+            var pp = g.stage.playerPos + Vector3.up * 2.2f;
+            g.At(s.dsp, () => g.Pop(JudgementText.Name(j), pp, j == Judgement.Espelho ? "#E8F7FF" : "#F2E2C4"));
+            return true;
+        }
+
+        public void AutoStep()
+        {
+            var d = Cur; if (d == null || !g.auto) return;
+            double heard = g.Heard;
+            foreach (var p in d.prompts)
+            {
+                if (p.state != null || p.autoDone) continue;
+                double hb = g.HeardOf(p.b);
+                if (heard < hb - 0.005) break;
+                p.autoDone = true; Press(p.act, hb);
+            }
+        }
+    }
+}

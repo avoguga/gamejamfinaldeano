@@ -1,0 +1,114 @@
+using System;
+using LevantaBoi.Core;
+using LevantaBoi.Rhythm;
+using UnityEngine;
+
+namespace LevantaBoi.Gameplay
+{
+    public enum GamePhase { Title, Run, Focus, Fight, Rewind, CountIn, Transition, Results }
+
+    /// <summary>Uma modalidade de jogo plugavel (a briga mora em outro assembly e se registra como IFightMode).</summary>
+    public interface IFightMode
+    {
+        bool InFight(double sb);
+        void Build(GameContext ctx);
+        void Lookahead(double sb, double dsp);
+        void Tick(float dt, double sb);
+        bool Press(string act, double heard);
+        void ResetFrom(double sb);
+    }
+
+    /// <summary>Animacao dos personagens: o gameplay so pede passos (porte de GM.setMove/danceMove).</summary>
+    public interface IActorAnimator
+    {
+        void SetMove(string move, double hitSb, float lenBeats = 1, int alt = 0);
+        void SetPose(Vector3 pos, Vector3 fwd, float lean, float jumpY, float bank);
+    }
+
+    /// <summary>
+    /// O que todo sistema de jogo enxerga (o "GM" do protoF, sem global): relogio, som, estado, chart, pista e eventos.
+    /// Criado pelo GameDirector.
+    /// </summary>
+    public sealed class GameContext
+    {
+        public SongConductor cond;
+        public AudioScheduler sched;
+        public GameEventsSO events;
+        public StageContext stage;
+        public GameState st = new();
+        public RunChart chart;
+        public TrackSampler track;
+        public TrackBeatMap beatMap;
+        public ChartDataSO tl;
+        public SongDataSO song;
+        public ClipSetSO clips;
+        public Melody melody;
+        public NoteBankSO notes;
+        public SfxBankSO sfx;
+        public PlayerInputReader input;
+        public IActorAnimator tonho, boi;
+        public Func<GamePhase> getMode;
+        public Action<GamePhase> setMode;
+        public Action<string> fail;
+        public bool oneButton = true;      // V3: Espaco/qualquer botao e contextual (GM.ONE)
+        public bool auto;                  // piloto automatico (teste)
+
+        public GamePhase Mode => getMode();
+        public bool Playing { get { var m = Mode; return m == GamePhase.Run || m == GamePhase.Focus || m == GamePhase.Fight; } }
+        public JudgeWindows Win => cond.Latency.brincante ? JudgeWindows.Default.Scaled(2) : JudgeWindows.Default;
+        public JudgeWindows WinFocus => cond.Latency.brincante ? JudgeWindows.Focus.Scaled(2) : JudgeWindows.Focus;
+        public double Heard => cond.DspHeard;
+        public double SbNow => cond.Sb;
+
+        // ------------------------------------------------------------ pontuacao e folego
+        public void AddScore(int v) { st.score += v; PublishScore(); }
+        public void PublishScore() => events.RaiseScore(new ScoreEvent { score = st.score, chain = st.chain, mult = st.mult, folego = st.folego });
+
+        /// <summary>Tira folego; devolve true se acabou (o chamador chama fail).</summary>
+        public bool Hurt(int n, string why)
+        {
+            st.folego = Math.Max(0, st.folego - n);
+            PublishScore();
+            return st.folego <= 0;
+        }
+
+        public void Heal(int n) { st.folego = Math.Min(st.folegoMax, st.folego + n); PublishScore(); }
+
+        // ------------------------------------------------------------ som do jogador (sempre no grid)
+        /// <summary>A mao toca a melodia: nota da toada em sb (ou enchimento), agendada em dsp.</summary>
+        public int PlayNote(double sb, double dsp, float vel, int midi = -1, bool filler = false)
+        {
+            int m = midi >= 0 ? midi : melody.PitchAt(sb, filler).m;
+            var (clip, pitch) = notes.Get(m);
+            sched.PlayAt(clip, dsp, vel * notes.volume, pitch, AudioScheduler.Bus.Hand);
+            return m;
+        }
+
+        public void Sfx(string id, double dsp, float vol = 1, float pitch = 1)
+        {
+            var (clip, gain) = sfx.Get(id);
+            sched.PlayAt(clip, dsp, vol * gain, pitch);
+        }
+
+        public double DspNowSafe => AudioSettings.dspTime + 0.01;
+
+        public (double sb, double err) Quantize(double heard) => cond.Quantize(heard);
+        public (double dsp, bool grid) SchedAt(double sb) => cond.SchedAt(sb);
+        public double HeardOf(double sb) => cond.HeardOfSb(sb);
+        public double SbOfHeard(double heard) => cond.SbOfHeard(heard);
+        public double Spb(double sb) => cond.SpbAt(sb);
+        public void Caption(string text) => events.RaiseCaption(text);
+        public void Pop(string text, Vector3 pos, string hex = "#FFFFFF") => events.RaisePop(text, pos, LBMath.Hex(hex));
+
+        // ------------------------------------------------------------ A.at do protoF: efeito visual quando o som SOA
+        readonly System.Collections.Generic.List<(double dsp, Action a)> timed = new();
+        public void At(double dsp, Action a) => timed.Add((dsp + cond.OutputLatency, a));
+        public void PumpTimed()
+        {
+            double now = cond.DspNow;
+            for (int i = 0; i < timed.Count; i++)
+                if (timed[i].dsp <= now) { var a = timed[i].a; timed.RemoveAt(i--); try { a(); } catch (Exception e) { Debug.LogException(e); } }
+        }
+        public void ClearTimed() => timed.Clear();
+    }
+}

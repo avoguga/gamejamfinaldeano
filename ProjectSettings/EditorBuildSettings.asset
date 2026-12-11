@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/_Project/Scenes/Fatia.unity
+    guid: 98e270854b5390d46934c5f72512e3be
+  - enabled: 1
     path: Assets/_Project/Scenes/Bootstrap.unity
     guid: 84eee28b386129247a657972b3b67e18
   - enabled: 1

@@ -1,0 +1,11 @@
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const [, , proto, out] = process.argv;
+const src = fs.readFileSync(path.join(proto, 'js/art/render.js'), 'utf8');
+const a = src.indexOf('const CHAR_STD'), b = src.indexOf('R.SEC = SEC;');
+const code = src.slice(a, b) + '\nR.SEC = SEC; R.ALIAS = ALIAS;';
+const hex3 = h => { h = h.replace('#', ''); return [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16) / 255); };
+const R = {}; vm.runInNewContext(code, { R, A: { hex3 }, Object, Math, console });
+const outp = {};
+for (const [k, s] of Object.entries(R.SEC)) outp[k] = { env: s.env.split(' '), char: (s.char || '').split(' '), ramp: s.ramp || null, key: s.key, hemi: s.hemi, rim: s.rim, fog: s.fog, sky: s.sky, crowd: s.crowd };
+fs.writeFileSync(path.join(out, 'palettes.json'), JSON.stringify({ alias: R.ALIAS, pals: outp }, null, 1));
+console.log(Object.keys(outp).join(' '));
