@@ -128,6 +128,8 @@ namespace LevantaBoi.Tests
             var pr = new Probe();
             yield return Run(416, 460, pr, "festa", new[] { 420.0, 428.0, 436.0, 439.0, 441.2, 443.6, 446.0, 448.5 }, 120);
             var dir = Object.FindFirstObjectByType<GameDirector>();
+            { float t1 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t1 < 1.5f) yield return null; }
+            SliceCaptureTest.Save(System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", "Docs", "previa", "secoes", "festa_resultado.png")));
             Debug.Log($"[Secao] festa extra: eventos=[{string.Join(",", pr.finale.Select(kv => kv.Key + ":" + kv.Value))}] pontos={dir.Ctx.st.score}");
             Assert.Contains("mesura", pr.focusOk, "o foco MESURA (cine) deveria sair ok");
             Assert.AreEqual(1, F(pr, "mesura"));

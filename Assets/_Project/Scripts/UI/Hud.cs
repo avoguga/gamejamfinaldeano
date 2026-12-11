@@ -948,30 +948,42 @@ namespace LevantaBoi.UI
         {
             if (resultsLines == null) return;
             float age = now - resultsT0;
-            const int ex = 72, ew = 336, ey = 17, ehMax = 210;
-            int eh = Mathf.Min(ehMax, Mathf.RoundToInt(age * 420));
+            // estandarte de resultado a esquerda (~55% da tela): a direita fica a roda, com o Tonho e o Estandarte fincado
+            const int ex = 12, ew = 252, ey = 14, ehMax = 236;
+            int eh = Mathf.Min(ehMax, Mathf.RoundToInt(age * 460));
             cv.Rect(ex - 7, ey - 5, ew + 14, 5, Vara);
             cv.Rect(ex, ey, ew, eh, HudStyle.Vinho); cv.Rect(ex + 2, ey + 2, ew - 4, Mathf.Max(0, eh - 4), Estandarte);
             if (eh < ehMax) return;
             cv.Rect(ex + 10, ey + 10, ew - 20, ehMax - 20, HudStyle.PainelEstandarte);
-            int y = ey + 20;
+            int cx = ex + ew / 2, xl = ex + 18, xr = ex + ew - 18;
+            int y = ey + 18, blanks = 0; string key = null;
             for (int i = 0; i < resultsLines.Length; i++)
             {
                 string l = resultsLines[i].Trim();
-                if (l.Length == 0) { y += 6; continue; }
-                if (i == 0) { cv.Text(l, W / 2, y, HudStyle.Ouro, TextAlign.Center, 2); y += 22; continue; }
-                if (l.Contains(UiIcons.Espaco)) { KeyLine(l, y); y += 18; continue; }
-                cv.Text(l, W / 2, y, HudStyle.Creme, TextAlign.Center); y += 12;
+                if (l.Length == 0) { if (i > 0) blanks++; y += 5; continue; }
+                if (i == 0) { cv.Text(l, cx, y, HudStyle.Ouro, TextAlign.Center, 2); y += 20; continue; }
+                if (l.Contains(UiIcons.Espaco)) { key = l; continue; }
+                int cut = l.LastIndexOf("  ", StringComparison.Ordinal);
+                if (cut > 0)
+                {   // "NOME  VALOR": nome a esquerda, valor a direita (os pontos e as notas dos clipes)
+                    string a = l.Substring(0, cut).Trim(), b = l.Substring(cut).Trim();
+                    bool grade = blanks >= 2;
+                    cv.Text(a, xl, y, grade ? HudStyle.Creme : HudStyle.Creme);
+                    cv.Text(b, xr, y, grade ? HudStyle.Ouro : HudStyle.Creme, TextAlign.Right);
+                    y += grade ? 10 : 11; continue;
+                }
+                cv.Text(l, cx, y, HudStyle.Creme, TextAlign.Center); y += 11;
             }
+            if (key != null) KeyLine(key, ey + ehMax + 6, cx);
         }
 
         // "APERTE ESPACO PARA JOGAR DE NOVO" -> [ESPACO] JOGAR DE NOVO
-        void KeyLine(string l, int y)
+        void KeyLine(string l, int y, int cx = W / 2)
         {
             string rest = l.Replace("APERTE ", "").Replace(UiIcons.Espaco + " OU J ", "").Replace(UiIcons.Espaco + " ", "").Replace(UiIcons.Espaco, "").Trim();
             if (rest.StartsWith("PARA ")) rest = rest.Substring(5);
             var key = UiIcons.Keycap();
-            int tw = key.w + 6 + PixelFont.TextW(rest), x = W / 2 - tw / 2;
+            int tw = key.w + 6 + PixelFont.TextW(rest), x = cx - tw / 2;
             cv.Blit(key, x, y - 3 - (BeatPulseTitle() ? 1 : 0));
             cv.Text(rest, x + key.w + 6, y, HudStyle.Creme);
         }

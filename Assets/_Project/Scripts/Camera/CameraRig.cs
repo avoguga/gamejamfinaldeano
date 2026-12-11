@@ -113,6 +113,8 @@ namespace LevantaBoi.CameraSystem
 
         (CameraKey key, CameraKey prev, float k, string id, bool cut) Pick(double sb)
         {
+            if (stage.mode == StageContext.Mode.Results)
+                return (new CameraKey { mode = "results", cut = true, b = sb }, null, 1, "results", true);
             if (stage.focusActive)
             {
                 var q = new CameraKey { mode = "qte", cut = true, b = stage.focusBar };
@@ -164,6 +166,19 @@ namespace LevantaBoi.CameraSystem
                         float baseY = string.IsNullOrEmpty(key.center) ? Mathf.Atan2(-stage.playerFwd.z, stage.playerFwd.x) : ArenaYaw();
                         float yaw = baseY + (key.yawRate != 0 ? key.yawRate * (float)(sb - key.b) : Arr(CameraKey.Or(key.yaw, 0), key.yaw2, k));
                         o.pos = InRoda(key, P + YawDir(yaw) * (CameraKey.Or(key.dist, 8) * ArenaK(key)) + Vector3.up * CameraKey.Or(key.h, 1.5f)); o.look = P + Vector3.up * CameraKey.Or(key.look, 1); o.fov = Arr(CameraKey.Or(key.fov, 40), key.fov2, k);
+                        break;
+                    }
+                case "results":
+                    {   // resultado: de frente para o Tonho (com o Estandarte fincado atras), ele na metade direita do quadro;
+                        // o painel do resultado ocupa a esquerda
+                        var P = stage.tonPos; var f = stage.fightCenter - P; f.y = 0;
+                        f = f.sqrMagnitude > 1e-4f ? f.normalized : Vector3.forward;
+                        var side = Vector3.Cross(Vector3.up, f).normalized;
+                        // em diagonal (o Boi fica entre o Tonho e o centro: de frente a camera cairia dentro dele)
+                        o.pos = P + (f * 0.6f + side * 0.8f).normalized * 5.6f + Vector3.up * 1.6f;
+                        var vf = P - o.pos; vf.y = 0; var right = Vector3.Cross(Vector3.up, vf.normalized).normalized;
+                        o.look = P + Vector3.up * 1.4f - right * 1.1f;
+                        o.fov = 42;
                         break;
                     }
                 case "ride":

@@ -480,12 +480,15 @@ namespace LevantaBoi.Gameplay
             if (estandartePrefab)
             {   // o Estandarte (UNITY-ASSETS env_estandarte) fincado ao lado do Tonho na roda
                 var e = Instantiate(estandartePrefab, world.transform); e.name = "Estandarte_Resultado";
-                var side = new Vector3(stage.fightAxis.z, 0, -stage.fightAxis.x);
-                e.transform.position = stage.tonPos - stage.fightAxis * 1.2f + side * 0.9f;
-                e.transform.rotation = Quaternion.LookRotation(-stage.fightAxis, Vector3.up);
+                // ao lado do Tonho, do lado de fora do quadro do resultado (a camera "results" do CameraRig: em diagonal a frente dele)
+                var f = stage.fightCenter - stage.tonPos; f.y = 0; f = f.sqrMagnitude > 1e-4f ? f.normalized : Vector3.forward;
+                var side = Vector3.Cross(Vector3.up, f).normalized;
+                var toCam = (f * 0.6f + side * 0.8f).normalized; var right = (f * 0.8f - side * 0.6f).normalized;
+                e.transform.position = stage.tonPos + right * 1.5f - toCam * 0.4f;
+                e.transform.rotation = Quaternion.LookRotation(toCam, Vector3.up);
                 foreach (var r in e.GetComponentsInChildren<Renderer>()) r.sharedMaterials = System.Array.ConvertAll(r.sharedMaterials, m => PsxFromGltf(m));
             }
-            events.RaiseFade(0.75f, 1f);
+            events.RaiseFade(0f, 0.5f);   // sem veu: a roda, o Tonho e o Estandarte ficam legiveis a direita do painel
             var st = Ctx.st;
             Fever.Off("fim");
             Grades.Final(cond.Sb);
