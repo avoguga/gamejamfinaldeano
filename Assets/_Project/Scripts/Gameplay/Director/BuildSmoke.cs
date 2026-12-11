@@ -32,6 +32,7 @@ namespace LevantaBoi.Gameplay
             GameDirector.BeforeStart = null;
             yield return Wait(3);
             Shot("01_titulo"); Note(d);
+            yield return new WaitForEndOfFrame(); yield return null;   // CaptureScreenshot grava no fim do quadro: sem esperar, saia o 1o quadro da corrida
             d.MenuNav(false, false, false, false, true, false);   // JOGAR
             yield return Wait(7); Shot("02_corrida"); Note(d);
             yield return Wait(4); Shot("03_corrida"); Note(d);

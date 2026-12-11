@@ -26,6 +26,7 @@ namespace LevantaBoi.Rendering
             inst = Instantiate(setPrefab, transform); inst.name = "LargoTitulo";
             inst.transform.position = offset;
             ToPsx(inst);
+            Debug.Log($"[Titulo] largo em {inst.transform.position}, renderers={inst.GetComponentsInChildren<Renderer>(true).Length}");
         }
 
         void LateUpdate()
@@ -41,7 +42,7 @@ namespace LevantaBoi.Rendering
                 var f = cam - sp; f.y = 0; stage.titleFacing = f.sqrMagnitude > 0.01f ? f.normalized : Vector3.back;
                 stage.titleCamLook = sp + Vector3.up * 3.4f - f.normalized * 4f;   // Tonho no terco de baixo, igreja atras
                 stage.titleCamFov = fov;
-                if (!shown && look) { look.Set(palette, true); shown = true; }
+                if (!shown && look) { look.Set(palette, true); shown = true; Debug.Log($"[Titulo] camera {cam} tonho {sp}"); }
             }
             else { stage.titleOn = false; shown = false; }
         }
