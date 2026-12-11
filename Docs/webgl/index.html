@@ -115,7 +115,7 @@
   var NativeCtx = window.AudioContext || window.webkitAudioContext;
   var contexts = [];
   // toque: ponteiro principal grosso (celular/tablet); notebook com tela de toque liga os botoes no primeiro toque
-  var IS_TOUCH = matchMedia('(pointer: coarse)').matches;
+  var IS_TOUCH = false;   // controles de toque desligados a pedido
   var BIG_CLIP = 1 << 20;   // clipe comprimido acima de 1 MiB = stem de musica (SFX e titulo sao bem menores)
   // Taxa de decodificacao por stem (AUDIO: agbe e o grupo base a 32 kHz, o resto a 24 kHz). O stem e reconhecido pela duracao
   // do m4a (caixa mdhd); a tabela vem do premix (Docs/webgl/web_stems.json, gravada aqui pelo post.py). Sem par: 32 kHz.
@@ -242,7 +242,6 @@
     (document.activeElement && document.activeElement !== document.body ? document.activeElement : canvas).dispatchEvent(ev);
   }
   if (IS_TOUCH) document.body.classList.add('touch');
-  window.addEventListener('touchstart', function () { if (!IS_TOUCH) { IS_TOUCH = true; document.body.classList.add('touch'); } }, { passive: true, once: true });
   Array.prototype.forEach.call(document.querySelectorAll('#touch .pad'), function (pad) {
     var code = pad.getAttribute('data-key'), down = {}, t0 = 0, upTimer = 0;   // down: pointerId -> true (varios dedos)
     function press(e) {
