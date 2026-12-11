@@ -26,8 +26,8 @@ namespace LevantaBoi.Feel
         public static void Nudge(Vector3 worldDir, float amount) { if (Dir) Dir.cam.Impulse(worldDir, amount); }
         /// <summary>Empurrao em direcao de tela (x direita, y cima), em pixels do RT 480x270.</summary>
         public static void NudgeScreen(Vector2 dir, float px) { if (Dir) Dir.cam.ImpulseScreen(dir, px); }
-        /// <summary>Zoom de punho: FOV -deg, segura hold s e solta em release s.</summary>
-        public static void Punch(float deg, float hold, float release) { if (Dir) Dir.cam.Punch(deg, hold, release); }
+        /// <summary>Kick de FOV pelo canal do CameraRig (dono do FOV).</summary>
+        public static void Punch(float deg) { Services.Get<StageContext>()?.Kick(deg); }   // FOV e do CameraRig: so encaminha
         /// <summary>Pico de hype (decai em ~1 batida).</summary>
         public static void HypeSpike(float amount) { if (Dir) Dir.Spike(amount); }
 

@@ -28,7 +28,7 @@ namespace LevantaBoi.Feel
             {
                 float a = (i + (float)rnd.NextDouble() * 0.7f) / n * Mathf.PI * 2;
                 var d = cam.transform.right * Mathf.Cos(a) + cam.transform.up * (Mathf.Sin(a) * 0.9f + 0.35f);
-                ps.Add(new S { p = at, v = d * (3.2f + (float)rnd.NextDouble() * 2.5f), life = 0.28f + (float)rnd.NextDouble() * 0.14f, size = 0.16f + (float)rnd.NextDouble() * 0.08f, ph = rnd.Next(4) });
+                ps.Add(new S { p = at, v = d * (3.2f + (float)rnd.NextDouble() * 2.5f), life = 0.28f + (float)rnd.NextDouble() * 0.14f, size = 0.26f + (float)rnd.NextDouble() * 0.12f, ph = rnd.Next(4) });
             }
         }
 

@@ -302,7 +302,6 @@ namespace LevantaBoi.Feel
             At(dsp, () =>
             {
                 HitStop.Freeze(0.12, cond ? cond.Sb : hitSb);
-                cam.Punch(8, cond ? (float)cond.SpbAt(hitSb) * 0.6f : 0.25f, 0.5f);
                 cam.Impulse(ToBoi + Vector3.up * 0.2f, 0.25f);
                 boi.Push(ToBoi, 0.35f); boi.Pulse(-0.12f); boi.Flash(1f * Feel.FlashK);
                 tonho.Pulse(0.18f);
@@ -324,7 +323,7 @@ namespace LevantaBoi.Feel
             vigTarget = 0;
             if (!e.ok) return;
             HitStop.Freeze(0.06, cond ? cond.Sb : e.sb);
-            cam.Punch(4, 0.1f, 0.35f); tonho.Pulse(0.16f);
+            stage?.Kick(4); tonho.Pulse(0.16f);   // FOV e do CameraRig (um dono por canal): pede pelo canal dele
             Spike(0.8f); Feel.RaiseMilestone(2);
         }
 
@@ -341,7 +340,7 @@ namespace LevantaBoi.Feel
             {
                 case "on":
                     fever = true; tintWarn = false;
-                    At(e.dsp, () => { if (feverFrame) frame.Enter(); cam.Punch(5, 0.08f, 0.4f); tonho.Pulse(0.16f); Spike(1); Feel.RaiseMilestone(2); });
+                    At(e.dsp, () => { if (feverFrame) frame.Enter(); stage?.Kick(5); tonho.Pulse(0.16f); Spike(1); Feel.RaiseMilestone(2); });
                     break;
                 case "warn": tintWarn = true; frame.Warn(cond ? (float)cond.SpbAt(cond.Sb) * 2 : 0.9f); cam.Impulse(Vector3.down, 0.05f); break;
                 default:
@@ -359,7 +358,7 @@ namespace LevantaBoi.Feel
                     At(e.dsp, () =>
                     {
                         HitStop.Freeze(0.08, cond ? cond.Sb : e.sb);
-                        cam.Punch(6, cond ? (float)cond.SpbAt(e.sb) : 0.4f, 0.8f); cam.Impulse(Vector3.up, 0.2f);
+                        cam.Impulse(Vector3.up, 0.2f);   // o FinaleSystem ja da Kick(8)
                         boi.Pulse(0.2f); tonho.Pulse(0.14f); Spike(1); Feel.RaiseMilestone(3);
                     });
                     break;

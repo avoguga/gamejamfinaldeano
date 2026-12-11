@@ -140,7 +140,7 @@ namespace LevantaBoi.Feel.Tests
         {
             yield return Run(20, 100, 60, (e, want) =>
             {
-                e.Fever += f => { if (f.kind == "on") want("fever_on", 8, 3); };
+                e.Fever += f => { if (f.kind == "on") want("fever_on", 12, 10); };   // 2 s: as bandeirinhas entram no proximo tempo 1
                 e.RunGolpe += a => { if (a.ok && !string.IsNullOrEmpty(a.target)) want("masc", 10, 1); };
                 e.RunCollect += n => { if (n.gold) want("fita_ouro", 8, 1); };
                 e.RunJump += _ => want("pulo", 8, 3);
@@ -156,7 +156,7 @@ namespace LevantaBoi.Feel.Tests
             {
                 e.FightJudge += j => { if (j.j == Judgement.Espelho && !j.wrong && j.act != "dir" && j.act != "dirAny") want("duelo_espelho", 10, 1); };
                 e.Fight += f => { if (f.kind == "finisher") want("corte", 10, 3); };
-                e.Fever += f => { if (f.kind == "on") want("duelo_fever", 8, 3); };
+                e.Fever += f => { if (f.kind == "on") want("duelo_fever", 12, 10); };
             });
         }
     }
