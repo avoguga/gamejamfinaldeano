@@ -178,6 +178,10 @@ namespace LevantaBoi.Rhythm
 
         double RecomputeLatency()
         {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            double web = WebAudioBridge.OutputLatency();   // baseLatency + outputLatency do AudioContext
+            if (web >= 0) return web;
+#endif
             AudioSettings.GetDSPBufferSize(out int len, out _);
             int rate = AudioSettings.outputSampleRate > 0 ? AudioSettings.outputSampleRate : 48000;
             return len * outputBuffers / rate;

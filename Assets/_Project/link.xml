@@ -1,0 +1,6 @@
+<linker>
+  <!-- build WebGL (strip de engine): FinaleSystem usa CreatePrimitive(Cylinder), que adiciona um CapsuleCollider -->
+  <assembly fullname="UnityEngine.PhysicsModule">
+    <type fullname="UnityEngine.CapsuleCollider" preserve="all"/>
+  </assembly>
+</linker>

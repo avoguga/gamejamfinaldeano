@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="icon" href="data:,">
+<title>LEVANTA, BOI! (Unity WebGL)</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #FFF0B0; }
+  #stage { position: relative; width: min(100vw, calc(100vh * 16 / 9)); height: min(100vh, calc(100vw * 9 / 16)); background: #000; }
+  #unity-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: #1C1830; outline: none; }
+  #overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.2vmin;
+             background: radial-gradient(ellipse at center, rgba(42,36,64,.94) 0%, rgba(12,10,20,.97) 75%); cursor: pointer; user-select: none; text-align: center; z-index: 2; }
+  #overlay h1 { margin: 0; font-size: clamp(22px, 6vmin, 64px); letter-spacing: .06em; color: #FFD34A; text-shadow: 0 .4vmin 0 #8A1F3D; }
+  #overlay .sub { font-size: clamp(11px, 2vmin, 18px); opacity: .8; margin-top: -1vmin; }
+  #bar { width: min(60%, 420px); height: 10px; border: 2px solid #FFF0B0; border-radius: 6px; overflow: hidden; }
+  #fill { height: 100%; width: 0%; background: #FF9FD2; transition: width .2s; }
+  #status { font-size: clamp(11px, 2vmin, 18px); min-height: 1.4em; }
+  #go { font-size: clamp(14px, 3.2vmin, 30px); font-weight: 700; padding: 1.2vmin 3vmin; border: 3px solid #FFD34A; border-radius: 10px; color: #FFD34A; background: rgba(0,0,0,.25); }
+  #go.wait { opacity: .45; border-color: #888; color: #bbb; }
+  #controls { display: grid; grid-template-columns: auto auto; gap: .6vmin 2.4vmin; font-size: clamp(11px, 2.1vmin, 19px); text-align: left; margin-top: 1vmin; }
+  #controls b { color: #FFD34A; font-weight: 700; white-space: nowrap; }
+  #note { font-size: clamp(9px, 1.6vmin, 14px); opacity: .6; max-width: 80%; }
+  #err { position: absolute; left: 0; right: 0; bottom: 0; background: #8A1F3D; color: #fff; font-size: 13px; padding: 6px 10px; display: none; z-index: 3; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+  <div id="overlay">
+    <h1>LEVANTA, BOI!</h1>
+    <div class="sub">versão Unity no navegador</div>
+    <div id="bar"><div id="fill"></div></div>
+    <div id="status">Carregando…</div>
+    <div id="go" class="wait">CLIQUE PARA COMEÇAR</div>
+    <div id="controls">
+      <b>ESPAÇO / J</b><span>ação (o botão do jogo)</span>
+      <b>setas / A-D</b><span>dirigir e escolher</span>
+      <b>Esc</b><span>pausa</span>
+    </div>
+    <div id="note">Use fone de ouvido. O som só começa depois do clique. Se o toque soar fora do tempo, ajuste o atraso do áudio em Opções.</div>
+  </div>
+  <div id="err"></div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var Q = new URLSearchParams(location.search);
+  var BUILD = 'Build/WebGL';
+  // Arquivos grandes partidos em pedacos (host com limite por arquivo): o fetch e remontado aqui. Preenchido pelo pos-build.
+  var PARTS = /*LB_PARTS*/{}/*LB_PARTS_END*/;
+
+  function showErr(m) { var e = document.getElementById('err'); e.style.display = 'block'; e.textContent += m + '\n'; }
+
+  // ---------- fetch que remonta arquivos partidos
+  var origFetch = window.fetch.bind(window);
+  window.fetch = function (input, init) {
+    var url = typeof input === 'string' ? input : (input && input.url) || '';
+    for (var key in PARTS) {
+      if (url === key || url.endsWith('/' + key) || url.endsWith(key)) {
+        var p = PARTS[key];
+        return Promise.all(p.parts.map(function (u) { return origFetch(u).then(function (r) { if (!r.ok) throw new Error(u + ' ' + r.status); return r.arrayBuffer(); }); }))
+          .then(function (bufs) {
+            var total = bufs.reduce(function (a, b) { return a + b.byteLength; }, 0), all = new Uint8Array(total), o = 0;
+            bufs.forEach(function (b) { all.set(new Uint8Array(b), o); o += b.byteLength; });
+            return new Response(all, { status: 200, headers: { 'Content-Type': p.type, 'Content-Length': String(total) } });
+          });
+      }
+    }
+    return origFetch(input, init);
+  };
+
+  // ---------- audio: contexto, limitador master (o MasterLimiter do Unity nao roda no WebGL) e registro dos stems
+  var NativeCtx = window.AudioContext || window.webkitAudioContext;
+  var contexts = [];
+  if (NativeCtx) {
+    var LbCtx = function (opts) {
+      opts = Object.assign({ latencyHint: 'interactive' }, opts || {});
+      if (Q.get('sr')) opts.sampleRate = +Q.get('sr');
+      var c = new NativeCtx(opts);
+      contexts.push(c); window.__lbCtx = c;
+      return c;
+    };
+    LbCtx.prototype = NativeCtx.prototype;
+    window.AudioContext = LbCtx; window.webkitAudioContext = LbCtx;
+
+    var masters = new Map();
+    function master(ctx) {
+      var m = masters.get(ctx); if (m) return m;
+      var input = ctx.createGain();
+      m = { input: input, node: null };
+      masters.set(ctx, m);
+      // ate o worklet carregar (ou se falhar): ganho 1, sem makeup
+      AudioNode.prototype.__lbConnect.call(input, ctx.destination);
+      if (Q.get('limiter') !== '0' && ctx.audioWorklet) {
+        ctx.audioWorklet.addModule('limiter.js').then(function () {
+          var lim = new AudioWorkletNode(ctx, 'lb-limiter', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 2, channelCountMode: 'explicit' });
+          input.disconnect();
+          AudioNode.prototype.__lbConnect.call(input, lim);
+          AudioNode.prototype.__lbConnect.call(lim, ctx.destination);
+          m.node = lim; window.__lbLimiter = lim;
+          window.lbApplyMaster();
+          console.log('[LBWEB] limitador master ativo (AudioWorklet)');
+        }).catch(function (e) { console.warn('[LBWEB] limitador indisponivel, sem makeup: ' + e); });
+      }
+      return m;
+    }
+    window.lbApplyMaster = function () {
+      var p = window.__lbMasterParams || { makeupDb: 9, ceilingDb: -1, releaseMs: 120 };
+      if (Q.get('makeup')) p = Object.assign({}, p, { makeupDb: +Q.get('makeup') });
+      masters.forEach(function (m) { if (m.node) m.node.port.postMessage(p); });
+    };
+    AudioNode.prototype.__lbConnect = AudioNode.prototype.connect;
+    AudioNode.prototype.connect = function (dest) {
+      if (dest instanceof AudioDestinationNode) {
+        var m = master(dest.context);
+        if (this !== m.input && this !== m.node) { arguments[0] = m.input; }
+      }
+      return AudioNode.prototype.__lbConnect.apply(this, arguments);
+    };
+    var origStart = AudioBufferSourceNode.prototype.start;
+    window.__lbStems = [];
+    AudioBufferSourceNode.prototype.start = function (when, offset) {
+      try {
+        if (this.buffer && this.buffer.duration > 60) {
+          var c = this.context, w = (when === undefined || when < c.currentTime) ? c.currentTime : when;
+          window.__lbStems.push({ ctx: c, when: w, offset: offset || 0, rate: this.playbackRate.value, called: c.currentTime });
+          if (window.__lbStems.length > 64) window.__lbStems.splice(0, 32);
+        }
+      } catch (e) { }
+      return origStart.apply(this, arguments);
+    };
+  }
+  function resumeAudio() { contexts.forEach(function (c) { if (c.state !== 'running') c.resume().catch(function () { }); }); }
+
+  // ---------- Unity
+  var canvas = document.getElementById('unity-canvas');
+  var overlay = document.getElementById('overlay'), go = document.getElementById('go'), fill = document.getElementById('fill'), status = document.getElementById('status');
+  var instance = null, clicked = false;
+  window.__lbLog = Q.get('lbsmoke') ? [] : null;
+
+  function start() {
+    overlay.style.display = 'none';
+    resumeAudio();
+    canvas.focus();
+  }
+  overlay.addEventListener('click', function () {
+    resumeAudio();
+    clicked = true;
+    if (instance) start(); else { go.textContent = 'CARREGANDO…'; }
+  });
+  window.addEventListener('keydown', function (e) { if (e.code === 'Space' && overlay.style.display !== 'none') { e.preventDefault(); overlay.click(); } });
+  canvas.addEventListener('pointerdown', function () { canvas.focus(); resumeAudio(); });
+
+  var config = {
+    dataUrl: BUILD + '.data',
+    frameworkUrl: BUILD + '.framework.js',
+    codeUrl: BUILD + '.wasm',
+    streamingAssetsUrl: 'StreamingAssets',
+    companyName: 'Mango', productName: 'LEVANTA, BOI!', productVersion: '0.1',
+    matchWebGLToCanvasSize: true,
+    devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+    showBanner: function (msg, type) { if (type === 'error') showErr(msg); else console.warn(msg); },
+  };
+  var s = document.createElement('script');
+  s.src = BUILD + '.loader.js';
+  s.onload = function () {
+    createUnityInstance(canvas, config, function (p) {
+      fill.style.width = Math.round(p * 100) + '%';
+      status.textContent = p < 1 ? 'Carregando… ' + Math.round(p * 100) + '%' : 'Preparando…';
+    }).then(function (inst) {
+      instance = inst; window.unityInstance = inst;
+      fill.style.width = '100%'; status.textContent = 'Pronto';
+      go.classList.remove('wait'); go.textContent = 'CLIQUE PARA COMEÇAR';
+      if (clicked) start();
+    }).catch(function (e) { showErr('Erro ao iniciar: ' + e); status.textContent = 'Erro'; });
+  };
+  s.onerror = function () { showErr('Nao achei ' + s.src); };
+  document.body.appendChild(s);
+})();
+</script>
+</body>
+</html>
