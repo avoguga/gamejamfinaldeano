@@ -17,6 +17,7 @@ CBUFFER_START(UnityPerMaterial)
     float4 _PatKA, _PatKB, _PatKC;            // contraste por id (0 = liso, 1 = cinza/media cheio)
     half _PatFlipV;
     float4 _UVScroll;    // fita de vagalumes (CENARIO): x = u de uv0 por batida, y = degraus por batida (0 = continuo), z = fase
+    half _CrowdOwn;      // povo: peso da cor propria (vertice) contra a rampa do clipe; 0 = padrao 0,62 (CENARIO: ~0,8 na fileira assada)
     half _CrowdWobble;   // povo assado (CENARIO): 1 = balanco + palma pela batida (uv3 = pivo do pe xyz + mascara de braco w)
 CBUFFER_END
 
@@ -64,6 +65,7 @@ struct PSXVaryings
 #ifdef _PSX_PAT
     float4 pat        : TEXCOORD6;   // x = id do padrao, yzw = posicao no mundo
 #endif
+    half2  crowd      : TEXCOORD7;   // povo assado: x = hash da figura, y = altura acima do pe (u; < 0 = nao e povo)
 };
 
 // b2: snap do vertice em NDC (grade = metade da resolucao interna). k = 0 desliga; 0,5 = grade mais grossa.
@@ -123,7 +125,12 @@ float3 PSXCrowdWobble(float3 p, float4 piv)
 PSXVaryings PSXVert(PSXAttributes v)
 {
     PSXVaryings o;
-    if (_CrowdWobble > 0.5) v.positionOS.xyz = PSXCrowdWobble(v.positionOS.xyz, v.uv3);
+    o.crowd = half2(0, -1);
+    if (_CrowdWobble > 0.5)
+    {
+        o.crowd = half2(frac(sin(dot(v.uv3.xz, float2(12.9898, 78.233))) * 43758.5453), v.positionOS.y - v.uv3.y);
+        v.positionOS.xyz = PSXCrowdWobble(v.positionOS.xyz, v.uv3);
+    }
     float3 pW = TransformObjectToWorld(v.positionOS.xyz);
     float3 nW = TransformObjectToWorldNormal(v.normalOS);
     float4 cs = PSXSnap(TransformWorldToHClip(pW), _SnapK);

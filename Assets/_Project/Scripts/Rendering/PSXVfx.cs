@@ -51,6 +51,7 @@ namespace LevantaBoi.Rendering
         void OnEnable()
         {
             Ensure();
+            UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += SunCamBegin; UnityEngine.Rendering.RenderPipelineManager.endCameraRendering += SunCamEnd;
             if (!events) return;
             events.FocusJudge += OnJudge; events.FightJudge += OnJudge; events.RunCollect += OnCollect; events.RunJump += OnJump;
             events.RunGolpe += OnGolpe; events.FocusExit += OnFocusExit; events.CutFlash += OnCutFlash; events.ClipEnter += OnClip; events.RunHit += OnHit;
@@ -58,6 +59,7 @@ namespace LevantaBoi.Rendering
         void OnDisable()
         {
             PSXFeature.Sun.w = 0; PSXFeature.Flash.w = 0;
+            UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= SunCamBegin; UnityEngine.Rendering.RenderPipelineManager.endCameraRendering -= SunCamEnd;
             if (!events) return;
             events.FocusJudge -= OnJudge; events.FightJudge -= OnJudge; events.RunCollect -= OnCollect; events.RunJump -= OnJump;
             events.RunGolpe -= OnGolpe; events.FocusExit -= OnFocusExit; events.CutFlash -= OnCutFlash; events.ClipEnter -= OnClip; events.RunHit -= OnHit;
@@ -78,9 +80,9 @@ namespace LevantaBoi.Rendering
             else PSXFeature.Flash.w = 0;
             if (Time.unscaledTime < sunUntil && cam)
             {
-                var vp = cam.WorldToViewportPoint(TonhoPos() + Vector3.up * 1.3f);
-                PSXFeature.Sun = vp.z > 0 ? new Vector4(vp.x, vp.y, sunR, 1) : new Vector4(0.5f, 0.6f, sunR, 1);
-                PSXFeature.Sun2 = new Vector4(vp.z > 0 ? vp.z : 1e5f, 0, 0, 0);
+                // a camera mira o ponto de cima do Tonho so durante o render (SunCamBegin): o disco fica no centro da tela
+                PSXFeature.Sun = new Vector4(0.5f, 0.5f, sunR, 1);
+                PSXFeature.Sun2 = new Vector4(Mathf.Max(1, Vector3.Distance(cam.transform.position, TonhoPos() + Vector3.up * SunMidY)), 0, 0, 0);
             }
             else PSXFeature.Sun.w = 0;
         }
@@ -193,6 +195,25 @@ namespace LevantaBoi.Rendering
         float sunUntil = -1, sunR = 0.3f;
         /// <summary>Quadro "CORTOU O SOL!" (REV_ARTE #16): tudo em silhueta #241A44, disco #FFF6DE atras do Tonho, borda de ouro no primeiro plano. Tempo real.</summary>
         public void SunFrame(float dur = 0.9f, float radius = 0.3f) { sunUntil = Time.unscaledTime + dur; sunR = radius; }
+
+        // Enquadramento do quadro do sol (lider): a silhueta do Tonho com chapeu e espada (~SunH u) ocupa ~60% da altura do disco,
+        // um pouco abaixo do centro. So a projecao do render muda (FOV e mira); o CameraRig recebe a camera de volta no fim do render.
+        const float SunH = 2.5f, SunMidY = 1.15f, SunFill = 0.72f;   // 0,6 dava ~50% medido (o SunH real e menor que 2,5)
+        bool sunCamSet; Quaternion sunRot; float sunFov;
+        void SunCamBegin(UnityEngine.Rendering.ScriptableRenderContext ctx, Camera c)
+        {
+            if (Time.unscaledTime >= sunUntil || c != Camera.main || c.orthographic || !Tonho()) return;
+            var mid = TonhoPos() + Vector3.up * SunMidY; float dist = Vector3.Distance(c.transform.position, mid); if (dist < 0.5f) return;
+            sunRot = c.transform.rotation; sunFov = c.fieldOfView; sunCamSet = true;
+            float screenFrac = SunFill * 2f * sunR;   // altura do Tonho em fracao da altura da tela
+            c.fieldOfView = Mathf.Clamp(2f * Mathf.Atan(SunH / screenFrac * 0.5f / dist) * Mathf.Rad2Deg, 8f, 90f);
+            c.transform.rotation = Quaternion.LookRotation(mid + Vector3.up * (0.12f * SunH) - c.transform.position, Vector3.up);
+        }
+        void SunCamEnd(UnityEngine.Rendering.ScriptableRenderContext ctx, Camera c)
+        {
+            if (!sunCamSet || c != Camera.main) return;
+            c.fieldOfView = sunFov; c.transform.rotation = sunRot; sunCamSet = false;
+        }
 
         /// <summary>Flash + fagulhas por faixa de julgamento. Espelho = estrela branca/ouro grande; Bom = creme; Raspou = poucas; Miss = "tuc" cinza.</summary>
         public void Judge(Judgement j, Vector3 at)

@@ -24,6 +24,7 @@ Shader "Hidden/LevantaBoi/PSX Post"
             float4 _PSX_PalLabB[32];
             float4 _PSX_Wipe;         // x progresso 0..1 (1 = so a nova), y n cores da anterior
             static const float BAYER4[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
+            float4 _PSX_EnvTint;      // tinta do clipe no cenario de cor exata e no ceu (fim de tarde da abertura); branco = nada
             float4 _PSX_Flash;        // rgb linear, a opacidade (flash de corte: <= 0,35, 2 quadros, so no miolo; REV_UX 19)
 
             static const float PSX_DITHER[16] = { -4, 0, -3, 1, 2, -2, 3, -1, -3, 1, -4, 0, 3, -1, 2, -2 };
@@ -64,6 +65,7 @@ Shader "Hidden/LevantaBoi/PSX Post"
                     float3 graded = useB ? lerp(_PSX_PalB[i1].rgb, _PSX_PalB[i2].rgb, t) : lerp(_PSX_Pal[i1].rgb, _PSX_Pal[i2].rgb, t);
                     c = lerp(c, graded, _PSX_PostParams.x);
                 }
+                if (exact && _PSX_PostParams2.y < 0.5 && dot(_PSX_EnvTint.rgb, 1) > 0.01) c *= _PSX_EnvTint.rgb;
                 if (exact && _PSX_PostParams2.x < 0.999 && _PSX_PostParams2.y < 0.5)
                 {
                     float3 s0 = LinearToSRGB(saturate(c));
@@ -129,12 +131,17 @@ Shader "Hidden/LevantaBoi/PSX Post"
                 {
                     float2 o[4] = { float2(1, 0), float2(-1, 0), float2(0, 1), float2(0, -1) };
                     float thr = 0.16 + z * 0.004;
+                    float zs[4]; bool edge = false;
                     [unroll] for (int k = 0; k < 4; k++)
                     {
                         float rn = RawD(uv + o[k] * _PSX_SunDepthTexel.xy);
-                        float zn = IsFar(rn) ? 1e6 : LinearEyeDepth(rn, _ZBufferParams);
-                        if (zn - z > max(thr, 0.5)) c = _PSX_SunRim.rgb;
+                        zs[k] = IsFar(rn) ? 1e6 : LinearEyeDepth(rn, _ZBufferParams);
+                        if (zs[k] - z > max(thr, 0.5)) edge = true;
                     }
+                    // chao em angulo raso (a linha do horizonte): a profundidade corre na vertical; elenco e fachadas sao quase planos de frente
+                    float gv = min(zs[2] < 1e5 ? abs(zs[2] - z) : 1e6, zs[3] < 1e5 ? abs(zs[3] - z) : 1e6);
+                    bool grazing = gv < 1e5 && gv > 0.006 * z + 0.02;
+                    if (edge && !grazing) c = _PSX_SunRim.rgb;
                 }
                 return half4(c, 0);
             }

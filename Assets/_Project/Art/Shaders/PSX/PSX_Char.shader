@@ -16,6 +16,7 @@ Shader "LevantaBoi/PSX Char"
         _GoldFloor ("Piso do ouro", Range(0,1)) = 0
         _CrowdK ("Povo (meio-tom quente)", Range(0,1)) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2
+        _CrowdOwn ("Povo: peso da cor propria (0 = 0,62)", Range(0,1)) = 0
         _CrowdWobble ("Povo assado: balanco pela batida (uv3)", Float) = 0
     }
     SubShader
@@ -52,7 +53,17 @@ Shader "LevantaBoi/PSX Char"
                     half3 rmp = l < 0.047 ? _PSX_Crowd0.rgb : (l < 0.18 ? _PSX_Crowd1.rgb : _PSX_Crowd2.rgb);   // limiares 0,24/0,46 do protoF (sRGB) em linear
                     half3 own = saturate(a.rgb * (0.45 / max(max(a.r, max(a.g, a.b)), 0.003)) /* cor por pessoa le (pedido do lead) */);
                     own = lerp(dot(own, half3(0.299, 0.587, 0.114)).xxx, own, 0.7);   // ARTE V4: paridade com o protoF PSX (chita a 68%)
-                    c = lerp(rmp, own, 0.62);                                            // (0,8 deixava a pele salmao saturada na roda a noite)
+                    c = lerp(rmp, own, _CrowdOwn > 0.001 ? _CrowdOwn : 0.62);                                            // (0,8 deixava a pele salmao saturada na roda a noite)
+                    if (i.crowd.y >= 0)
+                    {   // ARTE polimento (roda): camisa por figura nas cores da festa, na faixa do tronco (0,55..1,0 u acima do pe), depois da rampa
+                        static const half3 SHIRT[8] = { half3(0.68, 0.02, 0.05), half3(1.0, 0.54, 0.03), half3(0.01, 0.08, 0.52), half3(0.03, 0.52, 0.17),
+                                                        half3(1.0, 0.05, 0.37), half3(1.0, 0.2, 0.01), half3(0.88, 0.79, 0.6), half3(0.2, 0.03, 0.52) };
+                        half y = i.crowd.y, band = smoothstep(0.52, 0.58, y) * (1 - smoothstep(0.98, 1.04, y));   // povo.glb: corpo 0..1,41 u (cabeca ~1,1+)
+                        half3 sh = SHIRT[(int)floor(i.crowd.x * 8.0) & 7];
+                        half ls = dot(sh, half3(0.299, 0.587, 0.114)), lc = dot(c, half3(0.299, 0.587, 0.114));
+                        sh = lerp(ls.xxx, sh, 0.85) * clamp(lc / max(0.02, ls), 0.6, 1.6);   // mesma luz da figura, camisa saturada
+                        c = lerp(c, sh, band * 0.85);
+                    }
                     half rimk = smoothstep(0.5, 0.8, fres) * (0.55 + 0.45 * step(0.0, n.y));
                     c = lerp(c, half3(1.0, 0.54, 0.18) * (0.53 + 0.47 * _PSX_Crowd2.r), rimk * 0.55);
                     if (_PSX_CrowdWarm > 0.5) c *= half3(1.1, 0.99, 0.88);   // so um toque de lampiao, sem matar a chita   // (1,12 0,98 0,84) do protoF em linear

@@ -31,15 +31,28 @@ namespace LevantaBoi.Rendering
         [Tooltip("ditherK de dia / de noite (render.js: 0,8 / 1,5).")]
         public float ditherDay = 0.8f, ditherNight = 1.5f;
 
+        /// <summary>Ajuste de look por clipe (ARTE, polimento): ceu/nevoa no lugar do env do protoF e tinta no cenario de cor exata (pos).</summary>
+        [System.Serializable] public sealed class ClipOverride
+        {
+            public string clip; public Color sky0, sky1, sky2, fog; public Color envTint = Color.white;
+            [Tooltip("Elevacao do sol em graus (< 0 = a da paleta). Mais baixo = luz rasante de fim de tarde.")] public float keyElev = -1;
+        }
+        [Tooltip("Abertura (cortejo 16-48) como fim de tarde: o azul limpo do dia lia menos PSX que o resto (pedido do lider).")]
+        public List<ClipOverride> overrides = new()
+        {
+            new ClipOverride { clip = "cortejo", sky0 = new Color(0.306f, 0.37f, 0.62f), sky1 = new Color(0.78f, 0.6f, 0.62f), sky2 = new Color(0.957f, 0.784f, 0.604f),
+                fog = new Color(0.92f, 0.77f, 0.63f), envTint = new Color(1f, 0.92f, 0.82f), keyElev = 22 },
+        };
+
         static readonly int KeyColor = Shader.PropertyToID("_PSX_KeyColor"), KeyDir = Shader.PropertyToID("_PSX_KeyDir"),
             HemiSky = Shader.PropertyToID("_PSX_HemiSky"), HemiGround = Shader.PropertyToID("_PSX_HemiGround"), Rim = Shader.PropertyToID("_PSX_Rim"),
             Fog = Shader.PropertyToID("_PSX_Fog"), FogColor = Shader.PropertyToID("_PSX_FogColor"),
             Sky0 = Shader.PropertyToID("_PSX_Sky0"), Sky1 = Shader.PropertyToID("_PSX_Sky1"), Sky2 = Shader.PropertyToID("_PSX_Sky2"),
             EnvFog = Shader.PropertyToID("_PSX_EnvFog"), EnvLitK = Shader.PropertyToID("_PSX_EnvLitK"), CrowdWarm = Shader.PropertyToID("_PSX_CrowdWarm"),
             Crowd0 = Shader.PropertyToID("_PSX_Crowd0"), Crowd1 = Shader.PropertyToID("_PSX_Crowd1"), Crowd2 = Shader.PropertyToID("_PSX_Crowd2"),
-            Pal = Shader.PropertyToID("_PSX_Pal"), PalLab = Shader.PropertyToID("_PSX_PalLab"), PalB = Shader.PropertyToID("_PSX_PalB"), PalLabB = Shader.PropertyToID("_PSX_PalLabB"), Wipe = Shader.PropertyToID("_PSX_Wipe"), Post = Shader.PropertyToID("_PSX_PostParams");
+            Pal = Shader.PropertyToID("_PSX_Pal"), PalLab = Shader.PropertyToID("_PSX_PalLab"), PalB = Shader.PropertyToID("_PSX_PalB"), PalLabB = Shader.PropertyToID("_PSX_PalLabB"), Wipe = Shader.PropertyToID("_PSX_Wipe"), EnvTint = Shader.PropertyToID("_PSX_EnvTint"), Post = Shader.PropertyToID("_PSX_PostParams");
 
-        struct Look { public Color key, hemiS, hemiG, rim, fog, s0, s1, s2; public Vector3 dir; public float fogN, fogF, dither, eN, eF, eMax, eSteps; }
+        struct Look { public Color key, hemiS, hemiG, rim, fog, s0, s1, s2, tint; public Vector3 dir; public float fogN, fogF, dither, eN, eF, eMax, eSteps; }
         Look from, to, cur; float t0 = -10;
         readonly Vector4[] pal = new Vector4[32], lab = new Vector4[32], palB = new Vector4[32], labB = new Vector4[32];
         int palN, palNB;   // REV_ARTE #21: a paleta anterior fica em _PSX_PalB e o pos troca por mascara Bayer 4x4 durante o blend
@@ -67,13 +80,19 @@ namespace LevantaBoi.Rendering
                 fog = p.fogColor.linear, fogN = p.fogNear * fogScale, fogF = p.fogFar * fogScale,
                 s0 = (p.sky.Count > 0 ? p.sky[0] : p.fogColor).linear, s1 = (p.sky.Count > 1 ? p.sky[1] : p.fogColor).linear, s2 = (p.sky.Count > 2 ? p.sky[2] : p.fogColor).linear,
                 dither = p.night ? ditherNight : ditherDay,
-                eN = envFogNear, eF = envFogFar, eMax = envFogMax, eSteps = envFogSteps,
+                eN = envFogNear, eF = envFogFar, eMax = envFogMax, eSteps = envFogSteps, tint = Color.white,
             };
             if (env != null)
             {
                 // protoF PSX: o cenario de cor exata (tinta 9) pega a nevoa do pos com f continuo * 0,82 e o ceu do env.js
                 if (env.sky.Count >= 3) { l.s0 = env.sky[0].linear; l.s1 = env.sky[1].linear; l.s2 = env.sky[2].linear; }
                 l.fog = env.fogColor.linear; l.eN = env.fogNear; l.eF = env.fogFar; l.eMax = envFogMaxClip; l.eSteps = 0;
+            }
+            var ov = overrides?.Find(x => x != null && x.clip == clipId);
+            if (ov != null)
+            {
+                l.s0 = ov.sky0.linear; l.s1 = ov.sky1.linear; l.s2 = ov.sky2.linear; l.fog = ov.fog.linear; l.tint = ov.envTint.linear;
+                if (ov.keyElev >= 0) { var d = l.dir; var h = new Vector3(d.x, 0, d.z); if (h.sqrMagnitude < 1e-4f) h = Vector3.forward; h.Normalize(); float e = ov.keyElev * Mathf.Deg2Rad; l.dir = (h * Mathf.Cos(e) + Vector3.up * Mathf.Sin(e) * Mathf.Sign(d.y == 0 ? 1 : d.y)).normalized; }
             }
             from = instant ? l : cur; to = l; t0 = instant ? -10 : Time.unscaledTime;
             // paleta da gradacao: env + char (sem repetir)
@@ -112,6 +131,7 @@ namespace LevantaBoi.Rendering
                 rim = Color.Lerp(from.rim, to.rim, k), fog = Color.Lerp(from.fog, to.fog, k), fogN = Mathf.Lerp(from.fogN, to.fogN, k), fogF = Mathf.Lerp(from.fogF, to.fogF, k),
                 s0 = Color.Lerp(from.s0, to.s0, k), s1 = Color.Lerp(from.s1, to.s1, k), s2 = Color.Lerp(from.s2, to.s2, k), dither = Mathf.Lerp(from.dither, to.dither, k),
                 eN = Mathf.Lerp(from.eN, to.eN, k), eF = Mathf.Lerp(from.eF, to.eF, k), eMax = Mathf.Lerp(from.eMax, to.eMax, k), eSteps = k < 0.5f ? from.eSteps : to.eSteps,
+                tint = Color.Lerp(from.tint.a > 0 ? from.tint : Color.white, to.tint.a > 0 ? to.tint : Color.white, k),
             };
             Push(cur);
         }
@@ -122,6 +142,7 @@ namespace LevantaBoi.Rendering
             Shader.SetGlobalColor(HemiSky, l.hemiS); Shader.SetGlobalColor(HemiGround, l.hemiG); Shader.SetGlobalColor(Rim, l.rim);
             Shader.SetGlobalVector(Fog, new Vector4(l.fogN, l.fogF, 1, 0)); Shader.SetGlobalColor(FogColor, l.fog);
             Shader.SetGlobalVector(EnvFog, new Vector4(l.eN * fogScale, l.eF * fogScale, l.eMax, l.eSteps)); Shader.SetGlobalFloat(EnvLitK, envLitK);
+            Shader.SetGlobalColor(EnvTint, l.tint.a > 0 ? l.tint : Color.white);
             Shader.SetGlobalColor(Sky0, l.s0); Shader.SetGlobalColor(Sky1, l.s1); Shader.SetGlobalColor(Sky2, l.s2);
             var prof = !psxVolume ? null : Application.isPlaying ? psxVolume.profile : psxVolume.sharedProfile;
             if (prof && prof.TryGet<PSXSettings>(out var s)) { s.ditherK.overrideState = true; s.ditherK.value = l.dither; }

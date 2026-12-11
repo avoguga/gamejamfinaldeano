@@ -72,7 +72,7 @@ namespace LevantaBoi.Tests
         [UnityTest, Explicit, Timeout(240000)]
         public IEnumerator Sol_Quadro()
         {
-            GameDirector.BeforeStart = d => { d.startSb = 176; d.autoPlay = true; d.startOnPress = false; };
+            GameDirector.BeforeStart = d => { d.startSb = 160; d.autoPlay = true; d.startOnPress = false; };
             yield return SceneManager.LoadSceneAsync("Fatia");
             yield return null; yield return null;
             var dir = Object.FindFirstObjectByType<GameDirector>();
@@ -83,10 +83,10 @@ namespace LevantaBoi.Tests
             dir.events.FocusExit += e => Debug.Log($"[Sol] exit {e.id} ok={e.ok} sb={e.sb:0.0}");
             string outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../Docs/previa"));
             float t0 = Time.realtimeSinceStartup;
-            while (((Vector4)sunF.GetValue(null)).w < 0.5f && dir.Ctx.SbNow < 187 && Time.realtimeSinceStartup - t0 < 180) yield return null;
+            while (((Vector4)sunF.GetValue(null)).w < 0.5f && dir.Ctx.SbNow < 194 && Time.realtimeSinceStartup - t0 < 180) yield return null;
             if (((Vector4)sunF.GetValue(null)).w < 0.5f)
             {   // sem o foco natural na fatia: dispara na mao (PSXVfx.SunFrame) para checar o visual
-                Debug.Log("[Sol] foco salto nao saiu ate sb 187; disparo manual");
+                Debug.Log("[Sol] foco salto nao saiu ate sb 194; disparo manual");
                 var vfx = Object.FindFirstObjectByType(System.Type.GetType("LevantaBoi.Rendering.PSXVfx, " + sunF.DeclaringType.Assembly.FullName));
                 Assert.IsNotNull(vfx, "PSXVfx");
                 vfx.GetType().GetMethod("SunFrame").Invoke(vfx, new object[] { 3f, 0.3f });
@@ -148,6 +148,25 @@ namespace LevantaBoi.Tests
             GameDirector.BeforeStart = null;
         }
         class WaitForEndOfFrameShim : CustomYieldInstruction { int f = Time.frameCount; public override bool keepWaiting => Time.frameCount == f; }
+
+        /// <summary>ARTE (polimento): abertura como fim de tarde. Quadros em sb 12, 20, 30, 40. --filter Abertura_Tarde.</summary>
+        [UnityTest, Explicit, Timeout(200000)]
+        public IEnumerator Abertura_Tarde()
+        {
+            GameDirector.BeforeStart = d => { d.startSb = 0; d.autoPlay = true; d.startOnPress = false; };
+            yield return SceneManager.LoadSceneAsync("Fatia");
+            yield return null; yield return null;
+            var dir = Object.FindFirstObjectByType<GameDirector>();
+            string outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../Docs/previa/secoes"));
+            float t0 = Time.realtimeSinceStartup;
+            foreach (var sb in new[] { 12.0, 20.0, 30.0, 40.0 })
+            {
+                while (dir.Ctx.SbNow < sb && Time.realtimeSinceStartup - t0 < 150) yield return null;
+                yield return null;
+                Save(Camera.main, Path.Combine(outDir, $"abertura_sb{(int)(sb * 10):0000}.png"));
+            }
+            GameDirector.BeforeStart = null;
+        }
 
         static void Save(Camera cam, string path)
         {
