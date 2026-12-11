@@ -19,6 +19,8 @@ namespace LevantaBoi.Gameplay
         public GameObject model;
         [Tooltip("Poses e passos do protoF (SO_Danca, gerado do dance.json).")]
         public DanceDataSO dance;
+        [Tooltip("Passos assados no Blender (SO_Anim, gerado do anim.json); vazio = so o dance.json.")]
+        public AnimClipsSO clips;
         public Color tint = Color.white;
         [Tooltip("Fitas da vida amarradas no Boi (ribbon_00..23 visiveis).")]
         public int boiRibbonsTied = 24;
@@ -43,16 +45,18 @@ namespace LevantaBoi.Gameplay
         // kit compartilhado: o primeiro rig da cena com kit/danca abastece os criados por AddComponent em jogo
         static GameObject s_Masc, s_Povo;
         static DanceDataSO s_Dance;
+        static AnimClipsSO s_Clips;
         static readonly Dictionary<(Material, float), (Material mat, bool face)> matCache = new();
         static Material ribbonMat;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { s_Masc = null; s_Povo = null; s_Dance = null; matCache.Clear(); ribbonMat = null; }
+        static void ResetStatics() { s_Masc = null; s_Povo = null; s_Dance = null; s_Clips = null; matCache.Clear(); ribbonMat = null; }
 
         bool built;
         void Awake()
         {
             if (dance) s_Dance = dance;
+            if (clips) s_Clips = clips;
             if (kitMascarado) s_Masc = kitMascarado;
             if (kitPovo) s_Povo = kitPovo;
         }
@@ -71,6 +75,7 @@ namespace LevantaBoi.Gameplay
             nodes.Clear();
             if (Application.isPlaying && !model) model = kind == Kind.Mascarado ? s_Masc : kind == Kind.Povo ? s_Povo : null;
             if (!dance) dance = s_Dance;
+            if (!clips) clips = s_Clips;
             visual = new GameObject("Visual").transform; visual.SetParent(transform, false);
             if (model) BuildModel();
             else if (kind == Kind.Boi) BuildBoi(); else BuildPerson();
@@ -132,7 +137,11 @@ namespace LevantaBoi.Gameplay
                 foreach (var r in m.GetComponentsInChildren<Renderer>(true)) r.SetPropertyBlock(tintBlock);
             }
 
-            player = new DancePlayer(dance, nodes);
+            // malha com pele (MODELADOR): ossos = os mesmos pivos; agachamento e o deslocamento do quadril movem vertices,
+            // entao sem culling por bounds velhos. As pernas do IK de joelho saem do proprio modelo
+            bool skinned = false;
+            foreach (var smr in m.GetComponentsInChildren<SkinnedMeshRenderer>(true)) { smr.updateWhenOffscreen = true; skinned = true; }
+            player = new DancePlayer(dance, nodes, skinned, clips);
             foreach (var f in faces) player.AddFace(f.r, f.i, f.st);
             if (kind == Kind.Povo) player.phase = new[] { 0f, 0f, 1f / 12, -1f / 12, 1f / 6 }[Hash(3) % 5];   // palma no tempo, com folga humana
             if (kind == Kind.Boi) player.exprBase = 0;
@@ -223,8 +232,10 @@ namespace LevantaBoi.Gameplay
         // ------------------------------------------------------------ IActorAnimator
         public void SetMove(string m, double hitSb, float lenBeats = 1, int alt = 0)
         {
+            // ANIMADOR: passo ja pre-armado (telegrafia) com o mesmo alvo: o toque so confirma, a antecipacao continua
+            bool armed = m == move && alt == moveAlt && System.Math.Abs(hitSb - moveHit) < 1e-3 && cond && cond.Sb >= moveStart && cond.Sb < hitSb + 0.25;
             move = m; moveHit = hitSb; moveLen = Mathf.Max(0.25f, lenBeats); moveAlt = alt;
-            moveStart = cond ? cond.Sb : hitSb;
+            if (!armed) moveStart = cond ? cond.Sb : hitSb;
         }
 
         public void SetPose(Vector3 p, Vector3 f, float leanRad, float jy, float bk)

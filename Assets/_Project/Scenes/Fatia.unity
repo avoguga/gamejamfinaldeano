@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &34593652
+--- !u!1 &212682956
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,283 +127,39 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 34593654}
-  - component: {fileID: 34593653}
+  - component: {fileID: 212682958}
+  - component: {fileID: 212682957}
   m_Layer: 0
-  m_Name: Tonho
+  m_Name: HUD
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &34593653
+--- !u!114 &212682957
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 34593652}
+  m_GameObject: {fileID: 212682956}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0477644c00c953d46a78eb46474f51b1, type: 3}
+  m_Script: {fileID: 11500000, guid: 58e81770dda1df24d8608e32ea568180, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: LevantaBoi.Gameplay::LevantaBoi.Gameplay.ActorRig
-  kind: 0
-  model: {fileID: 2805014498499667793, guid: 8287e7bf84422654da1d0b2945ef0e7a, type: 3}
-  dance: {fileID: 11400000, guid: f9a93ebd670c753428e44b4373be7eec, type: 2}
-  tint: {r: 1, g: 1, b: 1, a: 1}
-  boiRibbonsTied: 24
-  kitMascarado: {fileID: 2566193380716652799, guid: 0269a3371d264324187e947b118335d8, type: 3}
-  kitPovo: {fileID: 6552677625927793858, guid: 5220be91991bf5442bee257c6e8d448f, type: 3}
-  danceIdle: run
-  Speed01: 1
---- !u!4 &34593654
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 34593652}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &117721472
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 117721475}
-  - component: {fileID: 117721474}
-  - component: {fileID: 117721473}
-  m_Layer: 0
-  m_Name: Mundo
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &117721473
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 117721472}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 15ece207fe1604848b5268879414b283, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: LevantaBoi.Gameplay::LevantaBoi.Gameplay.RunVisuals
---- !u!114 &117721474
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 117721472}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7c616de89707f404ca4fe17643a84469, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: LevantaBoi.Gameplay::LevantaBoi.Gameplay.WorldBuilder
-  chunkTb: 8
-  kit: {fileID: 11400000, guid: 56d67c51f1f27414bb9139189feda39f, type: 2}
-  jumpSb: 184
-  crowdRows: 3
-  crowdPerRow: 24
-  crowdR0: 13.6
-  crowdRowStep: 0.85
-  crowdScale: 1
-  crowdSpacing: 1.85
-  crowdDensityK: 0.7
-  crowdExtraRows: 1
-  churchGapTb: 2.4
-  sceneryLayer: 8
-  clips: {fileID: 0}
-  camClearance: 1
-  camR: 1.6
-  losR: 0.35
-  sidewalkMax: 110
-  sidewalkSpacing: 3.4
-  bakeCrowd: 1
-  nearHideR: 4.5
-  logFrameTime: 0
-  horizon: 1
-  horizonScale: 0.6
-  horizonFog: 0.3
---- !u!4 &117721475
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 117721472}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &352117619
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 352117626}
-  - component: {fileID: 352117625}
-  - component: {fileID: 352117624}
-  - component: {fileID: 352117623}
-  - component: {fileID: 352117622}
-  - component: {fileID: 352117621}
-  - component: {fileID: 352117620}
-  m_Layer: 0
-  m_Name: VisualPSX
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &352117620
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 352117619}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 55eac92033164cb4790b767e454144b4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: LevantaBoi.Rendering::LevantaBoi.Rendering.TitleSet
-  setPrefab: {fileID: 3298212230698763957, guid: 8ca7fb89d38a73b4793062d58a496d74, type: 3}
-  look: {fileID: 352117624}
-  palette: rua_tarde
-  offset: {x: 0, y: -400, z: 0}
-  fov: 46
-  tint: 0.8
-  duskPalette: ladeira_sol
-  duskSkyClip: mirante
-  dusk: 1
-  shadeLow: {r: 0.6, g: 0.5, b: 0.7, a: 1}
-  shadeHigh: {r: 0.96, g: 0.76, b: 0.68, a: 1}
-  shadeHeight: 14
-  poolWarm: {r: 0.42, g: 0.27, b: 0.05, a: 1}
-  sunColor: {r: 1, g: 0.949, b: 0.769, a: 1}
-  glowColor: {r: 0.5, g: 0.2, b: 0.08, a: 1}
-  poolColor: {r: 0.62, g: 0.36, b: 0.08, a: 1}
---- !u!114 &352117621
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 352117619}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6d1dd7e1dc29f4341b0fcc77f0633e9f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: LevantaBoi.Rendering::LevantaBoi.Rendering.PSXOptionBridge
---- !u!114 &352117622
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 352117619}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 50cf22ad26241874385721fca30ee689, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: LevantaBoi.Rendering::LevantaBoi.Rendering.PSXVfx
+  m_EditorClassIdentifier: LevantaBoi.UI::LevantaBoi.UI.Hud
   events: {fileID: 11400000, guid: e2f22124695939b48974f9a477e87bac, type: 2}
-  fxShader: {fileID: 4800000, guid: 65d910fed94b5a04593b9d76b3025174, type: 3}
-  px: 0.06
-  maxQuads: 1200
-  mirrorSparkles: 1
---- !u!114 &352117623
-MonoBehaviour:
+  worldCamera: {fileID: 303160730}
+  font: {fileID: 0}
+  integerScale: 0
+  showScore: 1
+--- !u!224 &212682958
+RectTransform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 352117619}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0a2ac3463142e104d89db5f40fa64dd7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: LevantaBoi.Rendering::LevantaBoi.Rendering.PSXDisplay
-  gameCamera: {fileID: 771309169}
-  resolution: {x: 480, y: 270}
-  upscaleShader: {fileID: 4800000, guid: f891f3618df4e884683d6dac4cd54698, type: 3}
-  composite: 1
-  psx: 1
---- !u!114 &352117624
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 352117619}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5774dd299e3105549a44c10b414de7a6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: LevantaBoi.Rendering::LevantaBoi.Rendering.ClipLookDriver
-  events: {fileID: 11400000, guid: e2f22124695939b48974f9a477e87bac, type: 2}
-  palettes: {fileID: 11400000, guid: 63b4a32bc194f704589ec42c2d058795, type: 2}
-  psxVolume: {fileID: 352117625}
-  startPalette: apito
-  keyScale: 0.32
-  hemiScale: 0.5
-  blendSeconds: 1
-  fogScale: 1
-  envFogNear: 30
-  envFogFar: 80
-  envFogMax: 0.86
-  envFogSteps: 4
-  envLookFromClip: 1
-  envFogMaxClip: 0.82
-  envLitK: 0.35
-  ditherDay: 0.8
-  ditherNight: 1.5
---- !u!114 &352117625
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 352117619}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.Volume
-  m_IsGlobal: 1
-  priority: 10
-  blendDistance: 0
-  weight: 1
-  sharedProfile: {fileID: 11400000, guid: 6b01c76349198794a90f7288205cdd41, type: 2}
---- !u!4 &352117626
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 352117619}
-  serializedVersion: 2
+  m_GameObject: {fileID: 212682956}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
@@ -411,7 +167,12 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &706478356
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &248110750
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -419,112 +180,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 706478360}
-  - component: {fileID: 706478359}
-  - component: {fileID: 706478358}
-  - component: {fileID: 706478357}
-  m_Layer: 0
-  m_Name: Ceu
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &706478357
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 706478356}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 698647b6031407a44be67168c415b676, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: LevantaBoi.Rendering::LevantaBoi.Rendering.SkyFollow
-  target: {fileID: 771309169}
---- !u!23 &706478358
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 706478356}
-  m_Enabled: 1
-  m_CastShadows: 0
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 74864bb079b2a2d4297e062db5e28242, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!33 &706478359
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 706478356}
-  m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
---- !u!4 &706478360
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 706478356}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 400, y: 400, z: 400}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &750768964
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 750768966}
-  - component: {fileID: 750768965}
+  - component: {fileID: 248110752}
+  - component: {fileID: 248110751}
   m_Layer: 0
   m_Name: Duelo
   m_TagString: Untagged
@@ -532,13 +189,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &750768965
+--- !u!114 &248110751
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 750768964}
+  m_GameObject: {fileID: 248110750}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 89d501d7e982d194ea316a0db98eab42, type: 3}
@@ -568,13 +225,13 @@ MonoBehaviour:
     n: 3
   ringInR: 3.6
   ringOutR: 5.9
---- !u!4 &750768966
+--- !u!4 &248110752
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 750768964}
+  m_GameObject: {fileID: 248110750}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -583,7 +240,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &771309168
+--- !u!1 &303160729
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -591,12 +248,12 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 771309174}
-  - component: {fileID: 771309169}
-  - component: {fileID: 771309173}
-  - component: {fileID: 771309172}
-  - component: {fileID: 771309171}
-  - component: {fileID: 771309170}
+  - component: {fileID: 303160735}
+  - component: {fileID: 303160730}
+  - component: {fileID: 303160734}
+  - component: {fileID: 303160733}
+  - component: {fileID: 303160732}
+  - component: {fileID: 303160731}
   m_Layer: 0
   m_Name: CameraJogo
   m_TagString: MainCamera
@@ -604,13 +261,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!20 &771309169
+--- !u!20 &303160730
 Camera:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 771309168}
+  m_GameObject: {fileID: 303160729}
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
@@ -655,33 +312,37 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!114 &771309170
+--- !u!114 &303160731
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 771309168}
+  m_GameObject: {fileID: 303160729}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f7e0d634d7a9f9444b638d12e02911a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: LevantaBoi.Camera::LevantaBoi.CameraSystem.CameraRig
-  cam: {fileID: 771309169}
+  cam: {fileID: 303160730}
   clips: {fileID: 11400000, guid: 433b107e721287a43b02210a53c4403b, type: 2}
   events: {fileID: 11400000, guid: e2f22124695939b48974f9a477e87bac, type: 2}
   sceneryLayer: 8
   reduceFlash: 0
   rodaCamMaxR: 10.5
+  correPull: 0.78
+  mirantePull: 0.68
   duelMaxR: 9
+  largoYaw: 0.3
+  largoElev: 0.2
   duelDepthRatio: 0.66
---- !u!114 &771309171
+--- !u!114 &303160732
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 771309168}
+  m_GameObject: {fileID: 303160729}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: becc526ec9c3ac94e917a900e72fcb39, type: 3}
@@ -692,21 +353,22 @@ MonoBehaviour:
   lookaheadMs: 2.5
   releaseMs: 120
   bypass: 0
---- !u!81 &771309172
+  truePeak: 1
+--- !u!81 &303160733
 AudioListener:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 771309168}
+  m_GameObject: {fileID: 303160729}
   m_Enabled: 1
---- !u!114 &771309173
+--- !u!114 &303160734
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 771309168}
+  m_GameObject: {fileID: 303160729}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
@@ -744,13 +406,13 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
---- !u!4 &771309174
+--- !u!4 &303160735
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 771309168}
+  m_GameObject: {fileID: 303160729}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 4, z: -10}
@@ -759,7 +421,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &954510428
+--- !u!1 &383192474
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -767,15 +429,255 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 954510437}
-  - component: {fileID: 954510436}
-  - component: {fileID: 954510435}
-  - component: {fileID: 954510434}
-  - component: {fileID: 954510433}
-  - component: {fileID: 954510432}
-  - component: {fileID: 954510429}
-  - component: {fileID: 954510431}
-  - component: {fileID: 954510430}
+  - component: {fileID: 383192478}
+  - component: {fileID: 383192477}
+  - component: {fileID: 383192476}
+  - component: {fileID: 383192475}
+  m_Layer: 0
+  m_Name: Ceu
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &383192475
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 383192474}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 698647b6031407a44be67168c415b676, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LevantaBoi.Rendering::LevantaBoi.Rendering.SkyFollow
+  target: {fileID: 303160730}
+--- !u!23 &383192476
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 383192474}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 74864bb079b2a2d4297e062db5e28242, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &383192477
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 383192474}
+  m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &383192478
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 383192474}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 400, y: 400, z: 400}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &542943488
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 542943490}
+  - component: {fileID: 542943489}
+  m_Layer: 0
+  m_Name: Boi
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &542943489
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 542943488}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0477644c00c953d46a78eb46474f51b1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LevantaBoi.Gameplay::LevantaBoi.Gameplay.ActorRig
+  kind: 1
+  model: {fileID: -492084176794693900, guid: a1a39ac5d8fcae441a4a134e9cf38578, type: 3}
+  dance: {fileID: 11400000, guid: f9a93ebd670c753428e44b4373be7eec, type: 2}
+  clips: {fileID: 11400000, guid: 5e1ad9357beaadb469aa83db2416adf9, type: 2}
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  boiRibbonsTied: 24
+  kitMascarado: {fileID: 0}
+  kitPovo: {fileID: 0}
+  danceIdle: run
+  Speed01: 1
+--- !u!4 &542943490
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 542943488}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &685034459
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 685034462}
+  - component: {fileID: 685034461}
+  - component: {fileID: 685034460}
+  m_Layer: 0
+  m_Name: Mundo
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &685034460
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 685034459}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15ece207fe1604848b5268879414b283, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LevantaBoi.Gameplay::LevantaBoi.Gameplay.RunVisuals
+--- !u!114 &685034461
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 685034459}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c616de89707f404ca4fe17643a84469, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LevantaBoi.Gameplay::LevantaBoi.Gameplay.WorldBuilder
+  chunkTb: 8
+  kit: {fileID: 11400000, guid: 56d67c51f1f27414bb9139189feda39f, type: 2}
+  jumpSb: 184
+  crowdRows: 3
+  crowdPerRow: 24
+  crowdR0: 13.6
+  crowdRowStep: 0.85
+  crowdScale: 1
+  crowdSpacing: 1.85
+  crowdDensityK: 0.7
+  crowdExtraRows: 1
+  churchGapTb: 2.4
+  sceneryLayer: 8
+  clips: {fileID: 0}
+  camClearance: 1
+  camR: 1.6
+  losR: 0.35
+  sidewalkMax: 110
+  sidewalkSpacing: 3.4
+  bakeCrowd: 1
+  nearHideR: 4.5
+  logFrameTime: 0
+  horizon: 1
+  horizonScale: 0.6
+  horizonFog: 0.3
+--- !u!4 &685034462
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 685034459}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &762871261
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 762871270}
+  - component: {fileID: 762871269}
+  - component: {fileID: 762871268}
+  - component: {fileID: 762871267}
+  - component: {fileID: 762871266}
+  - component: {fileID: 762871265}
+  - component: {fileID: 762871262}
+  - component: {fileID: 762871264}
+  - component: {fileID: 762871263}
   m_Layer: 0
   m_Name: Sistemas
   m_TagString: Untagged
@@ -783,13 +685,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &954510429
+--- !u!114 &762871262
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 954510428}
+  m_GameObject: {fileID: 762871261}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 12e9c7389caef864dba6133469aa0ca4, type: 3}
@@ -822,13 +724,13 @@ MonoBehaviour:
   calibToque: {fileID: 8300000, guid: 40feed056537a8132f52d61b599157f0, type: 3}
   volume: 0.8
   tituloVolume: 0.7
---- !u!114 &954510430
+--- !u!114 &762871263
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 954510428}
+  m_GameObject: {fileID: 762871261}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d294be46586acf1429e9c0d75c079dc2, type: 3}
@@ -836,48 +738,48 @@ MonoBehaviour:
   m_EditorClassIdentifier: LevantaBoi.Rhythm::LevantaBoi.Rhythm.LevantaClap
   bank: {fileID: 11400000, guid: 5c7781f78839e784a8e9b8c04306a55e, type: 2}
   group: {fileID: -1372885371761237102, guid: 9aa40807505b8fd43828b01dfef3d7bd, type: 2}
-  duck: {fileID: 954510431}
+  duck: {fileID: 762871264}
   events: {fileID: 11400000, guid: e2f22124695939b48974f9a477e87bac, type: 2}
   volume: 1
---- !u!114 &954510431
+--- !u!114 &762871264
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 954510428}
+  m_GameObject: {fileID: 762871261}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ab0f43e63386ea242a8c01636e967ed8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: LevantaBoi.Rhythm::LevantaBoi.Rhythm.HitDuck
-  conductor: {fileID: 954510436}
+  conductor: {fileID: 762871269}
   events: {fileID: 11400000, guid: e2f22124695939b48974f9a477e87bac, type: 2}
   k: 0.7
   kFever: 0.5
   hold: 0.05
   release: 0.12
   melodyK: 0.32
---- !u!114 &954510432
+--- !u!114 &762871265
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 954510428}
+  m_GameObject: {fileID: 762871261}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1d3cca7a56b9f924190f52b7cac653e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: LevantaBoi.Gameplay::LevantaBoi.Gameplay.PlayerInputReader
   actions: {fileID: -944628639613478452, guid: caa71783408de2d41b59a24337e26870, type: 3}
---- !u!114 &954510433
+--- !u!114 &762871266
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 954510428}
+  m_GameObject: {fileID: 762871261}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 02a72032ea22d6e4c87b0e20699b7d2c, type: 3}
@@ -888,13 +790,13 @@ MonoBehaviour:
   guideVolume: 0.22
   percVolume: 0.5
   Mute: 0
---- !u!114 &954510434
+--- !u!114 &762871267
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 954510428}
+  m_GameObject: {fileID: 762871261}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9e3bd4feb32ca3e4caf5fc03ccd2f989, type: 3}
@@ -904,13 +806,13 @@ MonoBehaviour:
   lookahead: 0.12
   sfxGroup: {fileID: 0}
   handGroup: {fileID: 0}
---- !u!82 &954510435
+--- !u!82 &762871268
 AudioSource:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 954510428}
+  m_GameObject: {fileID: 762871261}
   m_Enabled: 1
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
@@ -1001,13 +903,13 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
---- !u!114 &954510436
+--- !u!114 &762871269
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 954510428}
+  m_GameObject: {fileID: 762871261}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e16bbaa7e03ec974cac2bed111a686b3, type: 3}
@@ -1024,13 +926,13 @@ MonoBehaviour:
   layerFade: 0.12
   handDuck: 0.35
   handDuckSec: 0.28
---- !u!4 &954510437
+--- !u!4 &762871270
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 954510428}
+  m_GameObject: {fileID: 762871261}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -1039,7 +941,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &974718761
+--- !u!1 &1010652551
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1047,39 +949,45 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 974718763}
-  - component: {fileID: 974718762}
+  - component: {fileID: 1010652553}
+  - component: {fileID: 1010652552}
   m_Layer: 0
-  m_Name: HUD
+  m_Name: Tonho
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &974718762
+--- !u!114 &1010652552
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 974718761}
+  m_GameObject: {fileID: 1010652551}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 58e81770dda1df24d8608e32ea568180, type: 3}
+  m_Script: {fileID: 11500000, guid: 0477644c00c953d46a78eb46474f51b1, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: LevantaBoi.UI::LevantaBoi.UI.Hud
-  events: {fileID: 11400000, guid: e2f22124695939b48974f9a477e87bac, type: 2}
-  worldCamera: {fileID: 771309169}
-  font: {fileID: 0}
-  integerScale: 0
-  showScore: 1
---- !u!224 &974718763
-RectTransform:
+  m_EditorClassIdentifier: LevantaBoi.Gameplay::LevantaBoi.Gameplay.ActorRig
+  kind: 0
+  model: {fileID: 2805014498499667793, guid: 8287e7bf84422654da1d0b2945ef0e7a, type: 3}
+  dance: {fileID: 11400000, guid: f9a93ebd670c753428e44b4373be7eec, type: 2}
+  clips: {fileID: 11400000, guid: 5e1ad9357beaadb469aa83db2416adf9, type: 2}
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  boiRibbonsTied: 24
+  kitMascarado: {fileID: 2566193380716652799, guid: 0269a3371d264324187e947b118335d8, type: 3}
+  kitPovo: {fileID: 6552677625927793858, guid: 5220be91991bf5442bee257c6e8d448f, type: 3}
+  danceIdle: run
+  Speed01: 1
+--- !u!4 &1010652553
+Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 974718761}
+  m_GameObject: {fileID: 1010652551}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
@@ -1087,12 +995,7 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 100, y: 100}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!1 &1433636823
+--- !u!1 &1442179921
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1100,8 +1003,173 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1433636825}
-  - component: {fileID: 1433636824}
+  - component: {fileID: 1442179928}
+  - component: {fileID: 1442179927}
+  - component: {fileID: 1442179926}
+  - component: {fileID: 1442179925}
+  - component: {fileID: 1442179924}
+  - component: {fileID: 1442179923}
+  - component: {fileID: 1442179922}
+  m_Layer: 0
+  m_Name: VisualPSX
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1442179922
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1442179921}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55eac92033164cb4790b767e454144b4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LevantaBoi.Rendering::LevantaBoi.Rendering.TitleSet
+  setPrefab: {fileID: 3298212230698763957, guid: 8ca7fb89d38a73b4793062d58a496d74, type: 3}
+  look: {fileID: 1442179926}
+  palette: rua_tarde
+  offset: {x: 0, y: -400, z: 0}
+  fov: 46
+  tint: 0.8
+  duskPalette: ladeira_sol
+  duskSkyClip: mirante
+  dusk: 1
+  shadeLow: {r: 0.6, g: 0.5, b: 0.7, a: 1}
+  shadeHigh: {r: 0.96, g: 0.76, b: 0.68, a: 1}
+  shadeHeight: 14
+  poolWarm: {r: 0.42, g: 0.27, b: 0.05, a: 1}
+  sunColor: {r: 1, g: 0.949, b: 0.769, a: 1}
+  glowColor: {r: 0.5, g: 0.2, b: 0.08, a: 1}
+  poolColor: {r: 0.62, g: 0.36, b: 0.08, a: 1}
+--- !u!114 &1442179923
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1442179921}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d1dd7e1dc29f4341b0fcc77f0633e9f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LevantaBoi.Rendering::LevantaBoi.Rendering.PSXOptionBridge
+--- !u!114 &1442179924
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1442179921}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50cf22ad26241874385721fca30ee689, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LevantaBoi.Rendering::LevantaBoi.Rendering.PSXVfx
+  events: {fileID: 11400000, guid: e2f22124695939b48974f9a477e87bac, type: 2}
+  fxShader: {fileID: 4800000, guid: 65d910fed94b5a04593b9d76b3025174, type: 3}
+  px: 0.06
+  maxQuads: 1200
+  mirrorSparkles: 1
+--- !u!114 &1442179925
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1442179921}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a2ac3463142e104d89db5f40fa64dd7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LevantaBoi.Rendering::LevantaBoi.Rendering.PSXDisplay
+  gameCamera: {fileID: 303160730}
+  resolution: {x: 480, y: 270}
+  upscaleShader: {fileID: 4800000, guid: f891f3618df4e884683d6dac4cd54698, type: 3}
+  composite: 1
+  psx: 1
+--- !u!114 &1442179926
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1442179921}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5774dd299e3105549a44c10b414de7a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LevantaBoi.Rendering::LevantaBoi.Rendering.ClipLookDriver
+  events: {fileID: 11400000, guid: e2f22124695939b48974f9a477e87bac, type: 2}
+  palettes: {fileID: 11400000, guid: 63b4a32bc194f704589ec42c2d058795, type: 2}
+  psxVolume: {fileID: 1442179927}
+  startPalette: apito
+  keyScale: 0.32
+  hemiScale: 0.5
+  blendSeconds: 1
+  fogScale: 1
+  envFogNear: 30
+  envFogFar: 80
+  envFogMax: 0.86
+  envFogSteps: 4
+  envLookFromClip: 1
+  envFogMaxClip: 0.82
+  envLitK: 0.35
+  ditherDay: 0.8
+  ditherNight: 1.5
+  overrides:
+  - clip: cortejo
+    sky0: {r: 0.306, g: 0.37, b: 0.62, a: 1}
+    sky1: {r: 0.78, g: 0.6, b: 0.62, a: 1}
+    sky2: {r: 0.957, g: 0.784, b: 0.604, a: 1}
+    fog: {r: 0.92, g: 0.77, b: 0.63, a: 1}
+    envTint: {r: 1, g: 0.92, b: 0.82, a: 1}
+    keyElev: 22
+--- !u!114 &1442179927
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1442179921}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.Volume
+  m_IsGlobal: 1
+  priority: 10
+  blendDistance: 0
+  weight: 1
+  sharedProfile: {fileID: 11400000, guid: 6b01c76349198794a90f7288205cdd41, type: 2}
+--- !u!4 &1442179928
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1442179921}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1747570033
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1747570035}
+  - component: {fileID: 1747570034}
   m_Layer: 0
   m_Name: Pista
   m_TagString: Untagged
@@ -1109,25 +1177,25 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1433636824
+--- !u!114 &1747570034
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1433636823}
+  m_GameObject: {fileID: 1747570033}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9d218335a11440b408badbffd2c96311, type: 3}
   m_Name: 
   m_EditorClassIdentifier: LevantaBoi.Gameplay::LevantaBoi.Gameplay.TrackComponent
---- !u!4 &1433636825
+--- !u!4 &1747570035
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1433636823}
+  m_GameObject: {fileID: 1747570033}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -1136,7 +1204,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1596675241
+--- !u!1 &1956387903
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1144,8 +1212,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1596675243}
-  - component: {fileID: 1596675242}
+  - component: {fileID: 1956387905}
+  - component: {fileID: 1956387904}
   m_Layer: 0
   m_Name: Diretor
   m_TagString: Untagged
@@ -1153,13 +1221,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1596675242
+--- !u!114 &1956387904
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1596675241}
+  m_GameObject: {fileID: 1956387903}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5845a0bff97e72f4d96862641e735f9e, type: 3}
@@ -1171,13 +1239,13 @@ MonoBehaviour:
   events: {fileID: 11400000, guid: e2f22124695939b48974f9a477e87bac, type: 2}
   noteBank: {fileID: 11400000, guid: 815981c4870bbbe45964d51d454eb070, type: 2}
   sfxBank: {fileID: 11400000, guid: 5c7781f78839e784a8e9b8c04306a55e, type: 2}
-  track: {fileID: 1433636824}
-  world: {fileID: 117721474}
-  visuals: {fileID: 117721473}
-  tonho: {fileID: 34593653}
-  boi: {fileID: 1726051175}
+  track: {fileID: 1747570034}
+  world: {fileID: 685034461}
+  visuals: {fileID: 685034460}
+  tonho: {fileID: 1010652552}
+  boi: {fileID: 542943489}
   mascaradoPrefab: {fileID: 0}
-  menuAudio: {fileID: 954510429}
+  menuAudio: {fileID: 762871262}
   estandartePrefab: {fileID: -7380832227085963087, guid: f1e177763f500f54d924efbf0d855872, type: 3}
   startSb: 12
   runEndSb: 192
@@ -1185,67 +1253,16 @@ MonoBehaviour:
   fightStartSb: 192
   fightEndSb: 224
   autoPlay: 0
+  autoMiss: 0
+  autoSd: 0
   startOnPress: 1
---- !u!4 &1596675243
+--- !u!4 &1956387905
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1596675241}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1726051174
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1726051176}
-  - component: {fileID: 1726051175}
-  m_Layer: 0
-  m_Name: Boi
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1726051175
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1726051174}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0477644c00c953d46a78eb46474f51b1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: LevantaBoi.Gameplay::LevantaBoi.Gameplay.ActorRig
-  kind: 1
-  model: {fileID: -492084176794693900, guid: a1a39ac5d8fcae441a4a134e9cf38578, type: 3}
-  dance: {fileID: 11400000, guid: f9a93ebd670c753428e44b4373be7eec, type: 2}
-  tint: {r: 1, g: 1, b: 1, a: 1}
-  boiRibbonsTied: 24
-  kitMascarado: {fileID: 0}
-  kitPovo: {fileID: 0}
-  danceIdle: run
-  Speed01: 1
---- !u!4 &1726051176
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1726051174}
+  m_GameObject: {fileID: 1956387903}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -1258,14 +1275,14 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 954510437}
-  - {fileID: 1433636825}
-  - {fileID: 117721475}
-  - {fileID: 34593654}
-  - {fileID: 1726051176}
-  - {fileID: 750768966}
-  - {fileID: 1596675243}
-  - {fileID: 771309174}
-  - {fileID: 706478360}
-  - {fileID: 352117626}
-  - {fileID: 974718763}
+  - {fileID: 762871270}
+  - {fileID: 1747570035}
+  - {fileID: 685034462}
+  - {fileID: 1010652553}
+  - {fileID: 542943490}
+  - {fileID: 248110752}
+  - {fileID: 1956387905}
+  - {fileID: 303160735}
+  - {fileID: 383192478}
+  - {fileID: 1442179928}
+  - {fileID: 212682958}

@@ -9,7 +9,7 @@ namespace LevantaBoi.Gameplay
     /// Euler three.js XYZ destro -> Unity: (x, y, z) -> (x, -y, -z), posicao (x, y, z) -> (-x, y, z), igual ao glTFast.
     /// Toda rotacao e aplicada sobre a rotacao de repouso do no (repouso * pose).
     /// </summary>
-    public sealed class DancePlayer
+    public sealed partial class DancePlayer
     {
         public enum RigType { Person, Boi, Crowd }
         public readonly RigType type;
@@ -36,6 +36,7 @@ namespace LevantaBoi.Gameplay
         static float Mod(float a, float m) => m <= 0 ? 0 : ((a % m) + m) % m;
 
         // personagem
+        readonly float legA, legB;
         readonly Piv body, hips, chest, head, hatPivot, uArmL, fArmL, uArmR, fArmR, thighL, shinL, footL, thighR, shinR, footR, itemPivot;
         // Boi
         readonly Piv rig, bBody, neck, neck2, bHead, jaw, eyeL, eyeR, lidL, lidR, earL, earR, tail, dthL, dshL, dftL, dthR, dshR, dftR, skirtG;
@@ -55,9 +56,9 @@ namespace LevantaBoi.Gameplay
         int faceFrame = -1;
         float blinkAt = 2f;
 
-        public DancePlayer(DanceDataSO data, Dictionary<string, Transform> pivots)
+        public DancePlayer(DanceDataSO data, Dictionary<string, Transform> pivots, bool modelLegs = false, AnimClipsSO clips = null)
         {
-            this.data = data;
+            this.data = data; legA = data.dimThigh; legB = data.dimShin;
             Piv G(string n) => pivots.TryGetValue(n, out var t) && t ? new Piv(t) : null;
             if (pivots.ContainsKey("hips")) type = RigType.Person;
             else if (pivots.ContainsKey("neck") && pivots.ContainsKey("rig")) type = RigType.Boi;
@@ -69,6 +70,13 @@ namespace LevantaBoi.Gameplay
                 uArmL = G("uArmL"); fArmL = G("fArmL"); uArmR = G("uArmR"); fArmR = G("fArmR");
                 thighL = G("thighL"); shinL = G("shinL"); footL = G("footL"); thighR = G("thighR"); shinR = G("shinR"); footR = G("footR");
                 itemPivot = G("itemPivot");
+                // modelo com pele: coxa = quadril->joelho (shinL), canela = joelho->tornozelo (footL), na escala do quadril
+                if (modelLegs && shinL != null && footL != null && thighL != null)
+                {
+                    float sc = thighL.t.lossyScale.y / Mathf.Max(1e-4f, (hips?.t ?? thighL.t).lossyScale.y);
+                    float a = shinL.t.localPosition.magnitude * sc, b = footL.t.localPosition.magnitude * sc;
+                    if (a > 0.1f && b > 0.1f) { legA = a; legB = b; }
+                }
             }
             else if (type == RigType.Boi)
             {
@@ -89,6 +97,7 @@ namespace LevantaBoi.Gameplay
             gA = new float[N]; gB = new float[N]; tmp = new float[N]; legMask = new bool[N];
             if (data != null) foreach (var lk in data.legKeys) { int i = data.KeyIndex(lk); if (i >= 0) legMask[i] = true; }
             blinkAt = Time.time + 2 + UnityEngine.Random.value * 3;
+            InitBaked(clips, pivots);   // ANIMADOR: passos assados do Blender (anim.json), se houver
         }
 
         public void AddFace(Renderer r, int materialIndex, Vector4 st) { if (r) faces.Add(new FaceSlot { r = r, index = materialIndex, st = st }); }
@@ -99,8 +108,8 @@ namespace LevantaBoi.Gameplay
             bool req = !string.IsNullOrEmpty(move) && move != idle;
             switch (type)
             {
-                case RigType.Person: return PosePerson(sb, idle, speed01, req ? move : null, t0, hit, lenBeats, alt);
-                case RigType.Boi: return PoseBoi(sb, idle, speed01, req ? move : null, t0, hit, lenBeats, alt);
+                case RigType.Person: return bind != null ? PosePersonBaked(sb, idle, speed01, req ? move : null, t0, hit, lenBeats, alt) : PosePerson(sb, idle, speed01, req ? move : null, t0, hit, lenBeats, alt);
+                case RigType.Boi: return bind != null ? PoseBoiBaked(sb, idle, speed01, req ? move : null, t0, hit, lenBeats, alt) : PoseBoi(sb, idle, speed01, req ? move : null, t0, hit, lenBeats, alt);
                 default: return PoseCrowd(sb, req, t0, lenBeats);
             }
         }
@@ -244,7 +253,7 @@ namespace LevantaBoi.Gameplay
 
         void ApplyChar()
         {
-            float A = data.dimThigh, B = data.dimShin, hy = V(kHy);
+            float A = legA, B = legB, hy = V(kHy);
             // IK simples de joelho: o quadril desce, os joelhos dobram e os pes ficam no chao
             float D = Mathf.Max(0.2f, A + B + Mathf.Min(0, hy));
             float cosT = Mathf.Clamp((D * D - A * A - B * B) / (2 * A * B), -1, 1), th = Mathf.Acos(cosT), phi = th * B / (A + B);

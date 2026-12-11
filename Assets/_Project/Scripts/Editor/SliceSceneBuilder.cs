@@ -153,6 +153,7 @@ namespace LevantaBoi.EditorTools
             tonho.kitMascarado = CharacterKitBuilder.Model("masc1");
             tonho.kitPovo = CharacterKitBuilder.Model("povo_lod1");
             boi.model = CharacterKitBuilder.Model("boi"); boi.dance = danca;
+            tonho.clips = boi.clips = AnimTools.Import();   // ANIMADOR: passos assados no Blender (anim.json)
 
             // briga
             var duel = new GameObject("Duelo").AddComponent<DuelSystem>(); duel.data = d.duel;
