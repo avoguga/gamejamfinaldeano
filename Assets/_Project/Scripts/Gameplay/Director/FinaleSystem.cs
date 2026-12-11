@@ -66,6 +66,7 @@ namespace LevantaBoi.Gameplay
             float dts = Mathf.Min(0.1f, dsb * (float)g.Spb(sb));
             if (sb >= LV(30) && !levantou) Levantada(sb);
             Hints(sb);
+            Cue(sb);
             Morre(sb, dts);
             Ride(sb, dts);
             Stage(sb);
@@ -96,12 +97,26 @@ namespace LevantaBoi.Gameplay
         }
 
         // dicas (protoF hud.js levanta/festa): uma vez por trecho, so quando o trecho comeca de verdade
+        // as dicas de tecla de Morre/palmas/garupa sao desenhadas pelo HUD (stage.finaleCue); aqui so o letreiro da festa
         static readonly (double b, double end, string text)[] HintAt =
         {
-            (LV(2), LV(14), "← → GUIE O VAGALUME ATÉ A NOTA"), (LV(15), LV(28), "BATA PALMA NO TEMPO: ESPAÇO"),
-            (LV(32), LV(60), "← DENTRO · → FORA: PEGUE AS FITAS"), (Festa, Festa + 20, "FESTA! DANCE COM ESPAÇO E SETAS"),
+            (Festa, Festa + 20, "FESTA! DANCE COM ESPAÇO E SETAS"),
         };
         int hintNext;
+        // dica do HUD: inteira nos 2 primeiros ciclos (8 batidas) do trecho, depois some em 1 batida
+        void Cue(double sb)
+        {
+            string c = null; double b0 = 0, b1 = 0;
+            if (sb >= LV(2) && sb < LV(15)) { c = "morre"; b0 = LV(2); b1 = LV(15); }
+            else if (sb >= LV(15) && sb < LV(30)) { c = "palmas"; b0 = LV(16); b1 = LV(30); }
+            else if (sb >= LV(32) && sb < LV(64)) { c = "garupa"; b0 = LV(32); b1 = LV(64); }
+            g.stage.finaleCue = c;
+            if (c == null) { g.stage.finaleCueA = 0; return; }
+            double t = sb - b0;
+            g.stage.finaleCueA = t < 8 ? 1f : Mathf.Clamp01((float)(9 - t));
+            if (c == "palmas") g.stage.finaleCueA = t < 8 ? 1f : 0.35f;   // as contas do compasso ficam fracas ate o fim (o tempo e o jogo)
+            g.stage.finaleFlyOn = fly && fly.gameObject.activeSelf; if (fly) g.stage.finaleFly = fly.position;
+        }
         void Hints(double sb)
         {
             while (hintNext < HintAt.Length && sb >= HintAt[hintNext].b)
@@ -201,7 +216,7 @@ namespace LevantaBoi.Gameplay
             {
                 float want;
                 if (g.auto) { RFita nx = null; foreach (var f in fitas) if (f.state == null && f.b > sb - 0.1) { nx = f; break; } want = nx != null && nx.b - sb < 1.2 ? nx.r : RideMid; }
-                else { float st = g.input ? g.input.Steer : 0; want = Mathf.Lerp(RideMid, st > 0 ? RideIn : RideOut, Mathf.Abs(st)); }
+                else { float st = g.input ? g.input.Steer : 0; want = Mathf.Lerp(RideMid, st > 0 ? RideOut : RideIn, Mathf.Abs(st)); }   // na Unity a direita da garupa e o lado de fora: -> FORA, <- DENTRO
                 rideR += (want - rideR) * (1 - Mathf.Exp(-dt * 9));
             }
             for (int k = 0; k < fitas.Count; k++)
@@ -271,7 +286,7 @@ namespace LevantaBoi.Gameplay
             double heard = g.Heard;
             double? want = sb >= LV(16) && sb < LV(30) ? Math.Floor(sb + 0.005) : sb >= LV(34) && sb < Fim - 2 ? Math.Floor(sb + 0.005) : (double?)null;
             if (want == null || autoC == want.Value || heard < g.HeardOf(want.Value) - 0.005) return;
-            autoC = want.Value; Press(want.Value % 4 == 2 ? "ginga" : "golpe", g.HeardOf(want.Value));
+            autoC = want.Value; if (g.BotSkip(want.Value)) return; Press(want.Value % 4 == 2 ? "ginga" : "golpe", g.HeardOf(want.Value) + g.BotErr());
         }
 
         // ------------------------------------------------------------ pecas

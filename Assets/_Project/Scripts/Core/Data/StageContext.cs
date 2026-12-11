@@ -28,6 +28,8 @@ namespace LevantaBoi.Core
         public bool ringRun;
         /// <summary>Garupa do Levanta (LV32-64): o Boi galopa em volta da roda com o Tonho montado.</summary>
         public bool rideOn; public Vector3 ridePos, rideFwd = Vector3.forward;
+        /// <summary>Dica do final para o HUD: morre | palmas | garupa | null; finaleCueA = opacidade (1 nos 2 primeiros ciclos, depois some).</summary>
+        public string finaleCue; public float finaleCueA; public Vector3 finaleFly; public bool finaleFlyOn;
         // titulo: o largo ao entardecer (TitleSet): camera e lugar do Tonho vindos dos sockets do env_largo_titulo
         public bool titleOn;
         public Vector3 titleCamPos, titleCamLook, titleSpawn, titleFacing = Vector3.back;

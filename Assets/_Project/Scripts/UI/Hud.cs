@@ -67,6 +67,8 @@ namespace LevantaBoi.UI
         sealed class FCue { public int index; public double hitSb, judgedSb; public string act, dir, from, move; public bool judged, miss; }
         readonly List<FFlag> flags = new();
         double chamaSb = double.NaN; string fstage, phrase;
+        string roundSec; int roundK, roundN; double entradaSb = double.NaN;   // roda atual (frase k de n), para o letreiro e as contas
+        readonly List<double> preview = new();   // frase-foco: o ritmo que o Boi mostra na CHAMA
         string callMove, callFrom, callDir; double callSb = double.NaN;
         FCue fcue;
         readonly Dictionary<string, string> hintPhrase = new();   // dica -> frase em que apareceu (so na 1a frase)
@@ -289,7 +291,8 @@ namespace LevantaBoi.UI
             {
                 case "stage":
                     fstage = e.stage;
-                    if (e.stage == "entrada") { flags.Clear(); chamaSb = e.sb + 4; phrase = e.name; fcue = null; callSb = double.NaN; }
+                    if (e.stage == "entrada") { flags.Clear(); chamaSb = e.sb + 4; phrase = e.name; fcue = null; callSb = double.NaN; preview.Clear(); entradaSb = e.sb; }
+                    if (!string.IsNullOrEmpty(e.from)) { roundSec = e.from; roundK = e.index; roundN = Mathf.Max(1, (int)e.hitSb); }
                     else if (e.stage == "chama") chamaSb = e.sb;
                     break;
                 case "call":
@@ -297,6 +300,7 @@ namespace LevantaBoi.UI
                     flags[e.index] = new FFlag { o = double.IsNaN(chamaSb) ? e.index : e.sb - chamaSb, move = e.move, dir = e.dir, state = 1 };
                     callMove = e.move; callFrom = e.from; callDir = e.dir; callSb = e.sb;
                     break;
+                case "preview": preview.Add(e.sb); break;
                 case "telegraph":
                     fcue = new FCue { index = e.index, hitSb = e.hitSb, act = e.act, dir = e.dir, from = e.from, move = e.move };
                     if (e.index < flags.Count && flags[e.index] != null) flags[e.index].state = 2;
@@ -450,7 +454,8 @@ namespace LevantaBoi.UI
             bool rewinding = mode == StageContext.Mode.Rewind || mode == StageContext.Mode.CountIn;
             if (!rewinding)
             {
-                if (InFight) DrawFight();
+                if (InFight) { DrawFight(); DrawRound(); }
+                if (stage != null && stage.finaleCue != null && !focusOn) DrawFinaleCue();
                 if (focusOn || fprompts.Count > 0) DrawFocus();
                 DrawRunCues();
                 DrawIntroArrows();
@@ -599,12 +604,25 @@ namespace LevantaBoi.UI
             {
                 double f = sb - Math.Floor(sb);
                 cv.Ring(tFeet.x, tFeet.y, f < 0.2 ? 13 : 11, HudStyle.Creme, 1, 0.45f);
+                if (fstage == "entrada" && !double.IsNaN(entradaSb)) BeatPips(tFeet.x, Mathf.Min(H - 12, tFeet.y + 10), sb - entradaSb);   // ENTRADA: 4 contas no tempo (protoF)
                 if (fstage == "floreia" && FirstPhrase("floreia"))
                 {
                     var a = Clamp(new Vector2Int(tHead.x, tHead.y - 22), 36, 30, W - 36, 200);
                     cv.BlitC(UiIcons.Keycap(), a.x, a.y - pulse);
                     cv.Text("FLOREIA NO TEMPO", a.x, a.y + 11, HudStyle.Creme, TextAlign.Center);
                 }
+            }
+
+            // frase-foco: na CHAMA o Boi mostra o ritmo do foco (contas acendendo sobre ele)
+            if (fstage == "chama" && preview.Count > 0 && hasB)
+            {
+                var a = Clamp(new Vector2Int(bHead.x, bHead.y - 22), 40, 34, W - 40, 200);
+                for (int i = 0; i < preview.Count; i++)
+                {
+                    double d = sb - preview[i]; bool lit = d > -0.05;
+                    cv.Oct(a.x + Mathf.RoundToInt((i - (preview.Count - 1) / 2f) * 16), a.y, lit && d < 0.5 ? 7 : 5, lit ? HudStyle.Ouro : HudStyle.FormaOff, 2);
+                }
+                if (roundSec == "bossA" || FirstPhrase("preview")) cv.Text("GUARDA ESSE RITMO", a.x, a.y + 10, HudStyle.Creme, TextAlign.Center);
             }
 
             // CHAMA: mostra o ataque que vem (no Boi), nao a resposta
@@ -641,6 +659,11 @@ namespace LevantaBoi.UI
                 cv.BlitC(UiIcons.Staff(lv, true), c.x, c.y - pulse);
                 if (FirstPhrase("toada")) cv.Text("REPITA A MELODIA", c.x, c.y + rT + 4, HudStyle.Creme, TextAlign.Center);
             }
+            else if (roundSec == "bossB" && (fcue.act == "dir" || fcue.act == "dirAny"))
+            {   // Ciranda: qualquer seta troca de cordao (dentro/fora)
+                DrawActIcon("dirAny", c.x, c.y - pulse);
+                if (FirstPhrase("ciranda")) cv.Text("TROCA DE CORDÃO", c.x, c.y + rT + 4, HudStyle.Creme, TextAlign.Center);
+            }
             else if (fcue.act == "dir")
             {   // a seta e para onde o Tonho vai: ao lado dele, 8 px fora da silhueta, do lado da saida
                 int sg = fcue.dir == "L" ? -1 : 1, y = (tHead.y + tFeet.y) / 2;
@@ -655,6 +678,72 @@ namespace LevantaBoi.UI
             {
                 DrawActIcon("golpe", c.x, c.y - pulse);
                 if (hold) UiIcons.HoldBar(cv, c.x, c.y + 10, 0);
+            }
+        }
+
+        // 4 contas de um compasso: a da batida atual cresce; as ja passadas ficam ouro
+        void BeatPips(int cx, int y, double rel)
+        {
+            int bi = (int)Math.Floor(rel); double fr = rel - bi;
+            for (int i = 0; i < 4; i++)
+            {
+                int x = cx + Mathf.RoundToInt((i - 1.5f) * 12), r = i == bi && fr < 0.25 ? 4 : 3;
+                cv.Rect(x - r - 1, y - r - 1, 2 * r + 2, 2 * r + 2, HudStyle.Tinta);
+                cv.Rect(x - r, y - r, 2 * r, 2 * r, i <= bi ? HudStyle.Ouro : HudStyle.FormaOff);
+            }
+        }
+
+        // letreiro da roda (canto esquerdo, sob os espelhos): nome + uma conta por frase (feita / agora / falta)
+        void DrawRound()
+        {
+            if (roundSec == null) return;
+            string name = roundSec switch { "boi" => "O BOI CHAMA", "bossA" => "RODA A: EMBAIXADA", "bossB" => "RODA B: CIRANDA", "bossC" => "RODA C: CANTA", _ => null };
+            if (name == null) return;
+            int x = HudStyle.Margem, y = 20;
+            cv.Text(name, x, y, HudStyle.Creme);
+            for (int i = 0; i < roundN; i++)
+            {
+                int px = x + i * 9, py = y + 11; bool curP = i == roundK, done = i < roundK;
+                cv.Rect(px, py, 6, 6, HudStyle.Tinta);
+                cv.Rect(px + 1, py + 1, 4, 4, done ? HudStyle.Ouro : curP ? (BeatPulse() ? HudStyle.Brilho : HudStyle.Creme) : HudStyle.FormaOff);
+            }
+        }
+
+        // final (Levanta): a tecla e o verbo de cada trecho, inteiros nos 2 primeiros ciclos e depois somem (protoF hud.js)
+        void DrawFinaleCue()
+        {
+            float a = stage.finaleCueA; if (a <= 0.01f) return;
+            bool full = a >= 0.5f; int pulse = BeatPulse() ? 1 : 0;
+            switch (stage.finaleCue)
+            {
+                case "morre":
+                    if (!full || !stage.finaleFlyOn || !Project(stage.finaleFly, out var fp)) return;
+                    fp = Clamp(fp, 40, 30, W - 40, H - 44);
+                    cv.BlitC(UiIcons.ArrowKey('L'), fp.x - 22, fp.y - pulse); cv.BlitC(UiIcons.ArrowKey('R'), fp.x + 22, fp.y - pulse);
+                    cv.Text("LEVA O VAGALUME NA NOTA", fp.x, fp.y + 12, HudStyle.Creme, TextAlign.Center);
+                    break;
+                case "palmas":
+                    {
+                        if (!Hero(out var head, out var feet)) return;
+                        double f = sb - Math.Floor(sb);
+                        cv.Ring(feet.x, feet.y, 6 + (float)(1 - f) * 10, f < 0.15 ? HudStyle.Brilho : HudStyle.Toque, 1, 0.45f);   // aro fechando no tempo
+                        BeatPips(feet.x, Mathf.Min(H - 10, feet.y + 12), sb - Math.Floor(sb / 4) * 4);
+                        if (!full) return;
+                        var k = Clamp(new Vector2Int(head.x, head.y - 14), 40, 30, W - 40, 200);
+                        cv.BlitC(UiIcons.Keycap(UiIcons.Espaco, f < 0.15), k.x, k.y - pulse);
+                        cv.Text("PALMA NO TEMPO!", k.x, k.y + 11, HudStyle.Creme, TextAlign.Center);
+                        break;
+                    }
+                case "garupa":
+                    {
+                        if (!full || !Hero(out var head, out var feet)) return;
+                        int y = Mathf.Clamp((head.y + feet.y) / 2, 30, H - 40), hw = HalfWidth(head, feet);
+                        int xl = Mathf.Max(16, head.x - hw - 24), xr = Mathf.Min(W - 16, head.x + hw + 24);
+                        cv.BlitC(UiIcons.ArrowKey('L'), xl, y - pulse); cv.Text("DENTRO", xl, y + 11, HudStyle.Creme, TextAlign.Center);
+                        cv.BlitC(UiIcons.ArrowKey('R'), xr, y - pulse); cv.Text("FORA", xr, y + 11, HudStyle.Creme, TextAlign.Center);
+                        cv.Text("PEGA AS FITAS QUE FALTARAM", W / 2, 40, HudStyle.Creme, TextAlign.Center);
+                        break;
+                    }
             }
         }
 
@@ -848,7 +937,7 @@ namespace LevantaBoi.UI
                 DrawMenuList(18, y0, step, 0, pulse);
                 cv.Text("↑ ↓ ESCOLHE · " + UiIcons.Espaco + " CONFIRMA", 17, 218, HudStyle.Cinza);
             }
-            cv.Text("AVISO: LUZES PISCANTES", W / 2, 256, HudStyle.Creme, TextAlign.Center);
+            if (menu == null || menu.page != MenuState.Page.Como) cv.Text("AVISO: LUZES PISCANTES", W / 2, 256, HudStyle.Creme, TextAlign.Center);
         }
 
         static readonly Color32 OpcLigado = new(0x7D, 0xBE, 0x5A, 255), OpcDesligado = new(0x8A, 0x84, 0xA0, 255);
@@ -903,16 +992,22 @@ namespace LevantaBoi.UI
 
         // COMO JOGAR (o painel do protoF): o botao unico, as setas, o rebobinar
         void DrawComo()
-        {
-            const int x = 10, y = 134, w = 300, h = 100;
+        {   // primeira vez (protoF newcomer pass): um verbo por linha, a tecla ao lado
+            const int x = 10, y = 118, w = 312, h = 140;
             cv.Rect(x, y, w, h, HudStyle.Tinta); cv.Rect(x + 1, y + 1, w - 2, h - 2, HudStyle.PainelRoxo);
-            cv.BlitC(UiIcons.Keycap(), x + 32, y + 15);
-            cv.Text("NO TEMPO: PULA, AMARRA, REBATE,", x + 62, y + 8, HudStyle.Creme);
-            cv.Text("RESPONDE O BOI. SEGURA = MANTER", x + 62, y + 19, HudStyle.Creme);
-            cv.Blit(UiIcons.ArrowKey('L'), x + 14, y + 38); cv.Blit(UiIcons.ArrowKey('R'), x + 32, y + 38);
-            cv.Text("DIRIGE. NA RODA: SAI PRO LADO", x + 62, y + 42, HudStyle.Creme);
-            cv.Text("ERROU? VOLTA 1 SEGUNDO. ESC = PAUSA", x + 8, y + 64, HudStyle.Cinza);
-            cv.Text(UiIcons.Espaco + " VOLTA", x + 8, y + 82, HudStyle.Ouro);
+            cv.Text("COMO JOGAR", x + 8, y + 6, HudStyle.Ouro);
+            cv.BlitC(UiIcons.Keycap(), x + 32, y + 27);
+            cv.Text("NO TEMPO DA MÚSICA: PULA, AMARRA,", x + 62, y + 20, HudStyle.Creme);
+            cv.Text("REBATE E RESPONDE O BOI", x + 62, y + 30, HudStyle.Creme);
+            UiIcons.HoldBar(cv, x + 32, y + 46, (float)((now * 0.8) % 1));
+            cv.Text("BARRA ROSA: SEGURE ATÉ ENCHER", x + 62, y + 44, HudStyle.Creme);
+            cv.Blit(UiIcons.ArrowKey('L'), x + 14, y + 58); cv.Blit(UiIcons.ArrowKey('R'), x + 32, y + 58);
+            cv.Text("CORRE PROS LADOS E PEGA FITAS", x + 62, y + 58, HudStyle.Creme);
+            cv.Text("NA RODA: SAI DO LADO DO CHIFRE", x + 62, y + 68, HudStyle.Creme);
+            cv.Text("ERROU? O JOGO VOLTA UM POUQUINHO.", x + 8, y + 86, HudStyle.Cinza);
+            cv.Text("DIFÍCIL? OPÇÕES > MODO BRINCANTE", x + 8, y + 96, HudStyle.Cinza);
+            cv.Text("SOM ATRASADO? CALIBRAR. ESC: PAUSA", x + 8, y + 106, HudStyle.Cinza);
+            cv.Text(UiIcons.Espaco + " VOLTA", x + 8, y + 124, HudStyle.Ouro);
         }
 
         // lista do menu aberto: marcador ">" que pulsa, item escolhido em ouro, valor das opcoes a direita
