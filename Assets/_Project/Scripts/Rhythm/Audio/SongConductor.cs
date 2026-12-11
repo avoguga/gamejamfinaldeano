@@ -312,9 +312,12 @@ namespace LevantaBoi.Rhythm
         void ResumeGuard()
         {
             if (!resumeWatch || double.IsNaN(pauseSb) || pendingSeekDsp != pauseSeekDsp) return;
-            if (Sb <= pauseSb + 2) return;
-            double d = Tempo.SongToSec(Sb) - Tempo.SongToSec(pauseSb);
-            Debug.LogWarning($"[PausaGuarda] despausar pulou sb {pauseSb:0.00} -> {Sb:0.00}: reancorando ({d:0.000} s)");
+            // o sb segue andando normalmente depois de despausar: o limite e o ponto pausado + o tempo real desde o despausar + 2 batidas
+            double real = Time.realtimeSinceStartupAsDouble - resumeReal;
+            double expect = Tempo.SecToSong(Tempo.SongToSec(pauseSb) + real);
+            if (Sb <= expect + 2) return;
+            double d = Tempo.SongToSec(Sb) - Tempo.SongToSec(expect);
+            Debug.LogWarning($"[PausaGuarda] despausar pulou sb {pauseSb:0.00} -> {Sb:0.00} (esperado {expect:0.00}): reancorando ({d:0.000} s)");
             ShiftAll(pauseDsp, d); pauseDsp += d;
             Sb = Timeline.SbAt(DspHeard);
         }

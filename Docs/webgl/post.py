@@ -37,7 +37,14 @@ for f in sorted(os.listdir(bdir)):
     if not RAW: e['b64'] = True
     e['type'] = MIME.get(os.path.splitext(f)[1], 'application/octet-stream')
     parts['Build/' + f] = e
+# o prefixo dos arquivos segue o nome da pasta de saida (Unity): BUILD do index.html vem do loader que existe de fato
+loaders = [f for f in os.listdir(bdir) if f.endswith('.loader.js')]
+assert len(loaders) == 1, f'esperava 1 loader em Build/, achei {loaders}'
+prefix = 'Build/' + loaders[0][:-len('.loader.js')]
 html = open(os.path.join(WEB, 'index.html'), encoding='utf-8').read()
+html, nb = re.subn(r"var BUILD = '[^']*';", f"var BUILD = '{prefix}';", html)
+assert nb == 1, 'var BUILD nao encontrado no index.html'
+print('BUILD =', prefix)
 html = re.sub(r'/\*LB_PARTS\*/.*?/\*LB_PARTS_END\*/', '/*LB_PARTS*/' + json.dumps(parts) + '/*LB_PARTS_END*/', html, flags=re.S)
 # stems (duracao -> taxa de decodificacao) do premix.py
 mf = os.path.join(WEB, 'web_stems.json')
