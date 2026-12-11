@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <link rel="icon" href="data:,">
 <title>LEVANTA, BOI! (Unity WebGL)</title>
+<meta name="claude:search" content="Jogo de ritmo 3D em estilo PSX sobre um folguedo de rua com Boi, estandarte e roda de dança. O jogador aperta Espaço no tempo da percussão, corre pela rua, duela com o Boi na roda e termina numa festa. Versão Unity rodando no navegador, com tela de clique para começar.">
 <style>
   html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; overflow: hidden; }
   body { display: flex; align-items: center; justify-content: center; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #FFF0B0; }
@@ -53,6 +54,14 @@
 
   function showErr(m) { var e = document.getElementById('err'); e.style.display = 'block'; e.textContent += m + '\n'; }
 
+  // Partes em base64 (.txt): o host nao serve binarios sem extensao conhecida.
+  function b64ToBuf(t) {
+    t = t.trim();
+    if (Uint8Array.fromBase64) return Uint8Array.fromBase64(t).buffer;
+    var bin = atob(t), n = bin.length, out = new Uint8Array(n);
+    for (var i = 0; i < n; i++) out[i] = bin.charCodeAt(i);
+    return out.buffer;
+  }
   // ---------- fetch que remonta arquivos partidos
   var origFetch = window.fetch.bind(window);
   window.fetch = function (input, init) {
@@ -60,7 +69,7 @@
     for (var key in PARTS) {
       if (url === key || url.endsWith('/' + key) || url.endsWith(key)) {
         var p = PARTS[key];
-        return Promise.all(p.parts.map(function (u) { return origFetch(u).then(function (r) { if (!r.ok) throw new Error(u + ' ' + r.status); return r.arrayBuffer(); }); }))
+        return Promise.all(p.parts.map(function (u) { return origFetch(u).then(function (r) { if (!r.ok) throw new Error(u + ' ' + r.status); return p.b64 ? r.text().then(b64ToBuf) : r.arrayBuffer(); }); }))
           .then(function (bufs) {
             var total = bufs.reduce(function (a, b) { return a + b.byteLength; }, 0), all = new Uint8Array(total), o = 0;
             bufs.forEach(function (b) { all.set(new Uint8Array(b), o); o += b.byteLength; });
