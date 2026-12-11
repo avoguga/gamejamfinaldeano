@@ -8635,7 +8635,7 @@
  "stemsDone": true,
  "stemsGainDb": 0,
  "stemsTotalSamples": 13037682,
- "mixReference": "Music/Stems/MUS_MIX_referencia.wav",
+ "mixReference": "../../../Tools~/audio_ref/MUS_MIX_referencia.wav",
  "mixTruePeakDb": -1.64,
  "sectionReport": [
   {
