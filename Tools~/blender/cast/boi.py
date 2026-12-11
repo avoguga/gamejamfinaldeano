@@ -21,6 +21,7 @@ NODES = [  # name, parent, world position
     ('eyeL', 'head', (1.405, 0.178, 1.87)), ('eyeR', 'head', (1.405, -0.178, 1.87)),
     ('earL', 'head', (1.25, 0.15, 1.90)), ('earR', 'head', (1.25, -0.15, 1.90)),
     ('hornL', 'head', (1.27, 0.11, 1.95)), ('hornR', 'head', (1.27, -0.11, 1.95)),
+    ('seat', 'body', (-0.06, 0, 1.515)),          # garupa: Tonho sits here (top of the barrel, behind the hump); read by FinaleSystem
     ('skirtG', 'rig', (0, 0, 0.90)),
     ('dancer_thL', 'rig', (0.05, 0.20, 0.62)), ('dancer_shL', 'dancer_thL', (0.05, 0.20, 0.32)), ('dancer_ftL', 'dancer_shL', (0.05, 0.20, 0.06)),
     ('dancer_thR', 'rig', (0.05, -0.20, 0.62)), ('dancer_shR', 'dancer_thR', (0.05, -0.20, 0.32)), ('dancer_ftR', 'dancer_shR', (0.05, -0.20, 0.06)),
@@ -70,7 +71,7 @@ def rosette_kit():
     for x, a in spots:
         p, nrm = barrel_point(x, a); c = p + nrm * 0.014; ROSETTES.append((c, nrm))
         t = V((1, 0, 0)); b1 = nrm.cross(t).normalized(); b2 = nrm.cross(b1)
-        r = 0.08; ring = [k.v(c + (b1 * math.cos(2 * math.pi * i / 6) + b2 * math.sin(2 * math.pi * i / 6)) * r, 'body') for i in range(6)]
+        r = 0.095; ring = [k.v(c + (b1 * math.cos(2 * math.pi * i / 6) + b2 * math.sin(2 * math.pi * i / 6)) * r, 'body') for i in range(6)]
         rim = [k.v(p - nrm * 0.01 + (b1 * math.cos(2 * math.pi * i / 6) + b2 * math.sin(2 * math.pi * i / 6)) * r * 1.08, 'body') for i in range(6)]
         ctr = k.v(c + nrm * 0.006, 'body')
         for i in range(6):
@@ -182,14 +183,18 @@ def star_kit():
 def skirt_kit():
     k = Kit(); n = 24
     def ell(rx, ry, z, i, wav=0.0): a = 2 * math.pi * i / n; return V((rx * math.cos(a), ry * math.sin(a), z + (wav if i % 2 else -wav)))
-    R = [(0.90, 0.53, 1.01, 0.0), (0.98, 0.585, 0.70, 0.0), (1.05, 0.65, 0.395, 0.025)]
+    R = [(0.92, 0.55, 1.01, 0.0), (1.06, 0.66, 0.70, 0.0), (1.20, 0.78, 0.395, 0.03)]
     rows = [[k.v(ell(rx, ry, z, i, w), 'skirtG') for i in range(n)] for rx, ry, z, w in R]
-    per = 2 * math.pi * 0.8; vv = [0, 0.31, 0.62]
+    per = 2 * math.pi * 0.8; vv = [0, 0.31, 0.62]; faces = []
     for r in range(2):
         for i in range(n):
             j = (i + 1) % n; q = (rows[r][i], rows[r][j], rows[r + 1][j], rows[r + 1][i])
             out = k.V[rows[r][i]] + k.V[rows[r][j]]; out.z = 0
-            k.fo(q, 'chita', 'saia', out, uv=[(per * i / n, -vv[r]), (per * (i + 1) / n, -vv[r]), (per * (i + 1) / n, -vv[r + 1]), (per * i / n, -vv[r + 1])])
+            faces.append(k.fo(q, 'chita', 'saia', out, uv=[(per * i / n, -vv[r]), (per * (i + 1) / n, -vv[r]), (per * (i + 1) / n, -vv[r + 1]), (per * i / n, -vv[r + 1])]))
+    k.double(faces, 0.012)   # inner skirt = its own dark lining texels (the fall / rodopio show the inside)
+    # belly cloth: dark disc closing the skirt top under the barrel, faces down (seen only when the Boi rolls)
+    ring = rows[0]; c = k.v(V((0, 0, 0.985)), 'skirtG')
+    for i in range(n): k.fo((ring[i], ring[(i + 1) % n], c), 'chita', 'saia_in', V((0, 0, -1)))
     return k
 
 def leg_kits(s):
@@ -216,7 +221,7 @@ def ribbon_anchors():
         a = 2 * math.pi * (i + 0.5) / 24
         p = V((0.99 * math.cos(a), 0.605 * math.sin(a), 0.975)); d = V((math.cos(a) / 0.99, math.sin(a) / 0.605, 0)).normalized()
         c = lp.PAL[FRINGE_COLS[i % 12]].lower()
-        out.append(('ribbon_%02d' % i, 'body', p, d, {'len': 0.42, 'width': 0.13, 'colors': [c, c, c, c], 'stiff': 0, 'dir': [0.0, -1.0, 0.12]}))
+        out.append(('ribbon_%02d' % i, 'body', p, d, {'len': 0.46, 'width': 0.16, 'colors': [c, c, c, c], 'stiff': 0, 'dir': [0.0, -1.0, 0.12]}))
     names = ['tailRibbon'] + ['tailRibbon.%03d' % i for i in range(1, 12)]
     for k, s in enumerate((1, 1, -1, -1)):   # horn ribbons (2 per horn, at the bow)
         p = V((1.27 + (0.012 if k % 2 else -0.012), 0.16 * s, 1.955)); c = lp.PAL[['enc', 'verde', 'ouro', 'azul'][k]].lower()
@@ -235,14 +240,15 @@ def ribbon_anchors():
     return out
 
 # ------------------------------------------------------------------ painting
-VEL = ['breu', 'anilNoite', 'anil', 'lilas']           # velvet: deep, sheen only where the key light grazes
-COURO = ['breu', 'peleS', 'marrom', 'telha']           # shiny dark brown coat
-MARFIM = ['taipa', 'calQ', 'cal']
+LINING = ['breu', 'anilNoite', 'encS']           # dark cloth lining: skirt inside + belly (the fall shows them)
+VEL = ['anilT', 'azul', 'azulC']                 # royal-blue velvet (lead: must not read as a dark blob from the roda camera)           # velvet: deep, sheen only where the key light grazes
+COURO = ['peleS', 'marrom', 'telha']           # shiny dark brown coat
+MARFIM = ['calQ', 'cal', 'cal']
 ROSE_PAINT = []    # (centre, normal, petal colour) painted rosettes on the velvet
 ROSE_TEXEL = {}    # rosette index -> (x, y) texel nearest its centre (white 2x2 block anchor)
 
 def plan_rosettes():
-    ROSE_PAINT.clear(); cols = ['rosa', 'verde', 'azulC', 'laranja', 'ouroL', 'enc']
+    ROSE_PAINT.clear(); cols = ['rosaChita', 'ouroL', 'cal', 'laranja', 'rosa', 'enc']
     k = 0
     for ix, x in enumerate([-0.80 + 0.215 * i for i in range(8)]):
         for ia in range(6):
@@ -277,15 +283,15 @@ def paint_corpo(part, p, n, ao, x, y):
         h = p.z - 0.965
         if h < 0.028: return ('flat', 'cal') if (x % 3 == 0 and h > 0.012) else ('ramp', 'ouro', 0.3)
         if h < 0.036: return ('ramp', 'ouro', -0.9)
-        if part.endswith('_in'): return ('ramp', VEL, -0.6)
+        if part.endswith('_in'): return ('ramp', LINING, 0.0)
         return ('flat', ['rosa', 'verde', 'azulC'][(x // 3) % 3]) if (abs(h - 0.07) < 0.008 and x % 3 == 1) else ('ramp', VEL, 0.0)
     if part in ('roseta', 'rosetaL'):
         for i, (c, nr) in enumerate(ROSETTES):
             if (p - c).length < 0.12:
                 if mirror_block('g', i, x, y): return ('flat', 'espelho')
                 d = (p - c).length
-                if part == 'rosetaL' or d > 0.064: return ('ramp', 'ouro', 0.0)
-                if d > 0.05: return ('flat', 'cal') if (x + y) % 2 == 0 else ('ramp', 'ouro', 0.4)
+                if part == 'rosetaL' or d > 0.076: return ('ramp', 'ouro', 0.6)
+                if d > 0.06: return ('flat', 'cal') if (x + y) % 2 == 0 else ('ramp', 'ouro', 0.4)
                 return ('flat', ['enc', 'verde', 'azul', 'rosa'][i % 4])
         return ('ramp', 'ouro', 0.0)
     if part.startswith('lenco'):
@@ -294,17 +300,18 @@ def paint_corpo(part, p, n, ao, x, y):
         rel = (p - V((1.07, 0, 1.635))).dot(V((0.22, 0, 0.16)).normalized())
         if rel < -0.022: return ('ramp', 'ouro', 0.2)
         return ('flat', 'cal') if ((x + 2 * y) % 5 == 0) else ('ramp', 'azul', 0.0)
-    # velvet: barrel and neck
+    # velvet: barrel and neck (the belly is lining)
+    if part == 'barrel' and n.z < -0.45: return ('ramp', LINING, 0.0)
     if part == 'barrel' and abs(p.y) < 0.105 and n.z > 0.55:     # striped back band
         if abs(abs(p.y) - 0.095) < 0.012: return ('ramp', 'ouro', 0.0)
         return ('ramp', ['enc', 'ouro', 'verde', 'ouro', 'azul', 'ouro'][int((p.x + 2) / 0.055) % 6], 0.2)
     for i, (c, nr, col) in enumerate(ROSE_PAINT):
         d = (p - c).length
-        if d < 0.075:
+        if d < 0.092:
             if mirror_block('p', i, x, y): return ('flat', 'espelho')
-            if d < 0.028: return ('ramp', 'ouro', 0.6)
-            if d < 0.052: return ('flat', col)
-            return ('ramp', 'ouro', -0.2)
+            if d < 0.03: return ('flat', 'ouroL')
+            if d < 0.062: return ('flat', col)
+            return ('ramp', 'ouro', 0.6)
     return ('ramp', VEL, 0.0)
 
 def paint_cabeca(part, p, n, ao, x, y):
@@ -341,10 +348,10 @@ def paint_cabeca(part, p, n, ao, x, y):
     if p.x > 1.60:   # muzzle plate: lighter, nostrils, mouth line
         if n.x > 0.6:
             if abs(abs(p.y) - 0.065) < 0.024 and abs(p.z - 1.645) < 0.024: return ('flat', 'breu')
-            return ('ramp', ['marrom', 'taipa', 'areia'], 0.0)
-        return ('ramp', ['peleS', 'marrom', 'taipa'], 0.0)
+            return ('ramp', ['taipa', 'areia', 'calQ'], 0.0)
+        return ('ramp', ['taipa', 'areia', 'calQ'], -0.2)
     if p.x > 1.50 and p.z < 1.61: return ('flat', 'breu') if abs(p.z - 1.595) < 0.008 else ('ramp', ['peleS', 'marrom', 'taipa'], 0.0)
-    if abs(p.y) < 0.03 and n.z > 0.5 and 1.34 < p.x < 1.55: return ('ramp', COURO, 0.7)   # blaze highlight down the face
+    if abs(p.y) < 0.055 - (p.x - 1.30) * 0.08 and n.z > 0.3 and 1.30 < p.x: return ('ramp', MARFIM, 0.0)   # white blaze down the face (reads from above)
     return ('ramp', COURO, 0.0)
 
 def paint_saia(part, p, n, ao, x, y):
@@ -353,10 +360,12 @@ def paint_saia(part, p, n, ao, x, y):
         return ('ramp', 'cal', 0.0)
     if part == 'sapato': return ('ramp', 'breu', 0.2)
     if part == 'mao': return ('ramp', 'pele', 0.2)
+    if part == 'saia_in':   # dark chita lining: wine ground with sparse dull flowers, reads as fabric in shadow
+        return ('flat', 'telha') if (x % 6 == 0 and y % 6 == 3) else ('ramp', LINING, 0.3)
     # chita: red ground, big cal/ouro flowers with green leaves, gold galloon at the hem, blue band at the top
     h = p.z
     if h < 0.46: return ('flat', 'cal') if (x % 3 == 0 and 0.415 < h < 0.44) else ('ramp', 'ouro', 0.0)
-    if h > 0.95: return ('ramp', 'azul', 0.0)
+    if h > 0.95: return ('ramp', 'ouro', 0.0)
     a = math.atan2(p.y / 0.6, p.x / 1.0); u = a / (2 * math.pi) * 14; row = int((h - 0.46) / 0.165)
     fu = (u + (0.5 if row % 2 else 0)) % 1.0 - 0.5; fv = ((h - 0.46) / 0.165) % 1.0 - 0.5
     r = math.hypot(fu * 1.25, fv)
@@ -446,7 +455,7 @@ def build(B, OUT, PREV, t0):
     sai = [(OB[k], M['chita']) for k in ('saia', 'thL', 'thR', 'shL', 'shR', 'ftL', 'ftR', 'handL', 'handR')]
     def sp_vel(pt): return 1.6 if pt.startswith('roseta') else (0.55 if pt.endswith('_in') or pt.startswith('lencoF') else 1.0)
     def sp_cab(pt): return {'eye': 2.2, 'lid': 1.1, 'head': 1.3, 'brow': 0.6, 'horn': 1.0, 'laco': 0.8}.get(pt.replace('_in', ''), 0.9)
-    def sp_sai(pt): return 1.0 if pt == 'saia' else 1.15
+    def sp_sai(pt): return 1.0 if pt == 'saia' else (0.45 if pt == 'saia_in' else 1.15)
     B.multi_smart_uv(vel, margin=0.012, scale_parts=sp_vel)
     B.multi_smart_uv(cab, margin=0.02, scale_parts=sp_cab)
     B.multi_smart_uv(sai, margin=0.015, scale_parts=sp_sai)
