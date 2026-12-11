@@ -20,6 +20,7 @@ namespace LevantaBoi.Tests
             public readonly List<string> focusOk = new(), focusFail = new(), finishers = new();
             public int judgedOk, misses, rewinds;
             public string why = "";
+            public bool ringSeen;
         }
 
         static IEnumerator Run(double startSb, double untilSb, Probe pr, string shotPrefix, double[] shots, float maxSec)
@@ -47,6 +48,7 @@ namespace LevantaBoi.Tests
                     SliceCaptureTest.Save(System.IO.Path.Combine(dirOut, $"{shotPrefix}_sb{(int)System.Math.Round(shots[si] * 10):0000}.png"));
                     si++;
                 }
+                if (Services.Get<StageContext>()?.ringRun == true) pr.ringSeen = true;
                 yield return null;
             }
             GameDirector.BeforeStart = null;
@@ -64,6 +66,20 @@ namespace LevantaBoi.Tests
             Assert.AreEqual(0, pr.rewinds, "piloto automatico nao deveria rebobinar " + pr.why);
             Assert.GreaterOrEqual(dir.Ctx.st.tied, 6, "3 poses + 3 do finisher deveriam amarrar fitas");
             Assert.GreaterOrEqual(dir.Ctx.SbNow, 255.5, "a Roda A nao chegou ao fim");
+        }
+
+        [UnityTest, Explicit, Timeout(200000)]
+        public IEnumerator Secao_RodaB_Ciranda()
+        {
+            var pr = new Probe();
+            yield return Run(256, 306, pr, "rodaB", new[] { 258.0, 266.0, 277.0, 285.0, 293.0, 300.5, 302.0 }, 160);
+            var dir = Object.FindFirstObjectByType<GameDirector>();
+            Assert.IsTrue(pr.ringSeen, "o Tonho nao correu no anel da Ciranda");
+            Assert.Contains("rodopio", pr.focusOk, "o foco RODOPIO nao foi acertado");
+            Assert.Contains("ciranda", pr.finishers, "sem o finisher CIRANDA");
+            Assert.AreEqual(0, pr.rewinds, "piloto automatico nao deveria rebobinar " + pr.why);
+            Assert.GreaterOrEqual(pr.judgedOk, 7, "INVESTIDA 3 + BALANCO 4 (a 3a frase e a frase-foco)");
+            Assert.GreaterOrEqual(dir.Ctx.SbNow, 303.5, "a Roda B nao chegou ao fim");
         }
     }
 }

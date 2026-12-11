@@ -13,7 +13,7 @@ namespace LevantaBoi.Gameplay
         /// <summary>Fitas amarradas no Boi (0..24, a "vida" que enche de cor) e pedacos para a proxima (4 = 1 fita).</summary>
         public int tied, pieces;
         /// <summary>Boi caido (PANCADA / Morre) e levantado (Levantada).</summary>
-        public bool boiDown, boiUp; public double boiDownSb = double.NaN;
+        public bool boiDown, boiUp, ringIn; public double boiDownSb = double.NaN;
         /// <summary>V4: FEVER "BAQUE VIRADO" ligado (placar x2).</summary>
         public bool fever;
         public float x, v;

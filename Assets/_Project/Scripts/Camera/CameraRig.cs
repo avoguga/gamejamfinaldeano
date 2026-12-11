@@ -148,7 +148,7 @@ namespace LevantaBoi.CameraSystem
                 case "side": { var f = track.Sample(tb); var s = TonhoCenter(); float d = key.dir == 0 ? 1 : key.dir; o.pos = s + f.side * d * CameraKey.Or(key.dist, 8) + f.tangent * key.lead + Vector3.up * CameraKey.Or(key.h, 1.5f); o.look = s + f.tangent * key.lead; o.fov = CameraKey.Or(key.fov, 30); o.subj = s; o.hasSubj = true; o.ty = -0.3f; o.tx = -0.2f; o.dead = 0.15f; break; }
                 case "top": { var f = track.Sample(tb); var s = TonhoCenter(); o.pos = s - f.tangent * 1.5f + Vector3.up * CameraKey.Or(key.h, 20); o.look = s + f.tangent * 2; o.up = f.tangent; o.fov = CameraKey.Or(key.fov, 38); break; }
                 case "duel": Duel(key, sb, dt, o, live); break;
-                case "ring": { var c = stage.fightCenter; float a = Mathf.Atan2(stage.fightAxis.x, stage.fightAxis.z) + key.ringStep * Mathf.Deg2Rad * (float)(sb - key.b) / 2, e = CameraKey.Or(key.elev, 1.1f), h = CameraKey.Or(key.h, 15); o.pos = c + YawDir(a) * (Mathf.Cos(e) * h) + Vector3.up * (Mathf.Sin(e) * h); o.look = c + Vector3.up * 0.4f; o.fov = CameraKey.Or(key.fov, 50); break; }
+                case "ring": { var c = stage.fightCenter; float a = Mathf.Atan2(stage.fightAxis.x, stage.fightAxis.z) + key.ringStep * Mathf.Deg2Rad * (float)(sb - key.b) / 2, e = CameraKey.Or(key.elev, 1.1f), h = CameraKey.Or(key.h, 15); o.pos = c + YawDir(a) * (Mathf.Cos(e) * h) + Vector3.up * (Mathf.Sin(e) * h); o.look = Vector3.Lerp(c + Vector3.up * 0.4f, stage.tonPos + Vector3.up * 0.9f, 0.45f); o.fov = CameraKey.Or(key.fov, 50); break; }   // V4 lookTon 0,45: o Tonho maior, o Boi no quadro
                 case "qte": Qte(o); break;
                 case "hero":
                     {

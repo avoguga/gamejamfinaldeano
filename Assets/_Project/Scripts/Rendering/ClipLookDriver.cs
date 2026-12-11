@@ -37,11 +37,12 @@ namespace LevantaBoi.Rendering
             Sky0 = Shader.PropertyToID("_PSX_Sky0"), Sky1 = Shader.PropertyToID("_PSX_Sky1"), Sky2 = Shader.PropertyToID("_PSX_Sky2"),
             EnvFog = Shader.PropertyToID("_PSX_EnvFog"), EnvLitK = Shader.PropertyToID("_PSX_EnvLitK"), CrowdWarm = Shader.PropertyToID("_PSX_CrowdWarm"),
             Crowd0 = Shader.PropertyToID("_PSX_Crowd0"), Crowd1 = Shader.PropertyToID("_PSX_Crowd1"), Crowd2 = Shader.PropertyToID("_PSX_Crowd2"),
-            Pal = Shader.PropertyToID("_PSX_Pal"), PalLab = Shader.PropertyToID("_PSX_PalLab"), Post = Shader.PropertyToID("_PSX_PostParams");
+            Pal = Shader.PropertyToID("_PSX_Pal"), PalLab = Shader.PropertyToID("_PSX_PalLab"), PalB = Shader.PropertyToID("_PSX_PalB"), PalLabB = Shader.PropertyToID("_PSX_PalLabB"), Wipe = Shader.PropertyToID("_PSX_Wipe"), Post = Shader.PropertyToID("_PSX_PostParams");
 
         struct Look { public Color key, hemiS, hemiG, rim, fog, s0, s1, s2; public Vector3 dir; public float fogN, fogF, dither, eN, eF, eMax, eSteps; }
         Look from, to, cur; float t0 = -10;
-        readonly Vector4[] pal = new Vector4[32], lab = new Vector4[32];
+        readonly Vector4[] pal = new Vector4[32], lab = new Vector4[32], palB = new Vector4[32], labB = new Vector4[32];
+        int palN, palNB;   // REV_ARTE #21: a paleta anterior fica em _PSX_PalB e o pos troca por mascara Bayer 4x4 durante o blend
         public string Current { get; private set; }
 
         void OnEnable() { if (events) events.ClipEnter += OnClip; Set(startPalette, true); }
@@ -79,12 +80,17 @@ namespace LevantaBoi.Rendering
             var cols = new List<Color>();
             foreach (var c in p.env) if (!cols.Contains(c) && cols.Count < 32) cols.Add(c);
             foreach (var c in p.chars) if (!cols.Contains(c) && cols.Count < 32) cols.Add(c);
+            if (instant || palN == 0) { palNB = cols.Count; } else { System.Array.Copy(pal, palB, 32); System.Array.Copy(lab, labB, 32); palNB = palN; }
             for (int i = 0; i < 32; i++)
             {
                 var c = i < cols.Count ? cols[i].linear : Color.black;
                 pal[i] = c; lab[i] = OKLab(c);
             }
+            if (instant || palN == 0) { System.Array.Copy(pal, palB, 32); System.Array.Copy(lab, labB, 32); }
+            palN = cols.Count;
             Shader.SetGlobalVectorArray(Pal, pal); Shader.SetGlobalVectorArray(PalLab, lab);
+            Shader.SetGlobalVectorArray(PalB, palB); Shader.SetGlobalVectorArray(PalLabB, labB);
+            Shader.SetGlobalVector(Wipe, new Vector4(instant ? 1 : 0, palNB, 0, 0));
             // rampa do povo (render.js crowdR); paletas sem rampa usam a de noite do protoF
             Color[] cr = { Hex("#3A3666"), Hex("#5A5688"), Hex("#7E78AC") };
             for (int i = 0; i < 3 && i < p.crowd.Count; i++) cr[i] = p.crowd[i];
@@ -99,6 +105,7 @@ namespace LevantaBoi.Rendering
         {
             float k = blendSeconds <= 0 ? 1 : Mathf.Clamp01((Time.unscaledTime - t0) / blendSeconds);
             k = k * k * (3 - 2 * k);
+            Shader.SetGlobalVector(Wipe, new Vector4(k, palNB, 0, 0));
             cur = new Look
             {
                 key = Color.Lerp(from.key, to.key, k), dir = Vector3.Slerp(from.dir, to.dir, k), hemiS = Color.Lerp(from.hemiS, to.hemiS, k), hemiG = Color.Lerp(from.hemiG, to.hemiG, k),

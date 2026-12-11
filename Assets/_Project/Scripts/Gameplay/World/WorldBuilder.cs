@@ -1529,8 +1529,8 @@ namespace LevantaBoi.Gameplay
             {   // terra batida (padrao 5) com a poca quente da lamparina em gouraud: aneis finos, centro -> borda (REV_ARTE d EMBAIXADA)
                 var L = Light(); Color g = Col(R.ground), pc = Col(R.pool);
                 // poca larga e quente (protoF: media do chao ~105,81,89): centro lit, meio pool aquecido, borda no chao da noite so perto do povo
-                var warm = Color.Lerp(pc, L.lit, 0.7f); warm.a = 1; var mid = Color.Lerp(pc, L.lit, 0.3f);
-                Color At(float r) { float t = SS(3.5f, 11.5f, r); var c = Color.Lerp(Color.Lerp(warm, mid, SS(0, 4.5f, r)), g, t); c.a = 1; return c; }
+                var warm = Color.Lerp(pc, L.lit, 0.4f); warm.a = 1; var mid = Color.Lerp(pc, g, 0.3f);
+                Color At(float r) { float t = SS(2f, 9.5f, r); var c = Color.Lerp(Color.Lerp(warm, mid, SS(0, 4f, r)), g, t); c.a = 1; return c; }
                 float[] rs = { 0, 1.2f, 2.4f, 3.6f, 4.8f, 6f, 7.2f, 8.4f, 9.6f, 11, 13, 16 };
                 for (int k = 0; k < rs.Length - 1; k++)
                 {

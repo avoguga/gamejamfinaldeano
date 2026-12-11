@@ -184,6 +184,7 @@ namespace LevantaBoi.Gameplay
             // comecando no meio (teste/atalho): o que ficou para tras nao conta como erro
             foreach (var f in Ctx.chart.fitas) if (f.b < startSb - 1e-6) f.state = ItemState.Skip;
             foreach (var o in Ctx.chart.obst) if (o.b < startSb - 1e-6) o.state = ItemState.Skip;
+            Focus.MarkSkipped(-1e9, startSb - 0.01);   // foco que ja comecou antes do inicio nao cobra (o sb da largada vem um pouco antes)
             Focus.ResetFrom(startSb);
             Run.Reset(startSb);
             Cp.TakeStart(startSb);
@@ -310,7 +311,7 @@ namespace LevantaBoi.Gameplay
                 tonho.Speed01 = Mathf.Clamp01((float)(Ctx.beatMap.BaseSpeed(sb) * Ctx.beatMap.FocusMul(sb)) * 1.2f);
                 tonho.SetPose(Run.Pos, Run.Fwd, Run.Lean, Run.JumpY, Run.Bank);
             }
-            else if (Mode == GamePhase.Fight || Mode == GamePhase.Focus) tonho.Speed01 = 0.6f;
+            else if (Mode == GamePhase.Fight || Mode == GamePhase.Focus) { tonho.Speed01 = stage.ringRun ? 1f : 0.6f; tonho.DanceIdle = stage.ringRun ? "run" : "pisada"; }
             stage.tb = Mode == GamePhase.Rewind && Cp.TbOverride.HasValue ? Cp.TbOverride.Value : tb;
             PublishStage(sb);
             UpdateMascarados(sb);

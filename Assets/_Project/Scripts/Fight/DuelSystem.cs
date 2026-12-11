@@ -23,7 +23,14 @@ namespace LevantaBoi.Fight
 
         /// <summary>Rodas da musica inteira (protoF fight.js FT.build: a ultima frase de cada roda e a frase-foco).</summary>
         [Serializable] public sealed class Round { public string phase = "A", sec = "bossA"; public double b0 = 192; public int n = 4; }
-        public List<Round> rounds = new() { new Round { phase = "A", sec = "bossA", b0 = 192, n = 4 } };
+        public List<Round> rounds = new()
+        {
+            new Round { phase = "A", sec = "bossA", b0 = 192, n = 4 },
+            new Round { phase = "B", sec = "bossB", b0 = 256, n = 3 },
+        };
+        [Header("Ciranda (Roda B)")]
+        [Tooltip("Cordao de dentro e de fora (protoF 2,7 / 4,4 na escala da roda do protoF, x1,33 aqui).")]
+        public float ringInR = 3.6f, ringOutR = 5.9f;
         /// <summary>Fitas por roda (protoF RIBBON_QUOTA): o teto de fitas amarradas ate o fim de cada roda.</summary>
         public static int RibbonQuota(string sec) => sec switch { "boi" => 6, "bossA" => 12, "bossB" => 18, "bossC" => 22, _ => 24 };
 
@@ -121,7 +128,7 @@ namespace LevantaBoi.Fight
 
         public void ResetFrom(double sb)
         {
-            lastLook = sb - 0.25;
+            lastLook = sb - 0.25; ringLast = double.NaN;
             if (finB0 >= sb) finB0 = double.NaN;
             foreach (var p in phrases)
             {
@@ -225,6 +232,7 @@ namespace LevantaBoi.Fight
                     var M = data.Move(best.move);
                     string tm = M?.tonho ?? "golpe";
                     g.tonho?.SetMove(tm, best.b, best.hold > 0 ? best.hold + 0.5f : best.move == "investida" ? 2 : 1, best.dir == "L" ? 1 : 0);
+                    if (ph.sec == "bossB" && (best.act == "dir" || best.act == "dirAny")) g.st.ringIn = !g.st.ringIn;   // V3 Ciranda: a seta troca de cordao
                     if (best.dir != null || best.act == "dirAny") { dodgeDir = (best.dir ?? act) == "L" ? -1 : 1; dodgeT0 = best.b; }
                     if (best.move == "chifrada") { double b = best.b; g.At(s.dsp, () => g.boi?.SetMove("tonto", b, 1.5f)); }
                     Meter(+1);
@@ -421,9 +429,80 @@ namespace LevantaBoi.Fight
                 boi = C + axis * (spacing - e * 2 * spacing) + side * (0.7f * Mathf.Sin(invE * Mathf.PI));
                 ton += side * (-1.5f * Mathf.Sin(invE * Mathf.PI));
             }
+            bool ciranda = sec == "bossB" && InFight(sb);
+            Cordoes(ciranda); g.stage.ringRun = ciranda;
+            if (ciranda)
+            {   // V3 10 CIRANDA (protoF SG.ringAt): o Tonho corre no anel em volta do Boi (1 volta a cada 16 batidas, as setas
+                // escolhem o sentido); o Boi fica no meio e investe pelo raio na direcao dele
+                var (rp, rf) = RingAt(sb, ton);
+                float lunge = Mathf.Clamp(-Vector3.Dot(boi - C, axis) + spacing, 0, 6.6f);
+                var toT = rp - C; toT.y = 0; var dT = toT.sqrMagnitude > 1e-4f ? toT.normalized : axis;
+                ton = rp; boi = C + dT * (lunge * 0.8f);
+                g.stage.tonPos = ton; g.stage.boiPos = boi; g.stage.fightCenter = C; g.stage.fightAxis = axis; g.stage.fightPhrase0 = firstPhraseSb;
+                g.tonho?.SetPose(ton, rf, 0, 0, 0);
+                g.boi?.SetPose(boi, dT, 0, 0, 0);
+                return;
+            }
             g.stage.tonPos = ton; g.stage.boiPos = boi; g.stage.fightCenter = C; g.stage.fightAxis = axis; g.stage.fightPhrase0 = firstPhraseSb;
             g.tonho?.SetPose(ton, (boi - ton).normalized, 0, 0, 0);
             g.boi?.SetPose(boi, (ton - boi).normalized, 0, 0, 0);
+        }
+
+        double ringLast = double.NaN; float ringA, ringDir = 1, ringR = -1;
+        (Vector3 pos, Vector3 fwd) RingAt(double sb, Vector3 from)
+        {
+            if (double.IsNaN(ringLast) || Math.Abs(sb - ringLast) > 1) { ringA = Mathf.Atan2(from.z - C.z, from.x - C.x); ringLast = sb; if (ringR < 0) ringR = ringOutR; }
+            float st = g.input ? g.input.Steer : 0;
+            if (Mathf.Abs(st) > 0.3f) ringDir = st > 0 ? 1 : -1;
+            float dsb = (float)(sb - ringLast); ringLast = sb; ringA += ringDir * dsb * Mathf.PI * 2 / 16;
+            float want = g.st.ringIn ? ringInR : ringOutR; ringR += (want - ringR) * 0.25f;
+            var pos = new Vector3(C.x + Mathf.Cos(ringA) * ringR, C.y, C.z + Mathf.Sin(ringA) * ringR);
+            var fwd = new Vector3(-Mathf.Sin(ringA) * ringDir, 0, Mathf.Cos(ringA) * ringDir);
+            return (pos, fwd);
+        }
+
+        // os dois cordoes no chao (o de agora aceso: dentro creme, fora ouro; o outro apagado): a troca tem que se ler de cima
+        GameObject[] cordoes; Material[] cordMat;
+        void Cordoes(bool on)
+        {
+            if (cordoes == null)
+            {
+                if (!on) return;
+                cordoes = new GameObject[2]; cordMat = new Material[2];
+                for (int i = 0; i < 2; i++)
+                {
+                    float r = i == 0 ? ringInR : ringOutR;
+                    var go = new GameObject(i == 0 ? "Cordao_Dentro" : "Cordao_Fora"); go.transform.SetParent(transform, false);
+                    go.AddComponent<MeshFilter>().sharedMesh = Annulus(r - 0.13f, r + 0.13f, 64);
+                    cordMat[i] = new Material(PsxMaterials.Lit(Color.white, 1)); cordMat[i].SetFloat("_Cull", 0);
+                    var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = cordMat[i]; mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    cordoes[i] = go;
+                }
+            }
+            for (int i = 0; i < 2; i++)
+            {
+                cordoes[i].SetActive(on); if (!on) continue;
+                cordoes[i].transform.position = new Vector3(C.x, C.y + 0.22f, C.z);   // protoF 0,22: acima do chao pintado da roda
+                bool cur = (i == 0) == g.st.ringIn;
+                var col = cur ? (i == 0 ? LBMath.Hex("#E8D8B0") : LBMath.Hex("#E8B04A")) : LBMath.Hex("#5A5478");
+                cordMat[i].SetColor("_BaseColor", col);
+            }
+        }
+
+        static Mesh Annulus(float r0, float r1, int n)
+        {
+            var v = new Vector3[n * 2]; var t = new int[n * 12];   // as duas faces (o PSX Lit pode cortar a de tras)
+            for (int i = 0; i < n; i++)
+            {
+                float a = i * Mathf.PI * 2 / n; var d = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a));
+                v[i * 2] = d * r0; v[i * 2 + 1] = d * r1;
+                int j = (i + 1) % n;
+                t[i * 6] = i * 2; t[i * 6 + 1] = j * 2; t[i * 6 + 2] = i * 2 + 1;
+                t[i * 6 + 3] = i * 2 + 1; t[i * 6 + 4] = j * 2; t[i * 6 + 5] = j * 2 + 1;
+            }
+            for (int k = 0; k < n * 6; k += 3) { t[n * 6 + k] = t[k]; t[n * 6 + k + 1] = t[k + 2]; t[n * 6 + k + 2] = t[k + 1]; }
+            var m = new Mesh { name = "Cordao", vertices = v, triangles = t }; m.RecalculateNormals(); m.RecalculateBounds();
+            return m;
         }
     }
 }
