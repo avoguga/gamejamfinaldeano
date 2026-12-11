@@ -168,6 +168,40 @@ namespace LevantaBoi.Tests
             GameDirector.BeforeStart = null;
         }
 
+        /// <summary>ARTE: espelhos (papel 15) cintilando em 4 quadros na batida. Camera parada perto do chapeu, _BeatPhase forcado
+        /// por quadro (mesmo frame: so o brilho muda). Tonho e, se houver, Zefa. --filter Espelho_Cintila.</summary>
+        [UnityTest, Explicit, Timeout(200000)]
+        public IEnumerator Espelho_Cintila()
+        {
+            GameDirector.BeforeStart = d => { d.startSb = 36; d.autoPlay = true; d.startOnPress = false; };
+            yield return SceneManager.LoadSceneAsync("Fatia");
+            yield return null; yield return null;
+            var dir = Object.FindFirstObjectByType<GameDirector>();
+            string outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../Docs/previa"));
+            float t0 = Time.realtimeSinceStartup;
+            while (dir.Ctx.SbNow < 44 && Time.realtimeSinceStartup - t0 < 150) yield return null;
+            yield return null;
+            var cam = Camera.main; var pos0 = cam.transform.position; var rot0 = cam.transform.rotation; float fov0 = cam.fieldOfView;
+            foreach (var who in new[] { "Tonho", "Zefa" })
+            {
+                Transform hat = null;
+                foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+                    if (t.name == "hat" && t.root.name.StartsWith(who)) { hat = t; break; }
+                if (!hat) { Debug.Log($"[Cintila] sem chapeu de {who}"); continue; }
+                var b = new Bounds(hat.position, Vector3.zero); foreach (var r in hat.GetComponentsInChildren<Renderer>()) b.Encapsulate(r.bounds);
+                var fwd = hat.root.forward; fwd.y = 0; if (fwd.sqrMagnitude < 0.01f) fwd = Vector3.forward; fwd.Normalize();
+                cam.transform.position = b.center + fwd * 2.2f + Vector3.up * 0.15f; cam.transform.LookAt(b.center); cam.fieldOfView = 30;
+                for (int k = 0; k < 4; k++)
+                {
+                    Shader.SetGlobalFloat("_BeatPhase", 44f + k * 0.5f);
+                    cam.Render(); Save(cam, Path.Combine(outDir, $"cintila_{who.ToLowerInvariant()}_{k}.png"));
+                }
+                Debug.Log($"[Cintila] {who} chapeu {b.center} tam {b.size}");
+            }
+            cam.transform.SetPositionAndRotation(pos0, rot0); cam.fieldOfView = fov0;
+            GameDirector.BeforeStart = null;
+        }
+
         static void Save(Camera cam, string path)
         {
             var rt = cam.targetTexture; var prev = RenderTexture.active; RenderTexture.active = rt;

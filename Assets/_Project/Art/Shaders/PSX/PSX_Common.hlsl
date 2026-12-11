@@ -17,6 +17,8 @@ CBUFFER_START(UnityPerMaterial)
     float4 _PatKA, _PatKB, _PatKC;            // contraste por id (0 = liso, 1 = cinza/media cheio)
     half _PatFlipV;
     float4 _UVScroll;    // fita de vagalumes (CENARIO): x = u de uv0 por batida, y = degraus por batida (0 = continuo), z = fase
+    float4 _BaseMap_TexelSize;   // tamanho do atlas (espelhos em celulas de 2x2 texels)
+    half _MirrorShimmer;         // PSX_Char: 1 = espelhos (texel branco puro / material de tinta 15) cintilam em 4 quadros na batida
     half _CrowdOwn;      // povo: peso da cor propria (vertice) contra a rampa do clipe; 0 = padrao 0,62 (CENARIO: ~0,8 na fileira assada)
     half _CrowdWobble;   // povo assado (CENARIO): 1 = balanco + palma pela batida (uv3 = pivo do pe xyz + mascara de braco w)
 CBUFFER_END

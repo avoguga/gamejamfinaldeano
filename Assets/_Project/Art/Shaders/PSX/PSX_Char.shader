@@ -16,6 +16,7 @@ Shader "LevantaBoi/PSX Char"
         _GoldFloor ("Piso do ouro", Range(0,1)) = 0
         _CrowdK ("Povo (meio-tom quente)", Range(0,1)) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2
+        _MirrorShimmer ("Espelhos cintilam na batida (texel #FFFFFF)", Float) = 1
         _CrowdOwn ("Povo: peso da cor propria (0 = 0,62)", Range(0,1)) = 0
         _CrowdWobble ("Povo assado: balanco pela batida (uv3)", Float) = 0
     }
@@ -68,6 +69,18 @@ Shader "LevantaBoi/PSX Char"
                     c = lerp(c, half3(1.0, 0.54, 0.18) * (0.53 + 0.47 * _PSX_Crowd2.r), rimk * 0.55);
                     if (_PSX_CrowdWarm > 0.5) c *= half3(1.1, 0.99, 0.88);   // so um toque de lampiao, sem matar a chita   // (1,12 0,98 0,84) do protoF em linear
                     return half4(lerp(c, _PSX_FogColor.rgb, i.fog * 0.41), 1);   // povo: no maximo ~35% de nevoa
+                }
+                // ARTE (contrato de espelho, papel INK 15): texel branco puro (#FFFFFF) ou material de espelho inteiro branco = espelho.
+                // 4 quadros em 2 batidas (2 por batida, degrau PSX), fase por celula de 2x2 texels + por objeto: claro, branco, apagado (azulC), ouro.
+                if (_MirrorShimmer > 0.5 && min(a.r, min(a.g, a.b)) > 0.93)
+                {
+                    float2 uvm = lerp(i.uv, i.uvAff, _Affine);
+                    float2 cell = floor(uvm * max(_BaseMap_TexelSize.zw, 1) * 0.5);
+                    float3 op = UNITY_MATRIX_M._m03_m13_m23;
+                    float ph = frac(sin(dot(cell + op.xz * 3.1 + op.y, float2(12.9898, 78.233))) * 43758.5453);
+                    int f = (int)floor(frac(_BeatPhase * 0.5 + ph) * 4.0);
+                    half3 m = f == 0 ? half3(1.0, 1.0, 1.0) : (f == 1 ? half3(0.86, 0.9, 0.95) : (f == 2 ? half3(0.159, 0.392, 1.0) : half3(1.0, 0.78, 0.25)));
+                    return half4(lerp(m, _PSX_FogColor.rgb, i.fog), 0);   // alfa 0 = cor exata no pos (sem gradacao: o branco do espelho fica branco)
                 }
                 return half4(PSXFinish(col, a, i), 1);
             }
