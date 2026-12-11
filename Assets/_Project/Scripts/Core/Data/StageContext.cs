@@ -38,7 +38,11 @@ namespace LevantaBoi.Core
         // camera -> gameplay
         public float steerSign = 1f;
         public float fovKickRequest;
+        /// <summary>Empurrao de camera do JUICE (u de mundo), escrito todo quadro; o CameraRig soma por ultimo (limite 0,35 u, zero com REDUZIR TREMIDA).</summary>
+        public Vector3 feelOffset;
         public string clipId, clipTitle;
+        /// <summary>Placar por secao (ui-ux): pontos da secao ate agora e os 4 limiares ascendentes BRONZE/PRATA/OURO/MESTRE (null = sem regua).</summary>
+        public int clipScore; public int[] clipRanks;
         public double rewindTargetSb = double.NaN;
 
         public void Kick(float deg) { if (deg > fovKickRequest) fovKickRequest = deg; }

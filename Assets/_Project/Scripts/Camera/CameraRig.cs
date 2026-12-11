@@ -450,6 +450,9 @@ namespace LevantaBoi.CameraSystem
             o.pos = C + n * d + Vector3.up * 1.25f; o.look = C + Vector3.up * (two ? 1.25f : 1.05f); o.fov = fov; o.phi = 0.05f;
         }
 
+        [Tooltip("Limite (u) do empurrao do JUICE (stage.feelOffset).")]
+        public float feelOffsetMax = 0.35f;
+
         void Apply(float fov, float rollDeg, float dt)
         {
             var t = cam.transform;
@@ -476,6 +479,8 @@ namespace LevantaBoi.CameraSystem
                 t.Rotate(0, yawC * Mathf.Rad2Deg, 0, Space.Self); t.Rotate(-pitchC * Mathf.Rad2Deg, 0, 0, Space.Self);
             }
             if (Mathf.Abs(rollDeg) > 1e-4f) t.Rotate(0, 0, rollDeg, Space.Self);
+            // JUICE: empurrao aditivo de camera (stage.feelOffset), somado por ultimo, limitado e zerado com REDUZIR TREMIDA
+            if (!GameOptions.ReduceShake) { var fo = Vector3.ClampMagnitude(stage.feelOffset, feelOffsetMax); if (fo.sqrMagnitude > 1e-10f) t.position += fo; }
         }
     }
 }
