@@ -10,7 +10,9 @@ namespace LevantaBoi.Gameplay
     /// So no build WebGL. (1) Passa os parametros do MasterLimiter para o limitador da pagina (o OnAudioFilterRead nao roda no
     /// WebGL). (2) A cada 0,25 s manda o estado para a pagina (window.__lb): modo, sb ouvido, sb agendado, dsp do Unity,
     /// segundo da musica que o jogo acha que soa, e o jslib junta o relogio do AudioContext e a posicao real do stem.
-    /// (3) Com "?lbsmoke=1" na URL: piloto automatico a partir de "&amp;start=" (padrao 20), para o teste no Chrome headless.
+    /// (3) Aba escondida ou pagina sem foco abre a PAUSA (o mesmo PauseGame do Esc e do OnApplicationFocus do exe): o jslib
+    /// chama OnPageBlur pelo SendMessage na hora do evento, porque com a aba escondida o Update para e a musica seguiria.
+    /// (4) Com "?lbsmoke=1" na URL: piloto automatico a partir de "&amp;start=" (padrao 20), para o teste no Chrome headless.
     /// </summary>
     public sealed class WebHooks : MonoBehaviour
     {
@@ -20,6 +22,7 @@ namespace LevantaBoi.Gameplay
         static void Boot()
         {
             var go = new GameObject("WebHooks"); DontDestroyOnLoad(go); go.AddComponent<WebHooks>();
+            WebAudioBridge.HookFocus();
             string url = Application.absoluteURL ?? "";
             if (Param(url, "lbsmoke") == "1")
             {
@@ -38,6 +41,15 @@ namespace LevantaBoi.Gameplay
                 if (k == key) return e < 0 ? "1" : System.Uri.UnescapeDataString(kv.Substring(e + 1));
             }
             return null;
+        }
+
+        /// <summary>Do jslib (visibilitychange hidden, blur, pagehide). PauseGame ja ignora titulo, resultados e pausa repetida.</summary>
+        public void OnPageBlur(string why)
+        {
+            if (!d) d = FindFirstObjectByType<GameDirector>();
+            if (!d || d.Paused) return;
+            Debug.Log($"[LBWEB] pagina perdeu o foco ({why}): pausa");
+            d.PauseGame();
         }
 
         void Update()

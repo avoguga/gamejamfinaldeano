@@ -13,6 +13,7 @@ namespace LevantaBoi.Rhythm
         [DllImport("__Internal")] static extern double LB_OutLatency();
         [DllImport("__Internal")] static extern void LB_Report(string json);
         [DllImport("__Internal")] static extern void LB_SetMaster(float makeupDb, float ceilingDb, float releaseMs);
+        [DllImport("__Internal")] static extern void LB_HookFocus();
         public const bool Available = true;
         /// <summary>AudioContext.currentTime (s) ou -1.</summary>
         public static double CtxTime() => LB_CtxTime();
@@ -20,12 +21,15 @@ namespace LevantaBoi.Rhythm
         public static double OutputLatency() => LB_OutLatency();
         public static void Report(string json) => LB_Report(json);
         public static void SetMaster(float makeupDb, float ceilingDb, float releaseMs) => LB_SetMaster(makeupDb, ceilingDb, releaseMs);
+        /// <summary>Liga aba escondida / blur da pagina a WebHooks.OnPageBlur (chamado sincrono pelo SendMessage).</summary>
+        public static void HookFocus() => LB_HookFocus();
 #else
         public const bool Available = false;
         public static double CtxTime() => -1;
         public static double OutputLatency() => -1;
         public static void Report(string json) { }
         public static void SetMaster(float makeupDb, float ceilingDb, float releaseMs) { }
+        public static void HookFocus() { }
 #endif
     }
 }

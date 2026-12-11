@@ -3,6 +3,8 @@
 // - LB_Report: o jogo manda o estado (json) e a pagina guarda em window.__lb, com o relogio de audio e a posicao
 //   real do stem (window.__lbStems, gravado pelo index.html quando um AudioBufferSourceNode longo comeca) no mesmo instante.
 // - LB_SetMaster: parametros do limitador master (o MasterLimiter nao roda no WebGL: OnAudioFilterRead nao existe la).
+// - LB_HookFocus: aba escondida (visibilitychange) ou janela/iframe sem foco (blur) chama WebHooks.OnPageBlur na hora,
+//   antes de o navegador parar o requestAnimationFrame (com a aba escondida o Update nao roda, mas o AudioContext segue tocando).
 mergeInto(LibraryManager.library, {
   LB_CtxTime: function () {
     var c = (typeof WEBAudio !== 'undefined' && WEBAudio.audioContext) ? WEBAudio.audioContext : null;
@@ -33,5 +35,18 @@ mergeInto(LibraryManager.library, {
   LB_SetMaster: function (makeupDb, ceilingDb, releaseMs) {
     window.__lbMasterParams = { makeupDb: makeupDb, ceilingDb: ceilingDb, releaseMs: releaseMs };
     if (window.lbApplyMaster) window.lbApplyMaster();
+  },
+  LB_HookFocus: function () {
+    if (window.__lbFocusHooked) return;
+    window.__lbFocusHooked = true;
+    var send = function (why) {
+      try {
+        var f = (typeof SendMessage === 'function') ? SendMessage : (Module && Module.SendMessage);
+        if (f) f('WebHooks', 'OnPageBlur', why);
+      } catch (e) { console.warn('LB_HookFocus: ' + e); }
+    };
+    document.addEventListener('visibilitychange', function () { if (document.hidden) send('hidden'); });
+    window.addEventListener('blur', function () { send('blur'); });
+    window.addEventListener('pagehide', function () { send('pagehide'); });
   },
 });
