@@ -752,7 +752,8 @@ namespace LevantaBoi.UI
                 if (!c.showVerb || t > -WinBeats(false)) continue;
                 CueKey("golpe", p.x, p.y - 6, false);
                 UiKit.GText(cv, BitmapFont.Jogo11, c.verb, p.x, p.y + 6, cCreme, TextAlign.Center);
-                Callout("cue", new[] { "PRIMEIRA VEZ", "APERTE QUANDO O ARO", "FECHAR NO ESPELHO" }, new Vector2Int(p.x, p.y - 14));
+                // Playtest 12/2026: o balao opaco cobria o obstaculo e o espelho. Dica curta, sem caixa, na faixa de cima (fora da linha do alvo).
+                T("APERTE QUANDO O ESPELHO FECHAR", W / 2, 54, UiKit.ArcAmarelo, TextAlign.Center);
             }
         }
 
