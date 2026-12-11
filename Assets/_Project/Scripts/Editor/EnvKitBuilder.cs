@@ -46,6 +46,10 @@ namespace LevantaBoi.EditorTools
             ("carroca", M + "Props/prop_carroca.glb"),
             ("cesto", M + "Props/prop_cesto.glb"),
             ("povo", M + "Characters/povo.glb"),
+            ("povo_leque", M + "Characters/povo_leque.glb"),
+            ("povo_crianca", M + "Characters/povo_crianca.glb"),
+            ("povo_idoso", M + "Characters/povo_idoso.glb"),
+            ("povo_vaqueiro", M + "Characters/povo_vaqueiro.glb"),
         };
 
         [MenuItem("LevantaBoi/Montar Kit de Cenario (SO_EnvKit)")]

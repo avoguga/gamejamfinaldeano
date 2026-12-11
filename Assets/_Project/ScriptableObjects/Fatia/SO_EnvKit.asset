@@ -265,6 +265,42 @@ MonoBehaviour:
     boundsMin: {x: -0.358, y: 0, z: -0.32000002}
     boundsMax: {x: 0.35799995, y: 1.5302019, z: 0.35999998}
     weight: 1
+  - id: povo_leque
+    prefab: {fileID: 6529000929285867725, guid: 835314e6d6ffb894fb6705398a4ee805, type: 3}
+    width: 0.69202197
+    depth: 0.24
+    height: 1.4300001
+    yawOffset: 0
+    boundsMin: {x: -0.42202193, y: 0, z: -0.24}
+    boundsMax: {x: 0.27000004, y: 1.4300001, z: 0.24}
+    weight: 1
+  - id: povo_crianca
+    prefab: {fileID: -6813243025178906606, guid: fd32bd219482ba94eb37f9a8e763cc1f, type: 3}
+    width: 0.38656855
+    depth: 0.1847759
+    height: 1.05
+    yawOffset: 0
+    boundsMin: {x: -0.19328427, y: 0, z: -0.1847759}
+    boundsMax: {x: 0.19328427, y: 1.05, z: 0.24}
+    weight: 1
+  - id: povo_idoso
+    prefab: {fileID: -8729143924239012792, guid: 6b45de82cca6fa747b94484ddedf980b, type: 3}
+    width: 0.63535535
+    depth: 0.15173109
+    height: 1.3299999
+    yawOffset: 0
+    boundsMin: {x: -0.38, y: 0, z: -0.15173109}
+    boundsMax: {x: 0.25535536, y: 1.3299999, z: 0.29173112}
+    weight: 1
+  - id: povo_vaqueiro
+    prefab: {fileID: 8974798117144335667, guid: 236b8f0414754844cb00e5608ab49fb5, type: 3}
+    width: 0.55778176
+    depth: 0.23096988
+    height: 1.46
+    yawOffset: 0
+    boundsMin: {x: -0.27889088, y: 0, z: -0.23096988}
+    boundsMax: {x: 0.27889088, y: 1.46, z: 0.257}
+    weight: 1
   palettes: {fileID: 4900000, guid: 6ff449cd6cfafa949b5278e09c05c0fa, type: 3}
   patterns:
   - {fileID: 0}

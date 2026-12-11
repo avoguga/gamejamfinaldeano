@@ -1168,12 +1168,20 @@ namespace LevantaBoi.Gameplay
         // povo assistindo na calcada (protoF: fileira de cada lado no cortejo e no tunel), de frente para a rua
         void Spectators(float tb0, float tb1)
         {
-            var povo = kit.Get("povo"); if (sidewalkMax <= 0) return;
-            float a = Mathf.Max(tb0, TB(16)), b = Mathf.Min(tb1, zTun.y);
-            if (b <= a) return;
+            SpectatorRange(Mathf.Max(tb0, TB(16)), Mathf.Min(tb1, zTun.y), sidewalkMax, 5151);
+            // ladeira do CORRE, MATEUS / mirante: povo e barracas nas calcadas (pedido do lead; ate o salto do mirante)
+            float la = Mathf.Max(tb0, TB(130)), lb = Mathf.Min(tb1, jb0 - 1.5f);
+            SpectatorRange(la, lb, sidewalkMax / 2, 6262);
+            Stalls(la, lb);
+        }
+
+        void SpectatorRange(float a, float b, int max, uint seed)
+        {
+            var povo = kit.Get("povo"); if (max <= 0 || b <= a) return;
+            int sidewalkMax = max;
             float len = (b - a) * TrackSampler.UnitsPerTb * 2;
             float stepTb = Mathf.Max(sidewalkSpacing, len / sidewalkMax) / TrackSampler.UnitsPerTb;
-            var r = new Mulberry(5151); int n = 0;
+            var r = new Mulberry(seed); int n = 0;
             var byChunk = new Dictionary<Chunk, List<ActorRig>>();
             foreach (int sd in new[] { -1, 1 })
                 for (float tb = a + (sd > 0 ? stepTb * 0.5f : 0); tb < b && n < sidewalkMax; tb += stepTb * (0.8f + r.Next() * 0.4f))
@@ -1184,12 +1192,41 @@ namespace LevantaBoi.Gameplay
                     var (gap, _) = TrackGap(p); if (gap < TrackSampler.HW + 1.0f) continue;   // fora da pista real
                     if (NearCamPath(p + Vector3.up * 1.1f, 6.5f)) continue;                    // nem no corredor da camera (sway do cortejo chega a 3,6 u)
                     var ch = ChunkOf(tb);
-                    var rig = MakeCrowd(ch.root, p, p - s.side * sd * 4 + s.tan * ((r.Next() - 0.5f) * 3), 0, n, povo != null ? povo.prefab : null);
+                    var rig = MakeCrowd(ch.root, p, p - s.side * sd * 4 + s.tan * ((r.Next() - 0.5f) * 3), 0, n,
+                        CrowdModel(povo, n % 9 == 4 ? "povo_crianca" : n % 5 == 2 ? "povo_leque" : n % 7 == 3 ? "povo_idoso" : n % 6 == 1 ? "povo_vaqueiro" : null));
                     rig.name = "Calcada_" + n; nearHide.Add((rig.transform, null)); n++;
                     if (!byChunk.TryGetValue(ch, out var lst)) byChunk[ch] = lst = new List<ActorRig>(); lst.Add(rig);
                 }
             foreach (var kv in byChunk) QueueBake(kv.Key.root, kv.Value);
-            Debug.Log($"[WorldBuilder] povo na calcada: {n}");
+            Debug.Log($"[WorldBuilder] povo na calcada (sb {map.SB(a):0}-{map.SB(b):0}): {n}");
+        }
+
+        // barracas de feira (4 estacas + toldo listrado + tabuleiro) e cestos na calcada da ladeira, fora do corredor da camera
+        void Stalls(float a, float b)
+        {
+            if (b <= a) return;
+            var rr = new Mulberry(7373); int n = 0, nc = 0; var cesto = kit.Get("cesto");
+            for (float tb = a + 1; tb < b; tb += 2.6f + rr.Next() * 1.6f)
+            {
+                int sd = (n & 1) == 0 ? -1 : 1; if (sd > 0 && InZ(zView, tb)) sd = -1;
+                var s = sp.At(tb); float d = RW + SW - 0.95f;
+                var p = s.pos + s.side * (sd * d); p.y = s.g + 0.16f;
+                if (NearCamPath(p + Vector3.up * 1.5f, 6f)) { n++; continue; }
+                var (gap, _) = TrackGap(p); if (gap < TrackSampler.HW + 1.2f) { n++; continue; }
+                var ch = ChunkOf(tb); PalAt(tb); var F = Frame(p, -s.side * sd); var K = ch.ground;
+                int c1 = R.flag + n % 5, c2 = R.trim;
+                foreach (var (x, z) in new[] { (-0.9f, -0.5f), (0.9f, -0.5f), (-0.9f, 0.45f), (0.9f, 0.45f) }) BoxF(K, F, x - 0.04f, x + 0.04f, 0, 2.0f, z - 0.04f, z + 0.04f, f: R.wood, l: R.woodS, r: R.wood, b: R.woodS);
+                BoxF(K, F, -0.95f, 0.95f, 0.75f, 0.85f, -0.5f, 0.5f, f: R.woodS, t: R.wood, l: R.woodS, r: R.woodS);   // tabuleiro
+                for (int k = 0; k < 6; k++)   // toldo em listras, caindo para a rua
+                {
+                    float x0 = -1.05f + k * 0.35f, x1 = x0 + 0.35f; int cr = k % 2 == 0 ? c1 : c2;
+                    Q(K, L(F, x0, 2.05f, -0.6f), L(F, x1, 2.05f, -0.6f), L(F, x1, 1.8f, 0.75f), L(F, x0, 1.8f, 0.75f), cr, Vector3.up);
+                }
+                for (int k = 0; k < 5; k++) { float x = -0.7f + k * 0.35f; BoxF(K, F, x - 0.12f, x + 0.12f, 0.85f, 0.97f + rr.Next() * 0.12f, -0.2f, 0.12f, f: R.flag + (n + k + 2) % 5, t: R.flag + (n + k + 2) % 5, l: R.woodS, r: R.woodS); }   // frutas/panos no tabuleiro
+                if (cesto != null && nc < 14) { SpawnProp(cesto, ch.root, Matrix4x4.TRS(L(F, 1.35f, 0, 0.1f), Quaternion.LookRotation(F.f, Vector3.up), Vector3.one)); nc++; }
+                n++;
+            }
+            Debug.Log($"[WorldBuilder] barracas na ladeira: {n} vagas, {nc} cestos");
         }
 
         // ---- povo de fundo barato (custo medido no cap2: 16-20 ms com ~400 ActorRig): depois de 2 quadros (pose de palma),
@@ -1245,7 +1282,7 @@ namespace LevantaBoi.Gameplay
                         for (int i = 0; i < mesh.subMeshCount && i < mats.Length; i++)
                         {
                             if (!mats[i]) continue;
-                            if (!groups.TryGetValue(mats[i], out var g)) { var b = new MaterialPropertyBlock(); r.GetPropertyBlock(b); b.SetColor("_BaseColor", Color.white); b.SetFloat("_CrowdWobble", 1); g = (new List<CombineInstance>(), b, new List<Vector4>()); groups[mats[i]] = g; }
+                            if (!groups.TryGetValue(mats[i], out var g)) { var b = new MaterialPropertyBlock(); r.GetPropertyBlock(b); b.SetColor("_BaseColor", Color.white); b.SetFloat("_CrowdWobble", 1); b.SetFloat("_CrowdOwn", 0.8f); g = (new List<CombineInstance>(), b, new List<Vector4>()); groups[mats[i]] = g; }
                             // uv3 por vertice da submalha (o CombineMeshes leva os vertices referenciados pela submalha... leva todos): malha copia com uv3
                             var cm = Instantiate(mesh); cm.SetUVs(3, piv);
                             g.ci.Add(new CombineInstance { mesh = cm, subMeshIndex = i, transform = l2r });
@@ -1549,8 +1586,8 @@ namespace LevantaBoi.Gameplay
             for (int k = 0; k < 40; k++)
             {
                 float a = rnd.Next() * 6.283f, r = 7 + rnd.Next() * 8.5f, l = 0.4f + rnd.Next() * 0.6f;
-                var cc = Pz(r, a, 0.134f); var t = new Vector3(-Mathf.Sin(a), 0, -Mathf.Cos(a)) * l; var nn = new Vector3(Mathf.Cos(a), 0, -Mathf.Sin(a)) * 0.08f;
-                Q(B, cc - t - nn, cc + t - nn, cc + t + nn, cc - t + nn, R.groundS, up);
+                var cc = Pz(r, a, 0.134f); var t = new Vector3(-Mathf.Sin(a), 0, -Mathf.Cos(a)) * l; var nn = new Vector3(Mathf.Cos(a), 0, -Mathf.Sin(a)) * 0.05f;
+                B.QuadToward(cc - t - nn, cc + t - nn, cc + t + nn, cc - t + nn, Color.Lerp(Col(R.ground), Col(R.groundS), 0.22f), up);   // risco suave
             }
             // calcamento da praca (16 -> 44) em aneis calmos + terreno alem
             for (int k = 0; k < 7; k++) RingQ(16 + k * 4, 20 + k * 4, 0.11f, k % 2 == 1 ? R.walkJ : R.groundS);   // calcamento calmo atras do povo (sem xadrez)
@@ -1603,7 +1640,7 @@ namespace LevantaBoi.Gameplay
             Finish(ch, FloorMat(), FacadeMat());
             if (glow.VertexCount > 0) MeshKit.Spawn("Lanternas_Brilho", glow.Build("lanternas"), PsxMaterials.Lit(Color.white, 1), arena);
             // povo: fileiras densas na borda da arena
-            var povo = kit.Get("povo"); var back = new List<ActorRig>();
+            var povo = kit.Get("povo"); var back = new List<ActorRig>(); var fans = new List<(Vector3 p, Vector3 f, int col)>();
             for (int row = 0; row < crowdRows + crowdExtraRows; row++)
             {
                 // a camera do duelo chega a ~10-12 u do centro; densidade do protoF: ~1 pessoa a cada 1,85 u de arco
@@ -1615,14 +1652,84 @@ namespace LevantaBoi.Gameplay
                     float a = (i + row * 0.5f + (jr.Next() - 0.5f) * 0.55f) * Mathf.PI * 2 / n + row * 0.011f;
                     float rr = r + (jr.Next() - 0.5f) * 0.6f;   // fileira irregular +-0,3
                     var p = c + new Vector3(Mathf.Cos(a) * rr, 0.12f + row * 0.18f, Mathf.Sin(a) * rr);
-                    var rig = MakeCrowd(arena, p, c, row, i, povo != null ? povo.prefab : null);
+                    bool kid = row == 0 && i % 4 == 1;   // criancas na frente (1 em 4 da 1a fileira), um passo a frente
+                    if (kid) p = c + new Vector3(Mathf.Cos(a) * (rr - 0.45f), p.y, Mathf.Sin(a) * (rr - 0.45f));
+                    bool leque = row > 0 && i % 5 == 2;
+                    var mdl = CrowdModel(povo, kid ? "povo_crianca" : leque ? "povo_leque" : i % 7 == 3 ? "povo_idoso" : (i + row) % 6 == 4 ? "povo_vaqueiro" : null);
+                    var rig = MakeCrowd(arena, p, c, row, i, mdl);
+                    if (kid && (povo == null || mdl == povo.prefab)) rig.transform.localScale *= 0.66f;   // sem a variante crianca: povo encolhido
                     crowd.Add(rig); nearHide.Add((rig.transform, null));
                     if (row > 0) back.Add(rig);
+                    if (leque && kit.Get("povo_leque") == null) fans.Add((p, (c - p).normalized, (i + row) % 5));   // leque de papel so se faltar a variante
                 }
             }
+            RodaDressing(arena, c, fans);
             TimedProps(arena, c);
             SetLayer(arena);
             QueueBake(arena, back, crowd);   // 1a fileira continua animada (perto da camera do duelo)
+        }
+
+        // ---- vestir a roda (pedido do lead, polimento): petalas/confete e marcas no chao, velas na borda, estandartes, cordao legivel, leques no povo
+        void RodaDressing(Transform arena, Vector3 c, List<(Vector3 p, Vector3 f, int col)> fans)
+        {
+            var root = new GameObject("Roda_Enfeites").transform; root.SetParent(arena, false);
+            var ch = new Chunk { root = root }; var B = ch.ground; PalId("embaixada");
+            var rnd = new Mulberry(9090); var up = Vector3.up; var g = Col(R.ground);
+            Vector3 Pz(float r, float a, float y) => new(c.x + Mathf.Cos(a) * r, c.y + y, c.z - Mathf.Sin(a) * r);
+            // petalas e confete: pequenos losangos nas cores da chita, apagados 35% no chao, mais densos perto do povo (onde o Boi nao pisa)
+            for (int i = 0; i < 420; i++)
+            {
+                float a = rnd.Next() * Mathf.PI * 2, r = Mathf.Lerp(2.5f, 12.8f, Mathf.Sqrt(rnd.Next())), sz = 0.07f + rnd.Next() * 0.1f, rot = rnd.Next() * Mathf.PI;
+                var p = Pz(r, a, 0.14f); var u = new Vector3(Mathf.Cos(rot), 0, Mathf.Sin(rot)) * sz; var v = new Vector3(-u.z, 0, u.x) * 0.6f;
+                int role = i % 7 == 0 ? R.trim : R.flag + i % 5;
+                B.QuadToward(p - u, p - v, p + u, p + v, Color.Lerp(Col(role), g, 0.35f), up);
+            }
+            // marcas de pisada: arcos curtos escuros em volta do centro (onde a briga gira)
+            for (int i = 0; i < 30; i++)
+            {   // sutis (a 1a captura lia como gravetos pretos)
+                float a = rnd.Next() * Mathf.PI * 2, r = 2 + rnd.Next() * 7, l = 0.2f + rnd.Next() * 0.25f;
+                var cc = Pz(r, a, 0.137f); var t = new Vector3(-Mathf.Sin(a), 0, -Mathf.Cos(a)) * l; var nn = new Vector3(Mathf.Cos(a), 0, -Mathf.Sin(a)) * 0.035f;
+                B.QuadToward(cc - t - nn, cc + t - nn, cc + t + nn, cc - t + nn, Color.Lerp(g, Color.black, 0.1f), up);
+            }
+            // cordao: estacas baixas (0,9 u) a cada 15 graus em r 12,9, corda clara com bandeirolas, bem legivel contra o povo
+            const int NP = 24; float rc = 12.9f;
+            for (int i = 0; i < NP; i++)
+            {
+                float a0 = i * Mathf.PI * 2 / NP, a1 = (i + 1) * Mathf.PI * 2 / NP;
+                var F = Frame(Pz(rc, a0, 0.12f), (c - Pz(rc, a0, 0)).normalized);
+                BoxF(B, F, -0.05f, 0.05f, 0, 0.95f, -0.05f, 0.05f, f: R.wood, b: R.woodS, l: R.woodS, r: R.wood, t: R.wood);
+                FlagLine(B, Pz(rc, a0, 0.95f), Pz(rc, a1, 0.95f), 0.18f, 4, new[] { R.flag, R.flag + 1, R.flag + 2, R.flag + 3, R.flag + 4 }, 0.22f, i);
+                // corda clara (trim) por cima do fio escuro do FlagLine
+                for (int k = 0; k < 8; k++)
+                {
+                    float t0 = k / 8f, t1 = (k + 1) / 8f;
+                    Vector3 At(float t) { var q = Vector3.Lerp(Pz(rc, a0, 0.95f), Pz(rc, a1, 0.95f), t); q.y -= Mathf.Sin(Mathf.PI * t) * 0.18f; return q; }
+                    var q0 = At(t0); var q1 = At(t1); var dn = Vector3.down * 0.045f;
+                    B.QuadToward(q0, q1, q1 + dn, q0 + dn, Col(R.trim), (c - q0).normalized);
+                }
+            }
+            // velas em grupos de 3 na borda de dentro do cordao (luz no chao a noite)
+            for (int i = 0; i < 10; i++)
+            {
+                float a = (i + 0.5f) * Mathf.PI * 2 / 10 + 0.11f; var p = Pz(rc - 0.55f, a, 0.13f);
+                Velas(ch, p, new Vector3(-Mathf.Sin(a), 0, -Mathf.Cos(a)), 3, 0.5f, (c - p).normalized);
+                lights.Add((new Vector3(p.x, c.y, p.z), 2.6f));
+            }
+            // estandartes em mastros, 4 em volta (fora do cordao, na frente do povo)
+            var est = kit.Get("estandarte");
+            if (est != null) for (int i = 0; i < 4; i++) { float a = i * Mathf.PI / 2 + Mathf.PI / 4; var p = Pz(rc + 0.35f, a, 0.12f); Put(ch, est, Matrix4x4.TRS(p, Quaternion.LookRotation((c - p).normalized, up), Vector3.one * 1.25f), flag: i); }
+            // leques de papel no povo de tras (meia-lua na altura do peito, nas cores da chita)
+            foreach (var (p, f, col) in fans)
+            {
+                var side = Vector3.Cross(up, f).normalized; var o = p + f * 0.32f + side * 0.22f + up * 1.3f;
+                for (int k = 0; k < 5; k++)
+                {
+                    float a0 = Mathf.PI * (0.1f + k * 0.16f), a1 = a0 + Mathf.PI * 0.16f;
+                    Vector3 E(float a) => o + (side * Mathf.Cos(a) + up * Mathf.Sin(a)) * 0.32f;
+                    T(B, o, E(a0), E(a1), k % 2 == 0 ? R.flag + col : R.trim, f);
+                }
+            }
+            Finish(ch, FloorMat(), FacadeMat());
         }
 
         // ---- pecas da Levanta/Festa na roda, ligadas pelo tempo (unity-setup: Boi no chao 352-382, Levantada 382, garupa 384-416, Festa 416-456)
@@ -1654,6 +1761,12 @@ namespace LevantaBoi.Gameplay
                         float a = i * Mathf.PI / 2 + 0.4f;
                         var go = Spawn(e, root, Matrix4x4.TRS(c + new Vector3(Mathf.Cos(a) * 10.5f, 0.2f, Mathf.Sin(a) * 10.5f), Quaternion.Euler(0, a * Mathf.Rad2Deg, 0), Vector3.one));
                         foreach (var r in go.GetComponentsInChildren<Renderer>(true)) { var arr = r.sharedMaterials; for (int k = 0; k < arr.Length; k++) arr[k] = mat; r.sharedMaterials = arr; r.shadowCastingMode = ShadowCastingMode.Off; }
+                        foreach (var mf in go.GetComponentsInChildren<MeshFilter>(true))
+                        {   // cor de vertice branca: a cor vem da textura (a assada lia como fita oliva)
+                            var src = mf.sharedMesh; if (!src || !src.isReadable) continue;
+                            if (!whiteMeshes.TryGetValue(src, out var wm) || !wm) { wm = Instantiate(src); var w = new Color[src.vertexCount]; for (int q = 0; q < w.Length; q++) w[q] = Color.white; wm.colors = w; whiteMeshes[src] = wm; }
+                            mf.sharedMesh = wm;
+                        }
                     }
                     root.gameObject.SetActive(false); Add(root.gameObject, 352, 384);
                 }
@@ -1676,10 +1789,11 @@ namespace LevantaBoi.Gameplay
             // tira de 64x4: pontos de luz a cada 8 px sobre 15% (cinza: a cor vem do vertice da fita)
             var t = new Texture2D(64, 4, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat, name = "T_Vagalume" };
             var px = new Color32[64 * 4];
-            for (int x = 0; x < 64; x++) { byte v = (byte)(x % 8 == 0 ? 255 : x % 8 == 1 ? 140 : 38); for (int y = 0; y < 4; y++) px[y * 64 + x] = new Color32(v, v, v, 255); }
+            // ARTE: so os pontos desenham (recorte alfa), 2 px a cada 8, verde-amarelo quente #E8F070
+            for (int x = 0; x < 64; x++) { bool dot = x % 8 < 2; for (int y = 0; y < 4; y++) px[y * 64 + x] = dot ? new Color32(0xE8, 0xF0, 0x70, 255) : new Color32(0, 0, 0, 0); }
             t.SetPixels32(px); t.Apply(false, true);
             var m = new Material(PsxMaterials.VertexLit(0, 1)) { name = "PSX_Env_Vagalume" };
-            m.SetTexture("_BaseMap", t); m.SetFloat("_Unlit", 1); m.SetFloat("_Emission", 1); m.SetFloat("_Cull", 0);
+            m.SetTexture("_BaseMap", t); m.SetFloat("_Unlit", 1); m.SetFloat("_Emission", 1); m.SetFloat("_Cull", 0); m.SetFloat("_Cutoff", 0.5f);
             m.SetVector("_UVScroll", new Vector4(0.25f, 4, 0, 0));
             return m;
         });
@@ -1878,13 +1992,22 @@ namespace LevantaBoi.Gameplay
             if (keep != null) PalId(keep);
         }
 
+        // variantes do povo (unity-assets: mesmo contrato do povo.glb); sem a peca no kit cai no povo comum
+        GameObject CrowdModel(EnvKitSO.Entry povo, string variant)
+        {
+            if (variant != null) { var v = kit.Get(variant); if (v != null && v.prefab) return v.prefab; }
+            return povo != null ? povo.prefab : null;
+        }
+
         ActorRig MakeCrowd(Transform parent, Vector3 p, Vector3 c, int row, int i, GameObject model)
         {
             var go = new GameObject("Povo_" + row + "_" + i); go.SetActive(false);   // o Awake (EnsureBuilt) so roda depois do modelo
             go.transform.SetParent(parent, false);
-            go.transform.localScale = Vector3.one * (crowdScale + row * 0.05f);
+            uint hh = (uint)(i * 2654435761u ^ (uint)(row * 40503)); float jit = 0.92f + (hh % 1000) / 1000f * 0.16f;   // altura variada +-8%
+            go.transform.localScale = Vector3.one * (crowdScale + row * 0.05f) * jit;
             var rig = go.AddComponent<ActorRig>(); rig.kind = ActorRig.Kind.Povo; rig.model = model;
-            rig.tint = Color.Lerp(Color.white, Chita[(i + row) % Chita.Length].gamma, 0.35f);   // cor de material: sRGB rig.DanceIdle = "pisada"; rig.Speed01 = 0.5f;
+            rig.tint = Color.Lerp(Color.white, Chita[(i + row) % Chita.Length].gamma, 0.35f);   // cor de material: sRGB
+            rig.DanceIdle = "pisada"; rig.Speed01 = 0.5f;
             var f = c - p; f.y = 0;
             rig.SetPose(p, f.normalized, 0, 0, 0);
             go.SetActive(true);
