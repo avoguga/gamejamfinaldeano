@@ -270,6 +270,23 @@ namespace LevantaBoi.Gameplay
             return alive;
         }
 
+        // ------------------------------------------------------------ Povo assado: loop por pessoa (variacao pela fase), pulinho quando pedem
+        /// <summary>0..1 estavel por ator (povo): escolhe o loop e a amplitude.</summary>
+        public float variant;
+        static readonly string[] CrowdIdle = { "palmas", "balanco", "acena", "palmas" };
+        bool PoseCrowdBaked(double sb, bool req, double t0, float lenB)
+        {
+            double qb = Step12(sb + phase);
+            float h = variant;                                                            // sorteio estavel por pessoa (ActorRig)
+            bool alive = req && sb < t0 + lenB;
+            var c = alive ? clips.Get("povo", "pulinho") : null;
+            if (c == null) c = clips.Get("povo", CrowdIdle[(int)(h * CrowdIdle.Length) % CrowdIdle.Length]) ?? clips.Get("povo", "palmas");
+            bA.Sample(c, Mod((float)qb, c.len));
+            bA.Scale(0.8f + 0.4f * ((h * 7.13f) % 1f));                                // amplitude +-20%
+            bind.Apply(bA, true);
+            return alive;
+        }
+
         static int MoveExprBaked(AnimClipsSO.Clip c, float lt) { int ex = -1; foreach (var e in c.expr) if (lt >= e.x) ex = (int)e.y; return ex; }
     }
 }

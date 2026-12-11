@@ -110,14 +110,20 @@ def main():
     boi = {}
     for c in moves_boi.CLIPS:
         boi[c.id] = lib.bake(brig, c, lib.solve_boi, lib.BOI_BONES); boi[c.id]['src'] = 'hand'; hand.append('boi/' + c.id)
+    import moves_povo
+    prig = lib.Rig(os.path.join(lib.CHARS, 'povo.glb'), 'povo')
+    povo = {}
+    for c in moves_povo.CLIPS:
+        povo[c.id] = lib.bake(prig, c, lib.solve_povo, lib.POVO_BONES); povo[c.id]['src'] = 'hand'; hand.append('povo/' + c.id)
     doc = {
         '_source': 'Tools~/blender/anim (ANIMADOR): export.py; chaveados a mao: moves_*.py; o resto convertido do dance.json',
         'fpb': lib.FPB,
         'rigs': {
             'person': {'mirror': 'x', 'bones': lib.PERSON_BONES},
             'boi': {'mirror': 'z', 'bones': lib.BOI_BONES},
+            'povo': {'mirror': 'x', 'bones': lib.POVO_BONES},
         },
-        'clips': {'person': person, 'boi': boi},
+        'clips': {'person': person, 'boi': boi, 'povo': povo},
     }
     s = json.dumps(doc, separators=(',', ':'))
     open(OUT, 'w', encoding='utf-8').write(s)

@@ -110,7 +110,7 @@ namespace LevantaBoi.Gameplay
             {
                 case RigType.Person: return bind != null ? PosePersonBaked(sb, idle, speed01, req ? move : null, t0, hit, lenBeats, alt) : PosePerson(sb, idle, speed01, req ? move : null, t0, hit, lenBeats, alt);
                 case RigType.Boi: return bind != null ? PoseBoiBaked(sb, idle, speed01, req ? move : null, t0, hit, lenBeats, alt) : PoseBoi(sb, idle, speed01, req ? move : null, t0, hit, lenBeats, alt);
-                default: return PoseCrowd(sb, req, t0, lenBeats);
+                default: return bind != null ? PoseCrowdBaked(sb, req, t0, lenBeats) : PoseCrowd(sb, req, t0, lenBeats);
             }
         }
 

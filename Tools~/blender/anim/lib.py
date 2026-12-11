@@ -401,3 +401,29 @@ def solve_boi(rig, P):
         D[sh] = At.inverted() @ As; off[sh] = Vector(); A[sh] = As; pos[sh] = knee
         D[ft] = As.inverted() @ Af; off[ft] = Vector(); A[ft] = Af; pos[ft] = t
     return D, off, scl, pos
+
+# ------------------------------------------------------------------ Povo (body, armL, armR; sem cotovelo). Olha para -Y, L em -X.
+POVO_BONES = ['body', 'armL', 'armR', 'hat_bone', 'hat_lenco', 'hat_palha']
+# chaves: by (sobe), bx (lado, + = para L), lean (frente), roll (+ = inclina para o lado L), yaw, sqy; <s>raise <s>az <s>tw
+# bracos e chapeus sao irmaos do body no .glb: herdam o movimento do corpo aqui (pivo do corpo no chao)
+def solve_povo(rig, P):
+    g = lambda k, d=0.0: P.get(k, d)
+    D, off, scl, pos = {}, {}, {}, {}
+    Rb = qz(g('yaw')) @ qy(-g('roll')) @ qx(g('lean'))
+    bo = Vector((-g('bx'), 0, g('by')))
+    sy = g('sqy', 1); sx = 1 / math.sqrt(sy)
+    D['body'] = Rb; off['body'] = bo
+    if sy != 1: scl['body'] = (sx, sx, sy)
+    def carry(n):
+        r = rig.rest[n]['wpos']; rs = Vector((r.x * sx, r.y * sx, r.z * sy))
+        return Rb @ rs + bo - r
+    for s in 'LR':
+        if not rig.has('arm' + s): continue
+        out = side_sign(s)
+        d = limb_dir(g(s + 'raise'), g(s + 'az'), out)
+        D['arm' + s] = Rb @ Quaternion(d, RAD(out * g(s + 'tw'))) @ swing(Vector((0, 0, -1)), d)
+        off['arm' + s] = carry('arm' + s)
+    for h in ('hat_bone', 'hat_lenco', 'hat_palha'):
+        if rig.has(h):
+            D[h] = Rb; off[h] = bo + Rb @ Vector((0, 0, 1.41 * (sy - 1)))   # o no fica no chao; a malha a 1,41 m
+    return D, off, scl, pos

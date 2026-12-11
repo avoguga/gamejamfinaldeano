@@ -160,3 +160,53 @@ giro = Clip('giro', 1, [
 ], contact=0.5, legs=1, expr=[[0.4, 1]], squash=False)
 
 CLIPS = [corrida, pisada, corte, corteB, giro]
+
+# ================================================================== MASCARADOS (mesmo rig "person"; sem mira de espada: a bexiga/chicote segue a mao)
+# ginga provocadora larga: quadril joga de lado, bracos abertos chamando, cabeca balanca (pode, eles sao palhacos)
+MG = dict(hy=-0.08, hfwd=6, Lknee=14, Rknee=14, Lfx=0.08, Rfx=0.08, Lelb=40, Relb=40)
+mascGinga = Clip('mascGinga', 2, cycle([
+    pose(MG, hx=0.06, hside=8, cside=-12, dside=-8, dlevel=0.3, Lraise=70, Laz=110, Rraise=40, Raz=70, Rfy=0.0, Lfy=0.0, hy=-0.10, sqy=0.95),
+    pose(MG, hx=0.07, hside=9, cside=-14, dside=-10, dlevel=0.3, Lraise=80, Laz=115, Rraise=36, Raz=60, Lfy=0.06, Lfz=0.04),
+    pose(MG, hx=0.05, hside=6, cside=-10, dside=-6, dlevel=0.3, Lraise=84, Laz=110, Rraise=40, Raz=60, Lfy=0.14, Lfz=0.06, Lpitch=20),
+    pose(MG, hx=0.02, hside=2, cside=-4, dside=0, dlevel=0.3, Lraise=76, Laz=100, Rraise=50, Raz=75, Lfy=0.12, Lfz=0.04, Lpitch=15, hy=-0.06),
+    pose(MG, hx=-0.01, hside=-2, cside=3, dside=4, dlevel=0.3, Lraise=60, Laz=95, Rraise=62, Raz=90, Lfy=0.04, hy=-0.07),
+    pose(MG, hx=-0.03, hside=-5, cside=8, dside=6, dlevel=0.3, Lraise=48, Laz=90, Rraise=68, Raz=100, hy=-0.09),
+]), loop=True, legs=1)
+for _t, _P, _e in mascGinga.keys: _P.pop('swaim', None)
+
+# golpe: arma por cima da cabeca, pula para a frente e bate (contato 0,5 = a batida do obstaculo)
+MB = dict(hy=-0.06, Lknee=10, Rknee=10)
+mascGolpe = Clip('mascGolpe', 1.5, [
+    (0 / 6, pose(MB), 'lin'),
+    (1 / 6, pose(MB, hy=-0.10, hfwd=-8, cfwd=-12, dfwd=6, dlevel=0.4, Rraise=170, Raz=20, Relb=70, Lraise=60, Laz=-10, Lelb=30,
+                 Rfz=0.10, Lfz=-0.06, sqy=0.95, hz=-0.04), 'lin'),
+    (2 / 6, pose(MB, hy=-0.12, hfwd=-12, cfwd=-16, dfwd=8, dlevel=0.4, Rraise=178, Raz=10, Relb=100, Lraise=70, Laz=-15, Lelb=20,
+                 Rfz=0.12, Lfz=-0.08, sqy=0.92, hz=-0.06), 'lin'),
+    # 3 GOLPE
+    (3 / 6, pose(MB, hy=-0.16, hfwd=22, cfwd=18, dfwd=-6, dlevel=0.5, Rraise=95, Raz=-10, Relb=5, Lraise=40, Laz=120, Lelb=20,
+                 Rfz=0.30, Lfz=-0.24, Lpitch=35, sqy=0.9, hz=0.10), 'lin'),
+    (4 / 6, pose(MB, hy=-0.16, hfwd=22, cfwd=18, dfwd=-6, dlevel=0.5, Rraise=88, Raz=-14, Relb=8, Lraise=40, Laz=120, Lelb=20,
+                 Rfz=0.30, Lfz=-0.24, Lpitch=35, sqy=0.93, hz=0.10), 'lin'),
+    (5 / 6, pose(MB, hy=-0.13, hfwd=16, cfwd=12, dlevel=0.5, Rraise=50, Raz=-30, Relb=10, Lraise=45, Laz=110, Lelb=30,
+                 Rfz=0.28, Lfz=-0.22, Lpitch=30, hz=0.10), 'lin'),
+    (7 / 6, pose(MB, hy=-0.09, hfwd=8, cfwd=6, Rraise=40, Raz=30, Relb=40, Lraise=40, Laz=90, Lelb=40, Rfz=0.16, Lfz=-0.12, hz=0.05), 'lin'),
+    (9 / 6, pose(MB), 'out'),
+], contact=0.5, legs=1, expr=[[0, 2], [1.0, 0]], squash=True)
+
+# apanha: leva o golpe do Tonho, a mascara voa (modelo), recua cambaleando de costas, bracos para cima; termina rindo (vira brincante)
+mascApanha = Clip('mascApanha', 1.5, [
+    (0 / 6, pose(MB, hy=-0.12, hfwd=-22, cfwd=-20, dfwd=14, dlevel=0.2, Rraise=150, Raz=80, Relb=30, Lraise=150, Laz=80, Lelb=30,
+                 hz=-0.12, Lfz=-0.10, Rfz=0.12, Rfy=0.06, Rpitch=-20, sqy=0.9, hatfwd=-20), 'lin'),
+    (1 / 6, pose(MB, hy=-0.10, hfwd=-26, cfwd=-22, dfwd=16, dlevel=0.2, Rraise=165, Raz=70, Relb=40, Lraise=160, Laz=75, Lelb=40,
+                 hz=-0.20, Lfz=-0.20, Rfz=0.02, Rfy=0.10, Rpitch=-30, hatfwd=-30), 'lin'),
+    (2 / 6, pose(MB, hy=-0.11, hfwd=-20, cfwd=-16, dfwd=10, dlevel=0.3, cside=8, Rraise=140, Raz=90, Relb=50, Lraise=150, Laz=85, Lelb=30,
+                 hz=-0.26, Lfz=-0.10, Lfy=0.08, Rfz=-0.22, hatfwd=-20), 'lin'),
+    (3 / 6, pose(MB, hy=-0.12, hfwd=-12, cfwd=-8, cside=-8, dlevel=0.3, Rraise=120, Raz=100, Relb=60, Lraise=125, Laz=95, Lelb=50,
+                 hz=-0.30, Lfz=-0.24, Rfz=-0.14, Rfy=0.06), 'lin'),
+    (5 / 6, pose(MB, hy=-0.09, hfwd=4, cfwd=8, dfwd=-6, Rraise=60, Raz=60, Relb=80, Lraise=60, Laz=60, Lelb=80, hz=-0.32, sqy=0.96), 'lin'),
+    (7 / 6, pose(MB, hy=-0.07, hfwd=0, cfwd=-6, dfwd=8, Rraise=150, Raz=60, Relb=20, Lraise=150, Laz=60, Lelb=20, hz=-0.32, Lfy=0.1), 'lin'),
+    (9 / 6, pose(MB, hz=-0.32), 'out'),
+], legs=1, expr=[[0, 3], [0.6, 1], [1.1, 0]], squash=True)
+
+MASC_CLIPS = [mascGinga, mascGolpe, mascApanha]
+CLIPS = CLIPS + MASC_CLIPS

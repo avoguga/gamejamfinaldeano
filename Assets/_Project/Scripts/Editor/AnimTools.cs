@@ -47,9 +47,11 @@ namespace LevantaBoi.EditorTools
         {
             new Job { rig = "tonho", name = "corrida", idle = "run", speed = 1, from = 0, to = 2 },
             new Job { rig = "tonho", name = "pisada", idle = "pisada", from = 0, to = 2 },
-            new Job { rig = "tonho", name = "corte", idle = "pisada", move = "corte", from = 0, to = 1.17f, hit = 0.5f },
-            new Job { rig = "tonho", name = "corteB", idle = "pisada", move = "corte", alt = 1, from = 0, to = 1.17f, hit = 0.5f },
+            new Job { rig = "tonho", name = "corte", idle = "pisada", move = "corte", from = 0, to = 1.34f, hit = 0.5f },
+            new Job { rig = "tonho", name = "corteB", idle = "pisada", move = "corte", alt = 1, from = 0, to = 1.34f, hit = 0.5f },
             new Job { rig = "tonho", name = "giro", idle = "pisada", move = "giro", from = 0, to = 1.17f, hit = 0.5f },
+            new Job { rig = "tonho", name = "mascGolpe", idle = "mascGinga", move = "mascGolpe", from = 0, to = 1.67f, hit = 0.5f, len = 1.5f },
+            new Job { rig = "tonho", name = "mascGinga", idle = "mascGinga", from = 0, to = 2 },
             new Job { rig = "boi", name = "bambole", idle = "bambole", from = 0, to = 2 },
             new Job { rig = "boi", name = "correPovo", idle = "run", speed = 1, from = 0, to = 1 },
             new Job { rig = "boi", name = "investida", idle = "bambole", move = "investida", from = 0, to = 1.67f, hit = 0.5f, len = 1.5f },

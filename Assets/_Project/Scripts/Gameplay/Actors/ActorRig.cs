@@ -144,6 +144,7 @@ namespace LevantaBoi.Gameplay
             player = new DancePlayer(dance, nodes, skinned, clips);
             foreach (var f in faces) player.AddFace(f.r, f.i, f.st);
             if (kind == Kind.Povo) player.phase = new[] { 0f, 0f, 1f / 12, -1f / 12, 1f / 6 }[Hash(3) % 5];   // palma no tempo, com folga humana
+            if (kind == Kind.Povo) player.variant = (Hash(7) % 1000) / 1000f;   // ANIMADOR: loop/amplitude do povo assado
             if (kind == Kind.Boi) player.exprBase = 0;
 
             BuildRibbons();
