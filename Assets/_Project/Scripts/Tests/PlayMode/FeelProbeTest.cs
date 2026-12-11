@@ -73,6 +73,8 @@ namespace LevantaBoi.Tests
         [UnityTest, Explicit, Timeout(400000)] public IEnumerator Sensacao_Humano25_Rodas() { yield return Probe("rodas", 190, 460, 0.25f, 330); }
         [UnityTest, Explicit, Timeout(400000)] public IEnumerator Sensacao_Humano10_Rua() { yield return Probe("rua10", 0, 196, 0.10f, 330); }
         [UnityTest, Explicit, Timeout(400000)] public IEnumerator Sensacao_Humano10_Rodas() { yield return Probe("rodas10", 190, 460, 0.10f, 330); }
+        [UnityTest, Explicit, Timeout(400000)] public IEnumerator Sensacao_Humano15_Rua() { yield return Probe("rua15", 0, 196, 0.15f, 330); }
+        [UnityTest, Explicit, Timeout(400000)] public IEnumerator Sensacao_Humano15_Rodas() { yield return Probe("rodas15", 190, 460, 0.15f, 330); }
         [UnityTest, Explicit, Timeout(400000)] public IEnumerator Sensacao_Perfeito_Rua() { yield return Probe("rua-perfeito", 0, 196, 0f, 330); }
     }
 }

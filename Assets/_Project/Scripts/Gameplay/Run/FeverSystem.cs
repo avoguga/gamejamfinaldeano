@@ -7,12 +7,12 @@ namespace LevantaBoi.Gameplay
     /// FEVER "BAQUE VIRADO!" (porte de js/game/fever.js, V4 REV_GAMEPLAY C4). 16 acertos seguidos (fitas, contras, pulos,
     /// respostas da roda, focos), ou 8 se todos forem ESPELHO, ligam o estado: placar x2 (GameContext.AddScore) e as
     /// camadas de FEVER no proximo tempo 1. O 1o erro dentro do FEVER so avisa (o gongue falha 1 tempo); o 2o, em ate
-    /// 8 batidas, desliga (as camadas descem 1 por compasso). Dano, falha e reinicio desligam na hora.
+    /// 8 batidas (16 na roda), desliga (as camadas descem 1 por compasso). Cada roda comeca sem FEVER. Dano, falha e reinicio desligam na hora.
     /// </summary>
     public sealed class FeverSystem
     {
         public const int HitsToFever = 16, PerfectsToFever = 8, ArenaHitsToFever = 8;
-        public const double WarnBeats = 8;
+        public const double WarnBeats = 8, ArenaWarnBeats = 16;
 
         readonly GameContext g;
         public bool On { get; private set; }
@@ -34,6 +34,9 @@ namespace LevantaBoi.Gameplay
             e.RunMiss += _ => Miss("fita");
             e.RunHit += _ => Off("dano");
             e.CpFail += _ => Off("falha");
+            // V4 (lider): cada roda reconquista o FEVER. Na 1a frase de cada roda (largo do Boi, Roda A/B/C) ele acaba
+            // com motivo "roda": so o fade das camadas (sem som de erro).
+            e.Fight += f => { if (f.kind == "stage" && f.stage == "entrada" && f.index == 0) { Off("roda"); arena = true; } };
         }
 
         bool Counting { get { var m = g.Mode; return m == GamePhase.Run || m == GamePhase.Focus || m == GamePhase.Fight; } }
@@ -59,7 +62,7 @@ namespace LevantaBoi.Gameplay
         {
             if (On)
             {
-                if (double.IsNaN(WarnSb) || g.SbNow - WarnSb > WarnBeats)
+                if (double.IsNaN(WarnSb) || g.SbNow - WarnSb > (Need == ArenaHitsToFever ? ArenaWarnBeats : WarnBeats))   // roda: 2 erros em 16 batidas
                 {
                     WarnSb = g.SbNow;
                     g.events.RaiseFever(new FeverEvent { kind = "warn", sb = g.SbNow, dsp = NextT, reason = reason });
