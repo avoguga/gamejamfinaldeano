@@ -22,6 +22,7 @@ namespace LevantaBoi.Rhythm
 
         SongConductor cond;
         readonly List<AudioSource> pool = new();
+        readonly List<double> startAt = new();
         int next;
         double lastGrid = double.NegativeInfinity;
 
@@ -32,7 +33,7 @@ namespace LevantaBoi.Rhythm
             {
                 var go = new GameObject("Voz_" + i); go.transform.SetParent(transform, false);
                 var s = go.AddComponent<AudioSource>(); s.playOnAwake = false; s.spatialBlend = 0;
-                pool.Add(s);
+                pool.Add(s); startAt.Add(double.NegativeInfinity);
             }
         }
 
@@ -41,7 +42,7 @@ namespace LevantaBoi.Rhythm
         void Start()
         {
             cond = Services.Get<SongConductor>();
-            if (cond != null) cond.Seeked += sb => lastGrid = sb - 0.25 - 1e-6;
+            if (cond != null) { cond.Seeked += sb => lastGrid = sb - 0.25 - 1e-6; cond.Resumed += OnResumed; }
         }
 
         public void ResetGrid(double fromSb) => lastGrid = fromSb - 1e-6;
@@ -68,13 +69,22 @@ namespace LevantaBoi.Rhythm
         public AudioSource PlayAt(AudioClip clip, double dsp, float vol = 1, float pitch = 1, Bus bus = Bus.Sfx, float pan = 0)
         {
             if (!clip) return null;
-            var s = pool[next]; next = (next + 1) % pool.Count;
+            int k = next; var s = pool[k]; next = (next + 1) % pool.Count;
+            if (!s) return null;
             s.Stop();
             s.clip = clip; s.volume = vol; s.pitch = pitch; s.panStereo = pan;
             s.outputAudioMixerGroup = bus == Bus.Hand ? handGroup : sfxGroup;
             double now = AudioSettings.dspTime;
-            s.PlayScheduled(dsp > now ? dsp : now + 0.003);
+            startAt[k] = dsp > now ? dsp : now + 0.003;
+            s.PlayScheduled(startAt[k]);
             return s;
+        }
+
+        // pausa em que o dsp andou d: o que estava agendado e ainda nao tinha soado entra d depois (no mesmo ponto da musica)
+        void OnResumed(double pauseDsp, double d)
+        {
+            for (int i = 0; i < pool.Count; i++)
+                if (pool[i] && startAt[i] > pauseDsp) { startAt[i] += d; pool[i].Stop(); pool[i].PlayScheduled(startAt[i]); }
         }
     }
 }

@@ -1,0 +1,52 @@
+using System.Collections;
+using System.IO;
+using LevantaBoi.Core;
+using UnityEngine;
+
+namespace LevantaBoi.Gameplay
+{
+    /// <summary>
+    /// Fumaca do build (so com o argumento de linha de comando "-lbsmoke &lt;pasta&gt;"): tira prints do proprio jogo no titulo,
+    /// joga ~14 s com piloto automatico a partir do sb 20, abre e fecha a pausa, grava smoke.txt com o que viu e fecha.
+    /// Sem o argumento nao faz nada. Ex.: LevantaBoi.exe -screen-fullscreen 0 -screen-width 960 -screen-height 540 -lbsmoke C:/tmp/shots
+    /// </summary>
+    public sealed class BuildSmoke : MonoBehaviour
+    {
+        string dir; readonly System.Text.StringBuilder log = new();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void Boot()
+        {
+            var args = System.Environment.GetCommandLineArgs();
+            int i = System.Array.IndexOf(args, "-lbsmoke"); if (i < 0 || i + 1 >= args.Length) return;
+            var go = new GameObject("BuildSmoke"); DontDestroyOnLoad(go);
+            go.AddComponent<BuildSmoke>().dir = args[i + 1];
+            GameDirector.BeforeStart = d => { d.startSb = 20; d.autoPlay = true; d.startOnPress = true; };
+        }
+
+        IEnumerator Start()
+        {
+            Directory.CreateDirectory(dir);
+            GameDirector d = null;
+            while (!(d = FindFirstObjectByType<GameDirector>()) || d.Ctx == null) yield return null;
+            GameDirector.BeforeStart = null;
+            yield return Wait(3);
+            Shot("01_titulo"); Note(d);
+            d.MenuNav(false, false, false, false, true, false);   // JOGAR
+            yield return Wait(7); Shot("02_corrida"); Note(d);
+            yield return Wait(4); Shot("03_corrida"); Note(d);
+            d.PauseGame(); yield return Wait(1.5f); Shot("04_pausa"); Note(d);
+            double sbP = d.Ctx.SbNow; yield return Wait(1.5f);
+            log.AppendLine($"pausa: sb {sbP:0.000} -> {d.Ctx.SbNow:0.000} em 1,5 s");
+            d.Resume(); yield return Wait(3); Shot("05_depois_da_pausa"); Note(d);
+            log.AppendLine($"tela {Screen.width}x{Screen.height} gpu={SystemInfo.graphicsDeviceName} api={SystemInfo.graphicsDeviceType} fps~{1f / Mathf.Max(1e-4f, Time.smoothDeltaTime):0}");
+            File.WriteAllText(Path.Combine(dir, "smoke.txt"), log.ToString());
+            yield return Wait(0.5f);
+            Application.Quit();
+        }
+
+        static IEnumerator Wait(float s) { float t = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t < s) yield return null; }
+        void Shot(string n) => ScreenCapture.CaptureScreenshot(Path.Combine(dir, n + ".png"));
+        void Note(GameDirector d) => log.AppendLine($"{Time.realtimeSinceStartup:0.0}s modo={d.Mode} sb={d.Ctx.SbNow:0.00} pontos={d.Ctx.st.score} menu={d.Menu.page} pausado={d.Paused}");
+    }
+}

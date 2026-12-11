@@ -99,19 +99,23 @@ namespace LevantaBoi.Rendering
         }
 
         // ------------------------------------------------------------------ eventos do jogo
+        // Posicoes (contrato): JudgeEvent.pos = ponto do impacto na altura do peito (foco: Tonho; duelo: entre Tonho e Boi);
+        // ActionEvent/HitEvent/FocusEvent.pos = pe do Tonho; NoteEvent.pos = a fita. Zero = payload antigo: cai no Tonho do StageContext.
         void OnJudge(JudgeEvent e)
         {
-            Judge(e.j, e.pos == Vector3.zero ? TonhoPos() + Vector3.up * 1.2f : e.pos);
+            var at = e.pos == Vector3.zero ? TonhoPos() + Vector3.up * 1.2f : e.pos;
+            Judge(e.j, at);
             string a = (e.act ?? "") + (e.id ?? "");
-            if (e.j >= Judgement.Bom && (a.Contains("golpe") || a.Contains("corte") || a.Contains("espada") || a.Contains("estocada"))) Smear(e.pos, Vector3.zero);
+            if (e.j >= Judgement.Bom && (a.Contains("golpe") || a.Contains("corte") || a.Contains("espada") || a.Contains("estocada"))) Smear(at, Vector3.zero);
             if (e.j >= Judgement.Bom && e.source == "fight") Dust(TonhoPos(), 5);
         }
-        void OnCollect(NoteEvent e) => Collect(e.pos, e.gold, Tonho());
-        void OnJump(ActionEvent e) => Dust(e.pos == Vector3.zero ? TonhoPos() : e.pos, 6);
-        void OnGolpe(ActionEvent e) => Smear(e.pos == Vector3.zero ? TonhoPos() + Vector3.up * 1.1f : e.pos, Vector3.zero);
-        void OnHit(HitEvent e) => Judge(Judgement.Miss, e.pos == Vector3.zero ? TonhoPos() + Vector3.up : e.pos);
-        void OnFocusExit(FocusEvent e) { if (e.ok) FocusBurst(TonhoPos() + Vector3.up * 1.4f); }
+        void OnCollect(NoteEvent e) => Collect(e.pos == Vector3.zero ? TonhoPos() + Vector3.up * 1.2f : e.pos, e.gold, Tonho());
+        void OnJump(ActionEvent e) => Dust(Feet(e.pos), 6);
+        void OnGolpe(ActionEvent e) => Smear(Feet(e.pos) + Vector3.up * 1.1f, Vector3.zero);
+        void OnHit(HitEvent e) => Judge(Judgement.Miss, Feet(e.pos) + Vector3.up);
+        void OnFocusExit(FocusEvent e) { if (e.ok) FocusBurst(Feet(e.pos) + Vector3.up * 1.4f); }
         void OnClip(ClipEvent e) { var id = (e.id ?? "") + (e.mec ?? ""); SetConfetti(id.Contains("levanta") || id.Contains("festa")); }
+        Vector3 Feet(Vector3 p) => p == Vector3.zero ? TonhoPos() : p;
 
         Transform Tonho()
         {
@@ -120,7 +124,12 @@ namespace LevantaBoi.Rendering
             var go = GameObject.Find("Tonho"); if (!go) foreach (var t in FindObjectsByType<Transform>(FindObjectsSortMode.None)) if (t.name.StartsWith("Tonho")) { go = t.gameObject; break; }
             tonho = go ? go.transform : null; return tonho;
         }
-        Vector3 TonhoPos() { var t = Tonho(); return t ? t.position : (Camera.main ? Camera.main.transform.position + Camera.main.transform.forward * 6 : Vector3.zero); }
+        Vector3 TonhoPos()
+        {
+            var st = Services.Get<StageContext>();
+            if (st != null && st.mode != StageContext.Mode.Title) { var p = st.inFight ? st.tonPos : st.playerPos; if (p != Vector3.zero) return p; }
+            var t = Tonho(); return t ? t.position : (Camera.main ? Camera.main.transform.position + Camera.main.transform.forward * 6 : Vector3.zero);
+        }
 
         // ------------------------------------------------------------------ efeitos (API)
         /// <summary>Flash + fagulhas por faixa de julgamento. Espelho = estrela branca/ouro grande; Bom = creme; Raspou = poucas; Miss = "tuc" cinza.</summary>

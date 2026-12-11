@@ -34,7 +34,8 @@ namespace LevantaBoi.Core
         public bool wrong, train; public string why;
     }
 
-    public struct FocusEvent { public string id, title, target, where; public double sb, dsp; public int bars; public float timeScale; public bool ok; }
+    /// <summary>pos = pe do Tonho no instante (VFX do estouro do foco).</summary>
+    public struct FocusEvent { public string id, title, target, where; public double sb, dsp; public int bars; public float timeScale; public bool ok; public Vector3 pos; }
 
     public struct PromptEvent { public string id, act; public int index; public double sb, dsp, promptSb; public float hold; }
 

@@ -55,13 +55,28 @@ namespace LevantaBoi.Gameplay
         string lastClip;
         bool transitionArmed, fightJumped, fadePending;
 
+        /// <summary>Menus de titulo e pausa (desenhados pelo Hud).</summary>
+        public MenuState Menu { get; } = new();
+        public bool Paused { get; private set; }
+        int menuFrame = -1;
+
         void Awake()
         {
             Services.Register(this);
             Services.Register(stage);
+            Services.Register(Menu);
+            GameOptions.Load();
+            // o GameEventsSO sobrevive a troca de cena (voltar ao titulo recarrega a Fatia): solta os ouvintes da cena velha
+            // (FeverSystem/ClipGrades/diretor antigos). O diretor acorda antes de todo ouvinte do canal (ordem -600).
+            if (events) events.ClearAll();
         }
 
-        void OnDestroy() { Services.Unregister(this); Services.Unregister(stage); }
+        void OnDestroy()
+        {
+            Services.Unregister(this); Services.Unregister(stage); Services.Unregister(Menu);
+            if (cond) cond.Resumed -= OnAudioResumed;
+            if (Paused) { AudioListener.pause = false; Time.timeScale = 1; }
+        }
 
         /// <summary>Gancho de teste: ajusta o diretor antes do Start (ex. comecar perto do foco, piloto automatico).</summary>
         public static Action<GameDirector> BeforeStart;
@@ -104,13 +119,15 @@ namespace LevantaBoi.Gameplay
             SpawnMascarados();
             sched.OnGrid += OnGrid;
             input.Pressed += OnPressed;
+            input.Pause += OnPauseKey;
+            cond.Resumed += OnAudioResumed;
             input.Skip += () =>
             {
                 if (Mode == GamePhase.Rewind || Mode == GamePhase.CountIn) { Cp.AcceptSkip(); return; }   // "o mestre deixa passar"
                 if (Mode == GamePhase.Run || Mode == GamePhase.Focus) JumpToFight();
             };
             PlaceAtStart();
-            if (!startOnPress) Begin(); else { SetMode(GamePhase.Title); events.RaiseTitleCard("LEVANTA, BOI!\naperte ESPACO ou J para comecar", 9999); }
+            if (!startOnPress) Begin(); else { SetMode(GamePhase.Title); OpenMenu(MenuState.Page.Main); }
         }
 
         IEnumerable<CpDef> FightCps()
@@ -142,6 +159,7 @@ namespace LevantaBoi.Gameplay
 
         void Begin()
         {
+            Menu.page = MenuState.Page.None;
             events.RaiseTitleCard("", 0);
             // comecando no meio (teste/atalho): o que ficou para tras nao conta como erro
             foreach (var f in Ctx.chart.fitas) if (f.b < startSb - 1e-6) f.state = ItemState.Skip;
@@ -198,8 +216,8 @@ namespace LevantaBoi.Gameplay
         // ------------------------------------------------------------ entrada
         void OnPressed(string act, double realTime)
         {
-            if (Ctx == null) return;
-            if (Mode == GamePhase.Title) { if (act == "golpe" || act == "ginga") Begin(); return; }
+            if (Ctx == null || Paused) return;
+            if (Mode == GamePhase.Title) return;   // o titulo e um menu (MenuInput)
             if (Mode == GamePhase.Results) { if (act == "golpe" || act == "ginga") SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex >= 0 ? SceneManager.GetActiveScene().name : "Fatia"); return; }
             if (Mode == GamePhase.Rewind || Mode == GamePhase.CountIn) { if (act == "golpe" || act == "ginga") Cp.AcceptSkip(); return; }   // V4: Espaco aceita o "deixa passar" no rebobinar
             double heard = cond.HeardOfInput(realTime);
@@ -215,6 +233,8 @@ namespace LevantaBoi.Gameplay
         void Update()
         {
             if (Ctx == null) return;
+            if (Menu.Open) MenuInput();
+            if (Paused) return;
             DebugKeys();
             if (Mode == GamePhase.Title) { PublishStage(startSb); tonho.SetPose(Run.Pos, Run.Fwd, 0, 0, 0); tonho.Speed01 = 0; return; }
             Ctx.PumpTimed();
@@ -353,6 +373,122 @@ namespace LevantaBoi.Gameplay
             double t = cond.DspOfSb(Quantizer.NextBar(cond.Sb + 2));
             Ctx.At(t, () => cond.Stop());
         }
+
+        // ------------------------------------------------------------ menus (titulo e pausa: layout do protoF, REV_UX 10)
+        void OpenMenu(MenuState.Page p, int sel = 0)
+        {
+            Menu.page = p; Menu.sel = sel; menuFrame = Time.frameCount;
+            RebuildMenu();
+        }
+
+        void RebuildMenu()
+        {
+            var L = new List<MenuState.Item>();
+            void Add(string k, string t) => L.Add(new MenuState.Item { key = k, label = t });
+            void Tog(string k, string t, bool on) => L.Add(new MenuState.Item { key = k, label = t, on = on, value = on ? "LIGADO" : "DESLIGADO" });
+            switch (Menu.page)
+            {
+                case MenuState.Page.Main: Add("jogar", "JOGAR"); Add("como", "COMO JOGAR"); Add("opc", "OPÇÕES"); break;
+                case MenuState.Page.Pause: Add("continuar", "CONTINUAR"); Add("recomecar", "RECOMEÇAR TRECHO"); Add("opc", "OPÇÕES"); Add("sair", "SAIR PARA O TÍTULO"); break;
+                case MenuState.Page.Opc:
+                    Tog("brincante", "MODO BRINCANTE", cond.Latency.brincante);
+                    int ms = Mathf.RoundToInt((float)(cond.Latency.audioOffset * 1000));
+                    L.Add(new MenuState.Item { key = "atraso", label = "ATRASO DO ÁUDIO", value = (ms > 0 ? "+" : "") + ms + " MS", slider = true, on = true });
+                    Tog("psx", "FILTRO PSX", GameOptions.Psx);
+                    Tog("flash", "REDUZIR FLASHES", GameOptions.ReduceFlash);
+                    Tog("tremida", "REDUZIR TREMIDA", GameOptions.ReduceShake);
+                    Tog("pontos", "MOSTRAR PONTOS", GameOptions.ShowScore);
+                    Add("voltar", "VOLTAR");
+                    break;
+            }
+            Menu.items = L.ToArray();
+            Menu.sel = Mathf.Clamp(Menu.sel, 0, Mathf.Max(0, Menu.items.Length - 1));
+        }
+
+        static bool Hit(params UnityEngine.InputSystem.Controls.ButtonControl[] bs) { foreach (var b in bs) if (b != null && b.wasPressedThisFrame) return true; return false; }
+
+        void MenuInput()
+        {
+            if (Time.frameCount == menuFrame) return;   // a tecla que abriu o menu nao conta
+            var kb = Keyboard.current; var gp = Gamepad.current;
+            bool up = Hit(kb?.upArrowKey, kb?.wKey, gp?.dpad.up), dn = Hit(kb?.downArrowKey, kb?.sKey, gp?.dpad.down);
+            bool lf = Hit(kb?.leftArrowKey, kb?.aKey, gp?.dpad.left), rt = Hit(kb?.rightArrowKey, kb?.dKey, gp?.dpad.right);
+            bool ok = Hit(kb?.spaceKey, kb?.enterKey, kb?.numpadEnterKey, kb?.jKey, gp?.buttonSouth);
+            bool back = Hit(kb?.backspaceKey, gp?.buttonEast);   // Esc / Start chegam pelo OnPauseKey
+            MenuNav(up, dn, lf, rt, ok, back);
+        }
+
+        /// <summary>Um passo de navegacao no menu aberto (publico para os testes).</summary>
+        public void MenuNav(bool up, bool dn, bool lf, bool rt, bool ok, bool back)
+        {
+            var M = Menu; int n = M.items.Length;
+            if (M.page == MenuState.Page.Como) { if (ok || back) OpenMenu(MenuState.Page.Main, 1); return; }
+            if (n == 0) return;
+            if (up || dn) { M.sel = (M.sel + (dn ? 1 : n - 1)) % n; MenuSfx("mover"); return; }
+            if (back) { MenuBack(); return; }
+            var it = M.items[M.sel];
+            if ((lf || rt) && it.key == "atraso")
+            {
+                cond.Latency.audioOffset = Math.Round(Math.Clamp(cond.Latency.audioOffset + (rt ? 0.01 : -0.01), -0.3, 0.3), 3);
+                cond.SaveLatency(); RebuildMenu(); MenuSfx("mover"); return;
+            }
+            if ((lf || rt) && M.page == MenuState.Page.Opc && it.value != null && !it.slider) ok = true;   // seta tambem liga/desliga
+            if (!ok) return;
+            MenuSfx("selecionar");
+            switch (it.key)
+            {
+                case "jogar": Begin(); break;
+                case "como": OpenMenu(MenuState.Page.Como); break;
+                case "opc": M.optFrom = M.page; OpenMenu(MenuState.Page.Opc); break;
+                case "voltar": MenuBack(); break;
+                case "continuar": Resume(); break;
+                case "recomecar": Resume(); Cp.Restart(); break;
+                case "sair": Resume(); SceneManager.LoadScene(SceneManager.GetActiveScene().name); break;
+                case "brincante": cond.Latency.brincante = !cond.Latency.brincante; cond.SaveLatency(); RebuildMenu(); break;
+                case "psx": GameOptions.Psx = !GameOptions.Psx; GameOptions.Save(); RebuildMenu(); break;
+                case "flash": GameOptions.ReduceFlash = !GameOptions.ReduceFlash; GameOptions.Save(); RebuildMenu(); break;
+                case "tremida": GameOptions.ReduceShake = !GameOptions.ReduceShake; GameOptions.Save(); RebuildMenu(); break;
+                case "pontos": GameOptions.ShowScore = !GameOptions.ShowScore; GameOptions.Save(); RebuildMenu(); break;
+            }
+        }
+
+        void MenuBack()
+        {
+            var M = Menu;
+            if (M.page == MenuState.Page.Opc) { OpenMenu(M.optFrom, 2); MenuSfx("voltar"); }
+            else if (M.page == MenuState.Page.Como) OpenMenu(MenuState.Page.Main, 1);
+            else if (M.page == MenuState.Page.Pause) Resume();
+        }
+
+        // sons de menu: o AUDIO entrega os ids "mover/selecionar/voltar" no SfxBank; sem eles, silencio (com a pausa o audio esta parado)
+        void MenuSfx(string id) { if (!Paused && Ctx?.sfx != null && Ctx.sfx.entries.Exists(e => e.id == "menu_" + id && e.clip)) Ctx.Sfx("menu_" + id, AudioSettings.dspTime + 0.01, 0.5f); }
+
+        void OnPauseKey()
+        {
+            if (Ctx == null) return;
+            if (Mode == GamePhase.Title) { if (Menu.page != MenuState.Page.Main) MenuBack(); return; }
+            if (Paused) { if (Time.frameCount != menuFrame) MenuBack(); return; }
+            PauseGame();
+        }
+
+        /// <summary>Pausa de verdade: o AudioListener.pause congela o relogio dsp (como o ctx.suspend do protoF) e o jogo para junto.</summary>
+        public void PauseGame()
+        {
+            if (Paused || Ctx == null || Mode == GamePhase.Title || Mode == GamePhase.Results) return;
+            Paused = true; cond.Pause(true); Time.timeScale = 0;
+            OpenMenu(MenuState.Page.Pause);
+        }
+
+        public void Resume()
+        {
+            if (!Paused) return;
+            Paused = false; Menu.page = MenuState.Page.None;
+            Time.timeScale = 1; cond.Pause(false);
+        }
+
+        void OnAudioResumed(double pauseDsp, double d) { Ctx?.ShiftTimed(pauseDsp, d); Cp?.Shift(pauseDsp, d); }
+
+        void OnApplicationFocus(bool has) { if (!has && !Application.isBatchMode && Application.isPlaying) PauseGame(); }
 
         void DebugKeys()
         {

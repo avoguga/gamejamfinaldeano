@@ -40,5 +40,13 @@ namespace LevantaBoi.Tests
             Assert.AreEqual(3, SongConductor.LevelFor(40, false));
             Assert.AreEqual(4, SongConductor.LevelFor(0, true));
         }
+
+        [Test] public void FitaSomePertoDaLente()
+        {
+            Assert.Less(RunVisuals.NearLensScale(0.4f), 0.01f, "fita a 0,4 u (sb 60) some");
+            Assert.Less(RunVisuals.NearLensScale(3.0f), 0.01f);
+            Assert.AreEqual(1f, RunVisuals.NearLensScale(4f), 1e-4f, "longe: tamanho cheio");
+            Assert.AreEqual(1f, RunVisuals.NearLensScale(20f), 1e-4f);
+        }
     }
 }

@@ -184,6 +184,9 @@ namespace LevantaBoi.EditorTools
             var vol = vis.AddComponent<Volume>(); vol.isGlobal = true; vol.priority = 10; vol.sharedProfile = PsxProfile();
             var look = vis.AddComponent<ClipLookDriver>(); look.events = d.events; look.palettes = d.palettes; look.psxVolume = vol; look.startPalette = "apito";
             var disp = vis.AddComponent<PSXDisplay>(); disp.gameCamera = cam; disp.upscaleShader = Shader.Find("LevantaBoi/PSX Upscale");
+            // VFX PSX e opcao "FILTRO PSX" ja na cena (o Boot por RuntimeInitializeOnLoad so roda no 1o carregamento: voltar ao titulo recarrega a cena)
+            var fx = vis.AddComponent<PSXVfx>(); fx.events = d.events; fx.fxShader = Shader.Find("LevantaBoi/PSX FX");
+            vis.AddComponent<PSXOptionBridge>();
 
             // HUD
             var hud = new GameObject("HUD", typeof(RectTransform)).AddComponent<Hud>(); hud.events = d.events; hud.worldCamera = cam;

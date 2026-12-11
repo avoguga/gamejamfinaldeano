@@ -164,7 +164,7 @@ namespace LevantaBoi.Gameplay
         void Resolve(Live d, double sb, bool ok)
         {
             Cur = null; g.stage.focusActive = false; g.stage.focusId = null;
-            g.events.RaiseFocusExit(new FocusEvent { id = d.id, sb = sb, dsp = AudioSettings.dspTime, ok = ok, where = d.def.where, title = d.def.title });
+            g.events.RaiseFocusExit(new FocusEvent { id = d.id, sb = sb, dsp = AudioSettings.dspTime, ok = ok, where = d.def.where, title = d.def.title, pos = g.stage.playerPos });
             if (!ok) return;
             g.st.focusDone[d.id] = true;
             bool perfect = d.prompts.TrueForAll(p => p.j == Judgement.Espelho);
@@ -179,7 +179,7 @@ namespace LevantaBoi.Gameplay
         {
             d.errors++;
             var p = d.prompts[i]; p.j = Judgement.Miss;
-            g.events.RaiseFocusJudge(new JudgeEvent { source = "focus", id = d.id, index = i, j = Judgement.Miss, sb = sb, dsp = AudioSettings.dspTime, act = p.act, pos = g.stage.playerPos });
+            g.events.RaiseFocusJudge(new JudgeEvent { source = "focus", id = d.id, index = i, j = Judgement.Miss, sb = sb, dsp = AudioSettings.dspTime, act = p.act, pos = g.stage.playerPos + Vector3.up * 1.2f });
             g.Sfx("tum", AudioSettings.dspTime + 0.01, 0.4f);
             g.Pop(JudgementText.Name(Judgement.Miss), g.stage.playerPos + Vector3.up * 2.2f, "#E8879C");
             if (d.def.where == "cine") return;
@@ -188,7 +188,7 @@ namespace LevantaBoi.Gameplay
             if (d.errors > d.def.tolerance || dead)
             {
                 Cur = null; g.stage.focusActive = false; g.stage.focusId = null;
-                g.events.RaiseFocusExit(new FocusEvent { id = d.id, sb = sb, ok = false, where = d.def.where });
+                g.events.RaiseFocusExit(new FocusEvent { id = d.id, sb = sb, ok = false, where = d.def.where, pos = g.stage.playerPos });
                 g.fail("focus:" + why);   // focus:perdeu | focus:soltou | focus:tecla
             }
         }
@@ -219,7 +219,7 @@ namespace LevantaBoi.Gameplay
             g.AddScore(j == Judgement.Espelho ? 250 : j == Judgement.Bom ? 100 : 50);
             string mv = d.def.tonho.Count > bi && d.def.tonho[bi] != null ? d.def.tonho[bi] : act == "ginga" ? "tesoura" : (best.hold > 0 ? "lacoLongo" : "corte");
             g.tonho?.SetMove(mv, best.b, best.hold > 0 ? best.hold + 0.5f : 1, bi % 2);
-            g.events.RaiseFocusJudge(new JudgeEvent { source = "focus", id = d.id, index = bi, j = j, sb = sb, dsp = s.dsp, midi = m, act = act, pos = g.stage.playerPos });
+            g.events.RaiseFocusJudge(new JudgeEvent { source = "focus", id = d.id, index = bi, j = j, sb = sb, dsp = s.dsp, midi = m, act = act, pos = g.stage.playerPos + Vector3.up * 1.2f });
             var pp = g.stage.playerPos + Vector3.up * 2.2f;
             g.At(s.dsp, () => g.Pop(JudgementText.Name(j), pp, j == Judgement.Espelho ? "#E8F7FF" : "#F2E2C4"));
             return true;

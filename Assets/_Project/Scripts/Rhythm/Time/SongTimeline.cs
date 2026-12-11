@@ -26,6 +26,9 @@ namespace LevantaBoi.Rhythm
             anchors.Add(new Anchor { dsp = dsp, sb = sb });
         }
 
+        /// <summary>Empurra todas as ancoras d segundos de dsp (pausa em que o dsp andou: a musica retoma do mesmo ponto).</summary>
+        public void Shift(double d) { for (int i = 0; i < anchors.Count; i++) { var a = anchors[i]; a.dsp += d; anchors[i] = a; } }
+
         public Anchor Last => anchors.Count > 0 ? anchors[anchors.Count - 1] : new Anchor();
 
         Anchor AnchorAtDsp(double dsp)

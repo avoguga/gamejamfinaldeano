@@ -1,0 +1,56 @@
+using System;
+using UnityEngine;
+
+namespace LevantaBoi.Core
+{
+    /// <summary>
+    /// Opcoes do jogador que varios modulos leem (GM.OPT do protoF): filtro PSX, reduzir flashes, reduzir tremida, mostrar pontos.
+    /// Ficam no PlayerPrefs. Modo Brincante e atraso do audio moram no LatencySettings do maestro (Rhythm), que ja salva.
+    /// </summary>
+    public static class GameOptions
+    {
+        const string KPsx = "lb.opt.psx", KFlash = "lb.opt.reduceFlash", KShake = "lb.opt.reduceShake", KScore = "lb.opt.showScore";
+
+        public static bool Psx = true, ReduceFlash, ReduceShake, ShowScore = true;
+        static bool loaded;
+
+        /// <summary>Disparado depois de qualquer mudanca (quem aplica: PSXOptionBridge, Hud, CameraRig).</summary>
+        public static event Action Changed;
+
+        public static void Load()
+        {
+            if (loaded) return; loaded = true;
+            Psx = PlayerPrefs.GetInt(KPsx, 1) == 1; ReduceFlash = PlayerPrefs.GetInt(KFlash, 0) == 1;
+            ReduceShake = PlayerPrefs.GetInt(KShake, 0) == 1; ShowScore = PlayerPrefs.GetInt(KScore, 1) == 1;
+        }
+
+        public static void Save()
+        {
+            PlayerPrefs.SetInt(KPsx, Psx ? 1 : 0); PlayerPrefs.SetInt(KFlash, ReduceFlash ? 1 : 0);
+            PlayerPrefs.SetInt(KShake, ReduceShake ? 1 : 0); PlayerPrefs.SetInt(KScore, ShowScore ? 1 : 0);
+            PlayerPrefs.Save();
+            Changed?.Invoke();
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { Changed = null; loaded = false; }
+    }
+
+    /// <summary>
+    /// Estado dos menus (titulo e pausa), escrito pelo GameDirector e desenhado pelo Hud. Layout do protoF (REV_UX 10):
+    /// titulo = JOGAR / COMO JOGAR / OPCOES; pausa = CONTINUAR / RECOMECAR TRECHO / OPCOES / SAIR PARA O TITULO.
+    /// </summary>
+    public sealed class MenuState
+    {
+        public enum Page { None, Main, Como, Opc, Pause }
+        public struct Item { public string key, label, value; public bool on, slider; }
+
+        public Page page = Page.None;
+        public int sel;
+        /// <summary>De onde as OPCOES foram abertas (Main ou Pause), para o VOLTAR.</summary>
+        public Page optFrom = Page.Main;
+        public Item[] items = Array.Empty<Item>();
+        public bool Paused => page == Page.Pause || (page == Page.Opc && optFrom == Page.Pause);
+        public bool Open => page != Page.None;
+    }
+}

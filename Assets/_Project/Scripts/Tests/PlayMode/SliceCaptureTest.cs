@@ -26,9 +26,20 @@ namespace LevantaBoi.Tests
             Directory.CreateDirectory(outDir);
             double[] at = { 24, 40, 60, 88, 97.2, 98.5, 196, 200.5, 205, 209 };
             float t0 = Time.realtimeSinceStartup;
+            var povo = new System.Collections.Generic.List<Transform>();
+            foreach (var ar in Object.FindObjectsByType<LevantaBoi.Gameplay.ActorRig>(FindObjectsSortMode.None)) if (ar.kind == LevantaBoi.Gameplay.ActorRig.Kind.Povo) povo.Add(ar.transform);
+            float duelMin = float.MaxValue; double duelMinSb = 0; string duelMinWho = "-"; int duelFrames = 0;
             foreach (var sb in at)
             {
-                while (dir.Ctx.SbNow < sb && dir.Mode != GamePhase.Results && Time.realtimeSinceStartup - t0 < 240) yield return null;
+                while (dir.Ctx.SbNow < sb && dir.Mode != GamePhase.Results && Time.realtimeSinceStartup - t0 < 240)
+                {
+                    if (dir.Mode == GamePhase.Fight && Camera.main)
+                    {   // camera do duelo x povo da roda (regra: > 4.5 u em todo quadro)
+                        duelFrames++; var cp = Camera.main.transform.position;
+                        foreach (var t in povo) { if (!t) continue; float d = Vector3.Distance(t.position + Vector3.up, cp); if (d < duelMin) { duelMin = d; duelMinSb = dir.Ctx.SbNow; duelMinWho = t.name; } }
+                    }
+                    yield return null;
+                }
                 yield return null;
                 var camT = Camera.main.transform;
                 if (sb == 60) LogCovering(Camera.main, new Vector2(0.4f, 0.5f), sb);
@@ -44,10 +55,11 @@ namespace LevantaBoi.Tests
                 Save(Path.Combine(outDir, $"jogo_sb{sb:000.0}.png".Replace(',', '_')));
             }
             GameDirector.BeforeStart = null;
+            Debug.Log($"[Duelo] povo={povo.Count} quadros={duelFrames} menor distancia camera-povo={duelMin:0.00} u em sb{duelMinSb:0.0} ({duelMinWho})");
             Assert.Pass();
         }
 
-        static void Save(string path)
+        internal static void Save(string path)
         {
             var cam = Camera.main; var rt = cam.targetTexture;
             if (!rt) return;

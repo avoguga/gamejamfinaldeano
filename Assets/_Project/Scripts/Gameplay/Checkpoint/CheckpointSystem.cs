@@ -118,6 +118,17 @@ namespace LevantaBoi.Gameplay
         }
         string lastReason;
 
+        /// <summary>Pausa > RECOMECAR TRECHO: volta ao ultimo checkpoint com a contagem, sem contar falha nem rebobinada.</summary>
+        public bool Restart()
+        {
+            var m = g.Mode; if (m == GamePhase.Transition || m == GamePhase.Results || m == GamePhase.Title) return false;
+            var snap = last != null && snaps.TryGetValue(last, out var sp) ? sp : snaps.GetValueOrDefault("__start");
+            if (snap == null) return false;
+            lastReason = null;
+            Begin(snap, snap.sb, AudioSettings.dspTime, false);
+            return true;
+        }
+
         CpDef NextCpAfter(Snapshot snap)
         {
             double after = focusEndAfter?.Invoke(snap.sb) ?? snap.sb + 8;
@@ -201,5 +212,8 @@ namespace LevantaBoi.Gameplay
         }
 
         public void ClearRewind() { Rw = null; TbOverride = null; }
+
+        /// <summary>Pausa em que o dsp andou d no meio de um rebobinar: a contagem anda junto.</summary>
+        public void Shift(double fromDsp, double d) { if (Rw == null) return; if (Rw.dsp0 > fromDsp - 5) Rw.dsp0 += d; if (Rw.dsp1 > fromDsp) Rw.dsp1 += d; }
     }
 }

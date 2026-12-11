@@ -250,14 +250,41 @@ namespace LevantaBoi.Rhythm
             Playing = false;
         }
 
-        public void Pause(bool on) { AudioListener.pause = on; }
+        /// <summary>
+        /// Pausa de verdade (o ctx.suspend do protoF): AudioListener.pause segura as fontes e o relogio suavizado para junto
+        /// (sem isso o DspClock extrapolaria pelo tempo real e o sb correria na pausa). As vezes o dspTime para com a pausa
+        /// (PauseProbeTest), as vezes nao (visto na suite): se andou d segundos, a linha do tempo, o seek pendente e as
+        /// janelas de mute/duck andam d junto e quem ouve Resumed reagenda o que ainda nao tinha soado.
+        /// </summary>
+        public void Pause(bool on)
+        {
+            if (on == Paused) return;
+            if (on) { pauseDsp = AudioSettings.dspTime; AudioListener.pause = true; Paused = true; return; }
+            AudioListener.pause = false; Paused = false;
+            double d = AudioSettings.dspTime - pauseDsp;
+            if (d < 0.005 || Timeline == null) return;
+            Timeline.Shift(d);
+            for (int i = 0; i < muteFrom.Length; i++) { if (muteTo[i] > pauseDsp) { muteFrom[i] += d; muteTo[i] += d; } if (duckTo[i] > pauseDsp) duckTo[i] += d; }
+            if (Playing && pendingSeekDsp > pauseDsp)
+            {   // seek agendado que nao tinha soado: o deck novo entra d depois, o velho sai junto
+                pendingSeekDsp += d;
+                var pend = onA ? deckA : deckB; var old = onA ? deckB : deckA;
+                foreach (var s in old) if (s) s.SetScheduledEndTime(pendingSeekDsp);
+                ScheduleDeck(pend, pendingSeekDsp, Timeline.Last.sb);
+            }
+            Resumed?.Invoke(pauseDsp, d);
+        }
+        public bool Paused { get; private set; }
+        double pauseDsp;
+        /// <summary>(dsp em que pausou, quanto o dsp andou na pausa). So dispara se andou.</summary>
+        public event Action<double, double> Resumed;
 
         // ------------------------------------------------------------ relogio
         void Update() { Tick(); RampLayers(Time.unscaledDeltaTime); }
 
         void Tick()
         {
-            if (Timeline == null) return;
+            if (Timeline == null || Paused) return;
             OutputLatency = RecomputeLatency();
             DspNow = Clock.Update(AudioSettings.dspTime, Time.realtimeSinceStartupAsDouble);
             DspHeard = DspNow - OutputLatency - Latency.audioOffset;

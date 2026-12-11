@@ -36,7 +36,7 @@ namespace LevantaBoi.UI
         // ------------------------------------------------------------ estado
         PixelCanvas cv; RawImage screen; AspectRatioFitter fitter; RectTransform screenRt; bool lastInteger;
         GameEventsSO subscribed;
-        SongConductor cond; StageContext stage;
+        SongConductor cond; StageContext stage; MenuState menu;
         double sb; float spb = 0.6f, now, dt; int lastHalf = int.MinValue; bool halfTick;
         StageContext.Mode mode = StageContext.Mode.Title;
 
@@ -379,7 +379,7 @@ namespace LevantaBoi.UI
         void Update()
         {
             if (subscribed != events) Subscribe(events);
-            cond ??= Services.Get<SongConductor>(); stage ??= Services.Get<StageContext>();
+            cond ??= Services.Get<SongConductor>(); stage ??= Services.Get<StageContext>(); menu ??= Services.Get<MenuState>();
             if (!worldCamera) worldCamera = Camera.main;
             if (integerScale || lastInteger) ApplyScaleMode();
             dt = Time.unscaledDeltaTime; now = Time.unscaledTime;
@@ -395,9 +395,10 @@ namespace LevantaBoi.UI
             if (mode == StageContext.Mode.Title) { DrawTitle(); }
             else if (mode != StageContext.Mode.Results) DrawGame();
             if (fadeA > 0.01f) cv.Dither(0, 0, W, H, HudStyle.Tinta, fadeA);
-            if (now < flashUntil) cv.RectHalf(0, 0, W, H, HudStyle.Creme);   // flash de corte: 50/50, <= 0,15 s
+            if (now < flashUntil && !GameOptions.ReduceFlash) cv.RectHalf(0, 0, W, H, HudStyle.Creme);   // flash de corte: 50/50, <= 0,15 s
             if (cur != null) DrawMsg(cur);
             if (mode == StageContext.Mode.Results) DrawResults();
+            if (menu != null && menu.Paused) DrawPause();
             cv.Upload();
         }
 
@@ -439,7 +440,7 @@ namespace LevantaBoi.UI
         void DrawGame()
         {
             DrawFolego();
-            if (showScore && score > 0)
+            if (showScore && GameOptions.ShowScore && score > 0)
             {
                 cv.Text(scoreStr, W - HudStyle.Margem, 7, HudStyle.Creme, TextAlign.Right);
                 if (multStr.Length > 0) cv.Text(multStr, W - HudStyle.Margem, 18, HudStyle.Ouro, TextAlign.Right);
@@ -830,23 +831,64 @@ namespace LevantaBoi.UI
         }
 
         // ------------------------------------------------------------ titulo e resultado
+        // titulo limpo (protoF R4 §15 + REV_UX 10): nome a esquerda, menu vertical navegavel com o marcador pulsando no tempo
         void DrawTitle()
         {
             bool pulse = ((int)(now / 0.6f) & 1) == 1;
             var tc = pulse ? HudStyle.Ouro : TituloA;
             cv.Text("LEVANTA,", 17, 84, tc, TextAlign.Left, 2);
             cv.Text("BOI!", 17, 104, tc, TextAlign.Left, 2);
-            int kx = 396, ky = 115;
-            cv.BlitC(UiIcons.Keycap(), kx, ky - (pulse ? 1 : 0));
-            cv.Text("COMEÇA", kx, ky + 12, HudStyle.Creme, TextAlign.Center);
-            // estado da opcao (nesta fatia sem menu navegavel: B alterna)
-            bool br = cond != null && cond.Latency.brincante;
-            var bk = UiIcons.Keycap("B", false, 13);
-            cv.Blit(bk, 17, 230);
-            const string lbl = "MODO BRINCANTE:";
-            cv.Text(lbl, 17 + bk.w + 5, 234, HudStyle.Creme);
-            cv.Text(br ? "LIGADO" : "DESLIGADO", 17 + bk.w + 5 + PixelFont.TextW(lbl) + 4, 234, br ? HudStyle.Ligado : HudStyle.Cinza);
+            if (menu != null && menu.page == MenuState.Page.Como) DrawComo();
+            else if (menu != null && menu.Open)
+            {
+                bool opc = menu.page == MenuState.Page.Opc;
+                int y0 = opc ? 126 : 144, step = opc ? 12 : 14, x1 = opc ? 262 : 110;
+                cv.Dither(11, y0 - 5, x1 - 11, menu.items.Length * step + 8, HudStyle.Tinta, 0.5f);   // fundo para ler sobre as fachadas claras
+                DrawMenuList(19, y0, step, 190, pulse);
+                cv.Text("↑ ↓ ESCOLHE · " + UiIcons.Espaco + " CONFIRMA", 17, 218, HudStyle.Cinza);
+            }
             cv.Text("AVISO: LUZES PISCANTES", W / 2, 256, HudStyle.Creme, TextAlign.Center);
+        }
+
+        // COMO JOGAR (o painel do protoF): o botao unico, as setas, o rebobinar
+        void DrawComo()
+        {
+            const int x = 10, y = 134, w = 300, h = 100;
+            cv.Rect(x, y, w, h, HudStyle.Tinta); cv.Rect(x + 1, y + 1, w - 2, h - 2, HudStyle.PainelRoxo);
+            cv.BlitC(UiIcons.Keycap(), x + 32, y + 15);
+            cv.Text("NO TEMPO: PULA, AMARRA, REBATE,", x + 62, y + 8, HudStyle.Creme);
+            cv.Text("RESPONDE O BOI. SEGURA = MANTER", x + 62, y + 19, HudStyle.Creme);
+            cv.Blit(UiIcons.ArrowKey('L'), x + 14, y + 38); cv.Blit(UiIcons.ArrowKey('R'), x + 32, y + 38);
+            cv.Text("DIRIGE. NA RODA: SAI PRO LADO", x + 62, y + 42, HudStyle.Creme);
+            cv.Text("ERROU? VOLTA 1 SEGUNDO. ESC = PAUSA", x + 8, y + 64, HudStyle.Cinza);
+            cv.Text(UiIcons.Espaco + " VOLTA", x + 8, y + 82, HudStyle.Ouro);
+        }
+
+        // lista do menu aberto: marcador ">" que pulsa, item escolhido em ouro, valor das opcoes a direita
+        void DrawMenuList(int x, int y0, int step, int valueX, bool pulse)
+        {
+            var it = menu.items;
+            for (int i = 0; i < it.Length; i++)
+            {
+                bool sel = menu.sel == i; int y = y0 + i * step;
+                if (sel) cv.Text(">", x + (pulse ? 1 : 0), y, HudStyle.Ouro);
+                cv.Text(it[i].label, x + 10, y, sel ? HudStyle.Ouro : HudStyle.Creme);
+                if (it[i].value == null) continue;
+                string v = it[i].slider && sel ? "← " + it[i].value + " →" : it[i].value;
+                cv.Text(v, valueX, y, it[i].slider ? HudStyle.Creme : it[i].on ? HudStyle.Ligado : HudStyle.Cinza);
+            }
+        }
+
+        // PAUSA (protoF hud.js): tela escurecida em xadrez, PAUSA x2 em ouro, lista no centro
+        void DrawPause()
+        {
+            bool pulse = ((int)(now / 0.6f) & 1) == 1;
+            cv.Dither(0, 0, W, H, HudStyle.Tinta, 0.5f);
+            bool opc = menu.page == MenuState.Page.Opc;
+            cv.Text(opc ? "OPÇÕES" : "PAUSA", W / 2, 70, HudStyle.Ouro, TextAlign.Center, 2);
+            if (opc) DrawMenuList(W / 2 - 150, 110, 14, W / 2 + 40, pulse);
+            else DrawMenuList(W / 2 - 84, 110, 16, 0, pulse);
+            cv.Text("↑ ↓ ESCOLHE · " + UiIcons.Espaco + " CONFIRMA · ESC VOLTA", W / 2, 236, HudStyle.Cinza, TextAlign.Center);
         }
 
         // o Estandarte: painel interno escuro com texto creme (fix 15)

@@ -32,6 +32,8 @@ namespace LevantaBoi.Fight
         Vector3 C, axis, dodgeOffset; double dodgeT0 = -99; int dodgeDir;
 
         void Awake() => Services.Register<IFightMode>(this);
+        /// <summary>Ponto do impacto no duelo (entre Tonho e Boi, na altura do peito): o VFX do julgamento nasce aqui.</summary>
+        Vector3 HitPoint() => Vector3.Lerp(g.stage.tonPos, g.stage.boiPos, 0.55f) + Vector3.up * 1.3f;
         void OnDestroy() => Services.Unregister<IFightMode>(this);
 
         public bool InFight(double sb) => sb >= firstPhraseSb - 2 && sb < firstPhraseSb + phraseCount * 16;
@@ -169,7 +171,7 @@ namespace LevantaBoi.Fight
                     if (best.dir != null || best.act == "dirAny") { dodgeDir = (best.dir ?? act) == "L" ? -1 : 1; dodgeT0 = best.b; }
                     if (best.move == "chifrada") { double b = best.b; g.At(s.dsp, () => g.boi?.SetMove("tonto", b, 1.5f)); }
                     Meter(+1);
-                    g.events.RaiseFightJudge(new JudgeEvent { source = "fight", index = ph.resp.IndexOf(best), act = best.act, j = j, sb = sb, dsp = s.dsp, midi = best.m, pos = g.stage.boiPos, train = ph.train });
+                    g.events.RaiseFightJudge(new JudgeEvent { source = "fight", index = ph.resp.IndexOf(best), act = best.act, j = j, sb = sb, dsp = s.dsp, midi = best.m, pos = HitPoint(), train = ph.train });
                     var pp = g.stage.tonPos + Vector3.up * 2.4f; var bp = g.stage.boiPos + Vector3.up * 2f;
                     g.At(s.dsp, () => { g.Pop(JudgementText.Name(j), pp, j == Judgement.Espelho ? "#E8F7FF" : "#F2E2C4"); g.stage.Kick(j == Judgement.Espelho ? 6 : 3); });
                     return true;
@@ -232,7 +234,7 @@ namespace LevantaBoi.Fight
             g.PlayNote(r.b, s.dsp, 0.55f, (r.m > 0 ? r.m : 74) - 1);
             g.AddScore(30); Meter(-0.3f);
             g.tonho?.SetMove("tropeco", r.b, 1);
-            g.events.RaiseFightJudge(new JudgeEvent { source = "fight", index = ph.resp.IndexOf(r), act = r.act, j = Judgement.Raspou, wrong = true, train = ph.train, why = "lado", sb = sb, dsp = s.dsp, midi = r.m, pos = g.stage.boiPos });
+            g.events.RaiseFightJudge(new JudgeEvent { source = "fight", index = ph.resp.IndexOf(r), act = r.act, j = Judgement.Raspou, wrong = true, train = ph.train, why = "lado", sb = sb, dsp = s.dsp, midi = r.m, pos = HitPoint() });
             var pp = g.stage.tonPos + Vector3.up * 2.4f; bool tr = ph.train;
             g.At(s.dsp, () => g.Pop(tr ? "PRO OUTRO LADO!" : "TORTO!", pp, "#FFD23F"));
         }
@@ -240,7 +242,7 @@ namespace LevantaBoi.Fight
         void Miss(Phrase ph, Resp r, string why)
         {
             ph.perfect = false; r.j = Judgement.Miss;
-            g.events.RaiseFightJudge(new JudgeEvent { source = "fight", index = ph.resp.IndexOf(r), act = r.act, j = Judgement.Miss, sb = g.SbNow, dsp = AudioSettings.dspTime, pos = g.stage.boiPos, train = ph.train, why = why });
+            g.events.RaiseFightJudge(new JudgeEvent { source = "fight", index = ph.resp.IndexOf(r), act = r.act, j = Judgement.Miss, sb = g.SbNow, dsp = AudioSettings.dspTime, pos = HitPoint(), train = ph.train, why = why });
             g.Pop(JudgementText.Name(Judgement.Miss), g.stage.tonPos + Vector3.up * 2.4f, "#E8879C");
             Meter(-1);
             if (ph.train || g.Assist >= 2) { g.tonho?.SetMove("tropeco", g.SbNow, 1.5f); return; }   // V4 (C1/C2): treino e assistencia nao tiram folego

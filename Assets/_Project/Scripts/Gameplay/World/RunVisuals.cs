@@ -88,8 +88,23 @@ namespace LevantaBoi.Gameplay
                 live[f] = t;
             }
             float spin = (float)(sb * 180 % 360);
-            foreach (var kv in live) kv.Value.localRotation = Quaternion.Euler(0, spin + kv.Key.i * 37, Mathf.Sin((float)sb * 3 + kv.Key.i) * 8);
+            var cam = Camera.main; var cp = cam ? cam.transform.position : Vector3.one * 1e6f;
+            foreach (var kv in live)
+            {
+                kv.Value.localRotation = Quaternion.Euler(0, spin + kv.Key.i * 37, Mathf.Sin((float)sb * 3 + kv.Key.i) * 8);
+                kv.Value.localScale = Vector3.one * NearLensScale(Vector3.Distance(kv.Value.position + Vector3.down * 0.5f, cp));
+            }
         }
+
+        /// <summary>Regra de perto da lente das fitas (props.js do protoF: some a menos de sqrt(12) ~ 3,46 u da camera).
+        /// Com a camera frontal as fitas que ainda vao chegar passam por dentro da lente (era o "borrao azul" do sb 60).
+        /// Encolhe de 3,9 u ate sumir em 3,0 u (escala, nao SetActive: o pool usa o ativo).</summary>
+        public static float NearLensScale(float d)
+        {
+            float k = Mathf.Clamp01((d - NearHide) / (NearFull - NearHide)); k = k * k * (3 - 2 * k);
+            return k < 0.02f ? 0.0001f : k;
+        }
+        public const float NearHide = 3.0f, NearFull = 3.9f;
 
         Transform Get(bool gold)
         {

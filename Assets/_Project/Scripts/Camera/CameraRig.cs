@@ -61,7 +61,7 @@ namespace LevantaBoi.CameraSystem
                     if (key.mode == "chase") { var p = PoseOf(key.poses != null && key.poses.Length > 0 ? key.poses[0] : "default"); backX = p.back; upX = p.up; fovX = p.fov; backV = upV = fovV = 0; }
                     duelD = 10; yawC = pitchC = 0; snap = true;
                     bool rewinding = stage.mode == StageContext.Mode.Rewind || stage.mode == StageContext.Mode.CountIn;
-                    if (lastId != null && !rewinding && !reduceFlash) events?.RaiseCutFlash(0.15f);
+                    if (lastId != null && !rewinding && !reduceFlash && !GameOptions.ReduceFlash) events?.RaiseCutFlash(0.15f);
                 }
                 lastId = id; lastCutSb = sb;
             }
@@ -91,10 +91,11 @@ namespace LevantaBoi.CameraSystem
             }
             stage.steerSign = steer;
             kick = LBMath.Damp(kick, kickT, 0.03f, dt); kickT = LBMath.Damp(kickT, 0, 0.4f, dt);
-            float fov = w.fov + (w.rail ? kick : kick * 0.3f);
+            float shakeK = GameOptions.ReduceShake ? 0.25f : 1f;   // opcao REDUZIR TREMIDA: kick de FOV e roll a 1/4
+            float fov = w.fov + (w.rail ? kick : kick * 0.3f) * shakeK;
             roll = LBMath.Damp(roll, w.rail && !blending ? RailRoll(tb) * (steer < 0 ? -0.5f : 1) : 0, 0.3f, dt);
             cam.cullingMask = key.mode == "qte" ? fullMask & ~(1 << sceneryLayer) : fullMask;
-            Apply(fov, roll, dt);
+            Apply(fov, roll * shakeK, dt);
             snap = false;
         }
 

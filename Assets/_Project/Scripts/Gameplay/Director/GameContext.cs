@@ -118,5 +118,7 @@ namespace LevantaBoi.Gameplay
                 if (timed[i].dsp <= now) { var a = timed[i].a; timed.RemoveAt(i--); try { a(); } catch (Exception e) { Debug.LogException(e); } }
         }
         public void ClearTimed() => timed.Clear();
+        /// <summary>Pausa em que o dsp andou d: os eventos marcados depois do instante da pausa andam d junto.</summary>
+        public void ShiftTimed(double fromDsp, double d) { for (int i = 0; i < timed.Count; i++) if (timed[i].dsp > fromDsp) timed[i] = (timed[i].dsp + d, timed[i].a); }
     }
 }
