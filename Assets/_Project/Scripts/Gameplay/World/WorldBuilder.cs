@@ -23,7 +23,10 @@ namespace LevantaBoi.Gameplay
         [Header("Povo da roda (3 fileiras como no world.js)")]
         public int crowdRows = 3;
         public int crowdPerRow = 24;
-        public float crowdR0 = 10.2f, crowdRowStep = 0.85f, crowdScale = 1f;
+        public float crowdR0 = 13.6f, crowdRowStep = 0.85f, crowdScale = 1f;
+        const float MinCrowdR = 13.6f;
+        [Tooltip("Arco (u) por pessoa na roda; o numero por fileira sai da circunferencia (crowdPerRow vira minimo).")]
+        public float crowdSpacing = 1.85f;
         [Tooltip("Igreja do largo livre: sem casa na frente dela (+-tb).")]
         public float churchGapTb = 2.4f;
 
@@ -162,7 +165,7 @@ namespace LevantaBoi.Gameplay
                 {
                     var root = MiniJson.Parse(src.text).AsObj();
                     var ec = root.Get("envClip").AsObj();
-                    if (ec != null) foreach (var kv in ec) { var p = kv.Value.AsObj(); if (p != null) palCache[kv.Key] = BakePal(p); }
+                    if (ec != null) foreach (var kv in ec) { var p = kv.Value.AsObj(); if (p != null) { palCache[kv.Key] = BakePal(p); palMeta[kv.Key] = Meta(p); } }
                 }
                 palCache["_base"] = BakePal(MiniJson.Parse(BasePalJson).AsObj());
             }
@@ -201,6 +204,19 @@ namespace LevantaBoi.Gameplay
         static string ClipAt(double sb) => sb < 16 ? "apito" : sb < 48 ? "cortejo" : sb < 80 ? "tunel" : sb < 96 ? "telhados" : sb < 128 ? "boi" : sb < 160 ? "corre" : sb < 192 ? "mirante" : "embaixada";
 
         Color[] pal; string palId;
+
+        // luz do clipe (env.js setClip: uLit/uLK): noite = lampioes quentes sobre a base escurecida; dia = sombra das casas
+        struct PalLight { public bool moon; public Color lit; public float litK, shK; public Vector3 sun; public float sunEl; }
+        static readonly Dictionary<string, PalLight> palMeta = new();
+        static PalLight Meta(Dictionary<string, object> p)
+        {
+            bool moon = p.Get("moon") is bool b && b;
+            var L = new PalLight { moon = moon, lit = H(p.Str("lit") ?? p.Str("pool") ?? "#D4A472"), litK = (float)p.Num("litK", moon ? 1 : 0), shK = (float)p.Num("shK", moon ? 0.55 : 1) };
+            var sd = p.Get("sunDir").AsList(); float az = sd.Count > 0 ? Convert.ToSingle(sd[0]) : 40, el = sd.Count > 1 ? Convert.ToSingle(sd[1]) : 38;
+            L.sun = new Vector3(Mathf.Cos(az * Mathf.Deg2Rad), 0, -Mathf.Sin(az * Mathf.Deg2Rad));   // Z espelhado
+            L.sunEl = el; return L;
+        }
+        PalLight Light() => palId != null && palMeta.TryGetValue(palId, out var l) ? l : new PalLight { shK = 1, sun = Vector3.right, sunEl = 38 };
         void PalAt(float tb) { palId = ClipAt(map.SB(tb)); pal = Pal(palId); }
         void PalId(string id) { palId = id; pal = Pal(id); }
         Color Col(int role) => pal != null && role >= 0 && role < pal.Length && pal[role].a > 0 ? pal[role] : Color.gray;
@@ -216,6 +232,20 @@ namespace LevantaBoi.Gameplay
         {
             var m = new Material(PsxMaterials.VertexLit(affine, 1)) { name = "PSX_Env_" + affine.ToString("0.0") };
             m.SetFloat("_Cull", 0); m.SetFloat("_Unlit", kit.envUnlit);
+            return m;
+        });
+        // chao: cor exata da paleta (protoF envCor, sem a luz lilas da cena) e sem tremor de vertice (o snap racha as juncoes T do calcamento)
+        Material FloorMat() => CachedMat($"env_chao_{kit.groundAffine:0.00}", () =>
+        {
+            var m = new Material(PsxMaterials.VertexLit(kit.groundAffine, 0)) { name = "PSX_Env_Chao" };
+            m.SetFloat("_Cull", 0); m.SetFloat("_Unlit", 1);
+            return m;
+        });
+        // fachadas: a luz da cena entra no maximo 40% (senao a telha vira marrom e a cal fica lilas)
+        Material FacadeMat() => CachedMat($"env_fach_{kit.facadeAffine:0.00}_{kit.envUnlit:0.00}", () =>
+        {
+            var m = new Material(PsxMaterials.VertexLit(kit.facadeAffine, 1)) { name = "PSX_Env_Fachada" };
+            m.SetFloat("_Cull", 0); m.SetFloat("_Unlit", Mathf.Max(kit.envUnlit, 0.6f));
             return m;
         });
         Material PropMat(Material src)
@@ -239,7 +269,80 @@ namespace LevantaBoi.Gameplay
         }
 
         // ------------------------------------------------------------ pedacos (chunks) e malhas do kit
-        sealed class Chunk { public float tb0, tb1; public Transform root; public readonly MeshKit ground = new(); public readonly List<CombineInstance> env = new(); }
+        /// <summary>Chao com padrao pintado: UV em ladrilhos e um submesh por padrao (0 = liso).</summary>
+        sealed class FloorKit
+        {
+            public readonly List<Vector3> v = new(); public readonly List<Color> c = new(); public readonly List<Vector2> uv = new();
+            public readonly Dictionary<int, List<int>> t = new();
+            public void Quad(int pat, Vector3 a, Vector3 b, Vector3 cc, Vector3 d, Vector2 ua, Vector2 ub, Vector2 uc, Vector2 ud, Color ca, Color cb, Color c2, Color cd)
+            {
+                if (Vector3.Dot(Vector3.Cross(b - a, cc - a), Vector3.up) < 0) { (a, d) = (d, a); (b, cc) = (cc, b); (ua, ud) = (ud, ua); (ub, uc) = (uc, ub); (ca, cd) = (cd, ca); (cb, c2) = (c2, cb); }
+                int i = v.Count; v.Add(a); v.Add(b); v.Add(cc); v.Add(d); uv.Add(ua); uv.Add(ub); uv.Add(uc); uv.Add(ud); c.Add(ca); c.Add(cb); c.Add(c2); c.Add(cd);
+                if (!t.TryGetValue(pat, out var l)) t[pat] = l = new List<int>();
+                l.Add(i); l.Add(i + 1); l.Add(i + 2); l.Add(i); l.Add(i + 2); l.Add(i + 3);
+            }
+            public Mesh Build(string name, out List<int> pats)
+            {
+                var m = new Mesh { name = name, indexFormat = IndexFormat.UInt32 };
+                m.SetVertices(v); m.SetColors(c); m.SetUVs(0, uv);
+                pats = new List<int>(t.Keys); pats.Sort(); m.subMeshCount = pats.Count;
+                for (int k = 0; k < pats.Count; k++) m.SetTriangles(t[pats[k]], k);
+                var n = new Vector3[v.Count]; for (int i = 0; i < n.Length; i++) n[i] = Vector3.up; m.normals = n;
+                m.RecalculateBounds(); return m;
+            }
+        }
+
+        // ---- luz pintada no vertice (env.js gRoad/lightSpots): pocas de lampiao a noite, sombra diagonal das casas de dia
+        readonly List<(Vector3 p, float r)> lights = new();
+        Color Shade(Color col, Vector3 p, float tb, float d)
+        {
+            var L = Light();
+            if (L.moon || L.litK > 0)
+            {   // a base noturna ja vem escura na paleta: so soma a luz quente do lampiao (multiplica a cor + um pouco de brilho proprio)
+                float best = 0;
+                foreach (var (lp, lr) in lights) { float dx = p.x - lp.x, dz = p.z - lp.z; float q = 1 - Mathf.Sqrt(dx * dx + dz * dz) / lr; if (q > best) best = q; }
+                if (best <= 0) return col;
+                float k = Mathf.Pow(best, 1.4f) * Mathf.Max(0.6f, L.litK);
+                return new Color(Mathf.Min(1, col.r + (col.r * L.lit.r * 1.25f + L.lit.r * 0.1f) * k), Mathf.Min(1, col.g + (col.g * L.lit.g * 1.25f + L.lit.g * 0.1f) * k), Mathf.Min(1, col.b + (col.b * L.lit.b * 1.25f + L.lit.b * 0.1f) * k), 1);
+            }
+            // dia: casas do lado do sol jogam sombra na calcada e na beira da rua; borda em diente de serra = diagonal por casa
+            var s = sp.At(tb); float side = Vector3.Dot(s.side, L.sun);
+            if (Mathf.Abs(side) < 0.12f) return col;
+            int sd = side > 0 ? 1 : -1; float fd = FrontD(tb, sd);
+            float reach = Mathf.Clamp(4.6f / Mathf.Tan(Mathf.Max(6, L.sunEl) * Mathf.Deg2Rad) * Mathf.Abs(side), 1.4f, 5.5f);
+            float saw = Mathf.Repeat(tb * 4 / 5.2f + (sd > 0 ? 0.37f : 0), 1);   // cada casa ~5 u: a sombra encolhe ao longo dela
+            float edge = fd - reach * (0.55f + 0.45f * saw);
+            float x = d * sd;
+            float sh = Mathf.Clamp01((x - edge) / 0.35f);
+            return Color.Lerp(col, col * 0.72f, sh * 0.85f);
+        }
+
+        // quad de chao sobre a espinha (a,b) com x lateral [x0,x1], padrao pat, n colunas para a luz
+        void FloorQ(Chunk ch, SF a, SF b, float x0, float x1, float y, int pat, int role, int cols = 1) => FloorQ(ch, a, b, x0, x1, x0, x1, y, pat, role, cols);
+        void FloorQ(Chunk ch, SF a, SF b, float xa0, float xa1, float xb0, float xb1, float y, int pat, int role, int cols)
+        {
+            var col = Col(role); var tile = kit.Tile(pat);
+            Vector3 W(SF s, float x) => new(s.pos.x + s.side.x * x, s.g + y, s.pos.z + s.side.z * x);
+            Vector2 U(SF s, float x) => new(x / tile.x, s.tb * TrackSampler.UnitsPerTb / tile.y);
+            for (int k = 0; k < cols; k++)
+            {
+                float f0 = k / (float)cols, f1 = (k + 1) / (float)cols;
+                float a0 = Mathf.Lerp(xa0, xa1, f0), a1 = Mathf.Lerp(xa0, xa1, f1), b0 = Mathf.Lerp(xb0, xb1, f0), b1 = Mathf.Lerp(xb0, xb1, f1);
+                var p0 = W(a, a0); var p1 = W(a, a1); var p2 = W(b, b1); var p3 = W(b, b0);
+                ch.floor.Quad(pat, p0, p1, p2, p3, U(a, a0), U(a, a1), U(b, b1), U(b, b0),
+                    Shade(col, p0, a.tb, a0), Shade(col, p1, a.tb, a1), Shade(col, p2, b.tb, b1), Shade(col, p3, b.tb, b0));
+            }
+        }
+
+        Material PatFloorMat(int pat) => CachedMat($"env_chao_p{pat}_{kit.groundAffine:0.00}", () =>
+        {
+            var m = new Material(FloorMat()) { name = "PSX_Env_Chao_p" + pat };
+            var tex = kit.Pattern(pat);
+            if (tex) { m.SetTexture("_BaseMap", tex); float g = 1f / kit.Mean(pat); m.SetColor("_BaseColor", new Color(g, g, g, 1)); }
+            return m;
+        });
+
+        sealed class Chunk { public float tb0, tb1; public Transform root; public readonly MeshKit ground = new(); public readonly FloorKit floor = new(); public readonly List<CombineInstance> env = new(), foliage = new(); }
         List<Chunk> chunks;
         float chunkA;
         Chunk ChunkOf(float tb) => chunks[Mathf.Clamp(Mathf.FloorToInt((tb - chunkA) / chunkTb), 0, chunks.Count - 1)];
@@ -273,6 +376,9 @@ namespace LevantaBoi.Gameplay
                     int r = Remap(Mathf.RoundToInt(uv1[i].y * 255), wall, flag, dark);
                     if (r >= 0 && r < pal.Length && pal[r].a > 0) cols[i] = pal[r];
                 }
+            var uv2 = new List<Vector2>(n); src.GetUVs(2, uv2);
+            if (uv2.Count == n)   // TEXCOORD_2.x = sombra/AO assada (0,5 neutro; env.js canal g): so escurece (a luz quente de lampiao fica para a noite)
+                for (int i = 0; i < n; i++) { float k = Mathf.Lerp(0.58f, 1f, Mathf.Clamp01(uv2[i].x * 2)); var c = cols[i]; cols[i] = new Color(c.r * k, c.g * k, c.b * k, c.a); }
             m = Instantiate(src); m.name = $"{src.name}_{palId}_{wall}{flag}{(dark ? "d" : "")}";
             m.SetColors(cols);
             variants[key] = m; return m;
@@ -302,9 +408,10 @@ namespace LevantaBoi.Gameplay
         }
 
         /// <summary>Poe uma peca do kit no pedaco: entra na malha combinada (ou instancia, se a malha nao for legivel).</summary>
-        void Put(Chunk ch, EnvKitSO.Entry e, Matrix4x4 m, int wall = 0, int flag = 0, bool dark = false)
+        void Put(Chunk ch, EnvKitSO.Entry e, Matrix4x4 m, int wall = 0, int flag = 0, bool dark = false, bool foliage = false)
         {
             if (e == null || !e.prefab) return;
+            if (diagPut) { var bb = new Bounds(m.MultiplyPoint3x4((e.boundsMin + e.boundsMax) * 0.5f), Vector3.zero); for (int i = 0; i < 8; i++) bb.Encapsulate(m.MultiplyPoint3x4(new Vector3((i & 1) == 0 ? e.boundsMin.x : e.boundsMax.x, (i & 2) == 0 ? e.boundsMin.y : e.boundsMax.y, (i & 4) == 0 ? e.boundsMin.z : e.boundsMax.z))); diagList.Add((e.id, bb)); }
             var ps = Parts(e.prefab);
             bool ok = ps.Count > 0; foreach (var p in ps) if (!p.mesh.isReadable) ok = false;
             if (ok)
@@ -312,7 +419,7 @@ namespace LevantaBoi.Gameplay
                 foreach (var (mesh, rel) in ps)
                 {
                     var v = Variant(mesh, wall, flag, dark);
-                    for (int s = 0; s < v.subMeshCount; s++) ch.env.Add(new CombineInstance { mesh = v, subMeshIndex = s, transform = m * rel });
+                    for (int s = 0; s < v.subMeshCount; s++) (foliage ? ch.foliage : ch.env).Add(new CombineInstance { mesh = v, subMeshIndex = s, transform = m * rel });
                 }
                 return;
             }
@@ -454,20 +561,42 @@ namespace LevantaBoi.Gameplay
                 chunks.Add(new Chunk { tb0 = a, tb1 = Mathf.Min(tb1, a + chunkTb), root = root });
             }
             if (chunks.Count == 0) return;
-            foreach (var c in chunks) Ribbons(c.ground, c.tb0, c.tb1);
+            CollectLights(tb0, tb1);
+            foreach (var c in chunks) Ribbons(c, c.tb0, c.tb1);
             Houses(tb0, tb1);
             Church(tb0, tb1);
             Largo(tb0, tb1);
             LampPosts(tb0, tb1);
             Arches(tb0, tb1);
             ObstaclesKit();
-            var gm = EnvMat(kit.groundAffine); var em = EnvMat(kit.facadeAffine);
+            var gm = FloorMat(); var em = FacadeMat();
             foreach (var c in chunks) Finish(c, gm, em);
+            if (diagPut)
+            {   // DIAG temporario: pecas do kit que contem a camera de perseguicao (pista real, recuo 10,6, altura 3,5)
+                var seen = new HashSet<int>();
+                for (float tb = 3; tb < tr.TbEnd; tb += 0.25f)
+                {
+                    var cp = tr.Sample(tb - 10.6f / 4).pos + Vector3.up * 3.5f;
+                    for (int i = 0; i < diagList.Count; i++)
+                    {
+                        var b2 = diagList[i].b; b2.Expand(1f);
+                        if (b2.Contains(cp) && seen.Add(i)) Debug.Log($"[DiagCam] tb{tb:0.0} {diagList[i].id} c={diagList[i].b.center} size={diagList[i].b.size}");
+                    }
+                }
+                diagList.Clear();
+            }
         }
 
         void Finish(Chunk c, Material groundMat, Material envMat)
         {
             if (c.ground.VertexCount > 0) MeshKit.Spawn("Chao", c.ground.Build("chao"), groundMat, c.root);
+            if (c.floor.v.Count > 0)
+            {
+                var fm = c.floor.Build("piso_" + c.root.name, out var pats);
+                var go = MeshKit.Spawn("Piso", fm, PatFloorMat(pats[0]), c.root);
+                var mats = new Material[pats.Count]; for (int k = 0; k < pats.Count; k++) mats[k] = PatFloorMat(pats[k]);
+                go.GetComponent<MeshRenderer>().sharedMaterials = mats;
+            }
             if (c.env.Count > 0)
             {
                 var mesh = new Mesh { name = "cenario_" + c.root.name, indexFormat = IndexFormat.UInt32 };
@@ -475,11 +604,81 @@ namespace LevantaBoi.Gameplay
                 mesh.RecalculateBounds();
                 MeshKit.Spawn("Cenario", mesh, envMat, c.root);
             }
+            if (c.foliage.Count > 0)
+            {
+                var mesh = new Mesh { name = "coqueiros_" + c.root.name, indexFormat = IndexFormat.UInt32 };
+                mesh.CombineMeshes(c.foliage.ToArray(), true, true);
+                mesh.RecalculateBounds();
+                MeshKit.Spawn("Coqueiros", mesh, FoliageMat(), c.root);
+            }
+        }
+
+        // coqueiros: cor assada pura (como o protoF), dos dois lados, sem gouraud
+        Material FoliageMat() => CachedMat($"env_folha_{kit.facadeAffine:0.00}", () =>
+        {
+            var m = new Material(PsxMaterials.VertexLit(kit.facadeAffine, 1)) { name = "PSX_Env_Folha" };
+            m.SetFloat("_Cull", 0); m.SetFloat("_Unlit", 1);
+            return m;
+        });
+
+        // ---- folga do corredor da camera: a camera segue a pista REAL (nao a espinha suavizada)
+        // devolve o menor avanco da pista real a frente de uma fachada (p, olhando para 'facing'), na faixa [tbc-4, tbc+1.5]
+        float FrontClear(Vector3 p, Vector3 facing, float halfW, float tbc)
+        {
+            facing.y = 0; facing.Normalize(); var along = Vector3.Cross(Vector3.up, facing);
+            float best = 1e9f;
+            for (float tb = tbc - 4f; tb <= tbc + 1.5f; tb += 0.25f)
+            {
+                if (tb < 0 || tb > tr.TbEnd) continue;
+                var q = tr.Sample(tb).pos - p; q.y = 0;
+                if (Mathf.Abs(Vector3.Dot(q, along)) > halfW + 3f) continue;
+                best = Mathf.Min(best, Vector3.Dot(q, facing));
+            }
+            return best;
+        }
+        const float CamClear = TrackSampler.HW + 2.5f;   // pista real -> fachada
+        static bool diagPut = false; /* liga o [DiagCam] */ readonly List<(string id, Bounds b)> diagList = new();
+
+        // distancia horizontal ate a pista real mais proxima + direcao para longe dela
+        (float d, Vector3 away) TrackGap(Vector3 p)
+        {
+            float best = 1e9f, bt = 0;
+            for (float tb = 0; tb <= tr.TbEnd; tb += 1f) { var q = tr.Sample(tb).pos - p; q.y = 0; float m = q.sqrMagnitude; if (m < best) { best = m; bt = tb; } }
+            Vector3 dir = Vector3.forward; best = 1e9f;
+            for (float tb = Mathf.Max(0, bt - 1.5f); tb <= Mathf.Min(tr.TbEnd, bt + 1.5f); tb += 0.1f)
+            { var q = p - tr.Sample(tb).pos; q.y = 0; float m = q.sqrMagnitude; if (m < best) { best = m; dir = q; } }
+            return (Mathf.Sqrt(best), dir.sqrMagnitude > 1e-6f ? dir.normalized : Vector3.forward);
         }
 
         // rua, calcadas, quintais, telhados (env.js:386-459)
-        void Ribbons(MeshKit B, float c0, float c1)
+        // paralelepipedo em 4 tons (env.js patTex 1): fiadas de ~0,5 u ao longo da rua, pedras de ~1,1 u desencontradas
+        void Paving(MeshKit B, SF a, SF b, float hw)
         {
+            var c0 = Col(R.road); var cJ = Col(R.roadJ);
+            Color[] tones = { c0, Color.Lerp(c0, cJ, 0.32f), Color.Lerp(c0, cJ, 0.62f), Color.Lerp(c0, Color.white, 0.07f) };
+            const int rows = 2; const float sw = 1.1f;
+            for (int r = 0; r < rows; r++)
+            {
+                float f0 = r / (float)rows, f1 = (r + 1) / (float)rows;
+                int ri = Mathf.FloorToInt(a.tb * 4) * rows + r;   // fiada global (estavel entre trechos)
+                float off = (ri & 1) != 0 ? sw * 0.5f : 0;
+                Vector3 W(float f, float x) { var p = Vector3.Lerp(a.pos, b.pos, f); var sd = Vector3.Lerp(a.side, b.side, f).normalized; return new Vector3(p.x + sd.x * x, Mathf.Lerp(a.g, b.g, f), p.z + sd.z * x); }
+                float x0 = -hw;
+                int ci = 0;
+                while (x0 < hw - 1e-3f)
+                {
+                    float x1 = ci == 0 ? -hw + sw - off : x0 + sw; if (x1 <= x0 + 0.05f) x1 = x0 + sw; x1 = Mathf.Min(hw, x1);
+                    uint h = (uint)(ri * 73856093) ^ (uint)((ci + Mathf.RoundToInt(off * 10)) * 19349663); h ^= h >> 13; h *= 0x5bd1e995; h ^= h >> 15;
+                    var c = tones[h % 4];
+                    B.QuadToward(W(f0, x0), W(f0, x1), W(f1, x1), W(f1, x0), c, Vector3.up);
+                    x0 = x1; ci++;
+                }
+            }
+        }
+
+        void Ribbons(Chunk ch, float c0, float c1)
+        {
+            var B = ch.ground;
             var S = new List<SF>();
             int cnt = Mathf.FloorToInt((c1 - c0) / DT + 1e-4f);
             for (int i = 0; i <= cnt; i++)
@@ -515,18 +714,9 @@ namespace LevantaBoi.Gameplay
                 bool tel = IsTel(a.tb), joint = a.j;
                 int rr = tel ? (joint ? R.lajeS : (Mathf.FloorToInt(a.tb / 2) % 2 != 0 ? R.laje : R.curb)) : (joint ? R.roadJ : R.road);
                 float hwR = tel ? 4.4f : RW - 0.5f;
-                Q(B, P(a, -hwR, 0), P(a, hwR, 0), P(b, hwR, 0), P(b, -hwR, 0), rr, up);
-                if (!tel)
-                {
-                    bool band = Mathf.FloorToInt(a.tb) % 4 == 0 && !joint;   // faixa a cada compasso
-                    if (band) Q(B, P(a, -hwR, 0.004f), P(a, hwR, 0.004f), P(b, hwR, 0.004f), P(b, -hwR, 0.004f), R.roadJ, up);
-                    else
-                    {
-                        Q(B, P(a, -0.18f, 0.006f), P(a, 0.18f, 0.006f), P(b, 0.18f, 0.006f), P(b, -0.18f, 0.006f), R.roadJ, up);   // sarjeta central
-                        foreach (int sd in new[] { -1, 1 })
-                            Q(B, P(a, sd * (RW - 1.6f), 0.005f), P(a, sd * (RW - 0.5f), 0.005f), P(b, sd * (RW - 0.5f), 0.005f), P(b, sd * (RW - 1.6f), 0.005f), R.roadS, up);
-                    }
-                }
+                // rua: paralelepipedo pintado (padrao 1) / laje (padrao 4), 8 colunas para a luz de vertice
+                if (tel) FloorQ(ch, a, b, -hwR, hwR, 0, 4, R.laje, 6);
+                else FloorQ(ch, a, b, -hwR, hwR, 0, 1, R.road, 8);
                 foreach (int sd in new[] { -1, 1 })
                 {
                     float g0 = sd * RW, g1 = sd * (RW - 0.5f);
@@ -552,11 +742,11 @@ namespace LevantaBoi.Gameplay
                         Q(B, P(a, sd * 6.6f, -3.0f), P(b, sd * 6.6f, -3.0f), P(b, sd * (RW + 40), -3.0f), P(a, sd * (RW + 40), -3.0f), R.groundS, up);
                         continue;
                     }
-                    Q(B, P(a, g0, 0), P(a, g1, 0), P(b, g1, 0), P(b, g0, 0), R.gutter, up);
+                    FloorQ(ch, a, b, g1, g0, 0, 0, R.gutter, 1);
                     Q(B, P(a, g0, 0), P(b, g0, 0), P(b, g0, 0.16f), P(a, g0, 0.16f), R.curb, -outV);   // meio-fio virado para a rua
                     float fa = FrontD(a.tb, sd), fb = FrontD(b.tb, sd);
                     int wr = joint && Mathf.RoundToInt(a.tb) % 2 == 0 ? R.walkJ : R.walk;
-                    Q(B, P(a, g0, 0.16f), P(b, g0, 0.16f), P(b, sd * fb, 0.16f), P(a, sd * fa, 0.16f), wr, up);
+                    FloorQ(ch, a, b, g0, sd * fa, g0, sd * fb, 0.16f, 0, wr, 2);
                     if (view)
                     {   // mirante: mureta e barranco ate a lagoa
                         float m0 = sd * (RW + SW - 0.1f), m1 = sd * (RW + SW + 0.25f);
@@ -576,7 +766,7 @@ namespace LevantaBoi.Gameplay
         // casario pelo COMPRIMENTO da linha das fachadas (env.js:462-479)
         sealed class HouseSlot { public float tb, w, g, gMax; public Vector3 p, inward; public int sd, idx; public bool flat; public Mulberry rnd; public EnvKitSO.Entry e; }
 
-        static readonly string[] HouseMix = { "casa_porta", "casa_meia", "casa_meia", "casa_sobrado", "casa_orn", "casa_porta" };   // env.js:233
+        static readonly string[] HouseMix = { "casa_porta", "casa_meia", "casa_meia", "casa_sobrado", "casa_orn", "casa_porta", "casa_azulejo", "sobrado3", "casa_azulejo", "casa_esquina" };   // env.js:233 + pecas novas (unity-assets)
         EnvKitSO.Entry AnyHouse() => kit.Get("casa_porta") ?? kit.Get("casa_meia") ?? kit.Get("casa_orn") ?? kit.Get("casa_sobrado") ?? kit.Get("casa_laje");
         EnvKitSO.Entry House(string id) { var e = kit.Get(id); return e != null && e.weight > 0 ? e : AnyHouse(); }
 
@@ -598,7 +788,7 @@ namespace LevantaBoi.Gameplay
             var rnd = new Mulberry(unchecked((uint)(1000 + sd * 77 + Mathf.RoundToInt(tbA * 10))));
             while (cur < total - 3)
             {
-                var e = House(HouseMix[Mathf.Min(5, (int)(rnd.Next() * 6))]);
+                var e = House(HouseMix[Mathf.Min(HouseMix.Length - 1, (int)(rnd.Next() * HouseMix.Length))]);
                 float w = e.width * Mathf.Lerp(kit.houseWidthScale.x, kit.houseWidthScale.y, rnd.Next());
                 var mid = At(cur + w / 2); var a0 = At(cur); var a1 = At(cur + w);
                 var q = Qs[mid.lo]; var q2 = Qs[mid.hi];
@@ -625,7 +815,18 @@ namespace LevantaBoi.Gameplay
             lean.y = 0;
             var rot = loc.sqrMagnitude > 0.01f && lean.sqrMagnitude > 1e-4f ? Quaternion.FromToRotation(loc.normalized, lean.normalized) : Quaternion.identity;
             float s = h / Mathf.Max(1, e.height - 0.5f);
-            Put(ch, e, Matrix4x4.TRS(pos, rot, Vector3.one * s));
+            {   // corredor da camera (pista REAL): copa de ~3,2 u nao pode entrar na rua; inclina para longe ou nao planta
+                var (d, away) = TrackGap(pos);
+                if (d < TrackSampler.HW + 2.2f) return;
+                var crown = pos + rot * loc * s; var (dc, _) = TrackGap(crown);
+                if (dc < TrackSampler.HW + 2.5f + 3.2f && loc.sqrMagnitude > 0.01f)
+                {
+                    rot = Quaternion.FromToRotation(loc.normalized, away);
+                    crown = pos + rot * loc * s; (dc, _) = TrackGap(crown);
+                    if (dc < TrackSampler.HW + 2.5f + 2.4f) return;
+                }
+            }
+            Put(ch, e, Matrix4x4.TRS(pos, rot, Vector3.one * s), foliage: true);   // folhas finas: material sem luz (senao viram aranha preta pelo verso)
         }
         static Vector3 RandDir(Mulberry r) { float a = r.Next() * Mathf.PI * 2; return new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); }
 
@@ -673,13 +874,17 @@ namespace LevantaBoi.Gameplay
                     }
                     if (h.sd < 0 && Mathf.Abs(h.tb - churchTb) < churchGapTb) return;   // a igreja fica livre (desvio do protoF)
                     since++;
-                    if (since > 4 + (h.idx % 4) && h.rnd.Next() < 0.5f)
+                    if (since > 4 + (h.idx % 4) && h.rnd.Next() < 0.5f && FrontClear(pg, h.inward, h.w * 0.5f, h.tb) >= CamClear)
                     {   // beco com muro e coqueiro
                         since = 0; var F = Frame(pg, h.inward); int wi = h.idx % 6;
                         BoxF(ch.ground, F, -h.w / 2, h.w / 2, -1, 1.7f, -0.25f, 0, f: R.wall + wi, t: R.trim, l: R.wallS + wi, r: R.wallS + wi, b: R.wallS + wi);
                         BoxF(ch.ground, F, -0.7f, 0.7f, 0, 1.55f, -0.1f, 0.03f, f: R.wood);
                         Palm(ch, L(F, (h.rnd.Next() - 0.5f) * 1.5f, 0, -2.2f), 6.5f + h.rnd.Next() * 2.5f, RandDir(h.rnd));
                         return;
+                    }
+                    {   // folga: a pista real (camera de perseguicao) nao pode chegar a menos de HW+2,5 da fachada
+                        float fc = FrontClear(pg, h.inward, h.w * 0.5f, h.tb);
+                        if (fc < CamClear) { float push = CamClear - fc; if (push > 5f) return; pg -= h.inward * push; }
                     }
                     Put(ch, h.e, HouseM(h.e, pg, h.inward, h.w), wall: (int)(h.rnd.Next() * 6));
                     if (h.rnd.Next() < 0.55f)
@@ -707,7 +912,7 @@ namespace LevantaBoi.Gameplay
             foreach (int k in new[] { -1, 1 })
             {
                 var q = c + s.tan * (k * 5.5f) + s.side * 5.5f; q.y += 0.16f;
-                Post(ch, q, s.side); Pool(ch.ground, q + s.side * 0.7f);
+                Post(ch, q, s.side);
             }
         }
 
@@ -720,28 +925,7 @@ namespace LevantaBoi.Gameplay
         // largo em festa: poca de luz, grade de paralelepipedo, cordoes de lanternas nas fachadas (env.js:572-600)
         void Largo(float tb0, float tb1)
         {
-            float ctb = zDuel - 0.5f;
-            if (ctb >= tb0 && ctb <= tb1)
-            {
-                var cs = sp.At(ctb); var B = ChunkOf(ctb).ground; PalAt(ctb);
-                Vector3 E(float a, float rx, float rz, float y) => cs.pos + cs.side * (Mathf.Cos(a) * rx) + cs.tan * (Mathf.Sin(a) * rz) + Vector3.up * (y + cs.g - cs.pos.y);
-                const int NE = 36;
-                for (int i = 0; i < NE; i++)
-                {
-                    float a0 = i * Mathf.PI * 2 / NE, a1 = (i + 1) * Mathf.PI * 2 / NE;
-                    T(B, E(0, 0, 0, 0.02f), E(a1, 3.6f, 4.6f, 0.02f), E(a0, 3.6f, 4.6f, 0.02f), R.pool, Vector3.up);
-                    Q(B, E(a0, 3.6f, 4.6f, 0.02f), E(a0, 6.4f, 8.6f, 0.018f), E(a1, 6.4f, 8.6f, 0.018f), E(a1, 3.6f, 4.6f, 0.02f), R.poolE, Vector3.up);
-                }
-            }
-            for (float tb = Mathf.Max(tb0, zLargo.x + 1); tb < Mathf.Min(tb1, zLargo.y - 1); tb += 0.5f)
-            {
-                var a = sp.At(tb); var b = sp.At(tb + 0.5f); var B = ChunkOf(tb).ground; PalAt(tb);
-                for (float x = -RW + 1.2f; x < RW - 1; x += 1.6f)
-                {
-                    Vector3 Pq(SF s2, float xx) => new(s2.pos.x + s2.side.x * xx, s2.g + 0.012f, s2.pos.z + s2.side.z * xx);
-                    Q(B, Pq(a, x - 0.05f), Pq(a, x + 0.05f), Pq(b, x + 0.05f), Pq(b, x - 0.05f), R.roadJ, Vector3.up);
-                }
-            }
+            // poca do largo e calcamento: agora luz de vertice no piso (CollectLights, env.js gouraud)
             var cord = kit.Get("cordao_lanternas"); if (cord == null) return;
             float lenZ = Mathf.Max(0.5f, cord.boundsMax.z - cord.boundsMin.z), topY = cord.boundsMax.y;
             foreach (int sd in new[] { -1, 1 })
@@ -764,6 +948,28 @@ namespace LevantaBoi.Gameplay
             Put(ch, cord, Matrix4x4.TRS(mid, Quaternion.LookRotation(d / len, Vector3.up), new Vector3(1, 1, len / lenZ)));
         }
 
+        // luzes do piso: postes, poca do largo (r 9,5), lampioes da igreja (env.js lightSpots)
+        void CollectLights(float tb0, float tb1)
+        {
+            lights.Clear();
+            for (float tb = Mathf.Ceil((tb0 - 8) / 8) * 8 + 2; tb < tb1 + 8; tb += 8)
+                if (LampAt(tb, out var p, out var s, out int sd)) { var pp = p - s.side * (sd * 1.2f); lights.Add((pp, 5.8f)); }
+            if (zLargo.y > zLargo.x) { var cs = sp.At(zDuel - 0.5f); lights.Add((cs.pos, 9.5f)); }
+            {
+                float tbc = zDuel + 7; var s = sp.At(tbc); var c = s.pos - s.side * (FrontD(tbc, -1) + 13);
+                foreach (int k in new[] { -1, 1 }) lights.Add((c + s.tan * (k * 5.5f) + s.side * 6.2f, 5f));
+            }
+        }
+        bool LampAt(float tb, out Vector3 p, out SF s, out int sd)
+        {
+            s = sp.At(tb); sd = Mathf.FloorToInt(tb / 8) % 2 != 0 ? 1 : -1;
+            p = s.pos + s.side * (sd * (RW + 0.45f)); p.y = s.g + 0.16f;
+            if (IsTel(tb) || InZ(zRamp, tb) || InZ(zRampDn, tb) || InZ(zLargo, tb, 3)) return false;
+            if (NearArena(p, 16.5f)) return false;
+            if (FrontClear(p, s.side * -sd, 0.5f, tb) < TrackSampler.HW + 1.2f) return false;
+            return true;
+        }
+
         // postes a cada 2 compassos, lado alternado (env.js:602-609)
         void LampPosts(float tb0, float tb1)
         {
@@ -773,10 +979,9 @@ namespace LevantaBoi.Gameplay
                 var s = sp.At(tb); int sd = Mathf.FloorToInt(tb / 8) % 2 != 0 ? 1 : -1;
                 var p = s.pos + s.side * (sd * (RW + 0.45f)); p.y = s.g + 0.16f;
                 if (NearArena(p, 16.5f)) continue;
+                if (FrontClear(p, s.side * -sd, 0.5f, tb) < TrackSampler.HW + 1.2f) continue;   // poste no corredor da pista real
                 var ch = ChunkOf(tb); PalAt(tb);
-                Post(ch, p, s.side * -sd);
-                var pp = p - s.side * (sd * 0.9f); pp.y = s.g + 0.01f;
-                Pool(ch.ground, pp);
+                Post(ch, p, s.side * -sd);   // a poca de luz e de vertice (CollectLights)
             }
         }
 
@@ -915,7 +1120,7 @@ namespace LevantaBoi.Gameplay
             float ang = -Mathf.PI + 0.62f;
             while (ang < Mathf.PI - 0.62f)
             {
-                var e = House(HouseMix[Mathf.Min(5, (int)(rnd.Next() * 6))]);
+                var e = House(HouseMix[Mathf.Min(HouseMix.Length - 1, (int)(rnd.Next() * HouseMix.Length))]);
                 float w = e.width * Mathf.Lerp(kit.houseWidthScale.x, kit.houseWidthScale.y, rnd.Next()), am = ang + (w / 2) / rH;
                 var p = Pz(rH, am, 0.11f); var inward = c - p; inward.y = 0; inward.Normalize();
                 float da = Mathf.Abs(Mathf.Atan2(Mathf.Sin(am), Mathf.Cos(am)));
@@ -946,21 +1151,43 @@ namespace LevantaBoi.Gameplay
                 if (cord != null) Cord(ch, cord, Pz(12.2f, a, 4.4f), Pz(12.2f, a1, 4.4f), Mathf.Max(0.5f, cord.boundsMax.z - cord.boundsMin.z), cord.boundsMax.y);
                 FlagLine(B, Pz(12.8f, a, 4.6f), Pz(12.8f, a1, 4.6f), 0.55f, 9, flagCols, 0.5f, i);
             }
-            Finish(ch, EnvMat(kit.groundAffine), EnvMat(kit.facadeAffine));
+            Finish(ch, FloorMat(), FacadeMat());
             MeshKit.Spawn("Lanternas_Brilho", glow.Build("lanternas"), PsxMaterials.Lit(Color.white, 1), arena);
             // povo: fileiras densas na borda da arena
             var povo = kit.Get("povo");
             for (int row = 0; row < crowdRows; row++)
             {
-                int n = Mathf.Max(1, crowdPerRow); float r = crowdR0 + row * crowdRowStep;
+                // a camera do duelo chega a ~10-12 u do centro; densidade do protoF: ~1 pessoa a cada 1,85 u de arco
+                float r = Mathf.Max(crowdR0, MinCrowdR) + row * crowdRowStep;
+                int n = Mathf.Max(crowdPerRow, Mathf.RoundToInt(2 * Mathf.PI * r / crowdSpacing));
+                var jr = new Mulberry((uint)(777 + row * 31));
                 for (int i = 0; i < n; i++)
                 {
-                    float a = (i + row * 0.5f) * Mathf.PI * 2 / n + row * 0.011f;
-                    var p = c + new Vector3(Mathf.Cos(a) * r, 0.12f + row * 0.18f, Mathf.Sin(a) * r);
-                    crowd.Add(MakeCrowd(arena, p, c, row, i, povo != null ? povo.prefab : null));
+                    float a = (i + row * 0.5f + (jr.Next() - 0.5f) * 0.55f) * Mathf.PI * 2 / n + row * 0.011f;
+                    float rr = r + (jr.Next() - 0.5f) * 0.6f;   // fileira irregular +-0,3
+                    var p = c + new Vector3(Mathf.Cos(a) * rr, 0.12f + row * 0.18f, Mathf.Sin(a) * rr);
+                    var rig = MakeCrowd(arena, p, c, row, i, povo != null ? povo.prefab : null);
+                    crowd.Add(rig); nearHide.Add((rig.transform, null));
                 }
             }
             SetLayer(arena);
+        }
+
+        // povo perto da lente some (camera do duelo/grua passa por cima da roda): < nearHideR da camera ou entre a camera e o centro
+        public float nearHideR = 4.5f;
+        readonly List<(Transform t, Renderer[] r)> nearHide = new();
+        void LateUpdate()
+        {
+            if (nearHide.Count == 0) return;
+            var cam = Camera.main; if (!cam) return;
+            var cp = cam.transform.position;
+            for (int i = 0; i < nearHide.Count; i++)
+            {
+                var (t, rs) = nearHide[i]; if (!t) continue;
+                if (rs == null || rs.Length == 0) { rs = t.GetComponentsInChildren<Renderer>(true); nearHide[i] = (t, rs); }
+                bool show = (t.position - cp).sqrMagnitude > nearHideR * nearHideR;
+                foreach (var r in rs) if (r && r.enabled != show) r.enabled = show;
+            }
         }
 
         ActorRig MakeCrowd(Transform parent, Vector3 p, Vector3 c, int row, int i, GameObject model)

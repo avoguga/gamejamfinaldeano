@@ -52,3 +52,6 @@ MonoBehaviour:
   - id: rufo
     clip: {fileID: 8300000, guid: 6d2e4078fa41efb4181f3eb81b19d48e, type: 3}
     gain: 1
+  - id: alfaiaUnissono
+    clip: {fileID: 8300000, guid: 64467b1e79f7b8e4b9da9710ed5cab7b, type: 3}
+    gain: 1

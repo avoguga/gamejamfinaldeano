@@ -46,6 +46,8 @@ namespace LevantaBoi.Gameplay
         public RunSystem Run { get; private set; }
         public FocusSystem Focus { get; private set; }
         public CheckpointSystem Cp { get; private set; }
+        public FeverSystem Fever { get; private set; }
+        public ClipGrades Grades { get; private set; }
         IFightMode fight;
         SongConductor cond; AudioScheduler sched; PlayerInputReader input;
         readonly StageContext stage = new();
@@ -87,7 +89,12 @@ namespace LevantaBoi.Gameplay
             Focus = new FocusSystem(Ctx);
             foreach (var f in chart.focus) Focus.Register(f, f.bar, f.prompts);
             Focus.onSuccess = OnFocusSuccess;
-            Cp = new CheckpointSystem(Ctx) { playModeFor = PlayModeFor, onRestore = OnRestore };
+            Cp = new CheckpointSystem(Ctx) { playModeFor = PlayModeFor, onRestore = OnRestore, focusEndAfter = Focus.EndAfter, markFocusSkipped = Focus.MarkSkipped };
+            Ctx.assistLevel = () => Cp.AssistLevel;
+            Fever = new FeverSystem(Ctx);
+            Grades = new ClipGrades(Ctx);
+            Cp.onCarried = sb => { Grades.MarkCarried(sb); Ctx.Caption("O POVO CARREGOU"); };
+            events.Fever += OnFever;
             fight = Services.Get<IFightMode>();
             fight?.Build(Ctx);
             Cp.Build(FightCps());
@@ -97,7 +104,11 @@ namespace LevantaBoi.Gameplay
             SpawnMascarados();
             sched.OnGrid += OnGrid;
             input.Pressed += OnPressed;
-            input.Skip += () => { if (Mode == GamePhase.Run || Mode == GamePhase.Focus) JumpToFight(); };
+            input.Skip += () =>
+            {
+                if (Mode == GamePhase.Rewind || Mode == GamePhase.CountIn) { Cp.AcceptSkip(); return; }   // "o mestre deixa passar"
+                if (Mode == GamePhase.Run || Mode == GamePhase.Focus) JumpToFight();
+            };
             PlaceAtStart();
             if (!startOnPress) Begin(); else { SetMode(GamePhase.Title); events.RaiseTitleCard("LEVANTA, BOI!\naperte ESPACO ou J para comecar", 9999); }
         }
@@ -190,6 +201,7 @@ namespace LevantaBoi.Gameplay
             if (Ctx == null) return;
             if (Mode == GamePhase.Title) { if (act == "golpe" || act == "ginga") Begin(); return; }
             if (Mode == GamePhase.Results) { if (act == "golpe" || act == "ginga") SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex >= 0 ? SceneManager.GetActiveScene().name : "Fatia"); return; }
+            if (Mode == GamePhase.Rewind || Mode == GamePhase.CountIn) { if (act == "golpe" || act == "ginga") Cp.AcceptSkip(); return; }   // V4: Espaco aceita o "deixa passar" no rebobinar
             double heard = cond.HeardOfInput(realTime);
             switch (Mode)
             {
@@ -206,7 +218,7 @@ namespace LevantaBoi.Gameplay
             DebugKeys();
             if (Mode == GamePhase.Title) { PublishStage(startSb); tonho.SetPose(Run.Pos, Run.Fwd, 0, 0, 0); tonho.Speed01 = 0; return; }
             Ctx.PumpTimed();
-            Ctx.cond.SetLayers(Ctx.st.chain, false);   // agbe 8, gongue 16, sanfona8va 32 (song.json chainMin)
+            Ctx.cond.SetLayers(Ctx.st.chain, Ctx.st.fever);   // agbe 8, gongue 16, sanfona8va 32, FEVER (song.json chainMin/fever)
             float dt = Mathf.Min(0.05f, Time.unscaledDeltaTime);
             double sb = cond.Sb;
             float tb = (float)cond.Tb;
@@ -314,12 +326,30 @@ namespace LevantaBoi.Gameplay
             Cp.TakeStart(fightStartSb);
         }
 
+        // FEVER: o som (contrato AUDIO V4). Camadas pelo SetLayers; aqui so o que e pontual.
+        void OnFever(FeverEvent e)
+        {
+            switch (e.kind)
+            {
+                case "on":
+                    {
+                        double bar = cond.DspOfSb(Quantizer.NextBar(cond.Sb + 0.05));
+                        Ctx.Sfx("apito", bar, 0.6f); Ctx.Sfx("apito", bar + 0.12, 0.6f); Ctx.Sfx("alfaiaUnissono", bar, 0.9f);
+                        break;
+                    }
+                case "warn": cond.MuteStemBeat("gongue", e.dsp); break;
+            }
+        }
+
         void Results()
         {
             SetMode(GamePhase.Results);
             events.RaiseFade(0.75f, 1f);
             var st = Ctx.st;
-            events.RaiseResults($"FIM DA FATIA\n\nPONTOS  {st.score}\nMAIOR CORRENTE  {st.maxChain}\nREBOBINADAS  {st.rewinds}\n\naperte ESPACO para jogar de novo");
+            Fever.Off("fim");
+            Grades.Final(cond.Sb);
+            string grades = string.Join("\n", Grades.Lines());
+            events.RaiseResults($"FIM DA FATIA\n\nPONTOS  {st.score}\nMAIOR CORRENTE  {st.maxChain}\nREBOBINADAS  {st.rewinds}\n\n{grades}\n\naperte ESPACO para jogar de novo");
             double t = cond.DspOfSb(Quantizer.NextBar(cond.Sb + 2));
             Ctx.At(t, () => cond.Stop());
         }

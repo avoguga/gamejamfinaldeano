@@ -58,6 +58,51 @@ MonoBehaviour:
     boundsMin: {x: -2.26, y: 0, z: -4.6833544}
     boundsMax: {x: 2.26, y: 4.9820623, z: 0.15999985}
     weight: 1
+  - id: casa_esquina
+    prefab: {fileID: 2123754794846916482, guid: 2454115b3dce8ac4691e18fd6b2145e7, type: 3}
+    width: 5.7497053
+    depth: 5.08
+    height: 4.26
+    yawOffset: 0
+    boundsMin: {x: -2.9197056, y: 0, z: -5.08}
+    boundsMax: {x: 2.8299997, y: 4.26, z: 0.16970539}
+    weight: 1
+  - id: casa_azulejo
+    prefab: {fileID: -450530912627470073, guid: 25aaa99854adb21429993e9ec1e09f72, type: 3}
+    width: 4.72
+    depth: 4.8
+    height: 3.9783661
+    yawOffset: 0
+    boundsMin: {x: -2.36, y: 0, z: -4.8}
+    boundsMax: {x: 2.36, y: 3.9783661, z: 0.15999985}
+    weight: 1
+  - id: sobrado3
+    prefab: {fileID: 3126369086070763506, guid: ee462765cc48d304b9161980166fdc4c, type: 3}
+    width: 6.9
+    depth: 5.55
+    height: 7.038981
+    yawOffset: 0
+    boundsMin: {x: -3.45, y: 0, z: -5.55}
+    boundsMax: {x: 3.45, y: 7.038981, z: 0.5500002}
+    weight: 1
+  - id: vela
+    prefab: {fileID: 7843207343653360848, guid: 72f8d6c067fb23942bcb179f1012fca2, type: 3}
+    width: 0.0918
+    depth: 0.039750565
+    height: 0.47000003
+    yawOffset: 0
+    boundsMin: {x: -0.0459, y: 0, z: -0.039750565}
+    boundsMax: {x: 0.0459, y: 0.47000003, z: 0.039750565}
+    weight: 1
+  - id: lanterna_papel
+    prefab: {fileID: 6397887589165990532, guid: 4791b169d6fd5b747b2fcbeba26218ed, type: 3}
+    width: 0.24
+    depth: 0.103923045
+    height: 0.46
+    yawOffset: 0
+    boundsMin: {x: -0.12, y: 0, z: -0.103923045}
+    boundsMax: {x: 0.12, y: 0.46, z: 0.103923045}
+    weight: 1
   - id: igreja
     prefab: {fileID: -7272011951646582454, guid: e5901db9795220e4db708eac0174885a, type: 3}
     width: 14.4
@@ -69,12 +114,12 @@ MonoBehaviour:
     weight: 1
   - id: coqueiro
     prefab: {fileID: 3500900876280636840, guid: a97a6f7041477ce43949f4d0c538a11d, type: 3}
-    width: 5.133816
-    depth: 3.1600273
-    height: 7.5
+    width: 5.1386356
+    depth: 3.1622143
+    height: 7.5028844
     yawOffset: 0
-    boundsMin: {x: -3.9195397, y: 0, z: -3.1600273}
-    boundsMax: {x: 1.2142761, y: 7.5, z: 2.5469973}
+    boundsMin: {x: -3.9221628, y: 0, z: -3.1622143}
+    boundsMax: {x: 1.2164729, y: 7.5028844, z: 2.5494423}
     weight: 1
   - id: poste
     prefab: {fileID: -5132766500777644933, guid: 6232ba27a11fa674dbe7cf0148fad7c5, type: 3}

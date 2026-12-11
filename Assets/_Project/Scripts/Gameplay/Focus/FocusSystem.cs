@@ -16,7 +16,7 @@ namespace LevantaBoi.Gameplay
 
         public sealed class Live
         {
-            public FocusDef def; public List<Prompt> prompts = new(); public double bar, end;
+            public FocusDef def; public List<Prompt> prompts = new(); public List<PromptDef> prompts0 = new(); public double bar, end; public bool simple;
             public bool antic, enterEmitted; public int errors; public GamePhase prev;
             public string id => def.id;
         }
@@ -32,18 +32,50 @@ namespace LevantaBoi.Gameplay
         {
             defs.RemoveAll(d => d.def.id == f.id);
             var l = new Live { def = f, bar = bar, end = bar + f.bars * 2 };
+            l.prompts0.AddRange(prompts);
             foreach (var p in prompts) l.prompts.Add(new Prompt { b = p.b, act = p.act, hold = p.hold });
             defs.Add(l); defs.Sort((a, b) => a.bar.CompareTo(b.bar));
+        }
+
+        /// <summary>
+        /// V4 (REV_GAMEPLAY C1): com 3 falhas no cp o proximo foco perde as colcheias (porte de simplify do focus.js):
+        /// fica so o que cai a 1 batida ou mais do anterior; o segurar final sempre fica.
+        /// </summary>
+        public static List<PromptDef> Simplify(List<PromptDef> P)
+        {
+            var o = new List<PromptDef>();
+            for (int i = 0; i < P.Count; i++)
+            {
+                var p = P[i]; var last = o.Count > 0 ? o[^1] : null;
+                if (last == null || p.b - last.b >= 0.99 || (i == P.Count - 1 && p.hold > 0)) { if (last != null && p.b - last.b < 0.99) o.RemoveAt(o.Count - 1); o.Add(p); }
+            }
+            return o;
         }
 
         public void ResetFrom(double sb)
         {
             Cur = null; g.stage.focusActive = false;
+            int lvl = g.Assist; Live nxt = null;
+            foreach (var d in defs) if (d.bar >= sb - 0.01 && !Done(d)) { nxt = d; break; }
+            foreach (var d in defs)
+            {
+                if (d.bar < sb - 0.01) continue;
+                bool simple = d == nxt && lvl >= 2;
+                if (simple == d.simple && d.prompts.Count > 0) continue;
+                d.simple = simple; d.prompts.Clear();
+                foreach (var p in simple ? Simplify(d.prompts0) : d.prompts0) d.prompts.Add(new Prompt { b = p.b, act = p.act, hold = p.hold });
+            }
             foreach (var d in defs)
                 if (d.bar >= sb - 0.01) { d.antic = false; d.enterEmitted = false; d.errors = 0; foreach (var p in d.prompts) { p.state = null; p.warned = false; p.autoDone = false; } }
         }
 
         bool Done(Live d) => g.st.focusDone.TryGetValue(d.id, out var v) && v;
+
+        /// <summary>Fim do proximo foco ainda nao feito que comeca em sb ou depois (para o "deixa passar").</summary>
+        public double? EndAfter(double sb) { foreach (var d in defs) if (d.bar >= sb - 0.01 && !Done(d)) return d.end; return null; }
+
+        /// <summary>Marca como feitos (pulados) os focos com inicio em [sb0, sb1).</summary>
+        public void MarkSkipped(double sb0, double sb1) { foreach (var d in defs) if (d.bar >= sb0 - 0.01 && d.bar < sb1) g.st.focusDone[d.id] = true; }
 
         // ------------------------------------------------------------ lookahead: tudo sai NA grade
         public void Lookahead(double sb, double dsp)

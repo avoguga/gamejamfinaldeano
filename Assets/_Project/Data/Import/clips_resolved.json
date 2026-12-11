@@ -1,0 +1,430 @@
+{
+ "_source": "protoF js/data/clips.js with lv resolved to absolute b (GM.LV) - reference",
+ "_exported": "2026-12-11T04:50:04.494Z",
+ "LV": 352,
+ "clips": [
+  {
+   "id": "apito",
+   "b0": -99,
+   "b1": 16,
+   "title": null,
+   "mec": "cine",
+   "pal": "apito",
+   "cam": [
+    {
+     "b": -99,
+     "mode": "hero",
+     "fov": 30,
+     "dist": 5.2,
+     "h": 0.55,
+     "look": 1.35,
+     "yaw": 0.55,
+     "dolly": [
+      0,
+      -1.6
+     ],
+     "steps": 1
+    },
+    {
+     "b": 8,
+     "mode": "hero",
+     "cut": true,
+     "fov": 32,
+     "dist": 6.5,
+     "h": 0.9,
+     "look": 1,
+     "yaw": 0.35
+    },
+    {
+     "b": 12,
+     "mode": "orbit",
+     "cut": true,
+     "fov": 34,
+     "dist": 8,
+     "h": 1.6,
+     "look": 1,
+     "yaw": [
+      0.9,
+      -1.2
+     ]
+    },
+    {
+     "b": 14,
+     "mode": "chase",
+     "blend": 2,
+     "poses": [
+      "default"
+     ]
+    }
+   ],
+   "check": [
+    0
+   ],
+   "eventos": []
+  },
+  {
+   "id": "cortejo",
+   "b0": 16,
+   "b1": 48,
+   "title": "CORTEJO",
+   "mec": "pista",
+   "pal": "rua_manha",
+   "cam": [
+    {
+     "b": 16,
+     "mode": "chase",
+     "poses": [
+      "default",
+      "close",
+      "default",
+      "wide"
+     ],
+     "sway": {
+      "deg": 15,
+      "beats": 8
+     },
+     "crane": {
+      "b0": 40,
+      "b1": 48,
+      "step": 0.05
+     }
+    }
+   ],
+   "check": [
+    16,
+    32
+   ],
+   "eventos": []
+  },
+  {
+   "id": "tunel",
+   "b0": 48,
+   "b1": 80,
+   "title": "TUNEL DE BANDEIRINHAS",
+   "mec": "tunel",
+   "pal": "rua_tarde",
+   "cam": [
+    {
+     "b": 48,
+     "mode": "front",
+     "cut": true,
+     "dist": 7.2,
+     "h": 1,
+     "fov": 56,
+     "ty": -0.4
+    },
+    {
+     "b": 62,
+     "mode": "chase",
+     "blend": 4,
+     "via": "arc",
+     "poses": [
+      "close",
+      "default",
+      "wide",
+      "default"
+     ]
+    }
+   ],
+   "eventos": [
+    {
+     "b": 52,
+     "tipo": "varal"
+    },
+    {
+     "b": 56,
+     "tipo": "varal"
+    },
+    {
+     "b": 60,
+     "tipo": "masc",
+     "id": "masc1"
+    },
+    {
+     "b": 68,
+     "tipo": "varal"
+    },
+    {
+     "b": 72,
+     "tipo": "varal"
+    },
+    {
+     "b": 74,
+     "tipo": "varal"
+    },
+    {
+     "b": 78,
+     "tipo": "varal"
+    }
+   ],
+   "check": [
+    48,
+    64
+   ]
+  },
+  {
+   "id": "telhados",
+   "b0": 80,
+   "b1": 96,
+   "title": "TELHADOS",
+   "mec": "pista",
+   "pal": "rua_tarde",
+   "cam": [
+    {
+     "b": 80,
+     "mode": "chase",
+     "poses": [
+      "default",
+      "wide",
+      "default",
+      "close"
+     ]
+    }
+   ],
+   "check": [
+    80,
+    92
+   ],
+   "eventos": []
+  },
+  {
+   "id": "boi",
+   "b0": 96,
+   "b1": 128,
+   "title": "O BOI ESTRELA",
+   "mec": "duelo",
+   "pal": "rua_noite",
+   "cam": [
+    {
+     "b": 96,
+     "mode": "chase",
+     "poses": [
+      "default"
+     ]
+    },
+    {
+     "b": 100,
+     "mode": "duel",
+     "cut": true,
+     "yaw": 0.55,
+     "elev": 0.3,
+     "fov": 40,
+     "drift": 0.02
+    },
+    {
+     "b": 124,
+     "mode": "chase",
+     "cut": true,
+     "poses": [
+      "default",
+      "wide"
+     ]
+    }
+   ],
+   "check": [
+    104
+   ],
+   "eventos": []
+  },
+  {
+   "id": "corre",
+   "b0": 128,
+   "b1": 160,
+   "title": "CORRE, MATEUS!",
+   "mec": "fuga",
+   "pal": "ladeira_sol",
+   "cam": [
+    {
+     "b": 128,
+     "mode": "front",
+     "cut": true,
+     "dist": 9,
+     "h": 4.2,
+     "fov": 58,
+     "ty": -0.55,
+     "sway": {
+      "deg": 9,
+      "beats": 8
+     },
+     "bob": 0.35
+    }
+   ],
+   "check": [
+    128,
+    144
+   ],
+   "eventos": []
+  },
+  {
+   "id": "mirante",
+   "b0": 160,
+   "b1": 192,
+   "title": "SALTO DO MIRANTE",
+   "mec": "pista",
+   "pal": "ladeira_sol",
+   "cam": [
+    {
+     "b": 160,
+     "mode": "chase",
+     "cut": true,
+     "poses": [
+      "default",
+      "close",
+      "default",
+      "wide"
+     ]
+    },
+    {
+     "b": 186,
+     "mode": "chase",
+     "poses": [
+      "wide"
+     ]
+    }
+   ],
+   "check": [
+    160,
+    176,
+    182
+   ],
+   "eventos": []
+  },
+  {
+   "id": "embaixada",
+   "b0": 192,
+   "b1": 256,
+   "title": "EMBAIXADA",
+   "mec": "duelo",
+   "pal": "roda_a",
+   "cam": [
+    {
+     "b": 192,
+     "mode": "duel",
+     "cut": true,
+     "yaw": 0.55,
+     "elev": 0.3,
+     "fov": 40,
+     "drift": 0.012,
+     "flip": true
+    }
+   ],
+   "eventos": []
+  },
+  {
+   "id": "ciranda",
+   "b0": 256,
+   "b1": 304,
+   "title": "CIRANDA",
+   "mec": "ciranda",
+   "pal": "roda_b",
+   "cam": [
+    {
+     "b": 256,
+     "mode": "ring",
+     "cut": true,
+     "h": 11,
+     "elev": 1.1,
+     "fov": 46,
+     "step": 22.5
+    }
+   ],
+   "eventos": []
+  },
+  {
+   "id": "canta",
+   "b0": 304,
+   "b1": 352,
+   "title": "CANTA, BOI",
+   "mec": "duelo",
+   "pal": "roda_c",
+   "cam": [
+    {
+     "b": 304,
+     "mode": "duel",
+     "cut": true,
+     "yaw": -0.55,
+     "elev": 0.26,
+     "fov": 42,
+     "drift": -0.015,
+     "flip": true
+    }
+   ],
+   "eventos": []
+  },
+  {
+   "id": "levanta",
+   "lv0": 0,
+   "lv1": 64,
+   "title": "LEVANTA, BOI!",
+   "mec": "levanta",
+   "pal": "levanta",
+   "cam": [
+    {
+     "lv": 0,
+     "mode": "orbit",
+     "fov": 44,
+     "dist": 11,
+     "h": 2.2,
+     "look": 1.6,
+     "yawRate": 0.19634954084936207,
+     "center": "boi",
+     "lvEnd": 30,
+     "b": 352,
+     "bEnd": 382
+    },
+    {
+     "lv": 30,
+     "mode": "hero",
+     "cut": true,
+     "noFlash": true,
+     "fov": 44,
+     "dist": 8,
+     "h": 0.6,
+     "look": 1.3,
+     "yaw": 0.3,
+     "center": "boi",
+     "b": 382
+    },
+    {
+     "lv": 32,
+     "mode": "ride",
+     "cut": true,
+     "dist": 8.5,
+     "h0": 2.6,
+     "h1": 3,
+     "fov": 54,
+     "lvEnd": 64,
+     "b": 384,
+     "bEnd": 416
+    }
+   ],
+   "b0": 352,
+   "b1": 416,
+   "eventos": []
+  },
+  {
+   "id": "festa",
+   "lv0": 64,
+   "b1": 9999,
+   "title": "ACABOU? NAO!",
+   "mec": "festa",
+   "pal": "festa",
+   "cam": [
+    {
+     "lv": 64,
+     "mode": "orbit",
+     "cut": true,
+     "fov": 48,
+     "dist": 10.5,
+     "h": 2.8,
+     "look": 1.4,
+     "yawRate": 0.19634954084936207,
+     "center": "arena",
+     "b": 416
+    }
+   ],
+   "b0": 416,
+   "eventos": []
+  }
+ ]
+}

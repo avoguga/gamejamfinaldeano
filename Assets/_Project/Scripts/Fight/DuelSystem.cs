@@ -22,8 +22,8 @@ namespace LevantaBoi.Fight
         public float spacing = 3.2f;
 
         sealed class Call { public double b; public string move, from, dir; public int m; public float hold; public bool emitted; }
-        sealed class Resp { public double b; public string move, act, dir, from; public int m; public float hold; public string state; public Judgement j; public bool wide, warned; }
-        sealed class Phrase { public double P; public PhraseDef def; public PoseDef pose; public List<Call> calls = new(); public List<Resp> resp = new(); public string lastStage; public bool perfect = true, posed, tied; public int entN; public double lastEnt = -99; public List<double> flo = new(); public string lastFig; }
+        sealed class Resp { public double b; public string move, act, dir, from; public int m; public float hold; public string state; public Judgement j; public bool wide, warned, wrong; }
+        sealed class Phrase { public double P; public PhraseDef def; public PoseDef pose; public List<Call> calls = new(); public List<Resp> resp = new(); public string lastStage; public bool perfect = true, posed, tied; public int entN; public double lastEnt = -99; public List<double> flo = new(); public string lastFig; public bool train; public int wrongN; }
 
         GameContext g;
         readonly List<Phrase> phrases = new();
@@ -49,7 +49,7 @@ namespace LevantaBoi.Fight
             {
                 var tpl = ph.phrases[k % ph.phrases.Count];
                 double P = firstPhraseSb + k * 16;
-                var p = new Phrase { P = P, def = tpl, pose = data.poses.Count > 0 ? data.poses[k % data.poses.Count] : new PoseDef { name = "BOA!" } };
+                var p = new Phrase { P = P, def = tpl, train = k == 0, pose = data.poses.Count > 0 ? data.poses[k % data.poses.Count] : new PoseDef { name = "BOA!" } };
                 var notes = new List<int>();
                 foreach (var c in tpl.call) { g.song.NotesIn(P + 8 + c.o - 0.01, P + 8 + c.o + 0.3, tmp); notes.Add(tmp.Count > 0 ? tmp[0].m : 74); }
                 var sorted = new List<int>(notes); sorted.Sort(); int med = sorted[sorted.Count / 2];
@@ -79,9 +79,9 @@ namespace LevantaBoi.Fight
             {
                 if (p.P + 16 <= sb) continue;
                 p.lastStage = null; p.posed = false; p.tied = false; p.flo.Clear(); p.lastFig = null; p.entN = 0;
-                p.perfect = true;
+                p.perfect = true; p.wrongN = 0;
                 foreach (var c in p.calls) if (c.b >= sb - 0.01) c.emitted = false;
-                foreach (var r in p.resp) if (r.b >= sb - 0.01) { r.state = null; r.warned = false; }
+                foreach (var r in p.resp) if (r.b >= sb - 0.01) { r.state = null; r.warned = false; r.wrong = false; }
             }
         }
 
@@ -153,8 +153,8 @@ namespace LevantaBoi.Fight
                 {
                     double err = heard - g.HeardOf(best.b);
                     bool arrow = act == "L" || act == "R";
-                    if (best.act == "dir") { if (act != best.dir) { best.state = "x"; Miss(ph, best, arrow ? "lado" : "tecla"); return true; } }
-                    else if (best.act == "dirAny") { if (!arrow) { best.state = "x"; Miss(ph, best, "lado"); return true; } }
+                    if (best.act == "dir") { if (act != best.dir) { WeakWrong(ph, best, err, sbP); return true; } }
+                    else if (best.act == "dirAny") { if (!arrow) { WeakWrong(ph, best, err, sbP); return true; } }
                     else if (arrow) return true;
                     var j = best.wide ? (Math.Abs(err) < w.bom ? Judgement.Espelho : Judgement.Bom) : w.Judge(err);
                     best.j = j; best.state = best.hold > 0 ? "holding" : "ok"; if (j != Judgement.Espelho) ph.perfect = false;
@@ -169,7 +169,7 @@ namespace LevantaBoi.Fight
                     if (best.dir != null || best.act == "dirAny") { dodgeDir = (best.dir ?? act) == "L" ? -1 : 1; dodgeT0 = best.b; }
                     if (best.move == "chifrada") { double b = best.b; g.At(s.dsp, () => g.boi?.SetMove("tonto", b, 1.5f)); }
                     Meter(+1);
-                    g.events.RaiseFightJudge(new JudgeEvent { source = "fight", index = ph.resp.IndexOf(best), act = best.act, j = j, sb = sb, dsp = s.dsp, midi = best.m, pos = g.stage.boiPos });
+                    g.events.RaiseFightJudge(new JudgeEvent { source = "fight", index = ph.resp.IndexOf(best), act = best.act, j = j, sb = sb, dsp = s.dsp, midi = best.m, pos = g.stage.boiPos, train = ph.train });
                     var pp = g.stage.tonPos + Vector3.up * 2.4f; var bp = g.stage.boiPos + Vector3.up * 2f;
                     g.At(s.dsp, () => { g.Pop(JudgementText.Name(j), pp, j == Judgement.Espelho ? "#E8F7FF" : "#F2E2C4"); g.stage.Kick(j == Judgement.Espelho ? 6 : 3); });
                     return true;
@@ -218,12 +218,32 @@ namespace LevantaBoi.Fight
             Meter(0.5f);
         }
 
+        /// <summary>
+        /// V4 (REV_GAMEPLAY C2): seta para o lado errado = RASPOU fraco ("passo torto"), sem custo. So a 2a da mesma frase
+        /// vira erro de verdade, e nunca na 1a frase (treino) nem com a assistencia alta.
+        /// </summary>
+        void WeakWrong(Phrase ph, Resp r, double err, double sbP)
+        {
+            ph.wrongN++;
+            if (!ph.train && ph.wrongN >= 2 && g.Assist < 2) { r.state = "x"; Miss(ph, r, "lado"); return; }
+            r.state = "ok"; r.j = Judgement.Raspou; r.wrong = true; ph.perfect = false; g.st.chain = 0; g.st.mult = 1;
+            double sb = r.b; if (err > Quantizer.LateNow) sb = Math.Ceiling(sbP * 4 + 1e-6) / 4;
+            var s = g.SchedAt(sb);
+            g.PlayNote(r.b, s.dsp, 0.55f, (r.m > 0 ? r.m : 74) - 1);
+            g.AddScore(30); Meter(-0.3f);
+            g.tonho?.SetMove("tropeco", r.b, 1);
+            g.events.RaiseFightJudge(new JudgeEvent { source = "fight", index = ph.resp.IndexOf(r), act = r.act, j = Judgement.Raspou, wrong = true, train = ph.train, why = "lado", sb = sb, dsp = s.dsp, midi = r.m, pos = g.stage.boiPos });
+            var pp = g.stage.tonPos + Vector3.up * 2.4f; bool tr = ph.train;
+            g.At(s.dsp, () => g.Pop(tr ? "PRO OUTRO LADO!" : "TORTO!", pp, "#FFD23F"));
+        }
+
         void Miss(Phrase ph, Resp r, string why)
         {
             ph.perfect = false; r.j = Judgement.Miss;
-            g.events.RaiseFightJudge(new JudgeEvent { source = "fight", index = ph.resp.IndexOf(r), act = r.act, j = Judgement.Miss, sb = g.SbNow, dsp = AudioSettings.dspTime, pos = g.stage.boiPos });
+            g.events.RaiseFightJudge(new JudgeEvent { source = "fight", index = ph.resp.IndexOf(r), act = r.act, j = Judgement.Miss, sb = g.SbNow, dsp = AudioSettings.dspTime, pos = g.stage.boiPos, train = ph.train, why = why });
             g.Pop(JudgementText.Name(Judgement.Miss), g.stage.tonPos + Vector3.up * 2.4f, "#E8879C");
             Meter(-1);
+            if (ph.train || g.Assist >= 2) { g.tonho?.SetMove("tropeco", g.SbNow, 1.5f); return; }   // V4 (C1/C2): treino e assistencia nao tiram folego
             var M = data.Move(r.move);
             if (M != null && M.hurt)
             {

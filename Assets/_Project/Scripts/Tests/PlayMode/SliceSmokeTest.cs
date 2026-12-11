@@ -48,9 +48,13 @@ namespace LevantaBoi.Tests
             var dir = Object.FindFirstObjectByType<GameDirector>();
             dir.events.RunCollect += _ => collected++;
             dir.events.RunHit += _ => hits++;
+            int feverOn = 0; double feverSb = double.NaN; float layerMax = 0;
+            dir.events.Fever += e => { if (e.kind == "on") { feverOn++; feverSb = e.sb; } };
             float t0 = Time.realtimeSinceStartup;
-            while (dir.Ctx.SbNow < 100 && Time.realtimeSinceStartup - t0 < 120) yield return null;
+            while (dir.Ctx.SbNow < 100 && Time.realtimeSinceStartup - t0 < 120) { layerMax = Mathf.Max(layerMax, dir.Ctx.cond.LayerLevel); yield return null; }
             GameDirector.BeforeStart = null;
+            Debug.Log($"[Fumaca] FEVER ligou {feverOn}x (sb {feverSb:0.0}), nivel de camada max {layerMax}, agbe={dir.Ctx.cond.StemGain("agbe"):0.00} baque={dir.Ctx.cond.StemGain("baqueVirado"):0.00}");
+            Assert.GreaterOrEqual(feverOn, 1, "16 acertos seguidos deveriam ligar o FEVER");
             Debug.Log($"[Fumaca] corrida sb={dir.Ctx.SbNow:0.0} fitas={collected}/{dir.Ctx.chart.fitas.FindAll(f => f.b >= 12 && f.b < 100).Count} batidas={hits} corrente max={dir.Ctx.st.maxChain} pontos={dir.Ctx.st.score} rebobinadas={dir.Ctx.st.rewinds}");
             Assert.GreaterOrEqual(dir.Ctx.SbNow, 100, "a corrida travou");
             Assert.AreEqual(0, dir.Ctx.st.rewinds, "piloto automatico nao deveria errar");

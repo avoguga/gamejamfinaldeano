@@ -22,7 +22,7 @@ Shader "LevantaBoi/PSX Sky"
             {
                 float y = normalize(i.d).y;
                 half3 c = y > 0.18 ? lerp(_PSX_Sky1.rgb, _PSX_Sky0.rgb, saturate((y - 0.18) / 0.5)) : lerp(_PSX_Sky2.rgb, _PSX_Sky1.rgb, saturate((y + 0.05) / 0.23));
-                return half4(c, 1);
+                return half4(c, 0);   // alfa 0 = ceu exato (protoF: ceu fora da LUT)
             }
             ENDHLSL
         }

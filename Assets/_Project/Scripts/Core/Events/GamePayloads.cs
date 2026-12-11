@@ -19,7 +19,7 @@ namespace LevantaBoi.Core
     /// <summary>Todo payload com som traz sb (batida da musica) e dsp (instante no relogio de audio, ja no grid).</summary>
     public struct BeatSignal { public double sb, dsp; }
 
-    public struct NoteEvent { public double sb, dsp; public int midi; public float vel; public bool gold; public Vector3 pos; public int line; }
+    public struct NoteEvent { public double sb, dsp; public int midi; public float vel; public bool gold; public Vector3 pos; public int line; public Judgement j; }
 
     public struct HitEvent { public double sb, dsp; public Vector3 pos; public int folego; public string kind; }
 
@@ -27,17 +27,37 @@ namespace LevantaBoi.Core
 
     public struct ObstacleWarnEvent { public double sb, dsp, hitSb; public string kind; public int side; public Vector3 pos; public bool press; }
 
-    public struct JudgeEvent { public string source, id, act; public int index; public Judgement j; public double sb, dsp; public int midi; public Vector3 pos; }
+    public struct JudgeEvent
+    {
+        public string source, id, act; public int index; public Judgement j; public double sb, dsp; public int midi; public Vector3 pos;
+        /// <summary>V4: seta errada = raspou fraco (passo torto); train = 1a frase da roda (erro sem custo); why = motivo do erro.</summary>
+        public bool wrong, train; public string why;
+    }
 
     public struct FocusEvent { public string id, title, target, where; public double sb, dsp; public int bars; public float timeScale; public bool ok; }
 
     public struct PromptEvent { public string id, act; public int index; public double sb, dsp, promptSb; public float hold; }
 
-    public struct CheckpointEvent { public string id, reason; public double sb, dsp, targetSb; public bool offerSkip; }
+    public struct CheckpointEvent { public string id, reason, toId; public double sb, dsp, targetSb; public bool offerSkip, carried; public int fails, assist; }
 
     public struct ClipEvent { public string id, title, mec, pal; public double sb, dsp; public int bars; }
 
     public struct FightEvent { public string kind, name, move, from, dir, act, stage; public int index; public double sb, dsp, hitSb; public int midi; public bool perfect; }
 
-    public struct ScoreEvent { public int score, chain, mult, folego, tied; }
+    public struct ScoreEvent { public int score, chain, mult, folego, tied; public bool fever; }
+
+    /// <summary>FEVER "BAQUE VIRADO" (V4): kind = on | warn | off. dsp = proxima semicolcheia; reason so no off.</summary>
+    public struct FeverEvent { public string kind, reason; public double sb, dsp; }
+
+    /// <summary>A regua unica do folguedo (V4): indice 0..4, nome e cor.</summary>
+    public static class FolguedoGrades
+    {
+        public static readonly (string name, string hex)[] All =
+        {
+            ("BRINCANTE", "#E8879C"), ("EMBAIXADOR", "#4A79E0"), ("CONTRAMESTRE", "#D7263D"), ("MESTRE", "#FFC233"), ("ESTRELA", "#E8F7FF"),
+        };
+    }
+
+    /// <summary>Selo do folguedo de um clipe que acabou (V4, regua unica). grade -1 = sem selo.</summary>
+    public struct GradeEvent { public string clipId, title; public int grade; public float pct; public bool carried; public double sb; }
 }

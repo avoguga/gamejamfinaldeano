@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-11 06:14:00Z" end-time="2026-12-11 06:15:03Z" duration="63,2086586">
+  <test-suite type="TestSuite" id="1013" name="LEVANTA, BOI!" fullname="LEVANTA, BOI!" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-11 06:14:00Z" end-time="2026-12-11 06:15:03Z" duration="63.208659" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1007" name="LevantaBoi.Tests.PlayMode.dll" fullname="C:/Users/User/Documents/MANGO - Projetos e documentos/LevantaBoi-Unity/Library/ScriptAssemblies/LevantaBoi.Tests.PlayMode.dll" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-11 06:14:00Z" end-time="2026-12-11 06:15:03Z" duration="63.199891" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="31480" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1008" name="LevantaBoi" fullname="LevantaBoi" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-11 06:14:00Z" end-time="2026-12-11 06:15:03Z" duration="63.199331" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1009" name="Tests" fullname="LevantaBoi.Tests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-11 06:14:00Z" end-time="2026-12-11 06:15:03Z" duration="63.198904" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestFixture" id="1001" name="SliceCaptureTest" fullname="LevantaBoi.Tests.SliceCaptureTest" classname="LevantaBoi.Tests.SliceCaptureTest" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-11 06:14:00Z" end-time="2026-12-11 06:15:03Z" duration="63.197681" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1002" name="Fatia_Capturas" fullname="LevantaBoi.Tests.SliceCaptureTest.Fatia_Capturas" methodname="Fatia_Capturas" classname="LevantaBoi.Tests.SliceCaptureTest" runstate="Explicit" seed="1999447658" result="Passed" start-time="2026-12-11 06:14:00Z" end-time="2026-12-11 06:15:03Z" duration="63.184396" asserts="0">
+              <properties>
+                <property name="_JOINTYPE" value="UnityCombinatorial" />
+                <property name="Timeout" value="300000" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <reason>
+                <message><![CDATA[]]></message>
+              </reason>
+              <output><![CDATA[[WorldBuilder] 16 arcos de bandeirinha; ponto mais baixo no corredor da camera = 7,5 u acima da rua
+[Perto] sb24 Mundo/Rua_tb002/Cenario size=(33.99, 8.36, 40.55) d=0,0
+[Perto] sb24 Mundo/Rua_tb002/Chao size=(34.47, 2.70, 96.71) d=1,0
+[Perto] sb24 //Ceu size=(400.00, 400.00, 400.00) d=0,0
+[Perto] sb40 Mundo/Rua_tb018/Cenario size=(34.82, 8.76, 40.98) d=0,0
+[Perto] sb40 //Ceu size=(400.00, 400.00, 400.00) d=0,0
+[Perto] sb40 Mundo/Rua_tb018/Chao size=(39.17, 2.70, 97.44) d=1,0
+[Perto] sb60 //Ceu size=(400.00, 400.00, 400.00) d=0,0
+[Perto] sb88 Mundo/Rua_tb066/Cenario size=(20.03, 6.05, 49.29) d=1,7
+[Perto] sb88 //Ceu size=(400.00, 400.00, 400.00) d=0,0
+[Perto] sb88 Mundo/Rua_tb066/Chao size=(32.37, 5.74, 92.92) d=3,7
+[Perto] sb97,2 Mundo/Rua_tb074/Chao size=(41.21, 4.57, 103.62) d=0,0
+[Perto] sb97,2 Mundo/Rua_tb082/Chao size=(36.62, 0.87, 103.63) d=2,9
+[Perto] sb97,2 //Ceu size=(400.00, 400.00, 400.00) d=0,0
+[Perto] sb97,2 Mundo/Rua_tb074/Cenario size=(37.11, 8.40, 48.17) d=0,0
+[Perto] sb98,5 Mundo/Rua_tb074/Chao size=(41.21, 4.57, 103.62) d=0,0
+[Perto] sb98,5 Mundo/Rua_tb082/Chao size=(36.62, 0.87, 103.63) d=2,4
+[Perto] sb98,5 //Ceu size=(400.00, 400.00, 400.00) d=0,0
+[Perto] sb98,5 Mundo/Rua_tb074/Cenario size=(37.11, 8.40, 48.17) d=0,0
+[PertoRig] sb196 Povo_0_32 kind=Povo d=6,7 vis=True s=0,90
+[PertoRig] sb196 Povo_2_33 kind=Povo d=7,9 vis=True s=1,08
+[PertoRig] sb196 Povo_0_28 kind=Povo d=7,1 vis=True s=1,00
+[PertoRig] sb196 Povo_1_34 kind=Povo d=7,8 vis=True s=1,01
+[PertoRig] sb196 Povo_1_30 kind=Povo d=7,4 vis=True s=0,94
+[PertoRig] sb196 Tonho kind=Tonho d=6,7 vis=True s=1,00
+[PertoRig] sb196 Povo_0_29 kind=Povo d=6,8 vis=True s=0,93
+[PertoRig] sb196 Povo_2_34 kind=Povo d=7,9 vis=True s=0,95
+[PertoRig] sb196 Povo_0_33 kind=Povo d=7,5 vis=True s=1,07
+[PertoRig] sb196 Povo_1_32 kind=Povo d=7,4 vis=True s=0,94
+[PertoRig] sb196 Povo_0_27 kind=Povo d=7,9 vis=True s=0,91
+[PertoRig] sb196 Povo_0_30 kind=Povo d=6,7 vis=True s=1,06
+[PertoRig] sb196 Povo_1_29 kind=Povo d=7,9 vis=True s=1,05
+[PertoRig] sb196 Povo_2_32 kind=Povo d=7,9 vis=True s=1,06
+[PertoRig] sb196 Povo_1_33 kind=Povo d=7,6 vis=True s=0,97
+[PertoRig] sb196 Povo_0_31 kind=Povo d=6,6 vis=True s=0,99
+[PertoRig] sb196 Povo_1_31 kind=Povo d=7,1 vis=True s=0,91
+[Perto] sb196 Mundo/Roda/Lanternas_Brilho size=(21.95, 0.34, 21.95) d=0,8
+[Perto] sb196 Mundo/Roda/Cenario size=(74.59, 17.30, 77.43) d=0,0
+[Perto] sb196 //Ceu size=(400.00, 400.00, 400.00) d=0,0
+[Perto] sb196 Mundo/Roda/Chao size=(180.00, 4.90, 180.00) d=0,0
+[PertoRig] sb200,5 Povo_0_32 kind=Povo d=7,5 vis=True s=0,90
+[PertoRig] sb200,5 Povo_0_28 kind=Povo d=7,1 vis=True s=1,00
+[PertoRig] sb200,5 Povo_1_30 kind=Povo d=7,6 vis=True s=0,94
+[PertoRig] sb200,5 Tonho kind=Tonho d=7,2 vis=True s=1,00
+[PertoRig] sb200,5 Povo_0_29 kind=Povo d=7,1 vis=True s=0,93
+[PertoRig] sb200,5 Povo_0_26 kind=Povo d=8,0 vis=True s=0,98
+[PertoRig] sb200,5 Povo_0_27 kind=Povo d=7,7 vis=True s=0,91
+[PertoRig] sb200,5 Povo_0_30 kind=Povo d=7,2 vis=True s=1,06
+[PertoRig] sb200,5 Povo_1_29 kind=Povo d=8,0 vis=True s=1,05
+[PertoRig] sb200,5 Povo_0_31 kind=Povo d=7,3 vis=True s=0,99
+[PertoRig] sb200,5 Povo_1_31 kind=Povo d=7,6 vis=True s=0,91
+[Perto] sb200,5 Mundo/Roda/Lanternas_Brilho size=(21.95, 0.34, 21.95) d=0,7
+[Perto] sb200,5 Mundo/Roda/Cenario size=(74.59, 17.30, 77.43) d=0,0
+[Perto] sb200,5 //Ceu size=(400.00, 400.00, 400.00) d=0,0
+[Perto] sb200,5 Mundo/Roda/Chao size=(180.00, 4.90, 180.00) d=0,0
+[PertoRig] sb205 Povo_0_32 kind=Povo d=7,2 vis=True s=0,90
+[PertoRig] sb205 Povo_0_28 kind=Povo d=6,7 vis=True s=1,00
+[PertoRig] sb205 Povo_1_30 kind=Povo d=7,2 vis=True s=0,94
+[PertoRig] sb205 Tonho kind=Tonho d=6,4 vis=True s=1,00
+[PertoRig] sb205 Povo_0_29 kind=Povo d=6,6 vis=True s=0,93
+[PertoRig] sb205 Povo_0_26 kind=Povo d=7,7 vis=True s=0,98
+[PertoRig] sb205 Povo_1_32 kind=Povo d=7,6 vis=True s=0,94
+[PertoRig] sb205 Povo_0_27 kind=Povo d=7,4 vis=True s=0,91
+[PertoRig] sb205 Povo_0_30 kind=Povo d=6,8 vis=True s=1,06
+[PertoRig] sb205 Povo_1_29 kind=Povo d=7,5 vis=True s=1,05
+[PertoRig] sb205 Povo_2_32 kind=Povo d=7,9 vis=True s=1,06
+[PertoRig] sb205 Povo_1_33 kind=Povo d=8,0 vis=True s=0,97
+[PertoRig] sb205 Povo_0_31 kind=Povo d=6,8 vis=True s=0,99
+[PertoRig] sb205 Povo_1_31 kind=Povo d=7,1 vis=True s=0,91
+[Perto] sb205 Mundo/Roda/Lanternas_Brilho size=(21.95, 0.34, 21.95) d=0,8
+[Perto] sb205 Mundo/Roda/Cenario size=(74.59, 17.30, 77.43) d=0,0
+[Perto] sb205 //Ceu size=(400.00, 400.00, 400.00) d=0,0
+[Perto] sb205 Mundo/Roda/Chao size=(180.00, 4.90, 180.00) d=0,0
+[PertoRig] sb209 Povo_2_5 kind=Povo d=6,4 vis=True s=1,02
+[PertoRig] sb209 Povo_0_5 kind=Povo d=5,5 vis=True s=0,98
+[PertoRig] sb209 Povo_0_3 kind=Povo d=7,1 vis=True s=0,95
+[PertoRig] sb209 Povo_1_8 kind=Povo d=6,8 vis=True s=1,08
+[PertoRig] sb209 Povo_1_6 kind=Povo d=5,9 vis=True s=1,06
+[PertoRig] sb209 Povo_0_6 kind=Povo d=5,3 vis=True s=0,94
+[PertoRig] sb209 Povo_0_4 kind=Povo d=6,1 vis=True s=0,97
+[PertoRig] sb209 Povo_2_7 kind=Povo d=6,8 vis=True s=1,07
+[PertoRig] sb209 Povo_1_3 kind=Povo d=7,2 vis=True s=1,08
+[PertoRig] sb209 Povo_2_6 kind=Povo d=6,4 vis=True s=0,93
+[PertoRig] sb209 Povo_2_8 kind=Povo d=7,5 vis=True s=1,07
+[PertoRig] sb209 Povo_0_9 kind=Povo d=7,3 vis=True s=1,05
+[PertoRig] sb209 Povo_1_4 kind=Povo d=6,6 vis=True s=1,04
+[PertoRig] sb209 Povo_0_7 kind=Povo d=5,7 vis=True s=0,95
+[PertoRig] sb209 Povo_0_2 kind=Povo d=7,8 vis=True s=1,07
+[PertoRig] sb209 Povo_1_5 kind=Povo d=6,2 vis=True s=0,94
+[PertoRig] sb209 Povo_2_3 kind=Povo d=7,4 vis=True s=1,07
+[PertoRig] sb209 Povo_1_7 kind=Povo d=6,1 vis=True s=1,00
+[PertoRig] sb209 Povo_2_4 kind=Povo d=7,3 vis=True s=0,92
+[PertoRig] sb209 Boi kind=Boi d=7,9 vis=True s=1,00
+[PertoRig] sb209 Povo_0_8 kind=Povo d=5,9 vis=True s=1,06
+[PertoRig] sb209 Povo_1_9 kind=Povo d=7,4 vis=True s=0,93
+[Perto] sb209 Mundo/Roda/Lanternas_Brilho size=(21.95, 0.34, 21.95) d=0,2
+[Perto] sb209 Mundo/Roda/Cenario size=(74.59, 17.30, 77.43) d=0,0
+[Perto] sb209 //Ceu size=(400.00, 400.00, 400.00) d=0,0
+[Perto] sb209 Mundo/Roda/Coqueiros size=(45.88, 9.41, 26.07) d=0,0
+[Perto] sb209 Mundo/Roda/Chao size=(180.00, 4.90, 180.00) d=0,0
+Saving results to: C:/Users/User/AppData/LocalLow/Mango/LEVANTA, BOI!\TestResults.xml
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -1,0 +1,84 @@
+{
+ "_source": "protoF js/game/camera.js (constants)",
+ "_exported": "2026-12-11T04:50:04.494Z",
+ "POSES": {
+  "close": {
+   "back": 9.5,
+   "up": 2.7,
+   "fov": 62
+  },
+  "default": {
+   "back": 11.5,
+   "up": 3.6,
+   "fov": 60
+  },
+  "wide": {
+   "back": 14,
+   "up": 5.2,
+   "fov": 57
+  }
+ },
+ "DUEL_PTS": [
+  {
+   "boi": 0,
+   "s": -1,
+   "h": 0
+  },
+  {
+   "boi": 0,
+   "s": 1,
+   "h": 2.4
+  },
+  {
+   "boi": 1,
+   "s": -1,
+   "h": 0
+  },
+  {
+   "boi": 1,
+   "s": 1,
+   "h": 0
+  },
+  {
+   "boi": 1,
+   "s": -1,
+   "h": 2.6
+  },
+  {
+   "boi": 1,
+   "s": 1,
+   "h": 2.6
+  },
+  {
+   "boi": 0,
+   "s": 1,
+   "h": 0
+  },
+  {
+   "boi": 0,
+   "s": -1,
+   "h": 2.4
+  }
+ ],
+ "TON_H": 2.26,
+ "near": 0.3,
+ "far": 500,
+ "chaseSpring": {
+  "w": 3,
+  "note": "crit(spring, target, w=3) on back/up/fov"
+ },
+ "kickDeg": {
+  "default": 10,
+  "jump": 5,
+  "swoop": 8,
+  "lineFull": 10,
+  "golpe": 7,
+  "attackS": 0.08,
+  "releaseHalfLifeS": 0.4
+ },
+ "lookAheadTb": 3,
+ "chaseLookUp": 0.8,
+ "framingTy": -0.45,
+ "deadZone": 0.2,
+ "railRollMaxDeg": 7
+}

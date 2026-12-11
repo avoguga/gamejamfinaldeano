@@ -1,0 +1,112 @@
+# Importação de assets do protoF (pipeline unity-assets)
+
+Reaproveitamento do protótipo HTML (`AbreARoda/protoF`): modelos, dados, paletas e texturas. Tudo é gerado por script, então é só rodar de novo quando o protoF mudar.
+
+## 1. Fluxo
+
+| passo | ferramenta | saída |
+|---|---|---|
+| 1. Modelos → .glb cru | `protoF/tools/unity_export/export_models.js` (Chrome headless, `chrome.lock`, 800x450) | `Tools~/export/raw/*.glb` + `manifest.json` |
+| 2. Refino PSX | `Tools~/blender/refine.py` (Blender 5.1 em background) | `Assets/_Project/Art/Models/{Characters,Props,Env}/*.glb`, `Docs/previews/*.png`, `Tools~/export/refine_report.json` |
+| 3. Dados → JSON | `protoF/tools/unity_export/export_data.js` | `Assets/_Project/Data/Import/*.json` |
+| 4. Paletas → LUT | `Tools~/palettes/make_luts.py` (lê `palettes.json`) | `Assets/_Project/Art/Textures/LUT/{LUT,PAL,CLUT}_<seção>.png` |
+| 5. Texturas PSX | `Tools~/aseprite/psx_textures.lua` (Aseprite batch) | `Assets/_Project/Art/Textures/PSX/T_*.png` |
+
+Comandos:
+```
+node protoF/tools/unity_export/export_models.js [filtro]
+"C:\Program Files\Blender Foundation\Blender 5.1\blender.exe" --background --factory-startup --python Tools~/blender/refine.py -- [filtro]
+node protoF/tools/unity_export/export_data.js
+python Tools~/palettes/make_luts.py
+"C:\Program Files (x86)\Steam\steamapps\common\Aseprite\Aseprite.exe" -b --script-param out=Assets/_Project/Art/Textures/PSX --script Tools~/aseprite/psx_textures.lua
+```
+
+## 2. Convenções dos modelos
+
+- **1 u = 1 m, Y para cima.** O personagem olha para **+Z**. O Boi olha para **+X**, como no protoF.
+- **Pose de repouso:** todos os pivôs com rotação 0. A pose do protoF é aplicada por cima (`dance.json` → `apply`).
+- **Hierarquia rígida, sem skinning.** Cada pivô do rig é um nó com nome. As malhas são filhas: `<pivô>_m<i>`.
+  - Personagem (rig de 14 pivôs): `body > hips > {thighL > shinL > footL, thighR > ..., chest > {head > hatPivot > hat, uArmL > fArmL > handL, uArmR > fArmR > handR > itemPivot > item}}`. Também `skirt` e `headMesh`.
+  - Boi: `rig > {skirtG, body > {neck > neck2 > head > {jaw, eyeL/R > lidL/R, hornL/R, earL/R, star}, tail, knot_00..23, ribbon_00..23}, dancer_thL > dancer_shL > dancer_ftL, ...}`.
+  - Povo: `body`, `armL`/`armR` (pivô no ombro, para a palma), `hat_palha`, `hat_bone`, `hat_lenco` (mostrar 0 ou 1).
+- **Fitas:** a malha verlet não é exportada. Ficam os nós `ribbon_NN` (âncoras) com `extras.ribbon = { len, width, colors[nós], stiff, dir }`. O sistema de fitas da Unity cria as tiras a partir deles.
+- **Materiais:** nome `M_<tinta>_<textura>[_unlit]`. A tinta é o id de contorno/paleta do protoF (`palettes.json` → `INK`).
+- **TEXCOORD_1** (`uv1` na Unity) = `(tinta/255, papel/255)`:
+  - cenário: papel = índice de cor `ENV.R`. As cores de vértice já vêm assadas com a paleta indicada em `extras.palette`.
+  - povo: papel = pano (0 pele, 1 roupa, 2 cabelo, 3 calça, 4 detalhe), para tingir por instância.
+- **Rosto:** atlas de 4 expressões lado a lado. `KHR_texture_transform` com escala U 0,25; o offset U troca a expressão.
+- **Texturas:** nearest, sem mipmap. Chapéu-catedral e franjas com alpha-cut (`MASK`).
+- Orçamento PSX (REV_ARTE c0): Tonho ≤ 780, Mateus ≤ 680, elenco ≤ 560, Boi ≤ 1100, povo ≤ 200 (com 3 chapéus opcionais), props ≤ 400. O valor real de cada asset está no `refine_report.json`.
+
+## 3. Dados (JSON)
+
+O formato segue o `DataImporter` do unity-setup: **objetos crus do protoF, sem envelope**. Cada arquivo tem também as chaves `_source` e `_exported`, que os loaders ignoram. Tempo sempre em **sb** (compasso 2/4).
+Prioridade de leitura: `Data/Import` (unity-assets) > `Audio/song.json` (audio) > `Data/Gerado` (unity-setup).
+`tl`, `focus`, `clips`, `fight` e `song` já vêm do `Data/Gerado` e do `Audio`. O pipeline de assets **não** os duplica.
+
+| arquivo (`Data/Import/`) | conteúdo | uso |
+|---|---|---|
+| `palettes.json` | `{ alias, pals: { id: { env[], char[], sky, key, hemi, rim, fog, crowd, ramp?, unlit? } } }` (forma do `PaletteSetSO`), mais `master` (paleta C), `FITAS`, `FITAS12`, `INK`, `envRoles` (`ENV.R`) e `envClip` (`ENV.PALS`) | `PaletteSetSO`, LUTs |
+| `camera.json` | poses chase (close/default/wide), `DUEL_PTS`, `TON_H`, molas, kick de FOV | rig de câmera |
+| `dance.json` | `POSES`, `MOVES`, `ALIAS`, `BOI_MODES`, `poseKeys`, `neutral`, `legKeys`, easings, `apply` (como cada chave vira rotação de pivô, IK de joelho, squash, step 12 fps) | `PoseDef`, `DanceMoveDef` |
+| `chart_compiled.json` | `GM.chart` compilado no boot (cps, forks, obst, fitas, setPieces). Pode vir parcial se o protoF só compilar ao iniciar | testes de validação |
+| `clips_resolved.json` | `CLIPS` com as chaves `lv` resolvidas para `b` absoluto (`LV`) | referência |
+
+**Atenção, Euler:** as rotações em `dance.json` estão em radianos, ordem XYZ do three.js (destro). Converter para o espaço canhoto da Unity do mesmo jeito que o glTFast converte os nós: espelhar X, ou seja, (x, y, z) → (x, −y, −z).
+
+## 4. LUTs
+
+- `LUT_<seção>.png` (1024x64, linear, point): é a LUT de índice do protoF. As linhas 0 a 31 são do cenário e as 32 a 63 dos personagens. R = i1, G = i2, B = t. Usar com `PAL_<seção>.png` (48x1).
+- `CLUT_<seção>.png` (1024x32, sRGB): faixa de cor pronta (cor mais próxima da paleta do cenário). Serve direto no **Color Lookup** do URP (REV_ARTE b5, contribuição 0,7).
+- Importação: sem mipmap, `FilterMode.Point`, sem compressão. LUT e PAL em sRGB off.
+
+## 5. Import no Unity
+
+- `Scripts/Editor/Import/ArtImportPostprocessor.cs`: aplica as opções de import. `Art/Textures/PSX` fica point, sem mips, sem compressão, repeat. `Art/Textures/LUT` fica linear, point e clamp; `CLUT_` usa bilinear; `PAL_` é readable.
+- `Scripts/Editor/Import/ArtImportCheck.cs`: menu **LevantaBoi > Arte > Verificar modelos importados**, ou em batch `-executeMethod LevantaBoi.EditorTools.ArtImportCheck.Run`. Carrega cada `.glb` via glTFast e confere tris, materiais, uv2 (ink/role) e os pivôs do rig. Grava `Tools~/export/unity_import_report.json`. Última execução: 35/35 ok.
+- Env e povo são só vertex colour. Para o glTF manter o `TEXCOORD_1` (ink, role), eles levam um `TEXCOORD_0` zerado e uma textura branca 4x4 multiplicada no material (o exportador do Blender descarta UVs de materiais sem textura).
+- `povo_lod1.glb`: figura de fundo (REV_ARTE c4) com os mesmos pivôs `armL`/`armR` e os 3 chapéus opcionais `hat_*` (cerca de 10 tris cada; mostrar 0 ou 1).
+
+## 6. Passes REV_ARTE no Blender (`Tools~/blender/redesign.py`)
+
+Rodam dentro do `refine.py`. Nenhum nó do rig é renomeado: os passes só **acrescentam** nós filhos ou movem pivôs.
+
+| asset | o que muda | nós novos |
+|---|---|---|
+| todo o elenco | alpargata (c0): só um fallback, o protoF já cria os pés (actors.js:66 corrigido) | `footL_mesh`, `footR_mesh` (filhos de `footL/R`) |
+| todo o elenco | fitas em repouso, tira de 3 segmentos com vertex colour e dupla face | `ribbon_NN_strip` (filho de `ribbon_NN`, extras `staticStrip`). A Unity pode escondê-las e usar fitas verlet a partir de `ribbon_NN` |
+| chapéu catedral (Tonho, Zefa) | espessura real: paredes douradas seguindo o recorte das empenas entre os quads frente e trás | `hat_rim` (filho de `hat`); as tiras laterais antigas saem |
+| Tonho | calça anil (`M_breu_calca`, T_Calca) | (nenhum) |
+| Biluca (c2) | espada longa (a do Tonho, lâmina ×1,4) no lugar do pandeiro | `item_espada_*` (filhos de `item`) |
+| Kel (c2) | lira dourada em U de 0,3 u | `item` (novo, sob `itemPivot`), `item_lira`, `item_lira_cordas` |
+| Dedé (c2) | estrela de 5 pontas de 0,5 u na vara, espelho no centro | `item_star`, `item_star_mirror` |
+| Boi (c3) | `jaw` com pivô na dobradiça (traseira de cima da mandíbula); `lidL/R` com pivô no centro do olho; saia erguida para mostrar 0,3 u das pernas do brincante; alpargata escura; corpo de veludo arredondado (Catmull-Clark + 230 tris); nós `knot_NN` com 6 tris | (nenhum) |
+
+Orçamentos finais: Tonho 722, Mateus 680, Zefa 498, Biluca 570, Kel 538, Dedé 505, masc1/2 540, Boi 1079, povo 196 (LOD1 31).
+O Mateus já vem do protoF com o cone torto 12°.
+
+## 7. Peças de cenário para o WorldBuilder (pedido do cenario)
+
+Convenção: pivô no centro da base da fachada, frente em +Z, fundo em -Z, y=0 no chão. Unlit, vertex colour assado com a paleta indicada.
+- `TEXCOORD_0`: UV de padrão em unidades de tile (o `aPuv` do env.js).
+- `TEXCOORD_1`: (envCor/255, papel ENV.R/255).
+- `TEXCOORD_2`: x = sombra/AO (0,5 neutro), y = id do padrão/255 (0 liso; 1 paralelepípedo, 2 pedra portuguesa, 3 telha, 4 laje, 5 terra).
+
+| peça | o que é | tris |
+|---|---|---|
+| `env_coqueiro` (v4) | frondas com 2 faces (cópia invertida a 3 mm), papel leaf/leafS alternado por fronda, trunk/base por anel (6 anéis), canteiro de pedra r 0,5–0,62 h 0,2 com aro interno, tufo de capim e chão | 168 |
+| `env_vela` | vela de 0,35 u, 6 lados (papéis trim/trimS = cal) + pavio; chama no nó filho `chama` (papel lantern) | 40 |
+| `env_lanterna_papel` | lanterna de papel de 6 lados, 0,24 × 0,34 u, papel lantern, aros wood, arame string | 62 |
+| `env_casa_esquina` | esquina chanfrada de 5,5 × 5,0 u: porta no chanfro, platibanda em volta, laje atrás | 225 |
+| `env_casa_azulejo` | meia-morada de 4,6 u com painel de azulejo na platibanda (xadrez shutA/trim) e faixa no barrado | 180 |
+| `env_sobrado3` | sobrado de 6,2 × 5,2 u com 3 sacadas | 340 |
+
+Texturas de chão em `Art/Textures/Env/T_Pat_*.png`: 64x64, só luminância (a paleta tinge), tileáveis. A lista e os tamanhos de tile estão em `patterns.json`. Gerador: `Tools~/textures/env_patterns.py` (port do `patTex`). Import (`ArtImportPostprocessor`): linear, point, repeat, sem mips.
+
+### 7.1 Texturas de fachada (item 5)
+
+`Art/Textures/Env/T_Pat_{porta,veneziana}.png` têm 64x128; `T_Pat_{janela,azulejo}.png` têm 64x64. Tons de cinza, tingidos pela paleta, como as de chão.
+Ids em `TEXCOORD_2.y*255`: 6 porta (folha com 1,6 u ou mais de altura), 7 veneziana (folha de janela ou sacada), 8 janela (vidro e bandeira), 9 azulejo (painel da platibanda e faixa do barrado de `env_casa_azulejo`; cada peça ocupa 0..0,5 da textura, que tem 2x2 azulejos).
+Para os ids 6 a 9, `TEXCOORD_0` vai de 0..1 por folha, vidro ou peça (u na horizontal da fachada, v de baixo para cima).
+Variação por casa: deslocamento de ±0,03 no canal de sombra (`TEXCOORD_2.x`). Sobrevive à recoloração por clipe.
+**Atenção ao V no glTFast:** como no uv1 dos personagens, o y de TODOS os canais UV chega como 1−y na Unity. Desfaça isso no shader: id = round((1−uv2.y)*255), papel = round((1−uv1.y)*255), e amostre as fachadas com (u, 1−v) para a porta ficar de pé.

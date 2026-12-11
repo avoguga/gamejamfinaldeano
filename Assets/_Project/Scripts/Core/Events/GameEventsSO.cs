@@ -32,6 +32,10 @@ namespace LevantaBoi.Core
         public event Action<CheckpointEvent> CpRewind;
         public event Action<CheckpointEvent> CpCountIn;
         public event Action<CheckpointEvent> CpResume;
+        /// <summary>O mestre deixa passar (carried = o povo carregou, 5 falhas).</summary>
+        public event Action<CheckpointEvent> CpSkip;
+        public event Action<FeverEvent> Fever;
+        public event Action<GradeEvent> ClipGrade;
         // clipes e briga
         public event Action<ClipEvent> ClipEnter;
         public event Action<FightEvent> Fight;
@@ -67,6 +71,9 @@ namespace LevantaBoi.Core
         public void RaiseCpRewind(CheckpointEvent e) => CpRewind?.Invoke(e);
         public void RaiseCpCountIn(CheckpointEvent e) => CpCountIn?.Invoke(e);
         public void RaiseCpResume(CheckpointEvent e) => CpResume?.Invoke(e);
+        public void RaiseCpSkip(CheckpointEvent e) => CpSkip?.Invoke(e);
+        public void RaiseFever(FeverEvent e) => Fever?.Invoke(e);
+        public void RaiseClipGrade(GradeEvent e) => ClipGrade?.Invoke(e);
         public void RaiseClipEnter(ClipEvent e) => ClipEnter?.Invoke(e);
         public void RaiseFight(FightEvent e) => Fight?.Invoke(e);
         public void RaiseFightJudge(JudgeEvent e) => FightJudge?.Invoke(e);
@@ -83,7 +90,7 @@ namespace LevantaBoi.Core
         {
             RunCollect = RunMiss = RunLineFull = null; RunHit = null; RunJump = RunGolpe = RunGraze = null; RunObstacleWarn = null;
             FocusAnticipa = FocusEnter = FocusExit = null; FocusPrompt = null; FocusJudge = null;
-            CpReached = CpFail = CpRewind = CpCountIn = CpResume = null; ClipEnter = null; Fight = null; FightJudge = null;
+            CpReached = CpFail = CpRewind = CpCountIn = CpResume = CpSkip = null; Fever = null; ClipGrade = null; ClipEnter = null; Fight = null; FightJudge = null;
             ScoreChanged = null; Caption = null; Pop = null; TitleCard = null; Fade = null; CutFlash = null; Results = null;
         }
 

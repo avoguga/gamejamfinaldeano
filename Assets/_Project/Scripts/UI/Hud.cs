@@ -111,6 +111,7 @@ namespace LevantaBoi.UI
                 e.Pop -= OnPop; e.Results -= OnResults; e.FocusAnticipa -= OnFocusAnticipa; e.FocusEnter -= OnFocusEnter; e.FocusPrompt -= OnPrompt;
                 e.FocusJudge -= OnFocusJudge; e.FocusExit -= OnFocusExit; e.Fight -= OnFight; e.FightJudge -= OnFightJudge;
                 e.CpFail -= OnCpFail; e.CpRewind -= OnRewind; e.CpResume -= OnResume; e.RunObstacleWarn -= OnWarn; e.RunHit -= OnRunHit;
+                e.Fever -= OnFever; e.ClipGrade -= OnGrade; e.CpSkip -= OnSkip;
             }
             subscribed = ev; e = ev;
             if (e)
@@ -119,6 +120,7 @@ namespace LevantaBoi.UI
                 e.Pop += OnPop; e.Results += OnResults; e.FocusAnticipa += OnFocusAnticipa; e.FocusEnter += OnFocusEnter; e.FocusPrompt += OnPrompt;
                 e.FocusJudge += OnFocusJudge; e.FocusExit += OnFocusExit; e.Fight += OnFight; e.FightJudge += OnFightJudge;
                 e.CpFail += OnCpFail; e.CpRewind += OnRewind; e.CpResume += OnResume; e.RunObstacleWarn += OnWarn; e.RunHit += OnRunHit;
+                e.Fever += OnFever; e.ClipGrade += OnGrade; e.CpSkip += OnSkip;
             }
         }
 
@@ -138,9 +140,49 @@ namespace LevantaBoi.UI
             lastInteger = integerScale;
         }
 
+        // ------------------------------------------------------------ V4: FEVER, selo do clipe, deixa passar
+        bool feverOn; float feverWarnAt = -9, feverOnAt = -9;
+        string gradeTitle, gradeName; Color32 gradeCol; float gradeAt = -99;
+
+        void OnFever(FeverEvent e)
+        {
+            if (e.kind == "on") { feverOn = true; feverOnAt = now; }
+            else if (e.kind == "warn") feverWarnAt = now;
+            else feverOn = false;
+        }
+
+        void OnGrade(GradeEvent e)
+        {
+            if (e.grade < 0) return;
+            gradeTitle = HudStyle.Pt(string.IsNullOrEmpty(e.title) ? e.clipId.ToUpperInvariant() : e.title);
+            var gr = FolguedoGrades.All[e.grade];
+            gradeName = gr.name; gradeCol = HudStyle.Q(gr.hex); gradeAt = now;
+        }
+
+        void OnSkip(CheckpointEvent e) { offerSkip = false; if (e.carried) OnCaption("O POVO CARREGOU"); }
+
+        void DrawFever()
+        {
+            if (!feverOn && now - feverWarnAt > 1.5f) return;
+            bool warn = now - feverWarnAt < 1.5f && Mathf.FloorToInt((now - feverWarnAt) * 8) % 2 == 0;
+            bool beat = feverOn && (sb % 1) < 0.15;
+            if (warn) { cv.Text("MAIS 1 ERRO QUEBRA", W - HudStyle.Margem, 40, HudStyle.Ameaca, TextAlign.Right); return; }
+            if (feverOn) cv.Text("BAQUE VIRADO X2", W - HudStyle.Margem, 29 - (beat ? 1 : 0), HudStyle.Ouro, TextAlign.Right);
+        }
+
+        // aviso no canto inferior direito no inicio do clipe seguinte (a carta nao tem mais selo)
+        void DrawGradeNotice()
+        {
+            float t = now - gradeAt; if (t < 0 || t > 3.2f || gradeName == null) return;
+            int x = W - HudStyle.Margem, y = H - 30;
+            cv.Text(gradeTitle, x, y, HudStyle.Creme, TextAlign.Right);
+            cv.Text(gradeName, x, y + 11, gradeCol, TextAlign.Right);
+        }
+
         // ------------------------------------------------------------ eventos
         void OnScore(ScoreEvent e)
         {
+            feverOn = e.fever;
             if (e.folego < folego) heroMirrorsUntil = now + 2 * spb;   // dano: os espelhos sobem na cabeca do Tonho por 2 batidas
             folego = e.folego; folegoMax = Mathf.Max(folegoMax, e.folego);
             if (e.score != score || scoreStr == null) { score = e.score; scoreStr = score.ToString("N0").Replace(',', '.'); }
@@ -402,6 +444,8 @@ namespace LevantaBoi.UI
                 cv.Text(scoreStr, W - HudStyle.Margem, 7, HudStyle.Creme, TextAlign.Right);
                 if (multStr.Length > 0) cv.Text(multStr, W - HudStyle.Margem, 18, HudStyle.Ouro, TextAlign.Right);
             }
+            DrawFever();
+            DrawGradeNotice();
             bool rewinding = mode == StageContext.Mode.Rewind || mode == StageContext.Mode.CountIn;
             if (!rewinding)
             {
@@ -708,8 +752,8 @@ namespace LevantaBoi.UI
         void SkipPanel()
         {
             Panel("O MESTRE DEIXA PASSAR?", null, HudStyle.Creme);
-            var key = UiIcons.Keycap("S", false, 13);
-            const string rest = "PULA PARA A RODA";
+            var key = UiIcons.Keycap(UiIcons.Espaco, false);
+            const string rest = "PULA ESTE TRECHO";
             int tw = key.w + 5 + PixelFont.TextW(rest), x = W / 2 - tw / 2, y = 176 + 22;
             cv.Rect(W / 2 - 132, y, 264, 16, HudStyle.PainelRoxo); cv.Rect(W / 2 - 132, y + 15, 264, 1, HudStyle.Ouro);
             cv.Blit(key, x, y);

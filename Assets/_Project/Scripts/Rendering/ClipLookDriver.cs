@@ -20,11 +20,20 @@ namespace LevantaBoi.Rendering
         public float blendSeconds = 1f;
         [Tooltip("Fator de nevoa por vertice (multiplica perto/longe do protoF, que media em u de mundo de outro tamanho).")]
         public float fogScale = 1f;
+        [Header("Paridade com o protoF PSX (ARTE)")]
+        [Tooltip("Nevoa do cenario (env.js uFogP): perto/longe em u do protoF, teto e faixas.")]
+        public float envFogNear = 30f, envFogFar = 80f, envFogMax = 0.86f, envFogSteps = 4f;
+        [Tooltip("0 = cenario com a cor chapada da paleta/vertice (protoF), 1 = gouraud cheio.")]
+        [Range(0, 1)] public float envLitK = 0.35f;
+        [Tooltip("ditherK de dia / de noite (render.js: 0,8 / 1,5).")]
+        public float ditherDay = 0.8f, ditherNight = 1.5f;
 
         static readonly int KeyColor = Shader.PropertyToID("_PSX_KeyColor"), KeyDir = Shader.PropertyToID("_PSX_KeyDir"),
             HemiSky = Shader.PropertyToID("_PSX_HemiSky"), HemiGround = Shader.PropertyToID("_PSX_HemiGround"), Rim = Shader.PropertyToID("_PSX_Rim"),
             Fog = Shader.PropertyToID("_PSX_Fog"), FogColor = Shader.PropertyToID("_PSX_FogColor"),
             Sky0 = Shader.PropertyToID("_PSX_Sky0"), Sky1 = Shader.PropertyToID("_PSX_Sky1"), Sky2 = Shader.PropertyToID("_PSX_Sky2"),
+            EnvFog = Shader.PropertyToID("_PSX_EnvFog"), EnvLitK = Shader.PropertyToID("_PSX_EnvLitK"), CrowdWarm = Shader.PropertyToID("_PSX_CrowdWarm"),
+            Crowd0 = Shader.PropertyToID("_PSX_Crowd0"), Crowd1 = Shader.PropertyToID("_PSX_Crowd1"), Crowd2 = Shader.PropertyToID("_PSX_Crowd2"),
             Pal = Shader.PropertyToID("_PSX_Pal"), PalLab = Shader.PropertyToID("_PSX_PalLab"), Post = Shader.PropertyToID("_PSX_PostParams");
 
         struct Look { public Color key, hemiS, hemiG, rim, fog, s0, s1, s2; public Vector3 dir; public float fogN, fogF, dither; }
@@ -49,7 +58,7 @@ namespace LevantaBoi.Rendering
                 rim = new Color(p.rimColor.linear.r, p.rimColor.linear.g, p.rimColor.linear.b, p.rimK),
                 fog = p.fogColor.linear, fogN = p.fogNear * fogScale, fogF = p.fogFar * fogScale,
                 s0 = (p.sky.Count > 0 ? p.sky[0] : p.fogColor).linear, s1 = (p.sky.Count > 1 ? p.sky[1] : p.fogColor).linear, s2 = (p.sky.Count > 2 ? p.sky[2] : p.fogColor).linear,
-                dither = p.night ? 1.5f : 1f,
+                dither = p.night ? ditherNight : ditherDay,
             };
             from = instant ? l : cur; to = l; t0 = instant ? -10 : Time.unscaledTime;
             // paleta da gradacao: env + char (sem repetir)
@@ -62,6 +71,12 @@ namespace LevantaBoi.Rendering
                 pal[i] = c; lab[i] = OKLab(c);
             }
             Shader.SetGlobalVectorArray(Pal, pal); Shader.SetGlobalVectorArray(PalLab, lab);
+            // rampa do povo (render.js crowdR); paletas sem rampa usam a de noite do protoF
+            Color[] cr = { Hex("#3A3666"), Hex("#5A5688"), Hex("#7E78AC") };
+            for (int i = 0; i < 3 && i < p.crowd.Count; i++) cr[i] = p.crowd[i];
+            Shader.SetGlobalColor(Crowd0, cr[0].linear); Shader.SetGlobalColor(Crowd1, cr[1].linear); Shader.SetGlobalColor(Crowd2, cr[2].linear);
+            bool warmPal = p.id.StartsWith("levanta") || p.id.StartsWith("festa");
+            Shader.SetGlobalFloat(CrowdWarm, warmPal ? 0f : 1f);
             var post = Shader.GetGlobalVector(Post); post.z = cols.Count; Shader.SetGlobalVector(Post, post);
             if (instant) Push(l);
         }
@@ -84,11 +99,14 @@ namespace LevantaBoi.Rendering
             Shader.SetGlobalColor(KeyColor, l.key); Shader.SetGlobalVector(KeyDir, l.dir);
             Shader.SetGlobalColor(HemiSky, l.hemiS); Shader.SetGlobalColor(HemiGround, l.hemiG); Shader.SetGlobalColor(Rim, l.rim);
             Shader.SetGlobalVector(Fog, new Vector4(l.fogN, l.fogF, 1, 0)); Shader.SetGlobalColor(FogColor, l.fog);
+            Shader.SetGlobalVector(EnvFog, new Vector4(envFogNear * fogScale, envFogFar * fogScale, envFogMax, envFogSteps)); Shader.SetGlobalFloat(EnvLitK, envLitK);
             Shader.SetGlobalColor(Sky0, l.s0); Shader.SetGlobalColor(Sky1, l.s1); Shader.SetGlobalColor(Sky2, l.s2);
             var prof = !psxVolume ? null : Application.isPlaying ? psxVolume.profile : psxVolume.sharedProfile;
             if (prof && prof.TryGet<PSXSettings>(out var s)) { s.ditherK.overrideState = true; s.ditherK.value = l.dither; }
             var cam = Camera.main; if (cam) cam.backgroundColor = l.s2;
         }
+
+        static Color Hex(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }
 
         static Vector4 OKLab(Color c)
         {

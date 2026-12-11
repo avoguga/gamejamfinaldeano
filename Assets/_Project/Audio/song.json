@@ -7117,7 +7117,1590 @@
   93
  ],
  "pitchAtRules": "nota da toada a menos de 0,13 batida (ainda nao tocada) -> essa nota; senao enchimento: lista de escala da frase (62-93, root+scale), anda 1 grau em direcao a proxima nota da toada (ate 8 batidas a frente); se ja esta a <=1 grau, figura [1,2,-1,1,-2] em volta dela; nunca repete a nota anterior. Ver protoF/js/audio/song.js S.pitchAt.",
- "stems": [],
- "loops": [],
- "sfx": []
+ "stems": [
+  {
+   "id": "alfaias",
+   "file": "Music/Stems/MUS_alfaias.wav",
+   "mixerGroup": "Stems",
+   "truePeakDb": -3.08,
+   "silent": false,
+   "desc": "alfaias (marcante, meiao, repique) e viradas em unissono; no apito, so o pulso"
+  },
+  {
+   "id": "caixas",
+   "file": "Music/Stems/MUS_caixas.wav",
+   "mixerGroup": "Stems",
+   "truePeakDb": -10.9,
+   "silent": false,
+   "desc": "caixa de guerra + tarol; no apito = camada apito:band 1"
+  },
+  {
+   "id": "base",
+   "file": "Music/Stems/MUS_base.wav",
+   "mixerGroup": "Stems",
+   "truePeakDb": -8.73,
+   "silent": false,
+   "desc": "sanfona mao esquerda (baixo + acordes), ganza (mineiro), palmas"
+  },
+  {
+   "id": "guia",
+   "file": "Music/Stems/MUS_guia.wav",
+   "mixerGroup": "Stems",
+   "truePeakDb": -7.66,
+   "silent": false,
+   "desc": "sanfona-guia (melodia): abaixar ~8 dB enquanto a mao toca",
+   "duckOnHand": true
+  },
+  {
+   "id": "coro",
+   "file": "Music/Stems/MUS_coro.wav",
+   "mixerGroup": "Stems",
+   "truePeakDb": -5.2,
+   "silent": false,
+   "desc": "coro do povo (respostas, \"E!\", falas); no apito = camada 3"
+  },
+  {
+   "id": "boi",
+   "file": "Music/Stems/MUS_boi.wav",
+   "mixerGroup": "Stems",
+   "truePeakDb": -15.72,
+   "silent": false,
+   "desc": "mugidos afinados e chocalho do Boi nas toadas"
+  },
+  {
+   "id": "agbe",
+   "file": "Music/Stems/MUS_agbe.wav",
+   "mixerGroup": "Stems",
+   "truePeakDb": -6.27,
+   "silent": false,
+   "desc": "agbe",
+   "chainMin": 8,
+   "chainSections": [
+    "rua",
+    "boi",
+    "ladeira",
+    "bossA",
+    "bossB",
+    "bossC"
+   ]
+  },
+  {
+   "id": "gongue",
+   "file": "Music/Stems/MUS_gongue.wav",
+   "mixerGroup": "Stems",
+   "truePeakDb": -11.13,
+   "silent": false,
+   "desc": "gongue; no apito = camada 2",
+   "chainMin": 16,
+   "chainSections": [
+    "rua",
+    "boi",
+    "ladeira",
+    "bossA",
+    "bossB",
+    "bossC"
+   ]
+  },
+  {
+   "id": "sanfona8va",
+   "file": "Music/Stems/MUS_sanfona8va.wav",
+   "mixerGroup": "Stems",
+   "truePeakDb": -15.88,
+   "silent": false,
+   "desc": "sanfona dobrando a melodia 8va acima",
+   "chainMin": 32,
+   "chainSections": [
+    "rua",
+    "boi",
+    "ladeira",
+    "bossA",
+    "bossB",
+    "bossC"
+   ]
+  },
+  {
+   "id": "apitoBanda",
+   "file": "Music/Stems/MUS_apitoBanda.wav",
+   "mixerGroup": "Stems",
+   "truePeakDb": -7.02,
+   "silent": false,
+   "desc": "so no apito (sb 2-14): baque completo + sanfona com a toada = camada apito:band 4"
+  },
+  {
+   "id": "fx",
+   "file": "Music/Stems/MUS_fx.wav",
+   "mixerGroup": "Stingers",
+   "truePeakDb": -8.52,
+   "silent": false,
+   "desc": "apitos do mestre, paradas, \"acabou?\" etc. ja dentro do arranjo"
+  },
+  {
+   "id": "amb",
+   "file": "Music/Stems/MUS_amb.wav",
+   "mixerGroup": "Povo",
+   "truePeakDb": -20.35,
+   "silent": false,
+   "desc": "multidao ambiente"
+  },
+  {
+   "id": "baqueVirado",
+   "file": "Music/Stems/MUS_baqueVirado.wav",
+   "mixerGroup": "Stems",
+   "truePeakDb": -6.73,
+   "fever": true,
+   "chainSections": [
+    "rua",
+    "boi",
+    "ladeira",
+    "bossA",
+    "bossB",
+    "bossC"
+   ],
+   "desc": "FEVER: repique virando + caixa de guerra em semicolcheias (tocar so durante o FEVER)"
+  },
+  {
+   "id": "coroFever",
+   "file": "Music/Stems/MUS_coroFever.wav",
+   "mixerGroup": "Stems",
+   "truePeakDb": -3.81,
+   "fever": true,
+   "chainSections": [
+    "rua",
+    "boi",
+    "ladeira",
+    "bossA",
+    "bossB",
+    "bossC"
+   ],
+   "desc": "FEVER: o povo canta o refrao junto com a melodia (so durante o FEVER)"
+  }
+ ],
+ "loops": [
+  {
+   "id": "MUS_ponte_100",
+   "kind": "ponte",
+   "file": "Music/Stems/MUS_ponte_100.wav",
+   "bpm": 100,
+   "beats": 2,
+   "samples": 57600,
+   "mixerGroup": "Ponte",
+   "truePeakDb": -4.59
+  },
+  {
+   "id": "MUS_ponte_96",
+   "kind": "ponte",
+   "file": "Music/Stems/MUS_ponte_96.wav",
+   "bpm": 96,
+   "beats": 2,
+   "samples": 60000,
+   "mixerGroup": "Ponte",
+   "truePeakDb": -4.84
+  },
+  {
+   "id": "MUS_foco_100",
+   "kind": "foco",
+   "file": "Music/Stems/MUS_foco_100.wav",
+   "bpm": 100,
+   "beats": 2,
+   "samples": 57600,
+   "mixerGroup": "Foco",
+   "truePeakDb": -17.51
+  },
+  {
+   "id": "MUS_foco_96",
+   "kind": "foco",
+   "file": "Music/Stems/MUS_foco_96.wav",
+   "bpm": 96,
+   "beats": 2,
+   "samples": 60000,
+   "mixerGroup": "Foco",
+   "truePeakDb": -16.9
+  },
+  {
+   "id": "MUS_titulo_96",
+   "kind": "titulo",
+   "file": "Music/Stems/MUS_titulo_96.wav",
+   "bpm": 96,
+   "beats": 32,
+   "samples": 960000,
+   "mixerGroup": "Stems",
+   "truePeakDb": -16.98
+  }
+ ],
+ "sfx": [
+  {
+   "id": "SFX_Mao_62",
+   "file": "SFX/Mao/SFX_Mao_62.wav",
+   "mixerGroup": "Jogador",
+   "samples": 76800,
+   "truePeakDb": -14.73
+  },
+  {
+   "id": "SFX_MaoCurta_62",
+   "file": "SFX/Mao/SFX_MaoCurta_62.wav",
+   "mixerGroup": "Jogador",
+   "samples": 33613,
+   "truePeakDb": -14.13
+  },
+  {
+   "id": "SFX_Mao_63",
+   "file": "SFX/Mao/SFX_Mao_63.wav",
+   "mixerGroup": "Jogador",
+   "samples": 76794,
+   "truePeakDb": -14.81
+  },
+  {
+   "id": "SFX_MaoCurta_63",
+   "file": "SFX/Mao/SFX_MaoCurta_63.wav",
+   "mixerGroup": "Jogador",
+   "samples": 33591,
+   "truePeakDb": -14.04
+  },
+  {
+   "id": "SFX_Mao_64",
+   "file": "SFX/Mao/SFX_Mao_64.wav",
+   "mixerGroup": "Jogador",
+   "samples": 76809,
+   "truePeakDb": -15.01
+  },
+  {
+   "id": "SFX_MaoCurta_64",
+   "file": "SFX/Mao/SFX_MaoCurta_64.wav",
+   "mixerGroup": "Jogador",
+   "samples": 33607,
+   "truePeakDb": -14.11
+  },
+  {
+   "id": "SFX_Mao_65",
+   "file": "SFX/Mao/SFX_Mao_65.wav",
+   "mixerGroup": "Jogador",
+   "samples": 76804,
+   "truePeakDb": -14.85
+  },
+  {
+   "id": "SFX_MaoCurta_65",
+   "file": "SFX/Mao/SFX_MaoCurta_65.wav",
+   "mixerGroup": "Jogador",
+   "samples": 33604,
+   "truePeakDb": -14.57
+  },
+  {
+   "id": "SFX_Mao_66",
+   "file": "SFX/Mao/SFX_Mao_66.wav",
+   "mixerGroup": "Jogador",
+   "samples": 76797,
+   "truePeakDb": -15.05
+  },
+  {
+   "id": "SFX_MaoCurta_66",
+   "file": "SFX/Mao/SFX_MaoCurta_66.wav",
+   "mixerGroup": "Jogador",
+   "samples": 33597,
+   "truePeakDb": -14.32
+  },
+  {
+   "id": "SFX_Mao_67",
+   "file": "SFX/Mao/SFX_Mao_67.wav",
+   "mixerGroup": "Jogador",
+   "samples": 76793,
+   "truePeakDb": -15.25
+  },
+  {
+   "id": "SFX_MaoCurta_67",
+   "file": "SFX/Mao/SFX_MaoCurta_67.wav",
+   "mixerGroup": "Jogador",
+   "samples": 33595,
+   "truePeakDb": -14.22
+  },
+  {
+   "id": "SFX_Mao_68",
+   "file": "SFX/Mao/SFX_Mao_68.wav",
+   "mixerGroup": "Jogador",
+   "samples": 75115,
+   "truePeakDb": -15.09
+  },
+  {
+   "id": "SFX_MaoCurta_68",
+   "file": "SFX/Mao/SFX_MaoCurta_68.wav",
+   "mixerGroup": "Jogador",
+   "samples": 33606,
+   "truePeakDb": -14.44
+  },
+  {
+   "id": "SFX_Mao_69",
+   "file": "SFX/Mao/SFX_Mao_69.wav",
+   "mixerGroup": "Jogador",
+   "samples": 76692,
+   "truePeakDb": -15.47
+  },
+  {
+   "id": "SFX_MaoCurta_69",
+   "file": "SFX/Mao/SFX_MaoCurta_69.wav",
+   "mixerGroup": "Jogador",
+   "samples": 33600,
+   "truePeakDb": -14.74
+  },
+  {
+   "id": "SFX_Mao_70",
+   "file": "SFX/Mao/SFX_Mao_70.wav",
+   "mixerGroup": "Jogador",
+   "samples": 76814,
+   "truePeakDb": -15.26
+  },
+  {
+   "id": "SFX_MaoCurta_70",
+   "file": "SFX/Mao/SFX_MaoCurta_70.wav",
+   "mixerGroup": "Jogador",
+   "samples": 33624,
+   "truePeakDb": -14.4
+  },
+  {
+   "id": "SFX_Mao_71",
+   "file": "SFX/Mao/SFX_Mao_71.wav",
+   "mixerGroup": "Jogador",
+   "samples": 76813,
+   "truePeakDb": -15.5
+  },
+  {
+   "id": "SFX_MaoCurta_71",
+   "file": "SFX/Mao/SFX_MaoCurta_71.wav",
+   "mixerGroup": "Jogador",
+   "samples": 33612,
+   "truePeakDb": -14.91
+  },
+  {
+   "id": "SFX_Mao_72",
+   "file": "SFX/Mao/SFX_Mao_72.wav",
+   "mixerGroup": "Jogador",
+   "samples": 76808,
+   "truePeakDb": -15.46
+  },
+  {
+   "id": "SFX_MaoCurta_72",
+   "file": "SFX/Mao/SFX_MaoCurta_72.wav",
+   "mixerGroup": "Jogador",
+   "samples": 33624,
+   "truePeakDb": -14.78
+  },
+  {
+   "id": "SFX_Mao_73",
+   "file": "SFX/Mao/SFX_Mao_73.wav",
+   "mixerGroup": "Jogador",
+   "samples": 76824,
+   "truePeakDb": -15.31
+  },
+  {
+   "id": "SFX_MaoCurta_73",
+   "file": "SFX/Mao/SFX_MaoCurta_73.wav",
+   "mixerGroup": "Jogador",
+   "samples": 33624,
+   "truePeakDb": -14.69
+  },
+  {
+   "id": "SFX_Mao_74",
+   "file": "SFX/Mao/SFX_Mao_74.wav",
+   "mixerGroup": "Jogador",
+   "samples": 76824,
+   "truePeakDb": -15.21
+  },
+  {
+   "id": "SFX_MaoCurta_74",
+   "file": "SFX/Mao/SFX_MaoCurta_74.wav",
+   "mixerGroup": "Jogador",
+   "samples": 33624,
+   "truePeakDb": -15.62
+  },
+  {
+   "id": "SFX_Mao_75",
+   "file": "SFX/Mao/SFX_Mao_75.wav",
+   "mixerGroup": "Jogador",
+   "samples": 76823,
+   "truePeakDb": -15.49
+  },
+  {
+   "id": "SFX_MaoCurta_75",
+   "file": "SFX/Mao/SFX_MaoCurta_75.wav",
+   "mixerGroup": "Jogador",
+   "samples": 33624,
+   "truePeakDb": -15.52
+  },
+  {
+   "id": "SFX_Mao_76",
+   "file": "SFX/Mao/SFX_Mao_76.wav",
+   "mixerGroup": "Jogador",
+   "samples": 76824,
+   "truePeakDb": -15.08
+  },
+  {
+   "id": "SFX_MaoCurta_76",
+   "file": "SFX/Mao/SFX_MaoCurta_76.wav",
+   "mixerGroup": "Jogador",
+   "samples": 33624,
+   "truePeakDb": -15.86
+  },
+  {
+   "id": "SFX_Mao_77",
+   "file": "SFX/Mao/SFX_Mao_77.wav",
+   "mixerGroup": "Jogador",
+   "samples": 76814,
+   "truePeakDb": -15.31
+  },
+  {
+   "id": "SFX_MaoCurta_77",
+   "file": "SFX/Mao/SFX_MaoCurta_77.wav",
+   "mixerGroup": "Jogador",
+   "samples": 33624,
+   "truePeakDb": -15.89
+  },
+  {
+   "id": "SFX_Mao_78",
+   "file": "SFX/Mao/SFX_Mao_78.wav",
+   "mixerGroup": "Jogador",
+   "samples": 76824,
+   "truePeakDb": -15.45
+  },
+  {
+   "id": "SFX_MaoCurta_78",
+   "file": "SFX/Mao/SFX_MaoCurta_78.wav",
+   "mixerGroup": "Jogador",
+   "samples": 33624,
+   "truePeakDb": -15.18
+  },
+  {
+   "id": "SFX_Mao_79",
+   "file": "SFX/Mao/SFX_Mao_79.wav",
+   "mixerGroup": "Jogador",
+   "samples": 76824,
+   "truePeakDb": -15.12
+  },
+  {
+   "id": "SFX_MaoCurta_79",
+   "file": "SFX/Mao/SFX_MaoCurta_79.wav",
+   "mixerGroup": "Jogador",
+   "samples": 33624,
+   "truePeakDb": -15.04
+  },
+  {
+   "id": "SFX_Mao_80",
+   "file": "SFX/Mao/SFX_Mao_80.wav",
+   "mixerGroup": "Jogador",
+   "samples": 76799,
+   "truePeakDb": -15.13
+  },
+  {
+   "id": "SFX_MaoCurta_80",
+   "file": "SFX/Mao/SFX_MaoCurta_80.wav",
+   "mixerGroup": "Jogador",
+   "samples": 33615,
+   "truePeakDb": -15.17
+  },
+  {
+   "id": "SFX_Mao_81",
+   "file": "SFX/Mao/SFX_Mao_81.wav",
+   "mixerGroup": "Jogador",
+   "samples": 76822,
+   "truePeakDb": -14.89
+  },
+  {
+   "id": "SFX_MaoCurta_81",
+   "file": "SFX/Mao/SFX_MaoCurta_81.wav",
+   "mixerGroup": "Jogador",
+   "samples": 33624,
+   "truePeakDb": -14.88
+  },
+  {
+   "id": "SFX_Mao_82",
+   "file": "SFX/Mao/SFX_Mao_82.wav",
+   "mixerGroup": "Jogador",
+   "samples": 76821,
+   "truePeakDb": -14.79
+  },
+  {
+   "id": "SFX_MaoCurta_82",
+   "file": "SFX/Mao/SFX_MaoCurta_82.wav",
+   "mixerGroup": "Jogador",
+   "samples": 33624,
+   "truePeakDb": -15.2
+  },
+  {
+   "id": "SFX_Mao_83",
+   "file": "SFX/Mao/SFX_Mao_83.wav",
+   "mixerGroup": "Jogador",
+   "samples": 76824,
+   "truePeakDb": -14.71
+  },
+  {
+   "id": "SFX_MaoCurta_83",
+   "file": "SFX/Mao/SFX_MaoCurta_83.wav",
+   "mixerGroup": "Jogador",
+   "samples": 33622,
+   "truePeakDb": -15.07
+  },
+  {
+   "id": "SFX_Mao_84",
+   "file": "SFX/Mao/SFX_Mao_84.wav",
+   "mixerGroup": "Jogador",
+   "samples": 76824,
+   "truePeakDb": -14.31
+  },
+  {
+   "id": "SFX_MaoCurta_84",
+   "file": "SFX/Mao/SFX_MaoCurta_84.wav",
+   "mixerGroup": "Jogador",
+   "samples": 33624,
+   "truePeakDb": -14.3
+  },
+  {
+   "id": "SFX_Mao_85",
+   "file": "SFX/Mao/SFX_Mao_85.wav",
+   "mixerGroup": "Jogador",
+   "samples": 76824,
+   "truePeakDb": -14.31
+  },
+  {
+   "id": "SFX_MaoCurta_85",
+   "file": "SFX/Mao/SFX_MaoCurta_85.wav",
+   "mixerGroup": "Jogador",
+   "samples": 33624,
+   "truePeakDb": -14.8
+  },
+  {
+   "id": "SFX_Mao_86",
+   "file": "SFX/Mao/SFX_Mao_86.wav",
+   "mixerGroup": "Jogador",
+   "samples": 76824,
+   "truePeakDb": -14.3
+  },
+  {
+   "id": "SFX_MaoCurta_86",
+   "file": "SFX/Mao/SFX_MaoCurta_86.wav",
+   "mixerGroup": "Jogador",
+   "samples": 33620,
+   "truePeakDb": -14.29
+  },
+  {
+   "id": "SFX_Mao_87",
+   "file": "SFX/Mao/SFX_Mao_87.wav",
+   "mixerGroup": "Jogador",
+   "samples": 76824,
+   "truePeakDb": -14.18
+  },
+  {
+   "id": "SFX_MaoCurta_87",
+   "file": "SFX/Mao/SFX_MaoCurta_87.wav",
+   "mixerGroup": "Jogador",
+   "samples": 33622,
+   "truePeakDb": -14.26
+  },
+  {
+   "id": "SFX_Mao_88",
+   "file": "SFX/Mao/SFX_Mao_88.wav",
+   "mixerGroup": "Jogador",
+   "samples": 76823,
+   "truePeakDb": -14.28
+  },
+  {
+   "id": "SFX_MaoCurta_88",
+   "file": "SFX/Mao/SFX_MaoCurta_88.wav",
+   "mixerGroup": "Jogador",
+   "samples": 33619,
+   "truePeakDb": -14.37
+  },
+  {
+   "id": "SFX_Mao_89",
+   "file": "SFX/Mao/SFX_Mao_89.wav",
+   "mixerGroup": "Jogador",
+   "samples": 76824,
+   "truePeakDb": -14.37
+  },
+  {
+   "id": "SFX_MaoCurta_89",
+   "file": "SFX/Mao/SFX_MaoCurta_89.wav",
+   "mixerGroup": "Jogador",
+   "samples": 33622,
+   "truePeakDb": -14.48
+  },
+  {
+   "id": "SFX_Mao_90",
+   "file": "SFX/Mao/SFX_Mao_90.wav",
+   "mixerGroup": "Jogador",
+   "samples": 76823,
+   "truePeakDb": -14.53
+  },
+  {
+   "id": "SFX_MaoCurta_90",
+   "file": "SFX/Mao/SFX_MaoCurta_90.wav",
+   "mixerGroup": "Jogador",
+   "samples": 33624,
+   "truePeakDb": -14.49
+  },
+  {
+   "id": "SFX_Mao_91",
+   "file": "SFX/Mao/SFX_Mao_91.wav",
+   "mixerGroup": "Jogador",
+   "samples": 76824,
+   "truePeakDb": -14.44
+  },
+  {
+   "id": "SFX_MaoCurta_91",
+   "file": "SFX/Mao/SFX_MaoCurta_91.wav",
+   "mixerGroup": "Jogador",
+   "samples": 33468,
+   "truePeakDb": -14.53
+  },
+  {
+   "id": "SFX_Mao_92",
+   "file": "SFX/Mao/SFX_Mao_92.wav",
+   "mixerGroup": "Jogador",
+   "samples": 76824,
+   "truePeakDb": -14.52
+  },
+  {
+   "id": "SFX_MaoCurta_92",
+   "file": "SFX/Mao/SFX_MaoCurta_92.wav",
+   "mixerGroup": "Jogador",
+   "samples": 33624,
+   "truePeakDb": -11.87
+  },
+  {
+   "id": "SFX_Mao_93",
+   "file": "SFX/Mao/SFX_Mao_93.wav",
+   "mixerGroup": "Jogador",
+   "samples": 76811,
+   "truePeakDb": -14.69
+  },
+  {
+   "id": "SFX_MaoCurta_93",
+   "file": "SFX/Mao/SFX_MaoCurta_93.wav",
+   "mixerGroup": "Jogador",
+   "samples": 33304,
+   "truePeakDb": -14.99
+  },
+  {
+   "id": "SFX_Sino_74",
+   "file": "SFX/Sino/SFX_Sino_74.wav",
+   "mixerGroup": "Jogador",
+   "samples": 28524,
+   "truePeakDb": -24.86
+  },
+  {
+   "id": "SFX_Sino_75",
+   "file": "SFX/Sino/SFX_Sino_75.wav",
+   "mixerGroup": "Jogador",
+   "samples": 28486,
+   "truePeakDb": -24.53
+  },
+  {
+   "id": "SFX_Sino_76",
+   "file": "SFX/Sino/SFX_Sino_76.wav",
+   "mixerGroup": "Jogador",
+   "samples": 28509,
+   "truePeakDb": -24.72
+  },
+  {
+   "id": "SFX_Sino_77",
+   "file": "SFX/Sino/SFX_Sino_77.wav",
+   "mixerGroup": "Jogador",
+   "samples": 28513,
+   "truePeakDb": -24.44
+  },
+  {
+   "id": "SFX_Sino_78",
+   "file": "SFX/Sino/SFX_Sino_78.wav",
+   "mixerGroup": "Jogador",
+   "samples": 28514,
+   "truePeakDb": -24.68
+  },
+  {
+   "id": "SFX_Sino_79",
+   "file": "SFX/Sino/SFX_Sino_79.wav",
+   "mixerGroup": "Jogador",
+   "samples": 28504,
+   "truePeakDb": -24.36
+  },
+  {
+   "id": "SFX_Sino_80",
+   "file": "SFX/Sino/SFX_Sino_80.wav",
+   "mixerGroup": "Jogador",
+   "samples": 28499,
+   "truePeakDb": -24.64
+  },
+  {
+   "id": "SFX_Sino_81",
+   "file": "SFX/Sino/SFX_Sino_81.wav",
+   "mixerGroup": "Jogador",
+   "samples": 28512,
+   "truePeakDb": -24.29
+  },
+  {
+   "id": "SFX_Sino_82",
+   "file": "SFX/Sino/SFX_Sino_82.wav",
+   "mixerGroup": "Jogador",
+   "samples": 28507,
+   "truePeakDb": -24.62
+  },
+  {
+   "id": "SFX_Sino_83",
+   "file": "SFX/Sino/SFX_Sino_83.wav",
+   "mixerGroup": "Jogador",
+   "samples": 28497,
+   "truePeakDb": -24.22
+  },
+  {
+   "id": "SFX_Sino_84",
+   "file": "SFX/Sino/SFX_Sino_84.wav",
+   "mixerGroup": "Jogador",
+   "samples": 28518,
+   "truePeakDb": -24.77
+  },
+  {
+   "id": "SFX_Sino_85",
+   "file": "SFX/Sino/SFX_Sino_85.wav",
+   "mixerGroup": "Jogador",
+   "samples": 28514,
+   "truePeakDb": -24.17
+  },
+  {
+   "id": "SFX_Sino_86",
+   "file": "SFX/Sino/SFX_Sino_86.wav",
+   "mixerGroup": "Jogador",
+   "samples": 28494,
+   "truePeakDb": -24.69
+  },
+  {
+   "id": "SFX_Sino_87",
+   "file": "SFX/Sino/SFX_Sino_87.wav",
+   "mixerGroup": "Jogador",
+   "samples": 28517,
+   "truePeakDb": -24.12
+  },
+  {
+   "id": "SFX_Sino_88",
+   "file": "SFX/Sino/SFX_Sino_88.wav",
+   "mixerGroup": "Jogador",
+   "samples": 28501,
+   "truePeakDb": -24.61
+  },
+  {
+   "id": "SFX_Sino_89",
+   "file": "SFX/Sino/SFX_Sino_89.wav",
+   "mixerGroup": "Jogador",
+   "samples": 28490,
+   "truePeakDb": -24.07
+  },
+  {
+   "id": "SFX_Sino_90",
+   "file": "SFX/Sino/SFX_Sino_90.wav",
+   "mixerGroup": "Jogador",
+   "samples": 28507,
+   "truePeakDb": -24.55
+  },
+  {
+   "id": "SFX_Sino_91",
+   "file": "SFX/Sino/SFX_Sino_91.wav",
+   "mixerGroup": "Jogador",
+   "samples": 28483,
+   "truePeakDb": -24.04
+  },
+  {
+   "id": "SFX_Sino_92",
+   "file": "SFX/Sino/SFX_Sino_92.wav",
+   "mixerGroup": "Jogador",
+   "samples": 28506,
+   "truePeakDb": -24.49
+  },
+  {
+   "id": "SFX_Sino_93",
+   "file": "SFX/Sino/SFX_Sino_93.wav",
+   "mixerGroup": "Jogador",
+   "samples": 28494,
+   "truePeakDb": -24
+  },
+  {
+   "id": "SFX_Sino_94",
+   "file": "SFX/Sino/SFX_Sino_94.wav",
+   "mixerGroup": "Jogador",
+   "samples": 28513,
+   "truePeakDb": -24.46
+  },
+  {
+   "id": "SFX_Sino_95",
+   "file": "SFX/Sino/SFX_Sino_95.wav",
+   "mixerGroup": "Jogador",
+   "samples": 28480,
+   "truePeakDb": -23.97
+  },
+  {
+   "id": "SFX_Sino_96",
+   "file": "SFX/Sino/SFX_Sino_96.wav",
+   "mixerGroup": "Jogador",
+   "samples": 28512,
+   "truePeakDb": -24.4
+  },
+  {
+   "id": "SFX_Sino_97",
+   "file": "SFX/Sino/SFX_Sino_97.wav",
+   "mixerGroup": "Jogador",
+   "samples": 28478,
+   "truePeakDb": -23.97
+  },
+  {
+   "id": "SFX_Sino_98",
+   "file": "SFX/Sino/SFX_Sino_98.wav",
+   "mixerGroup": "Jogador",
+   "samples": 28489,
+   "truePeakDb": -24.34
+  },
+  {
+   "id": "SFX_Sino_99",
+   "file": "SFX/Sino/SFX_Sino_99.wav",
+   "mixerGroup": "Jogador",
+   "samples": 28504,
+   "truePeakDb": -24
+  },
+  {
+   "id": "SFX_Sino_100",
+   "file": "SFX/Sino/SFX_Sino_100.wav",
+   "mixerGroup": "Jogador",
+   "samples": 28505,
+   "truePeakDb": -24.3
+  },
+  {
+   "id": "SFX_Sino_101",
+   "file": "SFX/Sino/SFX_Sino_101.wav",
+   "mixerGroup": "Jogador",
+   "samples": 28496,
+   "truePeakDb": -23.9
+  },
+  {
+   "id": "SFX_Sino_102",
+   "file": "SFX/Sino/SFX_Sino_102.wav",
+   "mixerGroup": "Jogador",
+   "samples": 28503,
+   "truePeakDb": -24.3
+  },
+  {
+   "id": "SFX_Sino_103",
+   "file": "SFX/Sino/SFX_Sino_103.wav",
+   "mixerGroup": "Jogador",
+   "samples": 28496,
+   "truePeakDb": -24.16
+  },
+  {
+   "id": "SFX_Sino_104",
+   "file": "SFX/Sino/SFX_Sino_104.wav",
+   "mixerGroup": "Jogador",
+   "samples": 28502,
+   "truePeakDb": -24.22
+  },
+  {
+   "id": "SFX_Sino_105",
+   "file": "SFX/Sino/SFX_Sino_105.wav",
+   "mixerGroup": "Jogador",
+   "samples": 28485,
+   "truePeakDb": -24.15
+  },
+  {
+   "id": "SFX_SanfonaCurta_48",
+   "file": "SFX/Sanfona/SFX_SanfonaCurta_48.wav",
+   "mixerGroup": "Jogador",
+   "samples": 8670,
+   "truePeakDb": -32.81
+  },
+  {
+   "id": "SFX_SanfonaCurta_49",
+   "file": "SFX/Sanfona/SFX_SanfonaCurta_49.wav",
+   "mixerGroup": "Jogador",
+   "samples": 8656,
+   "truePeakDb": -35.12
+  },
+  {
+   "id": "SFX_SanfonaCurta_50",
+   "file": "SFX/Sanfona/SFX_SanfonaCurta_50.wav",
+   "mixerGroup": "Jogador",
+   "samples": 8686,
+   "truePeakDb": -29.09
+  },
+  {
+   "id": "SFX_SanfonaCurta_51",
+   "file": "SFX/Sanfona/SFX_SanfonaCurta_51.wav",
+   "mixerGroup": "Jogador",
+   "samples": 8692,
+   "truePeakDb": -35.09
+  },
+  {
+   "id": "SFX_SanfonaCurta_52",
+   "file": "SFX/Sanfona/SFX_SanfonaCurta_52.wav",
+   "mixerGroup": "Jogador",
+   "samples": 8679,
+   "truePeakDb": -30.06
+  },
+  {
+   "id": "SFX_SanfonaCurta_53",
+   "file": "SFX/Sanfona/SFX_SanfonaCurta_53.wav",
+   "mixerGroup": "Jogador",
+   "samples": 8638,
+   "truePeakDb": -37.16
+  },
+  {
+   "id": "SFX_SanfonaCurta_54",
+   "file": "SFX/Sanfona/SFX_SanfonaCurta_54.wav",
+   "mixerGroup": "Jogador",
+   "samples": 8665,
+   "truePeakDb": -33.96
+  },
+  {
+   "id": "SFX_SanfonaCurta_55",
+   "file": "SFX/Sanfona/SFX_SanfonaCurta_55.wav",
+   "mixerGroup": "Jogador",
+   "samples": 8698,
+   "truePeakDb": -35.25
+  },
+  {
+   "id": "SFX_SanfonaCurta_56",
+   "file": "SFX/Sanfona/SFX_SanfonaCurta_56.wav",
+   "mixerGroup": "Jogador",
+   "samples": 8655,
+   "truePeakDb": -30.85
+  },
+  {
+   "id": "SFX_SanfonaCurta_57",
+   "file": "SFX/Sanfona/SFX_SanfonaCurta_57.wav",
+   "mixerGroup": "Jogador",
+   "samples": 8649,
+   "truePeakDb": -35.17
+  },
+  {
+   "id": "SFX_SanfonaCurta_58",
+   "file": "SFX/Sanfona/SFX_SanfonaCurta_58.wav",
+   "mixerGroup": "Jogador",
+   "samples": 8515,
+   "truePeakDb": -34.84
+  },
+  {
+   "id": "SFX_SanfonaCurta_59",
+   "file": "SFX/Sanfona/SFX_SanfonaCurta_59.wav",
+   "mixerGroup": "Jogador",
+   "samples": 8456,
+   "truePeakDb": -34.92
+  },
+  {
+   "id": "SFX_SanfonaCurta_60",
+   "file": "SFX/Sanfona/SFX_SanfonaCurta_60.wav",
+   "mixerGroup": "Jogador",
+   "samples": 8437,
+   "truePeakDb": -33.61
+  },
+  {
+   "id": "SFX_SanfonaCurta_61",
+   "file": "SFX/Sanfona/SFX_SanfonaCurta_61.wav",
+   "mixerGroup": "Jogador",
+   "samples": 8539,
+   "truePeakDb": -32.04
+  },
+  {
+   "id": "SFX_SanfonaCurta_62",
+   "file": "SFX/Sanfona/SFX_SanfonaCurta_62.wav",
+   "mixerGroup": "Jogador",
+   "samples": 8546,
+   "truePeakDb": -31.86
+  },
+  {
+   "id": "SFX_SanfonaCurta_63",
+   "file": "SFX/Sanfona/SFX_SanfonaCurta_63.wav",
+   "mixerGroup": "Jogador",
+   "samples": 8536,
+   "truePeakDb": -33.68
+  },
+  {
+   "id": "SFX_SanfonaCurta_64",
+   "file": "SFX/Sanfona/SFX_SanfonaCurta_64.wav",
+   "mixerGroup": "Jogador",
+   "samples": 8542,
+   "truePeakDb": -33.53
+  },
+  {
+   "id": "SFX_SanfonaCurta_65",
+   "file": "SFX/Sanfona/SFX_SanfonaCurta_65.wav",
+   "mixerGroup": "Jogador",
+   "samples": 8632,
+   "truePeakDb": -30.99
+  },
+  {
+   "id": "SFX_SanfonaCurta_66",
+   "file": "SFX/Sanfona/SFX_SanfonaCurta_66.wav",
+   "mixerGroup": "Jogador",
+   "samples": 8671,
+   "truePeakDb": -32.89
+  },
+  {
+   "id": "SFX_SanfonaCurta_67",
+   "file": "SFX/Sanfona/SFX_SanfonaCurta_67.wav",
+   "mixerGroup": "Jogador",
+   "samples": 8634,
+   "truePeakDb": -32.21
+  },
+  {
+   "id": "SFX_SanfonaCurta_68",
+   "file": "SFX/Sanfona/SFX_SanfonaCurta_68.wav",
+   "mixerGroup": "Jogador",
+   "samples": 8659,
+   "truePeakDb": -32.71
+  },
+  {
+   "id": "SFX_SanfonaCurta_69",
+   "file": "SFX/Sanfona/SFX_SanfonaCurta_69.wav",
+   "mixerGroup": "Jogador",
+   "samples": 8648,
+   "truePeakDb": -32.89
+  },
+  {
+   "id": "SFX_SanfonaCurta_70",
+   "file": "SFX/Sanfona/SFX_SanfonaCurta_70.wav",
+   "mixerGroup": "Jogador",
+   "samples": 8442,
+   "truePeakDb": -33.35
+  },
+  {
+   "id": "SFX_SanfonaCurta_71",
+   "file": "SFX/Sanfona/SFX_SanfonaCurta_71.wav",
+   "mixerGroup": "Jogador",
+   "samples": 8496,
+   "truePeakDb": -35.07
+  },
+  {
+   "id": "SFX_SanfonaCurta_72",
+   "file": "SFX/Sanfona/SFX_SanfonaCurta_72.wav",
+   "mixerGroup": "Jogador",
+   "samples": 8373,
+   "truePeakDb": -33.41
+  },
+  {
+   "id": "SFX_SanfonaCurta_73",
+   "file": "SFX/Sanfona/SFX_SanfonaCurta_73.wav",
+   "mixerGroup": "Jogador",
+   "samples": 8537,
+   "truePeakDb": -37.29
+  },
+  {
+   "id": "SFX_SanfonaCurta_74",
+   "file": "SFX/Sanfona/SFX_SanfonaCurta_74.wav",
+   "mixerGroup": "Jogador",
+   "samples": 8505,
+   "truePeakDb": -34.6
+  },
+  {
+   "id": "SFX_SanfonaCurta_75",
+   "file": "SFX/Sanfona/SFX_SanfonaCurta_75.wav",
+   "mixerGroup": "Jogador",
+   "samples": 8583,
+   "truePeakDb": -35.07
+  },
+  {
+   "id": "SFX_SanfonaCurta_76",
+   "file": "SFX/Sanfona/SFX_SanfonaCurta_76.wav",
+   "mixerGroup": "Jogador",
+   "samples": 8552,
+   "truePeakDb": -36.36
+  },
+  {
+   "id": "SFX_SanfonaCurta_77",
+   "file": "SFX/Sanfona/SFX_SanfonaCurta_77.wav",
+   "mixerGroup": "Jogador",
+   "samples": 8482,
+   "truePeakDb": -34.24
+  },
+  {
+   "id": "SFX_SanfonaCurta_78",
+   "file": "SFX/Sanfona/SFX_SanfonaCurta_78.wav",
+   "mixerGroup": "Jogador",
+   "samples": 8537,
+   "truePeakDb": -33.33
+  },
+  {
+   "id": "SFX_SanfonaCurta_79",
+   "file": "SFX/Sanfona/SFX_SanfonaCurta_79.wav",
+   "mixerGroup": "Jogador",
+   "samples": 8504,
+   "truePeakDb": -34.16
+  },
+  {
+   "id": "SFX_SanfonaCurta_80",
+   "file": "SFX/Sanfona/SFX_SanfonaCurta_80.wav",
+   "mixerGroup": "Jogador",
+   "samples": 8538,
+   "truePeakDb": -34.03
+  },
+  {
+   "id": "SFX_SanfonaCurta_81",
+   "file": "SFX/Sanfona/SFX_SanfonaCurta_81.wav",
+   "mixerGroup": "Jogador",
+   "samples": 8477,
+   "truePeakDb": -33.26
+  },
+  {
+   "id": "SFX_SanfonaCurta_82",
+   "file": "SFX/Sanfona/SFX_SanfonaCurta_82.wav",
+   "mixerGroup": "Jogador",
+   "samples": 8566,
+   "truePeakDb": -35.18
+  },
+  {
+   "id": "SFX_SanfonaCurta_83",
+   "file": "SFX/Sanfona/SFX_SanfonaCurta_83.wav",
+   "mixerGroup": "Jogador",
+   "samples": 8536,
+   "truePeakDb": -35.95
+  },
+  {
+   "id": "SFX_SanfonaCurta_84",
+   "file": "SFX/Sanfona/SFX_SanfonaCurta_84.wav",
+   "mixerGroup": "Jogador",
+   "samples": 8515,
+   "truePeakDb": -32.62
+  },
+  {
+   "id": "SFX_Espada",
+   "file": "SFX/SFX_Espada.wav",
+   "mixerGroup": "Jogador",
+   "samples": 11599,
+   "truePeakDb": -28.64
+  },
+  {
+   "id": "SFX_Espadas",
+   "file": "SFX/SFX_Espadas.wav",
+   "mixerGroup": "Jogador",
+   "samples": 18112,
+   "truePeakDb": -20.45
+  },
+  {
+   "id": "SFX_Tum",
+   "file": "SFX/SFX_Tum.wav",
+   "mixerGroup": "SFX",
+   "samples": 23385,
+   "truePeakDb": -10.85
+  },
+  {
+   "id": "SFX_Ooo",
+   "file": "SFX/SFX_Ooo.wav",
+   "mixerGroup": "Povo",
+   "samples": 86201,
+   "truePeakDb": -14.3
+  },
+  {
+   "id": "SFX_Ee",
+   "file": "SFX/SFX_Ee.wav",
+   "mixerGroup": "Povo",
+   "samples": 57616,
+   "truePeakDb": -13.83
+  },
+  {
+   "id": "SFX_Ee_Fraco",
+   "file": "SFX/SFX_Ee_Fraco.wav",
+   "mixerGroup": "Povo",
+   "samples": 57486,
+   "truePeakDb": -15.93
+  },
+  {
+   "id": "SFX_Ee_Forte",
+   "file": "SFX/SFX_Ee_Forte.wav",
+   "mixerGroup": "Povo",
+   "samples": 67215,
+   "truePeakDb": -9.71
+  },
+  {
+   "id": "SFX_Prato",
+   "file": "SFX/SFX_Prato.wav",
+   "mixerGroup": "Stingers",
+   "samples": 43219,
+   "truePeakDb": -16.3
+  },
+  {
+   "id": "SFX_PratoInvertido_1s",
+   "file": "SFX/SFX_PratoInvertido_1s.wav",
+   "mixerGroup": "Stingers",
+   "samples": 33320,
+   "truePeakDb": -17.77
+  },
+  {
+   "id": "SFX_Apito",
+   "file": "SFX/SFX_Apito.wav",
+   "mixerGroup": "Stingers",
+   "samples": 28586,
+   "truePeakDb": -12.65
+  },
+  {
+   "id": "SFX_Apito_Longo",
+   "file": "SFX/SFX_Apito_Longo.wav",
+   "mixerGroup": "Stingers",
+   "samples": 65698,
+   "truePeakDb": -10.76
+  },
+  {
+   "id": "SFX_Apito_PiPi",
+   "file": "SFX/SFX_Apito_PiPi.wav",
+   "mixerGroup": "Stingers",
+   "samples": 38016,
+   "truePeakDb": -18.32
+  },
+  {
+   "id": "SFX_Sino",
+   "file": "SFX/SFX_Sino.wav",
+   "mixerGroup": "Jogador",
+   "samples": 26654,
+   "truePeakDb": -26.17
+  },
+  {
+   "id": "SFX_Ganza",
+   "file": "SFX/SFX_Ganza.wav",
+   "mixerGroup": "Jogador",
+   "samples": 6078,
+   "truePeakDb": -8.39
+  },
+  {
+   "id": "SFX_Zab",
+   "file": "SFX/SFX_Zab.wav",
+   "mixerGroup": "SFX",
+   "samples": 28806,
+   "truePeakDb": -11.35
+  },
+  {
+   "id": "SFX_Rufo",
+   "file": "SFX/SFX_Rufo.wav",
+   "mixerGroup": "Stingers",
+   "samples": 62360,
+   "truePeakDb": -3.91
+  },
+  {
+   "id": "SFX_Chocalho",
+   "file": "SFX/SFX_Chocalho.wav",
+   "mixerGroup": "Boi",
+   "samples": 11378,
+   "truePeakDb": -25.97
+  },
+  {
+   "id": "SFX_Triangulo",
+   "file": "SFX/SFX_Triangulo.wav",
+   "mixerGroup": "Jogador",
+   "samples": 38332,
+   "truePeakDb": -9.4
+  },
+  {
+   "id": "SFX_Casco",
+   "file": "SFX/SFX_Casco.wav",
+   "mixerGroup": "Boi",
+   "samples": 13841,
+   "truePeakDb": -8.06
+  },
+  {
+   "id": "SFX_Mugido",
+   "file": "SFX/SFX_Mugido.wav",
+   "mixerGroup": "Boi",
+   "samples": 67155,
+   "truePeakDb": -16.11
+  },
+  {
+   "id": "SFX_Mugido_Grave",
+   "file": "SFX/SFX_Mugido_Grave.wav",
+   "mixerGroup": "Boi",
+   "samples": 86360,
+   "truePeakDb": -17.49
+  },
+  {
+   "id": "SFX_Boi_BumboGrave",
+   "file": "SFX/SFX_Boi_BumboGrave.wav",
+   "mixerGroup": "Boi",
+   "samples": 38340,
+   "truePeakDb": -6.63
+  },
+  {
+   "id": "SFX_Tamanco",
+   "file": "SFX/SFX_Tamanco.wav",
+   "mixerGroup": "Jogador",
+   "samples": 2267,
+   "truePeakDb": -21.02
+  },
+  {
+   "id": "SFX_Palma",
+   "file": "SFX/SFX_Palma.wav",
+   "mixerGroup": "Povo",
+   "samples": 10594,
+   "truePeakDb": -14.74
+  },
+  {
+   "id": "SFX_Aplauso",
+   "file": "SFX/SFX_Aplauso.wav",
+   "mixerGroup": "Povo",
+   "samples": 167667,
+   "truePeakDb": -11.13
+  },
+  {
+   "id": "SFX_Alfaia",
+   "file": "SFX/SFX_Alfaia.wav",
+   "mixerGroup": "Stingers",
+   "samples": 38191,
+   "truePeakDb": -5.21
+  },
+  {
+   "id": "SFX_AlfaiaUnissono",
+   "file": "SFX/SFX_AlfaiaUnissono.wav",
+   "mixerGroup": "Stingers",
+   "samples": 37835,
+   "truePeakDb": -1.3
+  },
+  {
+   "id": "SFX_CaixaGuerra",
+   "file": "SFX/SFX_CaixaGuerra.wav",
+   "mixerGroup": "Stingers",
+   "samples": 16336,
+   "truePeakDb": -6.12
+  },
+  {
+   "id": "SFX_CaixaGuerra_Estalo",
+   "file": "SFX/SFX_CaixaGuerra_Estalo.wav",
+   "mixerGroup": "Jogador",
+   "samples": 11702,
+   "truePeakDb": -10.96
+  },
+  {
+   "id": "SFX_Gongue",
+   "file": "SFX/SFX_Gongue.wav",
+   "mixerGroup": "Stingers",
+   "samples": 22330,
+   "truePeakDb": -5.25
+  },
+  {
+   "id": "SFX_Gongue_Grave",
+   "file": "SFX/SFX_Gongue_Grave.wav",
+   "mixerGroup": "Stingers",
+   "samples": 26578,
+   "truePeakDb": -5.81
+  },
+  {
+   "id": "SFX_Agogo",
+   "file": "SFX/SFX_Agogo.wav",
+   "mixerGroup": "Stingers",
+   "samples": 23108,
+   "truePeakDb": -4.27
+  },
+  {
+   "id": "SFX_Gongue_Abafado",
+   "file": "SFX/SFX_Gongue_Abafado.wav",
+   "mixerGroup": "Stingers",
+   "samples": 5369,
+   "truePeakDb": -9.14
+  },
+  {
+   "id": "SFX_Agbe",
+   "file": "SFX/SFX_Agbe.wav",
+   "mixerGroup": "Stingers",
+   "samples": 11598,
+   "truePeakDb": -5.82
+  },
+  {
+   "id": "SFX_Repique",
+   "file": "SFX/SFX_Repique.wav",
+   "mixerGroup": "Stingers",
+   "samples": 21385,
+   "truePeakDb": -5.5
+  },
+  {
+   "id": "SFX_Pandeiro",
+   "file": "SFX/SFX_Pandeiro.wav",
+   "mixerGroup": "Jogador",
+   "samples": 14995,
+   "truePeakDb": -6.14
+  },
+  {
+   "id": "STG_FocoOk",
+   "file": "SFX/STG_FocoOk.wav",
+   "mixerGroup": "Stingers",
+   "samples": 84276,
+   "truePeakDb": -2.35
+  },
+  {
+   "id": "STG_TodosNo1",
+   "file": "SFX/STG_TodosNo1.wav",
+   "mixerGroup": "Stingers",
+   "samples": 74612,
+   "truePeakDb": -1.42
+  },
+  {
+   "id": "SFX_FocoErro",
+   "file": "SFX/SFX_FocoErro.wav",
+   "mixerGroup": "SFX",
+   "samples": 13123,
+   "truePeakDb": -38.19
+  },
+  {
+   "id": "PNT_Zabumba",
+   "file": "SFX/PNT_Zabumba.wav",
+   "mixerGroup": "Ponte",
+   "samples": 38335,
+   "truePeakDb": -6.4
+  },
+  {
+   "id": "PNT_Ganza",
+   "file": "SFX/PNT_Ganza.wav",
+   "mixerGroup": "Ponte",
+   "samples": 8130,
+   "truePeakDb": -13.42
+  },
+  {
+   "id": "PNT_Contagem_Um",
+   "file": "SFX/PNT_Contagem_Um.wav",
+   "mixerGroup": "Ponte",
+   "samples": 43212,
+   "truePeakDb": -5.84
+  },
+  {
+   "id": "PNT_Contagem_Dois",
+   "file": "SFX/PNT_Contagem_Dois.wav",
+   "mixerGroup": "Ponte",
+   "samples": 43200,
+   "truePeakDb": -5.23
+  },
+  {
+   "id": "SFX_BandaEntra_caixa",
+   "file": "SFX/SFX_BandaEntra_caixa.wav",
+   "mixerGroup": "Stingers",
+   "samples": 15961,
+   "truePeakDb": -6.15
+  },
+  {
+   "id": "SFX_BandaEntra_gongue",
+   "file": "SFX/SFX_BandaEntra_gongue.wav",
+   "mixerGroup": "Stingers",
+   "samples": 22409,
+   "truePeakDb": -3.5
+  },
+  {
+   "id": "SFX_BandaEntra_coro",
+   "file": "SFX/SFX_BandaEntra_coro.wav",
+   "mixerGroup": "Povo",
+   "samples": 57612,
+   "truePeakDb": -13.44
+  },
+  {
+   "id": "SFX_BandaEntra_sanfona",
+   "file": "SFX/SFX_BandaEntra_sanfona.wav",
+   "mixerGroup": "Stingers",
+   "samples": 37866,
+   "truePeakDb": -2.14
+  },
+  {
+   "id": "SFX_Voz_ParouPorQue",
+   "file": "SFX/SFX_Voz_ParouPorQue.wav",
+   "mixerGroup": "Povo",
+   "samples": 88186,
+   "truePeakDb": -26.07
+  },
+  {
+   "id": "SFX_Voz_OiaAPisada",
+   "file": "SFX/SFX_Voz_OiaAPisada.wav",
+   "mixerGroup": "Povo",
+   "samples": 95492,
+   "truePeakDb": -24.55
+  },
+  {
+   "id": "SFX_Voz_Acabou",
+   "file": "SFX/SFX_Voz_Acabou.wav",
+   "mixerGroup": "Povo",
+   "samples": 73905,
+   "truePeakDb": -23.65
+  },
+  {
+   "id": "SFX_Voz_AcabouNao",
+   "file": "SFX/SFX_Voz_AcabouNao.wav",
+   "mixerGroup": "Povo",
+   "samples": 74082,
+   "truePeakDb": -25.03
+  },
+  {
+   "id": "SFX_Voz_Levantou",
+   "file": "SFX/SFX_Voz_Levantou.wav",
+   "mixerGroup": "Povo",
+   "samples": 83140,
+   "truePeakDb": -25.63
+  },
+  {
+   "id": "SFX_Voz_Corre",
+   "file": "SFX/SFX_Voz_Corre.wav",
+   "mixerGroup": "Povo",
+   "samples": 68110,
+   "truePeakDb": -24.4
+  }
+ ],
+ "sfxGainDb": -1.58,
+ "stemsDone": true,
+ "stemsGainDb": 0,
+ "stemsTotalSamples": 13037682,
+ "mixReference": "Music/Stems/MUS_MIX_referencia.wav",
+ "mixTruePeakDb": -1.64,
+ "sectionReport": [
+  {
+   "id": "apito",
+   "mixTruePeakDb": -4.71,
+   "mixLufs": -20.6,
+   "sumMinusMixDb": -86.3
+  },
+  {
+   "id": "rua",
+   "mixTruePeakDb": -5.09,
+   "mixLufs": -21.4,
+   "sumMinusMixDb": -86.2
+  },
+  {
+   "id": "boi",
+   "mixTruePeakDb": -5.7,
+   "mixLufs": -22.8,
+   "sumMinusMixDb": -86.6
+  },
+  {
+   "id": "ladeira",
+   "mixTruePeakDb": -4.36,
+   "mixLufs": -19.3,
+   "sumMinusMixDb": -85.9
+  },
+  {
+   "id": "bossA",
+   "mixTruePeakDb": -5,
+   "mixLufs": -21.6,
+   "sumMinusMixDb": -86.1
+  },
+  {
+   "id": "bossB",
+   "mixTruePeakDb": -4.9,
+   "mixLufs": -20.3,
+   "sumMinusMixDb": -85.8
+  },
+  {
+   "id": "bossC",
+   "mixTruePeakDb": -1.64,
+   "mixLufs": -17.8,
+   "sumMinusMixDb": -86.2
+  },
+  {
+   "id": "levanta",
+   "mixTruePeakDb": -2.83,
+   "mixLufs": -19.8,
+   "sumMinusMixDb": -86.1
+  },
+  {
+   "id": "festa",
+   "mixTruePeakDb": -2.11,
+   "mixLufs": -16.6,
+   "sumMinusMixDb": -86
+  },
+  {
+   "id": "fim",
+   "mixTruePeakDb": -9.87,
+   "mixLufs": -28.9,
+   "sumMinusMixDb": -89
+  }
+ ],
+ "loopsDone": true,
+ "feverDone": true,
+ "stemsBits": 16,
+ "stemsDither": "TPDF"
 }

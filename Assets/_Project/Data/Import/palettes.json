@@ -1,0 +1,2568 @@
+{
+ "_source": "protoF js/art/render.js (RND.SEC, PAL_ALIAS), textures.js (ART.C), env.js (ENV.R, ENV.PALS)",
+ "_exported": "2026-12-11T04:50:04.494Z",
+ "alias": {
+  "levanta": "levanta_v3",
+  "festa": "festa_v3",
+  "cortejo": "rua_manha",
+  "tunel": "rua_tarde",
+  "telhados": "rua_tarde",
+  "corre": "ladeira_sol",
+  "mirante": "ladeira_sol",
+  "embaixada": "roda_a",
+  "ciranda": "roda_b",
+  "canta": "roda_c",
+  "apito": "apito_v3",
+  "roda": "bossA",
+  "rodaA": "bossA",
+  "rodaB": "bossB",
+  "rodaC": "bossC",
+  "perseguicao": "ladeira",
+  "corrida": "ladeira",
+  "fim": "creditos",
+  "credits": "creditos",
+  "aparicao": "boi"
+ },
+ "pals": {
+  "rua": {
+   "env": [
+    "#0E0B1F",
+    "#1D1838",
+    "#2E2A55",
+    "#4A4778",
+    "#7473A0",
+    "#A08A9A",
+    "#8F7A6E",
+    "#B79F86",
+    "#D9C4A3",
+    "#F1E6CC",
+    "#8E4436",
+    "#C26A44",
+    "#2E7480",
+    "#1F3B32",
+    "#3F6E45",
+    "#E8A86A"
+   ],
+   "char": [
+    "#0E0B1F",
+    "#3A1E16",
+    "#7A4A30",
+    "#B47A52",
+    "#5C0F24",
+    "#C21E3A",
+    "#F0506A",
+    "#8A5A00",
+    "#F2B822",
+    "#FFE58A",
+    "#0E2A7A",
+    "#2457D6",
+    "#6FA8FF",
+    "#138A4A",
+    "#E8409A",
+    "#FFFFFF",
+    "#F1E6CC",
+    "#D9C4A3",
+    "#FF7A1A",
+    "#5A3424"
+   ],
+   "key": [
+    "#FFD9A0",
+    2.7,
+    [
+     -1,
+     1.1,
+     0.6
+    ]
+   ],
+   "hemi": [
+    "#9A9AC8",
+    "#8F7A6E",
+    1.5
+   ],
+   "rim": [
+    "#6FA8FF",
+    0.5
+   ],
+   "fog": [
+    "#7473A0",
+    12,
+    40
+   ],
+   "shadow": "#4A4778",
+   "sky": [
+    "#4A4778",
+    "#7473A0",
+    "#E8A86A",
+    "#F1E6CC"
+   ],
+   "crowd": [
+    "#2E2A55",
+    "#4A4778",
+    "#7473A0"
+   ]
+  },
+  "ladeira": {
+   "env": [
+    "#0E0B1F",
+    "#241A44",
+    "#3E2C66",
+    "#6A4A82",
+    "#8A5A7A",
+    "#B86A5A",
+    "#C26A44",
+    "#E89A52",
+    "#F6C46E",
+    "#FFE7A8",
+    "#5A3A4A",
+    "#8E4436",
+    "#1F3B32",
+    "#2E5A48",
+    "#163E4E",
+    "#FFF6DE"
+   ],
+   "char": [
+    "#0E0B1F",
+    "#3A1E16",
+    "#7A4A30",
+    "#B47A52",
+    "#5C0F24",
+    "#C21E3A",
+    "#F0506A",
+    "#8A5A00",
+    "#F2B822",
+    "#FFE58A",
+    "#0E2A7A",
+    "#2457D6",
+    "#FFE7A8",
+    "#138A4A",
+    "#E8409A",
+    "#FFFFFF",
+    "#F1E6CC",
+    "#D9C4A3",
+    "#FF7A1A",
+    "#5A3424"
+   ],
+   "key": [
+    "#FFC478",
+    3.4,
+    [
+     0.4,
+     0.9,
+     -1
+    ]
+   ],
+   "hemi": [
+    "#B86A8A",
+    "#E89A52",
+    2.3
+   ],
+   "rim": [
+    "#FFE7A8",
+    0.6
+   ],
+   "fog": [
+    "#8A5A7A",
+    16,
+    46
+   ],
+   "shadow": "#6A4A82",
+   "sky": [
+    "#6A4A82",
+    "#B86A5A",
+    "#F6C46E",
+    "#FFF6DE"
+   ],
+   "crowd": [
+    "#3E2C66",
+    "#6A4A82",
+    "#8A5A7A"
+   ]
+  },
+  "bossA": {
+   "env": [
+    "#0E0B1F",
+    "#1D1838",
+    "#2E2A55",
+    "#3C3868",
+    "#4A4778",
+    "#5E5A8A",
+    "#7473A0",
+    "#6A5A5A",
+    "#8F7A6E",
+    "#B79F86",
+    "#C88A4A",
+    "#FFC86B",
+    "#FFE2A0",
+    "#163E4E",
+    "#1F3B32",
+    "#2E7480"
+   ],
+   "char": [
+    "#0E0B1F",
+    "#3A1E16",
+    "#7A4A30",
+    "#B47A52",
+    "#5C0F24",
+    "#C21E3A",
+    "#F0506A",
+    "#8A5A00",
+    "#F2B822",
+    "#FFE58A",
+    "#0E2A7A",
+    "#2457D6",
+    "#6FA8FF",
+    "#138A4A",
+    "#E8409A",
+    "#FFFFFF",
+    "#F1E6CC",
+    "#D9C4A3",
+    "#FF7A1A",
+    "#5A3424"
+   ],
+   "key": [
+    "#FFC86B",
+    2.7,
+    [
+     0.25,
+     1.5,
+     0.5
+    ]
+   ],
+   "hemi": [
+    "#3C3868",
+    "#8F7A6E",
+    1.05
+   ],
+   "rim": [
+    "#6FA8FF",
+    0.6
+   ],
+   "fog": [
+    "#1D1838",
+    8,
+    22
+   ],
+   "shadow": "#1D1838",
+   "sky": [
+    "#0E0B1F",
+    "#1D1838",
+    "#2E2A55"
+   ],
+   "crowd": [
+    "#2E2A55",
+    "#5E5A8A",
+    "#8F7A6E"
+   ]
+  },
+  "morre": {
+   "env": [
+    "#0E0B1F",
+    "#16151E",
+    "#1F1E2A",
+    "#2A2936",
+    "#363544",
+    "#44434F",
+    "#53525C",
+    "#63626A",
+    "#74737A",
+    "#86858A",
+    "#98979B",
+    "#AAA9AC",
+    "#BCBBBD",
+    "#CECDCD",
+    "#E0DFDD",
+    "#F0EFEC"
+   ],
+   "char": [
+    "#0E0B1F",
+    "#1F1E2A",
+    "#2A2936",
+    "#363544",
+    "#53525C",
+    "#74737A",
+    "#98979B",
+    "#BCBBBD",
+    "#E0DFDD",
+    "#F0EFEC",
+    "#C21E3A",
+    "#5C0F24"
+   ],
+   "key": [
+    "#E0E4F0",
+    2.2,
+    [
+     0,
+     1.6,
+     0.25
+    ]
+   ],
+   "hemi": [
+    "#363544",
+    "#53525C",
+    0.9
+   ],
+   "rim": [
+    "#000000",
+    0
+   ],
+   "fog": [
+    "#1F1E2A",
+    5,
+    16
+   ],
+   "shadow": "#16151E",
+   "sky": [
+    "#0E0B1F",
+    "#16151E",
+    "#2A2936"
+   ],
+   "crowd": [
+    "#16151E",
+    "#1F1E2A",
+    "#2A2936"
+   ]
+  },
+  "levanta": {
+   "env": [
+    "#0E0B1F",
+    "#1D1838",
+    "#2A0A1E",
+    "#2E2A55",
+    "#3C3868",
+    "#4A4778",
+    "#5E5A8A",
+    "#7473A0",
+    "#3A0C1E",
+    "#5C0F24",
+    "#8E1B2C",
+    "#6A5A5A",
+    "#8F7A6E",
+    "#FFC86B",
+    "#FFE2A0",
+    "#163E4E"
+   ],
+   "char": [
+    "#0E0B1F",
+    "#3A1E16",
+    "#7A4A30",
+    "#B47A52",
+    "#5C0F24",
+    "#C21E3A",
+    "#F0506A",
+    "#8A5A00",
+    "#F2B822",
+    "#FFE58A",
+    "#0E2A7A",
+    "#2457D6",
+    "#6FA8FF",
+    "#138A4A",
+    "#E8409A",
+    "#FFFFFF",
+    "#F1E6CC",
+    "#D9C4A3",
+    "#FF7A1A",
+    "#5A3424"
+   ],
+   "key": [
+    "#FFF6DE",
+    2.2,
+    [
+     0.2,
+     1.5,
+     0.6
+    ]
+   ],
+   "hemi": [
+    "#3C3868",
+    "#2A0A1E",
+    1.1
+   ],
+   "rim": [
+    "#FFF6DE",
+    0.45
+   ],
+   "fog": [
+    "#1D1838",
+    9,
+    26
+   ],
+   "shadow": "#0E0B1F",
+   "sky": [
+    "#0E0B1F",
+    "#1D1838",
+    "#2E2A55"
+   ],
+   "crowd": [
+    "#2E2A55",
+    "#5E5A8A",
+    "#8F7A6E"
+   ],
+   "crowdColor": 1
+  },
+  "creditos": {
+   "env": [
+    "#1D1838",
+    "#2E2A55",
+    "#4A4778",
+    "#6A5A8E",
+    "#8E7AAE",
+    "#B48AB8",
+    "#D6A0B0",
+    "#F2B8A0",
+    "#FFD6B0",
+    "#FFF1D6",
+    "#163E4E",
+    "#2E7480",
+    "#6FB3AE",
+    "#1F3B32",
+    "#3F6E45",
+    "#FFFFFF"
+   ],
+   "char": [
+    "#0e0d17",
+    "#30221e",
+    "#685043",
+    "#9e816d",
+    "#421c26",
+    "#8a3846",
+    "#b96976",
+    "#745c2f",
+    "#d5b86d",
+    "#f1e4b6",
+    "#1c2a52",
+    "#3d5696",
+    "#88a4d0",
+    "#397555",
+    "#b25e8b",
+    "#ffffff",
+    "#ece6d9",
+    "#d0c5b5",
+    "#cb8959",
+    "#4c3931"
+   ],
+   "key": [
+    "#FFD6B0",
+    2.5,
+    [
+     0.3,
+     0.6,
+     -1
+    ]
+   ],
+   "hemi": [
+    "#8E7AAE",
+    "#D6A0B0",
+    1.3
+   ],
+   "rim": [
+    "#FFD6B0",
+    0.6
+   ],
+   "fog": [
+    "#6A5A8E",
+    12,
+    40
+   ],
+   "shadow": "#4A4778",
+   "sky": [
+    "#2E2A55",
+    "#6A5A8E",
+    "#D6A0B0",
+    "#FFD6B0"
+   ],
+   "crowd": [
+    "#2E2A55",
+    "#4A4778",
+    "#6A5A8E"
+   ]
+  },
+  "noite": {
+   "env": [
+    "#0E0B1F",
+    "#1D1838",
+    "#2E2A55",
+    "#3C3868",
+    "#4A4778",
+    "#5E5A8A",
+    "#7473A0",
+    "#6A5A5A",
+    "#8F7A6E",
+    "#B79F86",
+    "#C88A4A",
+    "#FFC86B",
+    "#FFE2A0",
+    "#163E4E",
+    "#1F3B32",
+    "#2E7480"
+   ],
+   "char": [
+    "#0E0B1F",
+    "#3A1E16",
+    "#7A4A30",
+    "#B47A52",
+    "#5C0F24",
+    "#C21E3A",
+    "#F0506A",
+    "#8A5A00",
+    "#F2B822",
+    "#FFE58A",
+    "#0E2A7A",
+    "#2457D6",
+    "#6FA8FF",
+    "#138A4A",
+    "#E8409A",
+    "#FFFFFF",
+    "#F1E6CC",
+    "#D9C4A3",
+    "#FF7A1A",
+    "#5A3424"
+   ],
+   "key": [
+    "#B9C8FF",
+    2.1,
+    [
+     -0.5,
+     1.4,
+     0.6
+    ]
+   ],
+   "hemi": [
+    "#2E2A55",
+    "#3C3868",
+    0.95
+   ],
+   "rim": [
+    "#FFC86B",
+    0.5
+   ],
+   "fog": [
+    "#1D1838",
+    7,
+    24
+   ],
+   "shadow": "#1D1838",
+   "sky": [
+    "#0E0B1F",
+    "#1D1838",
+    "#2E2A55"
+   ],
+   "crowd": [
+    "#2E2A55",
+    "#5E5A8A",
+    "#8F7A6E"
+   ]
+  },
+  "boi": {
+   "env": [
+    "#0E0B1F",
+    "#1D1838",
+    "#2E2A55",
+    "#4A4778",
+    "#5E5A8A",
+    "#7473A0",
+    "#8F7A6E",
+    "#A08A9A",
+    "#B79F86",
+    "#D9C4A3",
+    "#8E4436",
+    "#C26A44",
+    "#2E7480",
+    "#1F3B32",
+    "#3F6E45",
+    "#E8A86A"
+   ],
+   "char": [
+    "#0E0B1F",
+    "#3A1E16",
+    "#7A4A30",
+    "#B47A52",
+    "#5C0F24",
+    "#C21E3A",
+    "#F0506A",
+    "#8A5A00",
+    "#F2B822",
+    "#FFE58A",
+    "#0E2A7A",
+    "#2457D6",
+    "#6FA8FF",
+    "#138A4A",
+    "#E8409A",
+    "#FFFFFF",
+    "#F1E6CC",
+    "#D9C4A3",
+    "#FF7A1A",
+    "#5A3424"
+   ],
+   "key": [
+    "#E8E4F0",
+    2.3,
+    [
+     -0.4,
+     1.3,
+     0.7
+    ]
+   ],
+   "hemi": [
+    "#5E5A8A",
+    "#6A5A5A",
+    1.15
+   ],
+   "rim": [
+    "#F0506A",
+    0.6
+   ],
+   "fog": [
+    "#2E2A55",
+    6,
+    20
+   ],
+   "shadow": "#4A4778",
+   "sky": [
+    "#1D1838",
+    "#4A4778",
+    "#7473A0"
+   ],
+   "crowd": [
+    "#2E2A55",
+    "#4A4778",
+    "#7473A0"
+   ]
+  },
+  "bossB": {
+   "env": [
+    "#0E0B1F",
+    "#1D1838",
+    "#2E2A55",
+    "#3C3868",
+    "#4A4778",
+    "#5E5A8A",
+    "#7473A0",
+    "#6A4A6A",
+    "#8F7A6E",
+    "#B79F86",
+    "#B86A7A",
+    "#FFC86B",
+    "#FFE2A0",
+    "#163E4E",
+    "#3E2C66",
+    "#8A5A7A"
+   ],
+   "char": [
+    "#0E0B1F",
+    "#3A1E16",
+    "#7A4A30",
+    "#B47A52",
+    "#5C0F24",
+    "#C21E3A",
+    "#F0506A",
+    "#8A5A00",
+    "#F2B822",
+    "#FFE58A",
+    "#0E2A7A",
+    "#2457D6",
+    "#6FA8FF",
+    "#138A4A",
+    "#E8409A",
+    "#FFFFFF",
+    "#F1E6CC",
+    "#D9C4A3",
+    "#FF7A1A",
+    "#5A3424"
+   ],
+   "key": [
+    "#FFD8C8",
+    2.7,
+    [
+     -0.3,
+     1.5,
+     0.5
+    ]
+   ],
+   "hemi": [
+    "#3C3868",
+    "#8F7A6E",
+    1.05
+   ],
+   "rim": [
+    "#E8409A",
+    0.5
+   ],
+   "fog": [
+    "#2A1E3A",
+    8,
+    22
+   ],
+   "shadow": "#1D1838",
+   "sky": [
+    "#0E0B1F",
+    "#2E2A55",
+    "#6A4A6A"
+   ],
+   "crowd": [
+    "#2E2A55",
+    "#5E5A8A",
+    "#8F7A6E"
+   ]
+  },
+  "bossC": {
+   "env": [
+    "#0E0B1F",
+    "#1D1838",
+    "#2E2A55",
+    "#3C3868",
+    "#4A4778",
+    "#5E5A8A",
+    "#7473A0",
+    "#6A5A5A",
+    "#8F7A6E",
+    "#B79F86",
+    "#C88A4A",
+    "#FFC86B",
+    "#FFE2A0",
+    "#163E4E",
+    "#1F3B32",
+    "#2E7480"
+   ],
+   "char": [
+    "#0E0B1F",
+    "#3A1E16",
+    "#7A4A30",
+    "#B47A52",
+    "#5C0F24",
+    "#C21E3A",
+    "#F0506A",
+    "#8A5A00",
+    "#F2B822",
+    "#FFE58A",
+    "#0E2A7A",
+    "#2457D6",
+    "#6FA8FF",
+    "#138A4A",
+    "#E8409A",
+    "#FFFFFF",
+    "#F1E6CC",
+    "#D9C4A3",
+    "#FF7A1A",
+    "#5A3424"
+   ],
+   "key": [
+    "#FFF0C8",
+    2.9,
+    [
+     0,
+     1.6,
+     0.4
+    ]
+   ],
+   "hemi": [
+    "#2E2A55",
+    "#6A5A5A",
+    0.85
+   ],
+   "rim": [
+    "#6FA8FF",
+    0.6
+   ],
+   "fog": [
+    "#0E0B1F",
+    6,
+    17
+   ],
+   "shadow": "#1D1838",
+   "sky": [
+    "#0E0B1F",
+    "#1D1838",
+    "#2E2A55"
+   ],
+   "crowd": [
+    "#2E2A55",
+    "#5E5A8A",
+    "#8F7A6E"
+   ]
+  },
+  "festa": {
+   "env": [
+    "#0E0B1F",
+    "#1D1838",
+    "#2A0A1E",
+    "#2E2A55",
+    "#3C3868",
+    "#4A4778",
+    "#5E5A8A",
+    "#7473A0",
+    "#3A0C1E",
+    "#5C0F24",
+    "#8E1B2C",
+    "#6A5A5A",
+    "#8F7A6E",
+    "#FFC86B",
+    "#FFE2A0",
+    "#163E4E"
+   ],
+   "char": [
+    "#0E0B1F",
+    "#3A1E16",
+    "#7A4A30",
+    "#B47A52",
+    "#5C0F24",
+    "#C21E3A",
+    "#F0506A",
+    "#8A5A00",
+    "#F2B822",
+    "#FFE58A",
+    "#0E2A7A",
+    "#2457D6",
+    "#6FA8FF",
+    "#138A4A",
+    "#E8409A",
+    "#FFFFFF",
+    "#F1E6CC",
+    "#D9C4A3",
+    "#FF7A1A",
+    "#5A3424"
+   ],
+   "key": [
+    "#FFE58A",
+    2.3,
+    [
+     0.3,
+     1.4,
+     0.6
+    ]
+   ],
+   "hemi": [
+    "#4A4778",
+    "#3A0C1E",
+    1.25
+   ],
+   "rim": [
+    "#FFE58A",
+    0.6
+   ],
+   "fog": [
+    "#1D1838",
+    9,
+    26
+   ],
+   "shadow": "#0E0B1F",
+   "sky": [
+    "#0E0B1F",
+    "#1D1838",
+    "#2E2A55"
+   ],
+   "crowd": [
+    "#2E2A55",
+    "#5E5A8A",
+    "#8F7A6E"
+   ],
+   "crowdColor": 1
+  },
+  "rua_manha": {
+   "env": [
+    "#163E4E",
+    "#2E7480",
+    "#7473A0",
+    "#D9C4A3",
+    "#FFC86B",
+    "#FFE2A0"
+   ],
+   "char": [
+    "#0E0B1F",
+    "#3A1E16",
+    "#7A4A30",
+    "#B47A52",
+    "#5C0F24",
+    "#C21E3A",
+    "#F0506A",
+    "#8A5A00",
+    "#F2B822",
+    "#FFE58A",
+    "#0E2A7A",
+    "#2457D6",
+    "#6FA8FF",
+    "#138A4A",
+    "#E8409A",
+    "#FFFFFF",
+    "#F1E6CC",
+    "#D9C4A3",
+    "#FF7A1A",
+    "#5A3424"
+   ],
+   "ramp": [
+    "#163E4E",
+    "#2E7480",
+    "#7473A0",
+    "#D9C4A3"
+   ],
+   "unlit": 0.88,
+   "key": [
+    "#FFF6DE",
+    2.6,
+    [
+     0.3,
+     1.4,
+     0.7
+    ]
+   ],
+   "hemi": [
+    "#7473A0",
+    "#163E4E",
+    1.2
+   ],
+   "rim": [
+    "#FFE58A",
+    0.55
+   ],
+   "fog": [
+    "#E8E0CC",
+    16,
+    70
+   ],
+   "shadow": "#163E4E",
+   "sky": [
+    "#2E7480",
+    "#7473A0",
+    "#D9C4A3"
+   ],
+   "crowd": [
+    "#163E4E",
+    "#2E7480",
+    "#7473A0"
+   ],
+   "crowdColor": 0
+  },
+  "rua_tarde": {
+   "env": [
+    "#2E2A55",
+    "#6A4A82",
+    "#A08A9A",
+    "#E8C4A8",
+    "#FFC86B",
+    "#FFE2A0"
+   ],
+   "char": [
+    "#0E0B1F",
+    "#3A1E16",
+    "#7A4A30",
+    "#B47A52",
+    "#5C0F24",
+    "#C21E3A",
+    "#F0506A",
+    "#8A5A00",
+    "#F2B822",
+    "#FFE58A",
+    "#0E2A7A",
+    "#2457D6",
+    "#6FA8FF",
+    "#138A4A",
+    "#E8409A",
+    "#FFFFFF",
+    "#F1E6CC",
+    "#D9C4A3",
+    "#FF7A1A",
+    "#5A3424"
+   ],
+   "ramp": [
+    "#2E2A55",
+    "#6A4A82",
+    "#A08A9A",
+    "#E8C4A8"
+   ],
+   "unlit": 0.88,
+   "key": [
+    "#FFF6DE",
+    2.6,
+    [
+     0.3,
+     1.4,
+     0.7
+    ]
+   ],
+   "hemi": [
+    "#A08A9A",
+    "#2E2A55",
+    1.2
+   ],
+   "rim": [
+    "#6FA8FF",
+    0.55
+   ],
+   "fog": [
+    "#F0C8AC",
+    16,
+    64
+   ],
+   "shadow": "#2E2A55",
+   "sky": [
+    "#4A4778",
+    "#A08A9A",
+    "#E8C4A8"
+   ],
+   "crowd": [
+    "#2E2A55",
+    "#6A4A82",
+    "#A08A9A"
+   ],
+   "crowdColor": 0
+  },
+  "rua_noite": {
+   "env": [
+    "#0E0B1F",
+    "#1D1838",
+    "#2E2A55",
+    "#4A4778",
+    "#FFC86B",
+    "#FFE2A0"
+   ],
+   "char": [
+    "#0E0B1F",
+    "#3A1E16",
+    "#7A4A30",
+    "#B47A52",
+    "#5C0F24",
+    "#C21E3A",
+    "#F0506A",
+    "#8A5A00",
+    "#F2B822",
+    "#FFE58A",
+    "#0E2A7A",
+    "#2457D6",
+    "#6FA8FF",
+    "#138A4A",
+    "#E8409A",
+    "#FFFFFF",
+    "#F1E6CC",
+    "#D9C4A3",
+    "#FF7A1A",
+    "#5A3424"
+   ],
+   "ramp": [
+    "#0E0B1F",
+    "#1D1838",
+    "#2E2A55",
+    "#4A4778"
+   ],
+   "unlit": 0.88,
+   "key": [
+    "#E8E4F0",
+    2.4,
+    [
+     -0.4,
+     1.3,
+     0.7
+    ]
+   ],
+   "hemi": [
+    "#2E2A55",
+    "#0E0B1F",
+    1.2
+   ],
+   "rim": [
+    "#FFC86B",
+    0.6
+   ],
+   "fog": [
+    "#2E3A7A",
+    22,
+    95
+   ],
+   "shadow": "#0E0B1F",
+   "sky": [
+    "#0E0B1F",
+    "#1D1838",
+    "#2E2A55"
+   ],
+   "crowd": [
+    "#3A3666",
+    "#5A5688",
+    "#7E78AC"
+   ],
+   "crowdColor": 0
+  },
+  "ladeira_sol": {
+   "env": [
+    "#241A44",
+    "#6A4A82",
+    "#B86A5A",
+    "#F6C46E",
+    "#FFC86B",
+    "#FFE2A0"
+   ],
+   "char": [
+    "#0E0B1F",
+    "#3A1E16",
+    "#7A4A30",
+    "#B47A52",
+    "#5C0F24",
+    "#C21E3A",
+    "#F0506A",
+    "#8A5A00",
+    "#F2B822",
+    "#FFE58A",
+    "#0E2A7A",
+    "#2457D6",
+    "#6FA8FF",
+    "#138A4A",
+    "#E8409A",
+    "#FFFFFF",
+    "#F1E6CC",
+    "#D9C4A3",
+    "#FF7A1A",
+    "#5A3424"
+   ],
+   "ramp": [
+    "#241A44",
+    "#6A4A82",
+    "#B86A5A",
+    "#F6C46E"
+   ],
+   "unlit": 0.88,
+   "key": [
+    "#FFE2B0",
+    2.6,
+    [
+     0.4,
+     0.9,
+     -1
+    ]
+   ],
+   "hemi": [
+    "#B86A5A",
+    "#241A44",
+    1.2
+   ],
+   "rim": [
+    "#FFF6DE",
+    0.6
+   ],
+   "fog": [
+    "#F2B672",
+    16,
+    64
+   ],
+   "shadow": "#241A44",
+   "sky": [
+    "#6A4A82",
+    "#B86A5A",
+    "#F6C46E"
+   ],
+   "crowd": [
+    "#241A44",
+    "#6A4A82",
+    "#B86A5A"
+   ],
+   "crowdColor": 0
+  },
+  "roda_a": {
+   "env": [
+    "#0E0B1F",
+    "#1D1838",
+    "#3C3868",
+    "#8A5A7A",
+    "#FFC86B",
+    "#FFE2A0"
+   ],
+   "char": [
+    "#0E0B1F",
+    "#3A1E16",
+    "#7A4A30",
+    "#B47A52",
+    "#5C0F24",
+    "#C21E3A",
+    "#F0506A",
+    "#8A5A00",
+    "#F2B822",
+    "#FFE58A",
+    "#0E2A7A",
+    "#2457D6",
+    "#6FA8FF",
+    "#138A4A",
+    "#E8409A",
+    "#FFFFFF",
+    "#F1E6CC",
+    "#D9C4A3",
+    "#FF7A1A",
+    "#5A3424"
+   ],
+   "ramp": [
+    "#0E0B1F",
+    "#1D1838",
+    "#3C3868",
+    "#8A5A7A"
+   ],
+   "unlit": 0.88,
+   "key": [
+    "#FFE2A0",
+    2.6,
+    [
+     0.25,
+     1.5,
+     0.5
+    ]
+   ],
+   "hemi": [
+    "#3C3868",
+    "#0E0B1F",
+    1.2
+   ],
+   "rim": [
+    "#6FA8FF",
+    0.6
+   ],
+   "fog": [
+    "#2A2650",
+    22,
+    95
+   ],
+   "shadow": "#0E0B1F",
+   "sky": [
+    "#0E0B1F",
+    "#1D1838",
+    "#3C3868"
+   ],
+   "crowd": [
+    "#3A3666",
+    "#5A5688",
+    "#7E78AC"
+   ],
+   "crowdColor": 0
+  },
+  "roda_b": {
+   "env": [
+    "#1D1838",
+    "#163E4E",
+    "#2E7480",
+    "#7473A0",
+    "#FFC86B",
+    "#FFE2A0"
+   ],
+   "char": [
+    "#0E0B1F",
+    "#3A1E16",
+    "#7A4A30",
+    "#B47A52",
+    "#5C0F24",
+    "#C21E3A",
+    "#F0506A",
+    "#8A5A00",
+    "#F2B822",
+    "#FFE58A",
+    "#0E2A7A",
+    "#2457D6",
+    "#6FA8FF",
+    "#138A4A",
+    "#E8409A",
+    "#FFFFFF",
+    "#F1E6CC",
+    "#D9C4A3",
+    "#FF7A1A",
+    "#5A3424"
+   ],
+   "ramp": [
+    "#1D1838",
+    "#163E4E",
+    "#2E7480",
+    "#7473A0"
+   ],
+   "unlit": 0.88,
+   "key": [
+    "#FFF6DE",
+    2.6,
+    [
+     0.3,
+     1.4,
+     0.7
+    ]
+   ],
+   "hemi": [
+    "#2E7480",
+    "#1D1838",
+    1.2
+   ],
+   "rim": [
+    "#FFE58A",
+    0.6
+   ],
+   "fog": [
+    "#1E4E5C",
+    22,
+    95
+   ],
+   "shadow": "#1D1838",
+   "sky": [
+    "#1D1838",
+    "#163E4E",
+    "#2E7480"
+   ],
+   "crowd": [
+    "#163E4E",
+    "#2E7480",
+    "#7473A0"
+   ],
+   "crowdColor": 0
+  },
+  "roda_c": {
+   "env": [
+    "#0E0B1F",
+    "#2A1E3A",
+    "#6A4A6A",
+    "#B86A7A",
+    "#FFC86B",
+    "#FFE2A0"
+   ],
+   "char": [
+    "#0E0B1F",
+    "#3A1E16",
+    "#7A4A30",
+    "#B47A52",
+    "#5C0F24",
+    "#C21E3A",
+    "#F0506A",
+    "#8A5A00",
+    "#F2B822",
+    "#FFE58A",
+    "#0E2A7A",
+    "#2457D6",
+    "#6FA8FF",
+    "#138A4A",
+    "#E8409A",
+    "#FFFFFF",
+    "#F1E6CC",
+    "#D9C4A3",
+    "#FF7A1A",
+    "#5A3424"
+   ],
+   "ramp": [
+    "#0E0B1F",
+    "#2A1E3A",
+    "#6A4A6A",
+    "#B86A7A"
+   ],
+   "unlit": 0.88,
+   "key": [
+    "#FFF6DE",
+    2.6,
+    [
+     0.3,
+     1.4,
+     0.7
+    ]
+   ],
+   "hemi": [
+    "#6A4A6A",
+    "#0E0B1F",
+    1.2
+   ],
+   "rim": [
+    "#E8409A",
+    0.55
+   ],
+   "fog": [
+    "#3E2C4C",
+    22,
+    95
+   ],
+   "shadow": "#0E0B1F",
+   "sky": [
+    "#0E0B1F",
+    "#2A1E3A",
+    "#6A4A6A"
+   ],
+   "crowd": [
+    "#3A3666",
+    "#5A5688",
+    "#7E78AC"
+   ],
+   "crowdColor": 0
+  },
+  "levanta_v3": {
+   "env": [
+    "#0E0B1F",
+    "#1D1838",
+    "#2E2A55",
+    "#5E5A8A",
+    "#FFC86B",
+    "#FFE2A0"
+   ],
+   "char": [
+    "#0E0B1F",
+    "#3A1E16",
+    "#7A4A30",
+    "#B47A52",
+    "#5C0F24",
+    "#C21E3A",
+    "#F0506A",
+    "#8A5A00",
+    "#F2B822",
+    "#FFE58A",
+    "#0E2A7A",
+    "#2457D6",
+    "#6FA8FF",
+    "#138A4A",
+    "#E8409A",
+    "#FFFFFF",
+    "#F1E6CC",
+    "#D9C4A3",
+    "#FF7A1A",
+    "#5A3424"
+   ],
+   "ramp": [
+    "#0E0B1F",
+    "#1D1838",
+    "#2E2A55",
+    "#5E5A8A"
+   ],
+   "unlit": 0.88,
+   "key": [
+    "#FFF6DE",
+    2.2,
+    [
+     0.2,
+     1.5,
+     0.6
+    ]
+   ],
+   "hemi": [
+    "#2E2A55",
+    "#0E0B1F",
+    1.2
+   ],
+   "rim": [
+    "#FFF6DE",
+    0.45
+   ],
+   "fog": [
+    "#26224E",
+    22,
+    95
+   ],
+   "shadow": "#0E0B1F",
+   "sky": [
+    "#0E0B1F",
+    "#1D1838",
+    "#2E2A55"
+   ],
+   "crowd": [
+    "#8E5E6E",
+    "#C48C84",
+    "#F4C49A"
+   ],
+   "crowdColor": 1
+  },
+  "festa_v3": {
+   "env": [
+    "#1D1838",
+    "#3E2C66",
+    "#8A5A7A",
+    "#F6C46E",
+    "#FFC86B",
+    "#FFE2A0"
+   ],
+   "char": [
+    "#0E0B1F",
+    "#3A1E16",
+    "#7A4A30",
+    "#B47A52",
+    "#5C0F24",
+    "#C21E3A",
+    "#F0506A",
+    "#8A5A00",
+    "#F2B822",
+    "#FFE58A",
+    "#0E2A7A",
+    "#2457D6",
+    "#6FA8FF",
+    "#138A4A",
+    "#E8409A",
+    "#FFFFFF",
+    "#F1E6CC",
+    "#D9C4A3",
+    "#FF7A1A",
+    "#5A3424"
+   ],
+   "ramp": [
+    "#1D1838",
+    "#3E2C66",
+    "#8A5A7A",
+    "#F6C46E"
+   ],
+   "unlit": 0.88,
+   "key": [
+    "#FFE58A",
+    2.3,
+    [
+     0.3,
+     1.4,
+     0.6
+    ]
+   ],
+   "hemi": [
+    "#8A5A7A",
+    "#1D1838",
+    1.2
+   ],
+   "rim": [
+    "#FFE58A",
+    0.6
+   ],
+   "fog": [
+    "#5A3E6E",
+    22,
+    95
+   ],
+   "shadow": "#1D1838",
+   "sky": [
+    "#1D1838",
+    "#3E2C66",
+    "#8A5A7A"
+   ],
+   "crowd": [
+    "#8E5E6E",
+    "#C48C84",
+    "#F4C49A"
+   ],
+   "crowdColor": 1
+  },
+  "apito_v3": {
+   "env": [
+    "#0E0B1F",
+    "#1D1838",
+    "#2E2A55",
+    "#7473A0",
+    "#FFC86B",
+    "#FFE2A0"
+   ],
+   "char": [
+    "#0E0B1F",
+    "#3A1E16",
+    "#7A4A30",
+    "#B47A52",
+    "#5C0F24",
+    "#C21E3A",
+    "#F0506A",
+    "#8A5A00",
+    "#F2B822",
+    "#FFE58A",
+    "#0E2A7A",
+    "#2457D6",
+    "#6FA8FF",
+    "#138A4A",
+    "#E8409A",
+    "#FFFFFF",
+    "#F1E6CC",
+    "#D9C4A3",
+    "#FF7A1A",
+    "#5A3424"
+   ],
+   "ramp": [
+    "#0E0B1F",
+    "#1D1838",
+    "#2E2A55",
+    "#7473A0"
+   ],
+   "unlit": 0.88,
+   "key": [
+    "#B9C8FF",
+    2.1,
+    [
+     -0.5,
+     1.4,
+     0.6
+    ]
+   ],
+   "hemi": [
+    "#2E2A55",
+    "#0E0B1F",
+    1.2
+   ],
+   "rim": [
+    "#FFC86B",
+    0.5
+   ],
+   "fog": [
+    "#252150",
+    22,
+    95
+   ],
+   "shadow": "#0E0B1F",
+   "sky": [
+    "#0E0B1F",
+    "#1D1838",
+    "#2E2A55"
+   ],
+   "crowd": [
+    "#3A3666",
+    "#5A5688",
+    "#7E78AC"
+   ],
+   "crowdColor": 0
+  }
+ },
+ "master": {
+  "breu": "#0E0B1F",
+  "anilNoite": "#1D1838",
+  "anil": "#2E2A55",
+  "lilas": "#4A4778",
+  "lavanda": "#7473A0",
+  "taipa": "#8F7A6E",
+  "areia": "#B79F86",
+  "calQ": "#D9C4A3",
+  "cal": "#F1E6CC",
+  "telha": "#8E4436",
+  "telhaSol": "#C26A44",
+  "lagoa": "#163E4E",
+  "mundau": "#2E7480",
+  "folhaS": "#1F3B32",
+  "folha": "#3F6E45",
+  "rosaDesb": "#A08A9A",
+  "encS": "#5C0F24",
+  "enc": "#C21E3A",
+  "rosaChita": "#F0506A",
+  "ouroS": "#8A5A00",
+  "ouro": "#F2B822",
+  "ouroL": "#FFE58A",
+  "anilT": "#0E2A7A",
+  "azul": "#2457D6",
+  "azulC": "#6FA8FF",
+  "verde": "#138A4A",
+  "rosa": "#E8409A",
+  "laranja": "#FF7A1A",
+  "peleS": "#3A1E16",
+  "pele": "#7A4A30",
+  "peleL": "#B47A52",
+  "lamp": "#FFC86B",
+  "espelho": "#FFFFFF",
+  "sonar": "#4BF0C8",
+  "lima": "#C8FF3C"
+ },
+ "FITAS": [
+  "#C21E3A",
+  "#F2B822",
+  "#138A4A",
+  "#2457D6",
+  "#E8409A",
+  "#F1E6CC"
+ ],
+ "FITAS12": [
+  "#C21E3A",
+  "#F2B822",
+  "#138A4A",
+  "#2457D6",
+  "#E8409A",
+  "#F1E6CC",
+  "#FF7A1A",
+  "#6FA8FF",
+  "#F0506A",
+  "#FFE58A",
+  "#5C0F24",
+  "#0E2A7A"
+ ],
+ "INK": {
+  "env": 0,
+  "breu": 1,
+  "enc": 2,
+  "pele": 3,
+  "ouro": 4,
+  "azul": 5,
+  "cal": 6,
+  "boi": 7,
+  "boiHead": 8,
+  "envCor": 9,
+  "smear": 11,
+  "crowd": 12,
+  "raw": 13,
+  "lamp": 14,
+  "mirror": 15
+ },
+ "envRoles": {
+  "road": 0,
+  "roadJ": 1,
+  "gutter": 2,
+  "curb": 3,
+  "walk": 4,
+  "walkJ": 5,
+  "wall": 6,
+  "wallS": 12,
+  "trim": 18,
+  "trimS": 19,
+  "roof": 20,
+  "roofS": 21,
+  "roofE": 22,
+  "wood": 23,
+  "woodS": 24,
+  "shutA": 25,
+  "shutB": 26,
+  "glass": 27,
+  "base": 28,
+  "leaf": 29,
+  "leafS": 30,
+  "trunk": 31,
+  "metal": 32,
+  "water": 33,
+  "waterL": 34,
+  "ground": 35,
+  "far1": 36,
+  "far2": 37,
+  "cloud": 38,
+  "cloudS": 39,
+  "sun": 40,
+  "string": 41,
+  "flag": 42,
+  "lantern": 47,
+  "laje": 48,
+  "lajeS": 49,
+  "tank": 50,
+  "tankS": 51,
+  "churchW": 52,
+  "churchT": 53,
+  "churchS": 54,
+  "far3": 55,
+  "groundS": 56,
+  "glassD": 57,
+  "stone": 58,
+  "stoneS": 59,
+  "shutAS": 60,
+  "shutBS": 61,
+  "baseS": 62,
+  "sunL": 63,
+  "pool": 64,
+  "poolE": 65,
+  "roadS": 66
+ },
+ "envClip": {
+  "cortejo": {
+   "road": "#8E8A8C",
+   "roadJ": "#6E6A74",
+   "curb": "#D8CCB4",
+   "walk": "#D8CEB4",
+   "trim": "#FBF4E4",
+   "roof": "#B85A3C",
+   "wood": "#7A4A32",
+   "shutA": "#1E7884",
+   "shutB": "#2E7A4E",
+   "glass": "#2E2A44",
+   "base": "#8E7A6E",
+   "leaf": "#3F7A45",
+   "trunk": "#8A6A50",
+   "metal": "#2E3440",
+   "water": "#4FA8AE",
+   "waterL": "#D0EEE4",
+   "ground": "#B8A486",
+   "cloud": "#FFF8EC",
+   "sun": "#FFF6DE",
+   "string": "#4A3A3A",
+   "lantern": "#FFC86B",
+   "laje": "#C8C0B4",
+   "tank": "#3A6EA8",
+   "churchW": "#F6F0E2",
+   "churchT": "#E0B040",
+   "stone": "#A89A8A",
+   "flags": [
+    "#C21E3A",
+    "#F2B822",
+    "#2457D6",
+    "#138A4A",
+    "#E8409A"
+   ],
+   "tint": "#2E4E7E",
+   "k": 0.36,
+   "fogN": 16,
+   "fogF": 70,
+   "sunDir": [
+    40,
+    38,
+    16
+   ],
+   "moon": false,
+   "sky": [
+    "#3E7EB8",
+    "#8EC4D4",
+    "#DCEBDD"
+   ],
+   "fog": "#CFE3DC",
+   "walls": [
+    "#F4E8CC",
+    "#9ED8C8",
+    "#7CC0CC",
+    "#F2D47E",
+    "#F6CDB0",
+    "#8CC8A2"
+   ],
+   "far1": "#6E9CB0",
+   "far2": "#98C0C8",
+   "far3": "#BCD8D4"
+  },
+  "tunel": {
+   "road": "#7C6C7E",
+   "roadJ": "#62526A",
+   "curb": "#E6CCB4",
+   "walk": "#DCC0AC",
+   "trim": "#FBF4E4",
+   "roof": "#AC4A3A",
+   "wood": "#7A4A32",
+   "shutA": "#3A6E7A",
+   "shutB": "#5A4C8C",
+   "glass": "#2E2A44",
+   "base": "#8E7A6E",
+   "leaf": "#3F7A45",
+   "trunk": "#8A6A50",
+   "metal": "#2E3440",
+   "water": "#9A88B4",
+   "waterL": "#F4D2C0",
+   "ground": "#B8A486",
+   "cloud": "#FFE6D6",
+   "sun": "#FFE8C4",
+   "string": "#4A3A3A",
+   "lantern": "#FFC86B",
+   "laje": "#C8C0B4",
+   "tank": "#3A6EA8",
+   "churchW": "#F6F0E2",
+   "churchT": "#E0B040",
+   "stone": "#A89A8A",
+   "flags": [
+    "#C21E3A",
+    "#F2B822",
+    "#2457D6",
+    "#138A4A",
+    "#E8409A"
+   ],
+   "tint": "#4A3A6A",
+   "k": 0.4,
+   "fogN": 16,
+   "fogF": 64,
+   "sunDir": [
+    25,
+    12,
+    20
+   ],
+   "moon": false,
+   "sky": [
+    "#56498A",
+    "#B48AA8",
+    "#F4CBA8"
+   ],
+   "fog": "#F0C8AC",
+   "walls": [
+    "#F2DCC4",
+    "#EAAA9C",
+    "#DCA4BC",
+    "#F4CC8E",
+    "#BCACD4",
+    "#F0E6D2"
+   ],
+   "far1": "#9A86AE",
+   "far2": "#C2A2B6",
+   "far3": "#E0BAB4"
+  },
+  "telhados": {
+   "road": "#C8A888",
+   "roadJ": "#A88A70",
+   "curb": "#B89C84",
+   "walk": "#CFC2AA",
+   "trim": "#FFF0D6",
+   "roof": "#A8482E",
+   "wood": "#7A4A32",
+   "shutA": "#2E7480",
+   "shutB": "#3F7A4A",
+   "glass": "#2E2A44",
+   "base": "#8E7A6E",
+   "leaf": "#3F7A45",
+   "trunk": "#8A6A50",
+   "metal": "#2E3440",
+   "water": "#8E6E9A",
+   "waterL": "#FFD08A",
+   "ground": "#B8A486",
+   "cloud": "#FFD6B0",
+   "sun": "#FFF0C0",
+   "string": "#4A3A3A",
+   "lantern": "#FFC86B",
+   "laje": "#C9B49C",
+   "tank": "#2E64A8",
+   "churchW": "#F6F0E2",
+   "churchT": "#E0B040",
+   "stone": "#A89A8A",
+   "flags": [
+    "#C21E3A",
+    "#F2B822",
+    "#2457D6",
+    "#138A4A",
+    "#E8409A"
+   ],
+   "tint": "#3A2450",
+   "k": 0.48,
+   "fogN": 26,
+   "fogF": 110,
+   "sunDir": [
+    -35,
+    14,
+    22
+   ],
+   "moon": false,
+   "sky": [
+    "#3E3A86",
+    "#C07A8A",
+    "#F8B868"
+   ],
+   "fog": "#F0AE70",
+   "walls": [
+    "#F2D2A8",
+    "#E8A882",
+    "#D48C78",
+    "#F2C27E",
+    "#BCA0A0",
+    "#E29A8A"
+   ],
+   "far1": "#7A5E8E",
+   "far2": "#A87488",
+   "far3": "#D49480"
+  },
+  "boi": {
+   "road": "#2E2A4A",
+   "roadJ": "#24203C",
+   "curb": "#5A5680",
+   "walk": "#4A4672",
+   "trim": "#C8C2E8",
+   "roof": "#7A3A52",
+   "wood": "#3A2632",
+   "shutA": "#2A4A5C",
+   "shutB": "#3A3A6C",
+   "glass": "#FFC86B",
+   "base": "#3A3658",
+   "leaf": "#1F3B3A",
+   "trunk": "#3A3046",
+   "metal": "#141226",
+   "water": "#2A3A60",
+   "waterL": "#6A70A8",
+   "ground": "#2E2A4E",
+   "cloud": "#3E3A70",
+   "sun": "#F4F0DC",
+   "string": "#141226",
+   "lantern": "#FFD890",
+   "laje": "#C8C0B4",
+   "tank": "#3A6EA8",
+   "churchW": "#CAC6E2",
+   "churchT": "#E0B868",
+   "stone": "#4A4670",
+   "flags": [
+    "#C21E3A",
+    "#F2B822",
+    "#2457D6",
+    "#138A4A",
+    "#E8409A"
+   ],
+   "tint": "#0E0B1F",
+   "k": 0.42,
+   "fogN": 22,
+   "fogF": 95,
+   "sunDir": [
+    150,
+    24,
+    9
+   ],
+   "moon": true,
+   "sky": [
+    "#0A0A2A",
+    "#1C2A6A",
+    "#3E4A96"
+   ],
+   "fog": "#2E3A7A",
+   "walls": [
+    "#5A6CB8",
+    "#8A64B0",
+    "#3E8496",
+    "#A06EA8",
+    "#5E7EC8",
+    "#B07C9E"
+   ],
+   "glassD": "#22203E",
+   "pool": "#8E6A6E",
+   "lit": "#D8A878",
+   "far1": "#201E44",
+   "far2": "#2A2852",
+   "far3": "#36345E"
+  },
+  "corre": {
+   "road": "#6E4462",
+   "roadJ": "#583650",
+   "curb": "#E0A890",
+   "walk": "#CC8E7A",
+   "trim": "#FFF0D8",
+   "roof": "#AA422C",
+   "wood": "#5A3028",
+   "shutA": "#2E6474",
+   "shutB": "#5A3E7A",
+   "glass": "#2E2A44",
+   "base": "#8A5A5A",
+   "leaf": "#3A5A3A",
+   "trunk": "#6A4A40",
+   "metal": "#2E3440",
+   "water": "#B07080",
+   "waterL": "#F8CC80",
+   "ground": "#B8806A",
+   "cloud": "#FFD2A8",
+   "sun": "#FFF2C4",
+   "string": "#4A3A3A",
+   "lantern": "#FFC86B",
+   "laje": "#C8C0B4",
+   "tank": "#3A6EA8",
+   "churchW": "#F6F0E2",
+   "churchT": "#E0B040",
+   "stone": "#B08070",
+   "flags": [
+    "#C21E3A",
+    "#F2B822",
+    "#2457D6",
+    "#138A4A",
+    "#E8409A"
+   ],
+   "tint": "#4A2E5E",
+   "k": 0.46,
+   "fogN": 16,
+   "fogF": 64,
+   "sunDir": [
+    178,
+    7,
+    24
+   ],
+   "moon": false,
+   "sky": [
+    "#4E3672",
+    "#C07062",
+    "#F8C670"
+   ],
+   "fog": "#F2B672",
+   "walls": [
+    "#F6CA92",
+    "#F2AA82",
+    "#EA9494",
+    "#F8DEAA",
+    "#DCA2B4",
+    "#F2BA62"
+   ],
+   "far1": "#7E4C72",
+   "far2": "#A65E6C",
+   "far3": "#CC7A6A"
+  },
+  "mirante": {
+   "road": "#6E4462",
+   "roadJ": "#583650",
+   "curb": "#E0A890",
+   "walk": "#CC8E7A",
+   "trim": "#FFF0D8",
+   "roof": "#AA422C",
+   "wood": "#5A3028",
+   "shutA": "#2E6474",
+   "shutB": "#5A3E7A",
+   "glass": "#2E2A44",
+   "base": "#8A5A5A",
+   "leaf": "#3A5A3A",
+   "trunk": "#6A4A40",
+   "metal": "#2E3440",
+   "water": "#9E5A70",
+   "waterL": "#FFD488",
+   "ground": "#B8806A",
+   "cloud": "#FFD2A8",
+   "sun": "#FFF2C4",
+   "string": "#4A3A3A",
+   "lantern": "#FFC86B",
+   "laje": "#C8C0B4",
+   "tank": "#3A6EA8",
+   "churchW": "#F6F0E2",
+   "churchT": "#E0B040",
+   "stone": "#B08070",
+   "flags": [
+    "#C21E3A",
+    "#F2B822",
+    "#2457D6",
+    "#138A4A",
+    "#E8409A"
+   ],
+   "tint": "#4A2E5E",
+   "k": 0.46,
+   "fogN": 16,
+   "fogF": 64,
+   "sunDir": [
+    22,
+    3,
+    28
+   ],
+   "moon": false,
+   "sky": [
+    "#3A2A64",
+    "#B05A5E",
+    "#F6AE5E"
+   ],
+   "fog": "#EEA25E",
+   "walls": [
+    "#F0B482",
+    "#E8967A",
+    "#DE8488",
+    "#F4CC96",
+    "#CC8EA6",
+    "#EAA458"
+   ],
+   "far1": "#6A3E6A",
+   "far2": "#94506A",
+   "far3": "#BE6A66"
+  },
+  "embaixada": {
+   "road": "#2E2A4A",
+   "roadJ": "#24203C",
+   "curb": "#5A5680",
+   "walk": "#4A4672",
+   "trim": "#C8C2E8",
+   "roof": "#7A3A52",
+   "wood": "#3A2632",
+   "shutA": "#2A4A5C",
+   "shutB": "#3A3A6C",
+   "glass": "#FFC86B",
+   "base": "#3A3658",
+   "leaf": "#1F3B3A",
+   "trunk": "#3A3046",
+   "metal": "#141226",
+   "water": "#2A3A60",
+   "waterL": "#6A70A8",
+   "ground": "#3A3458",
+   "cloud": "#3E3A70",
+   "sun": "#F4F0DC",
+   "string": "#141226",
+   "lantern": "#FFD890",
+   "laje": "#C8C0B4",
+   "tank": "#3A6EA8",
+   "churchW": "#CAC6E2",
+   "churchT": "#E0B868",
+   "stone": "#4A4670",
+   "flags": [
+    "#C21E3A",
+    "#F2B822",
+    "#2457D6",
+    "#138A4A",
+    "#E8409A"
+   ],
+   "tint": "#0E0B1F",
+   "k": 0.5,
+   "fogN": 22,
+   "fogF": 95,
+   "sunDir": [
+    150,
+    24,
+    9
+   ],
+   "moon": true,
+   "sky": [
+    "#0A0818",
+    "#1D1838",
+    "#3C3868"
+   ],
+   "fog": "#2A2650",
+   "walls": [
+    "#3E3A6A",
+    "#4C4878",
+    "#5A4A6C",
+    "#3E5468",
+    "#564C72",
+    "#4A405E"
+   ],
+   "glassD": "#22203E",
+   "pool": "#94766A",
+   "lit": "#D4A472",
+   "far1": "#201E44",
+   "far2": "#2A2852",
+   "far3": "#36345E"
+  },
+  "ciranda": {
+   "road": "#2E2A4A",
+   "roadJ": "#24203C",
+   "curb": "#5A5680",
+   "walk": "#4A4672",
+   "trim": "#C8C2E8",
+   "roof": "#7A3A52",
+   "wood": "#3A2632",
+   "shutA": "#2A4A5C",
+   "shutB": "#3A3A6C",
+   "glass": "#FFC86B",
+   "base": "#3A3658",
+   "leaf": "#1F3B3A",
+   "trunk": "#3A3046",
+   "metal": "#141226",
+   "water": "#1E4A5A",
+   "waterL": "#6A70A8",
+   "ground": "#1E3A48",
+   "cloud": "#285A68",
+   "sun": "#F4F0DC",
+   "string": "#141226",
+   "lantern": "#FFD890",
+   "laje": "#C8C0B4",
+   "tank": "#3A6EA8",
+   "churchW": "#CAC6E2",
+   "churchT": "#E0B868",
+   "stone": "#4A4670",
+   "flags": [
+    "#C21E3A",
+    "#F2B822",
+    "#2457D6",
+    "#138A4A",
+    "#E8409A"
+   ],
+   "tint": "#0E0B1F",
+   "k": 0.5,
+   "fogN": 22,
+   "fogF": 95,
+   "sunDir": [
+    150,
+    24,
+    9
+   ],
+   "moon": true,
+   "sky": [
+    "#0C1626",
+    "#163E4E",
+    "#2E7480"
+   ],
+   "fog": "#1E4E5C",
+   "walls": [
+    "#2E5A68",
+    "#3A4E70",
+    "#2A6670",
+    "#4A5A7C",
+    "#386878",
+    "#44507A"
+   ],
+   "glassD": "#22203E",
+   "pool": "#94766A",
+   "lit": "#D4A472",
+   "far1": "#123040",
+   "far2": "#18404E",
+   "far3": "#20505C"
+  },
+  "canta": {
+   "road": "#2E2A4A",
+   "roadJ": "#24203C",
+   "curb": "#5A5680",
+   "walk": "#4A4672",
+   "trim": "#C8C2E8",
+   "roof": "#7A3A52",
+   "wood": "#3A2632",
+   "shutA": "#2A4A5C",
+   "shutB": "#3A3A6C",
+   "glass": "#FFC86B",
+   "base": "#3A3658",
+   "leaf": "#1F3B3A",
+   "trunk": "#3A3046",
+   "metal": "#141226",
+   "water": "#2A3A60",
+   "waterL": "#6A70A8",
+   "ground": "#3A3458",
+   "cloud": "#4A3458",
+   "sun": "#F4F0DC",
+   "string": "#141226",
+   "lantern": "#FFD890",
+   "laje": "#C8C0B4",
+   "tank": "#3A6EA8",
+   "churchW": "#CAC6E2",
+   "churchT": "#E0B868",
+   "stone": "#4A4670",
+   "flags": [
+    "#C21E3A",
+    "#F2B822",
+    "#2457D6",
+    "#138A4A",
+    "#E8409A"
+   ],
+   "tint": "#0E0B1F",
+   "k": 0.5,
+   "fogN": 22,
+   "fogF": 95,
+   "sunDir": [
+    150,
+    24,
+    9
+   ],
+   "moon": true,
+   "sky": [
+    "#0E0B1F",
+    "#2A1E3A",
+    "#6A4A6A"
+   ],
+   "fog": "#3E2C4C",
+   "walls": [
+    "#5A3E62",
+    "#6A4A70",
+    "#4E3A5E",
+    "#7A5272",
+    "#5E4A78",
+    "#6C4060"
+   ],
+   "glassD": "#22203E",
+   "pool": "#94766A",
+   "lit": "#D4A472",
+   "far1": "#22162E",
+   "far2": "#2E1E3A",
+   "far3": "#3A2846"
+  },
+  "levanta": {
+   "road": "#2E2A4A",
+   "roadJ": "#24203C",
+   "curb": "#5A5680",
+   "walk": "#4A4672",
+   "trim": "#C8C2E8",
+   "roof": "#7A3A52",
+   "wood": "#3A2632",
+   "shutA": "#2A4A5C",
+   "shutB": "#3A3A6C",
+   "glass": "#FFC86B",
+   "base": "#3A3658",
+   "leaf": "#1F3B3A",
+   "trunk": "#3A3046",
+   "metal": "#141226",
+   "water": "#2A3A60",
+   "waterL": "#6A70A8",
+   "ground": "#3A3458",
+   "cloud": "#3E3A70",
+   "sun": "#F4F0DC",
+   "string": "#141226",
+   "lantern": "#FFD890",
+   "laje": "#C8C0B4",
+   "tank": "#3A6EA8",
+   "churchW": "#CAC6E2",
+   "churchT": "#E0B868",
+   "stone": "#4A4670",
+   "flags": [
+    "#C21E3A",
+    "#F2B822",
+    "#2457D6",
+    "#138A4A",
+    "#E8409A"
+   ],
+   "tint": "#0E0B1F",
+   "k": 0.5,
+   "fogN": 22,
+   "fogF": 95,
+   "sunDir": [
+    150,
+    24,
+    9
+   ],
+   "moon": true,
+   "sky": [
+    "#0A0818",
+    "#1A1840",
+    "#34306A"
+   ],
+   "fog": "#26224E",
+   "walls": [
+    "#5A6CB8",
+    "#8A64B0",
+    "#3E8496",
+    "#A06EA8",
+    "#5E7EC8",
+    "#B07C9E"
+   ],
+   "glassD": "#22203E",
+   "pool": "#9A7468",
+   "lit": "#D4A472",
+   "far1": "#201E44",
+   "far2": "#2A2852",
+   "far3": "#36345E"
+  },
+  "levantaUp": {
+   "road": "#7A5468",
+   "roadJ": "#684660",
+   "curb": "#B08080",
+   "walk": "#5E4256",
+   "trim": "#FFF0DC",
+   "roof": "#B04A3A",
+   "wood": "#6A3A30",
+   "shutA": "#2E6E7E",
+   "shutB": "#5A3E7E",
+   "glass": "#FFE6A8",
+   "base": "#9A6A6A",
+   "leaf": "#3A6A4A",
+   "trunk": "#7A5446",
+   "metal": "#141226",
+   "water": "#B0708A",
+   "waterL": "#FFD490",
+   "ground": "#7A5262",
+   "cloud": "#FFD0B0",
+   "sun": "#FFF4D0",
+   "string": "#141226",
+   "lantern": "#FFF2C0",
+   "laje": "#C8C0B4",
+   "tank": "#3A6EA8",
+   "churchW": "#FFF0DC",
+   "churchT": "#F2C04A",
+   "stone": "#B08484",
+   "flags": [
+    "#C21E3A",
+    "#F2B822",
+    "#2457D6",
+    "#138A4A",
+    "#E8409A"
+   ],
+   "tint": "#4A2E5E",
+   "k": 0.38,
+   "fogN": 22,
+   "fogF": 95,
+   "sunDir": [
+    200,
+    4,
+    30
+   ],
+   "moon": false,
+   "sky": [
+    "#2E2A6E",
+    "#B8607E",
+    "#FFB46A"
+   ],
+   "fog": "#E89276",
+   "walls": [
+    "#F4C49A",
+    "#EE9E8E",
+    "#E48CA6",
+    "#F8D6A2",
+    "#C8A0C8",
+    "#F2B072"
+   ],
+   "glassD": "#FFD890",
+   "pool": "#D4A870",
+   "lit": "#E0B47A",
+   "far1": "#7A4A7A",
+   "far2": "#A4607A",
+   "far3": "#D08070",
+   "litK": 0.85,
+   "shK": 0.8
+  },
+  "festa": {
+   "road": "#4A3E6E",
+   "roadJ": "#3E3460",
+   "curb": "#6A5A88",
+   "walk": "#40365E",
+   "trim": "#FFF0DC",
+   "roof": "#B04A3A",
+   "wood": "#6A3A30",
+   "shutA": "#2E6E7E",
+   "shutB": "#5A3E7E",
+   "glass": "#FFD890",
+   "base": "#9A6A6A",
+   "leaf": "#3A6A4A",
+   "trunk": "#7A5446",
+   "metal": "#141226",
+   "water": "#B0708A",
+   "waterL": "#FFD490",
+   "ground": "#4E3E70",
+   "cloud": "#7A4A8A",
+   "sun": "#FFF4DC",
+   "string": "#141226",
+   "lantern": "#FFF2C0",
+   "laje": "#C8C0B4",
+   "tank": "#3A6EA8",
+   "churchW": "#FFF0DC",
+   "churchT": "#F2C04A",
+   "stone": "#B08484",
+   "flags": [
+    "#C21E3A",
+    "#F2B822",
+    "#2457D6",
+    "#138A4A",
+    "#E8409A"
+   ],
+   "tint": "#1D1838",
+   "k": 0.42,
+   "fogN": 22,
+   "fogF": 95,
+   "sunDir": [
+    140,
+    30,
+    9
+   ],
+   "moon": true,
+   "sky": [
+    "#14184A",
+    "#3A2C7A",
+    "#C4568E"
+   ],
+   "fog": "#6A3E86",
+   "walls": [
+    "#F2C27A",
+    "#7CC4C0",
+    "#F0909E",
+    "#A8D488",
+    "#9AA8F0",
+    "#F6A866"
+   ],
+   "glassD": "#FFD890",
+   "pool": "#C89A68",
+   "lit": "#E8B47E",
+   "far1": "#2A2460",
+   "far2": "#3E2E74",
+   "far3": "#6A3C80",
+   "litK": 1,
+   "shK": 0.8
+  },
+  "apito": {
+   "road": "#2E2A4A",
+   "roadJ": "#24203C",
+   "curb": "#5A5680",
+   "walk": "#4A4672",
+   "trim": "#C8C2E8",
+   "roof": "#7A3A52",
+   "wood": "#3A2632",
+   "shutA": "#2A4A5C",
+   "shutB": "#3A3A6C",
+   "glass": "#FFC86B",
+   "base": "#3A3658",
+   "leaf": "#1F3B3A",
+   "trunk": "#3A3046",
+   "metal": "#141226",
+   "water": "#2A3A60",
+   "waterL": "#6A70A8",
+   "ground": "#3A3458",
+   "cloud": "#3E3A70",
+   "sun": "#F4F0DC",
+   "string": "#141226",
+   "lantern": "#FFD890",
+   "laje": "#C8C0B4",
+   "tank": "#3A6EA8",
+   "churchW": "#CAC6E2",
+   "churchT": "#E0B868",
+   "stone": "#4A4670",
+   "flags": [
+    "#C21E3A",
+    "#F2B822",
+    "#2457D6",
+    "#138A4A",
+    "#E8409A"
+   ],
+   "tint": "#0E0B1F",
+   "k": 0.5,
+   "fogN": 22,
+   "fogF": 95,
+   "sunDir": [
+    150,
+    24,
+    9
+   ],
+   "moon": true,
+   "sky": [
+    "#0A0818",
+    "#1D1838",
+    "#2E2A55"
+   ],
+   "fog": "#252150",
+   "walls": [
+    "#5A6CB8",
+    "#8A64B0",
+    "#3E8496",
+    "#A06EA8",
+    "#5E7EC8",
+    "#B07C9E"
+   ],
+   "glassD": "#22203E",
+   "pool": "#94766A",
+   "lit": "#D4A472",
+   "far1": "#201E44",
+   "far2": "#2A2852",
+   "far3": "#36345E"
+  }
+ }
+}

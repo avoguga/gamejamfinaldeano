@@ -42,6 +42,7 @@ namespace LevantaBoi.Rhythm
         public event Action<double> Seeked;
 
         AudioSource[] deckA = Array.Empty<AudioSource>(), deckB = Array.Empty<AudioSource>();
+        double pendingSeekDsp = -1;
         bool onA = true;
 
         void Awake()
@@ -71,14 +72,14 @@ namespace LevantaBoi.Rhythm
             int n = 0; foreach (var st in song.stems) if (st.clip) n++;
             deckA = new AudioSource[n]; deckB = new AudioSource[n];
             int i = 0;
-            deckStem = new StemDef[n]; gain = new float[n]; gainTarget = new float[n];
+            deckStem = new StemDef[n]; gain = new float[n]; gainTarget = new float[n]; InitLayers(n);
             foreach (var st in song.stems)
             {
                 if (!st.clip) continue;
                 var grp = GroupFor(st.mixerGroup);
                 deckA[i] = MakeSource("Stem_A_" + st.id, st.clip, grp);
                 deckB[i] = MakeSource("Stem_B_" + st.id, st.clip, grp);
-                deckStem[i] = st; gain[i] = gainTarget[i] = st.IsLayer ? 0 : 1;
+                deckStem[i] = st; gain[i] = gainTarget[i] = st.IsLayer ? 0 : StemBase; layerLevel[i] = LevelOf(st);
                 deckA[i].volume = deckB[i].volume = gain[i];
                 i++;
             }
@@ -101,35 +102,75 @@ namespace LevantaBoi.Rhythm
         }
 
         // ------------------------------------------------------------ camadas (corrente / fever)
+        // Nivel: 0 base, 1 agbe (corrente 8), 2 gongue (16), 3 sanfona 8va (32), 4 FEVER (baque virado + coro).
+        // Sobe no proximo inicio de compasso; desce 1 nivel por compasso (nunca corta seco). Contrato AUDIO V4.
         StemDef[] deckStem = Array.Empty<StemDef>();
         float[] gain = Array.Empty<float>(), gainTarget = Array.Empty<float>();
+        int[] layerLevel = Array.Empty<int>();
+        double[] muteFrom = Array.Empty<double>(), muteTo = Array.Empty<double>(), duckTo = Array.Empty<double>();
         /// <summary>Segundos para uma camada entrar/sair (rampa linear de volume).</summary>
         public float layerFade = 0.12f;
+        /// <summary>Todos os stems tocam 2 dB abaixo para as alfaias poderem subir +2 dB no FEVER (o limitador repoe com makeup +9).</summary>
+        public const float StemBase = 0.7943f;
+        /// <summary>Quanto o stem com duckOnHand (guia) abaixa enquanto a mao toca.</summary>
+        public float handDuck = 0.35f, handDuckSec = 0.28f;
+
+        public int LayerLevel { get; private set; }
+        int wantLevel; long lastBar = long.MinValue;
 
         /// <summary>Quantos stems tem clip (tocando nos decks).</summary>
         public int StemCount => deckStem.Length;
         public float StemGain(string id) { for (int i = 0; i < deckStem.Length; i++) if (deckStem[i].id == id) return gain[i]; return -1; }
 
-        /// <summary>Liga as camadas pela corrente atual: chainMin em chainSections; fever so com fever ligado.</summary>
-        public void SetLayers(int chain, bool fever)
+        static int LevelOf(StemDef st) => st.fever ? 4 : st.chainMin >= 32 ? 3 : st.chainMin >= 16 ? 2 : st.chainMin > 0 ? 1 : 0;
+        public static int LevelFor(int chain, bool fever) => fever ? 4 : chain >= 32 ? 3 : chain >= 16 ? 2 : chain >= 8 ? 1 : 0;
+
+        /// <summary>O jogo diz a corrente e o FEVER a cada quadro; o maestro move as camadas nos compassos.</summary>
+        public void SetLayers(int chain, bool fever) => wantLevel = LevelFor(chain, fever);
+
+        /// <summary>fever:warn: o gongue falha 1 tempo a partir de dsp.</summary>
+        public void MuteStemBeat(string id, double dsp) { for (int i = 0; i < deckStem.Length; i++) if (deckStem[i].id == id) { muteFrom[i] = dsp; muteTo[i] = dsp + SpbAt(Timeline.SbAt(dsp)); } }
+
+        /// <summary>A mao tocou em dsp: o stem com duckOnHand (guia) abaixa por um instante.</summary>
+        public void DuckOnHand(double dsp) { for (int i = 0; i < deckStem.Length; i++) if (deckStem[i].duckOnHand) duckTo[i] = Math.Max(duckTo[i], dsp + handDuckSec); }
+
+        void InitLayers(int n) { layerLevel = new int[n]; muteFrom = new double[n]; muteTo = new double[n]; duckTo = new double[n]; for (int i = 0; i < n; i++) { muteFrom[i] = muteTo[i] = duckTo[i] = -1; } }
+
+        void StepLayers()
         {
-            var sec = song ? song.SectionAt(Sb) : null;
-            for (int i = 0; i < deckStem.Length; i++)
+            if (!Playing || song == null) { LayerLevel = wantLevel; return; }
+            long bar = (long)Math.Floor(Sb / Math.Max(1, song.beatsPerBar));
+            if (bar != lastBar)
             {
-                var st = deckStem[i];
-                if (!st.IsLayer) continue;
-                bool inSec = st.chainSections.Count == 0 || (sec != null && st.chainSections.Contains(sec.id));
-                gainTarget[i] = st.fever ? (fever && inSec ? 1 : 0) : (!inSec || chain >= st.chainMin ? 1 : 0);
+                bool jump = lastBar == long.MinValue || bar < lastBar || bar > lastBar + 1;   // seek/rebobinar: assume o nivel na hora
+                lastBar = bar;
+                if (jump) LayerLevel = wantLevel;
+                else if (wantLevel > LayerLevel) LayerLevel = wantLevel;
+                else if (wantLevel < LayerLevel) LayerLevel--;
             }
         }
 
         void RampLayers(float dt)
         {
-            float step = layerFade > 0 ? dt / layerFade : 1;
+            StepLayers();
+            var sec = song ? song.SectionAt(Sb) : null;
+            double now = DspNow;   // dsp agendado (o mesmo relogio do PlayScheduled)
             for (int i = 0; i < gain.Length; i++)
             {
-                if (gain[i] == gainTarget[i]) continue;
-                gain[i] = Mathf.MoveTowards(gain[i], gainTarget[i], step);
+                var st = deckStem[i];
+                float t = 1, speed = layerFade;
+                if (st.IsLayer)
+                {
+                    bool inSec = st.chainSections.Count == 0 || (sec != null && st.chainSections.Contains(sec.id));
+                    t = st.fever ? (inSec && LayerLevel >= 4 ? 1 : 0) : (!inSec || LayerLevel >= layerLevel[i] ? 1 : 0);
+                }
+                if (st.id == "alfaias" && LayerLevel >= 4) t *= 1.2589f;   // +2 dB no FEVER
+                if (now >= muteFrom[i] && now < muteTo[i]) { t = 0; speed = 0.02f; }
+                if (now < duckTo[i]) { t *= handDuck; speed = 0.03f; }
+                t = Mathf.Min(1f, t * StemBase);
+                gainTarget[i] = t;
+                if (gain[i] == t) continue;
+                gain[i] = Mathf.MoveTowards(gain[i], t, speed > 0 ? dt / speed : 1);
                 if (deckA[i]) deckA[i].volume = gain[i];
                 if (deckB[i]) deckB[i].volume = gain[i];
             }
@@ -147,6 +188,7 @@ namespace LevantaBoi.Rhythm
         public double Play(double sbStart)
         {
             if (Tempo == null) Bind(song);
+            pendingSeekDsp = -1;
             Clock.Reset();
             DspNow = Clock.Update(AudioSettings.dspTime, Time.realtimeSinceStartupAsDouble);
             double at = AudioSettings.dspTime + startDelay;
@@ -164,6 +206,18 @@ namespace LevantaBoi.Rhythm
         public void SeekAt(double dspAt, double sbTarget)
         {
             if (!Playing) { Play(sbTarget); return; }
+            if (pendingSeekDsp > AudioSettings.dspTime + 0.02 && dspAt <= pendingSeekDsp + 1e-6)
+            {
+                // ainda nao soou o seek anterior: troca o destino do deck que vai entrar (sem cortar o que esta tocando)
+                var pend = onA ? deckA : deckB; var old = onA ? deckB : deckA;
+                if (dspAt < pendingSeekDsp) foreach (var s in old) if (s) s.SetScheduledEndTime(dspAt);
+                ScheduleDeck(pend, dspAt, sbTarget);
+                pendingSeekDsp = dspAt;
+                Timeline.AddAnchor(dspAt, sbTarget);
+                Seeked?.Invoke(sbTarget);
+                return;
+            }
+            pendingSeekDsp = dspAt;
             var cur = onA ? deckA : deckB; var nxt = onA ? deckB : deckA;
             foreach (var s in cur) if (s) s.SetScheduledEndTime(dspAt);
             ScheduleDeck(nxt, dspAt, sbTarget);

@@ -12,7 +12,8 @@ namespace LevantaBoi.Rhythm
     [RequireComponent(typeof(AudioListener))]
     public sealed class MasterLimiter : MonoBehaviour
     {
-        [Range(0, 18)] public float makeupDb = 7f;
+        /// <summary>+7 dB pedidos pelo audio, mais os 2 dB de folga dos stems (SongConductor.StemBase) para as alfaias do FEVER.</summary>
+        [Range(0, 18)] public float makeupDb = 9f;
         [Range(-6, 0)] public float ceilingDb = -1f;
         [Range(0.5f, 10)] public float lookaheadMs = 2.5f;
         [Range(10, 500)] public float releaseMs = 120f;
@@ -27,7 +28,7 @@ namespace LevantaBoi.Rhythm
         long[] dq = Array.Empty<long>();        // fila monotona (quadros) do minimo na janela
         int len, pos, chans, dqHead, dqTail;
         long frame;
-        float env = 1, makeup = 2.2387f, ceil = 0.8913f, relCoef;
+        float env = 1, makeup = 2.8184f, ceil = 0.8913f, relCoef;
 
         int outRate = 48000;   // lido na thread principal: outputSampleRate nao pode ser chamado na thread de audio
 

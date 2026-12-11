@@ -1,4 +1,5 @@
 using System.IO;
+using LevantaBoi.Core;
 using LevantaBoi.Gameplay;
 using UnityEditor;
 using UnityEngine;
@@ -22,6 +23,11 @@ namespace LevantaBoi.EditorTools
             ("casa_orn", M + "Env/env_casa_orn.glb"),
             ("casa_sobrado", M + "Env/env_casa_sobrado.glb"),
             ("casa_laje", M + "Env/env_casa_laje.glb"),
+            ("casa_esquina", M + "Env/env_casa_esquina.glb"),
+            ("casa_azulejo", M + "Env/env_casa_azulejo.glb"),
+            ("sobrado3", M + "Env/env_sobrado3.glb"),
+            ("vela", M + "Env/env_vela.glb"),
+            ("lanterna_papel", M + "Env/env_lanterna_papel.glb"),
             ("igreja", M + "Env/env_igreja.glb"),
             ("coqueiro", M + "Env/env_coqueiro.glb"),
             ("poste", M + "Env/env_poste.glb"),
@@ -66,11 +72,35 @@ namespace LevantaBoi.EditorTools
                 });
                 Debug.Log($"[EnvKit] {id}: w={b.size.x:0.00} d={-b.min.z:0.00} h={b.max.y:0.00} min={b.min} max={b.max}");
             }
+            LoadPatterns(kit);
             kit.palettes = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Project/Data/Import/palettes.json");
             if (!kit.palettes) Debug.LogWarning("[EnvKit] palettes.json nao encontrado: o cenario fica com as cores assadas");
             EditorUtility.SetDirty(kit);
             AssetDatabase.SaveAssets();
             return AssetDatabase.LoadAssetAtPath<EnvKitSO>(AssetPath);
+        }
+
+        /// <summary>Padroes pintados (patterns.json do unity-assets): textura, ladrilho em u e luminancia media.</summary>
+        static void LoadPatterns(EnvKitSO kit)
+        {
+            const string dir = "Assets/_Project/Art/Textures/Env/";
+            kit.patterns = new Texture2D[10]; kit.patMean = new float[10]; kit.patTile = new Vector2[10];
+            var ja = AssetDatabase.LoadAssetAtPath<TextAsset>(dir + "patterns.json");
+            if (!ja) { Debug.LogWarning("[EnvKit] patterns.json nao encontrado"); return; }
+            var pats = LevantaBoi.Core.MiniJson.Parse(ja.text).AsObj().Get("patterns").AsObj();
+            foreach (var kv in pats)
+            {
+                var p = kv.Value.AsObj(); int id = (int)p.Num("id", 0); if (id <= 0 || id >= 10) continue;
+                string file = p.Str("file"); var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(dir + file);
+                if (!tex) { Debug.LogWarning("[EnvKit] padrao faltando: " + file); continue; }
+                kit.patterns[id] = tex;
+                var tl = p.Get("tile_u").AsList();
+                kit.patTile[id] = tl != null && tl.Count >= 2 ? new Vector2(System.Convert.ToSingle(tl[0]), System.Convert.ToSingle(tl[1])) : Vector2.one;
+                var tmp = new Texture2D(2, 2); tmp.LoadImage(File.ReadAllBytes(dir + file));
+                double sum = 0; var px = tmp.GetPixels(); foreach (var c in px) sum += c.grayscale;
+                kit.patMean[id] = px.Length > 0 ? (float)(sum / px.Length) : 1; Object.DestroyImmediate(tmp);
+                Debug.Log($"[EnvKit] padrao {id} {kv.Key}: tile={kit.patTile[id]} media={kit.patMean[id]:0.00}");
+            }
         }
 
         /// <summary>Limites no espaco da raiz do prefab (sem instanciar).</summary>

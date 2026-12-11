@@ -10,7 +10,7 @@ TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
 CBUFFER_START(UnityPerMaterial)
     float4 _BaseMap_ST;
     half4 _BaseColor;
-    half _SnapK, _Affine, _Unlit, _Emission, _FogK, _Outline, _Cutoff, _RimK, _GoldFloor;
+    half _SnapK, _Affine, _Unlit, _Emission, _FogK, _Outline, _Cutoff, _RimK, _GoldFloor, _CrowdK;
 CBUFFER_END
 
 float4 _PSX_SnapGrid;      // xy = grade (240,135), z = liga
@@ -20,6 +20,11 @@ half4  _PSX_KeyColor;      // rgb ja com intensidade
 float4 _PSX_KeyDir;        // direcao PARA a luz (mundo)
 half4  _PSX_HemiSky, _PSX_HemiGround;
 half4  _PSX_Rim;           // rgb, a = forca
+// paridade com o protoF (ARTE): cenario quase chapado (a cor vem da paleta/vertice), nevoa do cenario mais longe e em 4 faixas
+float4 _PSX_EnvFog;        // x perto, y longe, z teto (0,86), w faixas (4; 0 = continua)
+half   _PSX_EnvLitK;       // 0 = cor chapada, 1 = gouraud cheio (protoF ~0,35)
+half4  _PSX_Crowd0, _PSX_Crowd1, _PSX_Crowd2;   // rampa do povo (paleta do clipe), linear
+half   _PSX_CrowdWarm;     // 1 = paleta fria: luz de lampiao esquenta o povo
 
 struct PSXAttributes
 {
@@ -64,6 +69,14 @@ half3 PSXGouraud(float3 n)
     return PSXAmbient(n) + _PSX_KeyColor.rgb * ndl * 0.8;
 }
 
+half PSXEnvFog(float3 positionWS)
+{
+    float viewZ = -TransformWorldToView(positionWS).z;
+    float f = saturate((viewZ - _PSX_EnvFog.x) / max(0.01, _PSX_EnvFog.y - _PSX_EnvFog.x));
+    if (_PSX_EnvFog.w > 0.5) f = floor(f * _PSX_EnvFog.w + 0.5) / _PSX_EnvFog.w;
+    return f * _PSX_EnvFog.z * _PSX_Fog.z;
+}
+
 half PSXFog(float3 positionWS)
 {
     float viewZ = -TransformWorldToView(positionWS).z;
@@ -81,7 +94,11 @@ PSXVaryings PSXVert(PSXAttributes v)
     o.uvAff = o.uv;
     o.color = v.color;
     o.light = PSXGouraud(nW);
-    o.fog = PSXFog(pW) * _FogK;
+#ifdef PSX_ENV
+    o.fog = PSXEnvFog(pW) * _FogK;
+#else
+    o.fog = PSXFog(pW) * _FogK * 0.85;   // protoF: nevoa por vertice dos personagens a 85%
+#endif
     o.normalWS = nW;
     o.viewWS = GetWorldSpaceViewDir(pW);
     return o;

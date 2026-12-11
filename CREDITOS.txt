@@ -1,0 +1,42 @@
+LEVANTA, BOI! (port Unity) - CRÉDITOS DE ASSETS
+================================================
+
+Regra do projeto: só assets procedurais/originais, CC0 ou CC-BY. Nada de foto convertida em textura.
+
+------------------------------------------------------------
+1. MODELOS 3D (Assets/_Project/Art/Models)
+------------------------------------------------------------
+Tonho, Mateus, Zefa, Biluca, Dedé, Kel, mascarados, o Boi, o povo, chapéus, espada, chicote,
+pandeiro, bengala, fita, banco, cesto, carroça, lanterna, casario, igreja, poste, coqueiro,
+arcos de bandeirinha e cordões de lanternas.
+  Autoria: equipe LEVANTA, BOI! (geometria procedural do protótipo HTML protoF, js/art/*.js),
+  exportada por protoF/tools/unity_export e refinada no Blender 5.1 (Tools~/blender/refine.py).
+  Licença: própria do projeto (originais).
+
+------------------------------------------------------------
+2. TEXTURAS
+------------------------------------------------------------
+a) Texturas embutidas nos .glb (8 a 64 px): pintadas por código no protoF (js/art/textures.js,
+   "sem foto"). Originais do projeto.
+b) Assets/_Project/Art/Textures/PSX/T_*.png (64 a 128 px): chita, veludo bordado, palha,
+   pedra portuguesa, reboco, telha, fitas, espelhos do chapéu, saia florida, madeira.
+   Pintadas proceduralmente no Aseprite em batch (Tools~/aseprite/psx_textures.lua).
+   Originais do projeto, CC0.
+c) Assets/_Project/Art/Textures/LUT/*.png: LUTs de paleta (OKLab) geradas a partir das paletas
+   do protoF (Tools~/palettes/make_luts.py). Originais do projeto.
+
+d) Assets/_Project/Art/Textures/Env/T_Pat_*.png (64 px, tons de cinza): padrões de chão gerados por
+   código (Tools~/textures/env_patterns.py, port do patTex do protoF). Originais, CC0.
+   As peças de cenário novas (env_casa_esquina, env_casa_azulejo, env_sobrado3, env_vela,
+   env_lanterna_papel, coqueiro v4) também são procedurais e originais.
+
+As texturas de foto do protoF (assets/phototex.js, Wikimedia Commons CC BY) NÃO foram
+portadas. O próprio protoF já não as usa.
+
+------------------------------------------------------------
+3. FERRAMENTAS (não entram no build)
+------------------------------------------------------------
+- three.js r187 GLTFExporter (MIT, © 2010-2026 three.js authors), copiado para
+  protoF/tools/unity_export/GLTFExporter.classic.js. Só a ferramenta de exportação o usa;
+  não está no jogo nem neste projeto Unity.
+- glTFast 6.10.2 (Unity Technologies, Apache 2.0), para importar os .glb.

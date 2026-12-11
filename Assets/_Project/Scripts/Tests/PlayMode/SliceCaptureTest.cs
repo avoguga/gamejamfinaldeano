@@ -31,6 +31,7 @@ namespace LevantaBoi.Tests
                 while (dir.Ctx.SbNow < sb && dir.Mode != GamePhase.Results && Time.realtimeSinceStartup - t0 < 240) yield return null;
                 yield return null;
                 var camT = Camera.main.transform;
+                if (sb == 60) LogCovering(Camera.main, new Vector2(0.4f, 0.5f), sb);
                 foreach (var ar in Object.FindObjectsByType<LevantaBoi.Gameplay.ActorRig>(FindObjectsSortMode.None))
                 {
                     float d = Vector3.Distance(ar.transform.position + Vector3.up, camT.position);
@@ -67,5 +68,25 @@ namespace LevantaBoi.Tests
             File.WriteAllBytes(path, img.EncodeToPNG());
             Object.Destroy(img);
         }
-    }
+    
+        /// <summary>Lista todo renderer cujo retangulo na tela cobre o ponto vp (diagnostico do borrao azul do sb 60).</summary>
+        static void LogCovering(Camera cam, Vector2 vp, double sb)
+        {
+            foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+            {
+                if (!r.enabled || !r.gameObject.activeInHierarchy) continue;
+                var b = r.bounds; Vector2 mn = new(9, 9), mx = new(-9, -9); bool front = false;
+                for (int i = 0; i < 8; i++)
+                {
+                    var c = new Vector3((i & 1) == 0 ? b.min.x : b.max.x, (i & 2) == 0 ? b.min.y : b.max.y, (i & 4) == 0 ? b.min.z : b.max.z);
+                    var v = cam.WorldToViewportPoint(c); if (v.z > 0.05f) front = true; else continue;
+                    mn = Vector2.Min(mn, v); mx = Vector2.Max(mx, v);
+                }
+                if (!front || vp.x < mn.x || vp.x > mx.x || vp.y < mn.y || vp.y > mx.y) continue;
+                if (b.size.magnitude > 150) continue;   // ceu/chao gigantes
+                var t = r.transform; string path = t.name; for (var q = t.parent; q != null; q = q.parent) path = q.name + "/" + path;
+                Debug.Log($"[Cobre] sb{sb} {path} size={b.size} d={Vector3.Distance(cam.transform.position, b.ClosestPoint(cam.transform.position)):0.0} mat={(r.sharedMaterial ? r.sharedMaterial.name : "-")}");
+            }
+        }
+}
 }

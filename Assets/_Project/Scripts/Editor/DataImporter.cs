@@ -103,13 +103,14 @@ namespace LevantaBoi.EditorTools
         static void BindSfx(SfxBankSO bank)
         {
             bank.entries.Clear();
-            string[] ids = { "zab", "tum", "alfaia", "sino", "gongue", "triangulo", "espadas", "ganza", "chocalho", "casco", "prato", "apito", "rufo" };
+            string[] ids = { "zab", "tum", "alfaia", "sino", "gongue", "triangulo", "espadas", "ganza", "chocalho", "casco", "prato", "apito", "rufo", "alfaiaUnissono" };
             foreach (var id in ids)
                 foreach (var guid in AssetDatabase.FindAssets("t:AudioClip SFX_" + id, new[] { Root + "/Audio/SFX" }))
                 {
                     var path = AssetDatabase.GUIDToAssetPath(guid);
                     var n = Path.GetFileNameWithoutExtension(path).ToLowerInvariant();
-                    if (n != "sfx_" + id && !n.StartsWith("sfx_" + id + "_")) continue;
+                    var lid = id.ToLowerInvariant();
+                    if (n != "sfx_" + lid && !n.StartsWith("sfx_" + lid + "_")) continue;
                     bank.entries.Add(new SfxBankSO.Entry { id = id, clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path), gain = 1 });
                     break;
                 }

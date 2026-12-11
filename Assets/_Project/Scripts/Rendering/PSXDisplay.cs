@@ -40,6 +40,7 @@ namespace LevantaBoi.Rendering
                 rt.Create();
             }
             gameCamera.targetTexture = rt;
+            gameCamera.allowHDR = false;   // alvo RGBA8: o alfa leva a mascara de cor exata do cenario ate o PSX Post (HDR R11G11B10 nao tem alfa)
             if (!img)
             {
                 var go = new GameObject("PSX_Tela", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));

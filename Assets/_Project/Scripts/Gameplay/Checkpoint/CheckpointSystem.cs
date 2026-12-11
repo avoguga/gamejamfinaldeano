@@ -19,7 +19,7 @@ namespace LevantaBoi.Gameplay
             public ItemState[] fitas; public (ItemState s, float x, bool hasX, bool struck, bool jumped)[] obst;
         }
 
-        public sealed class Rewind { public Snapshot snap; public double sbTarget, dsp0, dsp1; public float tbFrom, tbTo; }
+        public sealed class Rewind { public Snapshot snap; public double sbTarget, dsp0, dsp1; public float tbFrom, tbTo; public bool skipOffer, skipping, carry, carried; public int fails; public string reason; }
 
         readonly GameContext g;
         public readonly List<CpDef> list = new();
@@ -30,6 +30,16 @@ namespace LevantaBoi.Gameplay
         public Func<double, GamePhase> playModeFor;
         public Action<double> onRestore;
         public readonly Dictionary<string, int> cpFails = new();
+        /// <summary>Fim do proximo foco/frase ainda nao feito a partir de sb (para o "deixa passar"); null = sb + 8.</summary>
+        public Func<double, double?> focusEndAfter;
+        /// <summary>Marca como pulados os focos em [sb0, sb1).</summary>
+        public Action<double, double> markFocusSkipped;
+        /// <summary>O povo carregou o trecho (medalha do clipe limitada).</summary>
+        public Action<double> onCarried;
+        public string Last => last;
+
+        /// <summary>V4 (REV_GAMEPLAY C1): 2 falhas no cp = janelas x1,5; 3 = foco simplificado e x2; 5 = o povo carrega.</summary>
+        public int AssistLevel { get { int f = last != null ? cpFails.GetValueOrDefault(last) : 0; return f >= 5 ? 3 : f >= 3 ? 2 : f >= 2 ? 1 : 0; } }
 
         public CheckpointSystem(GameContext ctx) { g = ctx; }
 
@@ -73,6 +83,7 @@ namespace LevantaBoi.Gameplay
         {
             var ch = g.chart; int fol = g.st.folego;
             g.st = s.st.Clone();
+            g.st.fever = false;
             g.st.folego = Math.Min(fol, g.st.folegoMax); g.st.x = 0; g.st.v = 0; g.st.jumpT0 = double.NaN; g.st.chain = 0; g.st.mult = 1; g.st.lastStrikeSb = -99;
             for (int i = 0; i < ch.fitas.Count; i++) { var f = ch.fitas[i]; f.sched = false; f.state = f.b < sbT ? (f.b < s.sb ? s.fitas[i] : ItemState.Skip) : ItemState.None; if (f.b < sbT && f.state == ItemState.None) f.state = ItemState.Skip; }
             for (int i = 0; i < ch.obst.Count; i++)
@@ -98,29 +109,68 @@ namespace LevantaBoi.Gameplay
             cpFails[snap.id] = cpFails.GetValueOrDefault(snap.id) + 1;
             g.st.fails++; g.st.rewinds++;
             g.events.RaiseCpFail(new CheckpointEvent { id = snap.id, reason = reason, sb = sbF, targetSb = snap.sb });
+            lastReason = reason;
             if (g.st.rewinds == 1) g.Caption(snap.kind == "fight" ? "VOLTA A RODA!" : "PAROU POR QUE?");
             double now = AudioSettings.dspTime;
             g.Sfx("apito", now + 0.02, 0.5f); g.Sfx("apito", now + 0.2, 0.5f);
             g.tonho?.SetMove("sentado", sbF, 4);
-            Begin(snap, snap.sb, now);
+            Begin(snap, snap.sb, now, false);
+        }
+        string lastReason;
+
+        CpDef NextCpAfter(Snapshot snap)
+        {
+            double after = focusEndAfter?.Invoke(snap.sb) ?? snap.sb + 8;
+            foreach (var c in list) if (c.b >= after - 1e-6 && c.b > snap.sb + 1e-6) return c;
+            return null;
         }
 
-        void Begin(Snapshot snap, double sbTarget, double now)
+        /// <summary>
+        /// "O mestre deixa passar" (porte de CP.acceptSkip): pula para o proximo cp depois do foco/frase que falhou.
+        /// carried = o povo carregou (5 falhas): automatico, e a medalha do clipe fica limitada a EMBAIXADOR.
+        /// </summary>
+        public bool AcceptSkip(bool carried = false)
+        {
+            var rw = Rw; if (rw == null || !rw.skipOffer || rw.skipping) return false;
+            var next = NextCpAfter(rw.snap); if (next == null) return false;
+            markFocusSkipped?.Invoke(rw.snap.sb, next.b);
+            g.st.skipped++;
+            if (carried) onCarried?.Invoke(rw.snap.sb); else g.Caption("O MESTRE DEIXA PASSAR");
+            g.events.RaiseCpSkip(new CheckpointEvent { id = rw.snap.id, toId = next.id, sb = g.SbNow, targetSb = next.b, carried = carried });
+            var synth = new Snapshot { id = next.id, sb = next.b, kind = next.kind, st = g.st.Clone(), fitas = rw.snap.fitas, obst = rw.snap.obst };
+            // o que fica entre o cp velho e o novo: pulado (Restore marca Skip o que estiver antes de sbTarget e depois do retrato)
+            synth.sb = rw.snap.sb;
+            double nowA = AudioSettings.dspTime;
+            Begin(synth, next.b, nowA, true, rw.dsp1 > nowA + 0.12 ? rw.dsp1 : (double?)null);   // reaproveita o 1 do rebobinar em curso
+            synth.sb = next.b;
+            snaps[next.id] = synth; last = next.id;
+            if (Rw != null) Rw.carried = carried;
+            return true;
+        }
+
+        void Begin(Snapshot snap, double sbTarget, double now, bool skipping, double? dspAt = null)
         {
             float tbFrom = (float)g.beatMap.TB(g.SbNow);
             g.ClearTimed();
             Restore(snap, sbTarget);
             // a musica volta 1 batida ANTES do checkpoint: essa batida e a contagem ("UM"), o jogo retoma no checkpoint
-            double dsp1 = now + 0.65;
+            double dsp1 = dspAt ?? now + 0.65;
             double sbSeek = sbTarget - CountInBeats;
             g.cond.SeekAt(dsp1, sbSeek);
             double spb = g.Spb(sbSeek);
-            g.Sfx("prato", now + 0.02, 0.25f, 0.6f);
-            g.Sfx("rufo", Math.Max(now + 0.25, dsp1 - spb), 0.6f);
-            g.Sfx("zab", dsp1, 0.9f);
-            g.Sfx("zab", dsp1 + spb * CountInBeats, 0.9f, 1.12f);
-            Rw = new Rewind { snap = snap, sbTarget = sbTarget, dsp0 = now, dsp1 = dsp1, tbFrom = tbFrom, tbTo = (float)g.beatMap.TB(sbSeek) };
-            g.events.RaiseCpRewind(new CheckpointEvent { id = snap.id, sb = g.SbNow, targetSb = sbTarget, dsp = dsp1, offerSkip = cpFails[snap.id] >= (g.cond.Latency.brincante ? 1 : 3) });
+            if (dspAt == null)   // pular reaproveitando o 1 ja agendado: os sons de rebobinar ja estao na fila
+            {
+                g.Sfx("prato", now + 0.02, 0.25f, 0.6f);
+                g.Sfx("rufo", Math.Max(now + 0.25, dsp1 - spb), 0.6f);
+                g.Sfx("zab", dsp1, 0.9f);
+                g.Sfx("zab", dsp1 + spb * CountInBeats, 0.9f, 1.12f);
+            }
+            int fails = cpFails.GetValueOrDefault(snap.id);
+            bool hasNext = !skipping && NextCpAfter(snap) != null;
+            bool carry = hasNext && fails >= 5;
+            bool offer = carry || (hasNext && fails >= (g.cond.Latency.brincante ? 1 : 3));
+            Rw = new Rewind { snap = snap, sbTarget = sbTarget, dsp0 = now, dsp1 = dsp1, tbFrom = tbFrom, tbTo = (float)g.beatMap.TB(sbSeek), skipOffer = offer, skipping = skipping, carry = carry, fails = fails, reason = lastReason };
+            g.events.RaiseCpRewind(new CheckpointEvent { id = snap.id, sb = g.SbNow, targetSb = sbTarget, dsp = dsp1, offerSkip = offer && !carry, carried = carry, fails = fails, assist = AssistLevel, reason = lastReason });
             g.setMode(GamePhase.Rewind);
         }
 
@@ -131,6 +181,7 @@ namespace LevantaBoi.Gameplay
             double now = g.cond.DspNow;
             if (g.Mode == GamePhase.Rewind)
             {
+                if (rw.carry && !rw.carried) { rw.carried = true; if (AcceptSkip(true)) return; }
                 float k = Mathf.Clamp01((float)((now - rw.dsp0) / Math.Max(0.05, rw.dsp1 - rw.dsp0)));
                 float e = k < 0.5f ? 4 * k * k * k : 1 - Mathf.Pow(-2 * k + 2, 3) / 2;
                 TbOverride = Mathf.Lerp(rw.tbFrom, rw.tbTo, e);

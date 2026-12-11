@@ -1,0 +1,110 @@
+{
+ "note": "greyscale 64x64, tinted by the clip palette; tile_u = world units per tile (x, y); pattern id = TEXCOORD_2.y*255: 1 paralelepipedo, 2 pedra_portuguesa, 3 telha, 4 laje, 5 terra_batida (tile units) | 6 porta, 7 veneziana, 8 janela, 9 azulejo (UV 0..1 per piece)",
+ "patterns": {
+  "paralelepipedo": {
+   "id": 1,
+   "file": "T_Pat_paralelepipedo.png",
+   "size_px": [
+    64,
+    64
+   ],
+   "luminance_only": true,
+   "tile_u": [
+    2.4,
+    2.4
+   ]
+  },
+  "telha": {
+   "id": 3,
+   "file": "T_Pat_telha.png",
+   "size_px": [
+    64,
+    64
+   ],
+   "luminance_only": true,
+   "tile_u": [
+    1.3,
+    1.1
+   ]
+  },
+  "laje": {
+   "id": 4,
+   "file": "T_Pat_laje.png",
+   "size_px": [
+    64,
+    64
+   ],
+   "luminance_only": true,
+   "tile_u": [
+    4.0,
+    4.0
+   ]
+  },
+  "terra_batida": {
+   "id": 5,
+   "file": "T_Pat_terra_batida.png",
+   "size_px": [
+    64,
+    64
+   ],
+   "luminance_only": true,
+   "tile_u": [
+    3.2,
+    3.2
+   ]
+  },
+  "pedra_portuguesa": {
+   "id": 2,
+   "file": "T_Pat_pedra_portuguesa.png",
+   "size_px": [
+    64,
+    64
+   ],
+   "luminance_only": true,
+   "tile_u": [
+    4.0,
+    4.0
+   ]
+  },
+  "porta": {
+   "id": 6,
+   "file": "T_Pat_porta.png",
+   "size_px": [
+    64,
+    128
+   ],
+   "luminance_only": true,
+   "uv": "0..1 per leaf/pane/tile (TEXCOORD_0)"
+  },
+  "veneziana": {
+   "id": 7,
+   "file": "T_Pat_veneziana.png",
+   "size_px": [
+    64,
+    128
+   ],
+   "luminance_only": true,
+   "uv": "0..1 per leaf/pane/tile (TEXCOORD_0)"
+  },
+  "janela": {
+   "id": 8,
+   "file": "T_Pat_janela.png",
+   "size_px": [
+    64,
+    64
+   ],
+   "luminance_only": true,
+   "uv": "0..1 per leaf/pane/tile (TEXCOORD_0)"
+  },
+  "azulejo": {
+   "id": 9,
+   "file": "T_Pat_azulejo.png",
+   "size_px": [
+    64,
+    64
+   ],
+   "luminance_only": true,
+   "uv": "0..1 per leaf/pane/tile (TEXCOORD_0)"
+  }
+ }
+}

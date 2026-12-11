@@ -35,9 +35,11 @@ Shader "Hidden/LevantaBoi/PSX Post"
 
             half4 Frag(Varyings i) : SV_Target
             {
-                float3 c = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_PointClamp, i.texcoord).rgb;
+                float4 src = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_PointClamp, i.texcoord);
+                float3 c = src.rgb;
+                bool exact = src.a < 0.5;   // cenario de cor exata (PSX Lit com _Unlit >= 0,5): sem gradacao, so o dither (protoF tinta 9)
                 int n = (int)_PSX_PostParams.z;
-                if (n > 1 && _PSX_PostParams.x > 0)
+                if (n > 1 && _PSX_PostParams.x > 0 && !exact)
                 {
                     float3 lab = OKLab(c);
                     float d1 = 1e9, d2 = 1e9; int i1 = 0, i2 = 0;

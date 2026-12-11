@@ -1,0 +1,823 @@
+{
+ "schema": "levantaboi.models-raw/1",
+ "source": "protoF js/art (ACT, M, WD, ENV) via tools/unity_export",
+ "exported": "2026-12-11T06:17:09.943Z",
+ "assets": [
+  {
+   "name": "povo",
+   "file": "povo.glb",
+   "tris": 302,
+   "bytes": 55660,
+   "nodes": [
+    "povo",
+    "body",
+    "armL",
+    "armR",
+    "hat_palha",
+    "hat_bone",
+    "hat_lenco"
+   ]
+  },
+  {
+   "name": "prop_chapeu_catedral",
+   "file": "prop_chapeu_catedral.glb",
+   "tris": 74,
+   "bytes": 19676,
+   "nodes": [
+    "prop_chapeu_catedral",
+    "",
+    "ribbon_00",
+    "ribbon_01",
+    "ribbon_02",
+    "ribbon_03",
+    "ribbon_04",
+    "ribbon_05",
+    "ribbon_06",
+    "ribbon_07",
+    "ribbon_08",
+    "ribbon_09",
+    "ribbon_10",
+    "ribbon_11",
+    "ribbon_12",
+    "ribbon_13"
+   ]
+  },
+  {
+   "name": "prop_espada",
+   "file": "prop_espada.glb",
+   "tris": 68,
+   "bytes": 12800,
+   "nodes": [
+    "prop_espada",
+    "",
+    "ribbon_00",
+    "ribbon_01",
+    "ribbon_02"
+   ]
+  },
+  {
+   "name": "prop_chapeu_cone",
+   "file": "prop_chapeu_cone.glb",
+   "tris": 56,
+   "bytes": 11348,
+   "nodes": [
+    "prop_chapeu_cone",
+    "",
+    "",
+    "ribbon_00",
+    "ribbon_01",
+    "ribbon_02",
+    "ribbon_03",
+    "ribbon_04",
+    "ribbon_05",
+    "ribbon_06",
+    "ribbon_07"
+   ]
+  },
+  {
+   "name": "prop_chicote",
+   "file": "prop_chicote.glb",
+   "tris": 20,
+   "bytes": 3792,
+   "nodes": [
+    "prop_chicote",
+    "",
+    "ribbon_00",
+    "ribbon_01",
+    "ribbon_02"
+   ]
+  },
+  {
+   "name": "prop_coroa",
+   "file": "prop_coroa.glb",
+   "tris": 36,
+   "bytes": 7684,
+   "nodes": [
+    "prop_coroa",
+    "",
+    "ribbon_00",
+    "ribbon_01",
+    "ribbon_02",
+    "ribbon_03",
+    "ribbon_04",
+    "ribbon_05",
+    "ribbon_06",
+    "ribbon_07"
+   ]
+  },
+  {
+   "name": "prop_pandeiro",
+   "file": "prop_pandeiro.glb",
+   "tris": 40,
+   "bytes": 6500,
+   "nodes": [
+    "prop_pandeiro",
+    ""
+   ]
+  },
+  {
+   "name": "prop_chapeu_palha",
+   "file": "prop_chapeu_palha.glb",
+   "tris": 72,
+   "bytes": 9032,
+   "nodes": [
+    "prop_chapeu_palha",
+    ""
+   ]
+  },
+  {
+   "name": "prop_bengala",
+   "file": "prop_bengala.glb",
+   "tris": 20,
+   "bytes": 3572,
+   "nodes": [
+    "prop_bengala",
+    ""
+   ]
+  },
+  {
+   "name": "prop_fita_laco",
+   "file": "prop_fita_laco.glb",
+   "tris": 180,
+   "bytes": 23156,
+   "nodes": [
+    "prop_fita_laco"
+   ]
+  },
+  {
+   "name": "prop_banco",
+   "file": "prop_banco.glb",
+   "tris": 48,
+   "bytes": 9080,
+   "nodes": [
+    "prop_banco",
+    ""
+   ]
+  },
+  {
+   "name": "prop_cesto",
+   "file": "prop_cesto.glb",
+   "tris": 56,
+   "bytes": 10268,
+   "nodes": [
+    "prop_cesto"
+   ]
+  },
+  {
+   "name": "prop_carroca",
+   "file": "prop_carroca.glb",
+   "tris": 176,
+   "bytes": 28280,
+   "nodes": [
+    "prop_carroca"
+   ]
+  },
+  {
+   "name": "prop_lanterna_papel",
+   "file": "prop_lanterna_papel.glb",
+   "tris": 24,
+   "bytes": 5660,
+   "nodes": [
+    "prop_lanterna_papel"
+   ]
+  },
+  {
+   "name": "env_cordao_lanternas",
+   "file": "env_cordao_lanternas.glb",
+   "tris": 60,
+   "bytes": 11252,
+   "nodes": [
+    "env_cordao_lanternas"
+   ]
+  },
+  {
+   "name": "env_arco_bandeirinhas",
+   "file": "env_arco_bandeirinhas.glb",
+   "tris": 58,
+   "bytes": 11044,
+   "nodes": [
+    "env_arco_bandeirinhas"
+   ]
+  },
+  {
+   "name": "env_arco_portal",
+   "file": "env_arco_portal.glb",
+   "tris": 86,
+   "bytes": 15360,
+   "nodes": [
+    "env_arco_portal"
+   ]
+  },
+  {
+   "name": "env_poste",
+   "file": "env_poste.glb",
+   "tris": 38,
+   "bytes": 7800,
+   "nodes": [
+    "env_poste"
+   ]
+  },
+  {
+   "name": "env_igreja",
+   "file": "env_igreja.glb",
+   "tris": 328,
+   "bytes": 53052,
+   "nodes": [
+    "env_igreja"
+   ]
+  },
+  {
+   "name": "tonho",
+   "file": "tonho.glb",
+   "tris": 1354,
+   "bytes": 122540,
+   "nodes": [
+    "tonho",
+    "body",
+    "hips",
+    "thighL",
+    "shinL",
+    "footL",
+    "thighR",
+    "shinR",
+    "footR",
+    "chest",
+    "head",
+    "hatPivot",
+    "hat",
+    "ribbon_00",
+    "ribbon_01",
+    "ribbon_02",
+    "ribbon_03",
+    "ribbon_04",
+    "ribbon_05",
+    "ribbon_06",
+    "ribbon_07",
+    "ribbon_08",
+    "ribbon_09",
+    "ribbon_10",
+    "ribbon_11",
+    "ribbon_12",
+    "ribbon_13",
+    "uArmL",
+    "fArmL",
+    "handL",
+    "uArmR",
+    "fArmR",
+    "handR",
+    "itemPivot",
+    "item",
+    "ribbon_14",
+    "ribbon_15",
+    "ribbon_16"
+   ]
+  },
+  {
+   "name": "mateus",
+   "file": "mateus.glb",
+   "tris": 1248,
+   "bytes": 101456,
+   "nodes": [
+    "mateus",
+    "body",
+    "hips",
+    "thighL",
+    "shinL",
+    "footL",
+    "thighR",
+    "shinR",
+    "footR",
+    "chest",
+    "head",
+    "hatPivot",
+    "hat",
+    "",
+    "ribbon_00",
+    "ribbon_01",
+    "ribbon_02",
+    "ribbon_03",
+    "ribbon_04",
+    "ribbon_05",
+    "ribbon_06",
+    "ribbon_07",
+    "uArmL",
+    "fArmL",
+    "handL",
+    "uArmR",
+    "fArmR",
+    "handR",
+    "itemPivot",
+    "item",
+    "ribbon_08",
+    "ribbon_09",
+    "ribbon_10"
+   ]
+  },
+  {
+   "name": "zefa",
+   "file": "zefa.glb",
+   "tris": 1318,
+   "bytes": 110176,
+   "nodes": [
+    "zefa",
+    "body",
+    "hips",
+    "thighL",
+    "shinL",
+    "footL",
+    "thighR",
+    "shinR",
+    "footR",
+    "chest",
+    "head",
+    "hatPivot",
+    "hat",
+    "ribbon_00",
+    "ribbon_01",
+    "ribbon_02",
+    "ribbon_03",
+    "ribbon_04",
+    "ribbon_05",
+    "ribbon_06",
+    "ribbon_07",
+    "ribbon_08",
+    "ribbon_09",
+    "ribbon_10",
+    "ribbon_11",
+    "uArmL",
+    "fArmL",
+    "handL",
+    "uArmR",
+    "fArmR",
+    "handR",
+    "itemPivot"
+   ]
+  },
+  {
+   "name": "biluca",
+   "file": "biluca.glb",
+   "tris": 1248,
+   "bytes": 99716,
+   "nodes": [
+    "biluca",
+    "body",
+    "hips",
+    "thighL",
+    "shinL",
+    "footL",
+    "thighR",
+    "shinR",
+    "footR",
+    "chest",
+    "head",
+    "hatPivot",
+    "hat",
+    "ribbon_00",
+    "ribbon_01",
+    "ribbon_02",
+    "ribbon_03",
+    "ribbon_04",
+    "ribbon_05",
+    "ribbon_06",
+    "ribbon_07",
+    "uArmL",
+    "fArmL",
+    "handL",
+    "uArmR",
+    "fArmR",
+    "handR",
+    "itemPivot",
+    "item"
+   ]
+  },
+  {
+   "name": "dede",
+   "file": "dede.glb",
+   "tris": 1192,
+   "bytes": 88296,
+   "nodes": [
+    "dede",
+    "body",
+    "hips",
+    "thighL",
+    "shinL",
+    "footL",
+    "thighR",
+    "shinR",
+    "footR",
+    "chest",
+    "head",
+    "hatPivot",
+    "uArmL",
+    "fArmL",
+    "handL",
+    "uArmR",
+    "fArmR",
+    "handR",
+    "itemPivot",
+    "item"
+   ]
+  },
+  {
+   "name": "kel",
+   "file": "kel.glb",
+   "tris": 1316,
+   "bytes": 98104,
+   "nodes": [
+    "kel",
+    "body",
+    "hips",
+    "thighL",
+    "shinL",
+    "footL",
+    "thighR",
+    "shinR",
+    "footR",
+    "chest",
+    "head",
+    "hatPivot",
+    "hat",
+    "uArmL",
+    "fArmL",
+    "handL",
+    "uArmR",
+    "fArmR",
+    "handR",
+    "itemPivot"
+   ]
+  },
+  {
+   "name": "masc1",
+   "file": "masc1.glb",
+   "tris": 1248,
+   "bytes": 100860,
+   "nodes": [
+    "masc1",
+    "body",
+    "hips",
+    "thighL",
+    "shinL",
+    "footL",
+    "thighR",
+    "shinR",
+    "footR",
+    "chest",
+    "head",
+    "hatPivot",
+    "hat",
+    "",
+    "ribbon_00",
+    "ribbon_01",
+    "ribbon_02",
+    "ribbon_03",
+    "ribbon_04",
+    "ribbon_05",
+    "ribbon_06",
+    "ribbon_07",
+    "uArmL",
+    "fArmL",
+    "handL",
+    "uArmR",
+    "fArmR",
+    "handR",
+    "itemPivot",
+    "item",
+    "ribbon_08",
+    "ribbon_09",
+    "ribbon_10"
+   ]
+  },
+  {
+   "name": "masc2",
+   "file": "masc2.glb",
+   "tris": 1248,
+   "bytes": 100908,
+   "nodes": [
+    "masc2",
+    "body",
+    "hips",
+    "thighL",
+    "shinL",
+    "footL",
+    "thighR",
+    "shinR",
+    "footR",
+    "chest",
+    "head",
+    "hatPivot",
+    "hat",
+    "",
+    "ribbon_00",
+    "ribbon_01",
+    "ribbon_02",
+    "ribbon_03",
+    "ribbon_04",
+    "ribbon_05",
+    "ribbon_06",
+    "ribbon_07",
+    "uArmL",
+    "fArmL",
+    "handL",
+    "uArmR",
+    "fArmR",
+    "handR",
+    "itemPivot",
+    "item",
+    "ribbon_08",
+    "ribbon_09",
+    "ribbon_10"
+   ]
+  },
+  {
+   "name": "boi",
+   "file": "boi.glb",
+   "tris": 2520,
+   "bytes": 159164,
+   "nodes": [
+    "boi",
+    "rig",
+    "skirtG",
+    "body",
+    "neck",
+    "neck2",
+    "head",
+    "jaw",
+    "eyeL",
+    "lidL",
+    "eyeR",
+    "lidR",
+    "hornL",
+    "hornR",
+    "earL",
+    "earR",
+    "ribbon_00",
+    "ribbon_01",
+    "ribbon_02",
+    "ribbon_03",
+    "ribbon_04",
+    "ribbon_05",
+    "ribbon_06",
+    "ribbon_07",
+    "ribbon_08",
+    "ribbon_09",
+    "ribbon_10",
+    "ribbon_11",
+    "ribbon_12",
+    "ribbon_13",
+    "ribbon_14",
+    "ribbon_15",
+    "ribbon_16",
+    "ribbon_17",
+    "ribbon_18",
+    "ribbon_19",
+    "ribbon_20",
+    "ribbon_21",
+    "ribbon_22",
+    "ribbon_23",
+    "tailRibbon",
+    "tailRibbon",
+    "tailRibbon",
+    "tailRibbon",
+    "tailRibbon",
+    "tailRibbon",
+    "tailRibbon",
+    "tailRibbon",
+    "tailRibbon",
+    "tailRibbon",
+    "tailRibbon",
+    "tailRibbon",
+    "tailRibbon",
+    "knot",
+    "dancer_thL",
+    "dancer_shL",
+    "dancer_ftL",
+    "dancer_thR",
+    "dancer_shR",
+    "dancer_ftR"
+   ]
+  },
+  {
+   "name": "env_coqueiro",
+   "file": "env_coqueiro.glb",
+   "tris": 168,
+   "bytes": 32580,
+   "nodes": [
+    "env_coqueiro"
+   ]
+  },
+  {
+   "name": "env_vela",
+   "file": "env_vela.glb",
+   "tris": 40,
+   "bytes": 11080,
+   "nodes": [
+    "env_vela"
+   ]
+  },
+  {
+   "name": "env_lanterna_papel",
+   "file": "env_lanterna_papel.glb",
+   "tris": 62,
+   "bytes": 13464,
+   "nodes": [
+    "env_lanterna_papel"
+   ]
+  },
+  {
+   "name": "env_casa_esquina",
+   "file": "env_casa_esquina.glb",
+   "tris": 225,
+   "bytes": 42808,
+   "nodes": [
+    "env_casa_esquina"
+   ]
+  },
+  {
+   "name": "env_casa_azulejo",
+   "file": "env_casa_azulejo.glb",
+   "tris": 202,
+   "bytes": 38672,
+   "nodes": [
+    "env_casa_azulejo"
+   ]
+  },
+  {
+   "name": "env_sobrado3",
+   "file": "env_sobrado3.glb",
+   "tris": 340,
+   "bytes": 63556,
+   "nodes": [
+    "env_sobrado3"
+   ]
+  },
+  {
+   "name": "env_casa_porta",
+   "file": "env_casa_porta.glb",
+   "tris": 100,
+   "bytes": 20304,
+   "nodes": [
+    "env_casa_porta"
+   ]
+  },
+  {
+   "name": "env_casa_meia",
+   "file": "env_casa_meia.glb",
+   "tris": 98,
+   "bytes": 19992,
+   "nodes": [
+    "env_casa_meia"
+   ]
+  },
+  {
+   "name": "env_casa_sobrado",
+   "file": "env_casa_sobrado.glb",
+   "tris": 270,
+   "bytes": 50948,
+   "nodes": [
+    "env_casa_sobrado"
+   ]
+  },
+  {
+   "name": "env_casa_orn",
+   "file": "env_casa_orn.glb",
+   "tris": 140,
+   "bytes": 27456,
+   "nodes": [
+    "env_casa_orn"
+   ]
+  },
+  {
+   "name": "env_casa_laje",
+   "file": "env_casa_laje.glb",
+   "tris": 120,
+   "bytes": 23868,
+   "nodes": [
+    "env_casa_laje"
+   ]
+  },
+  {
+   "name": "env_casa_esquina_esq",
+   "file": "env_casa_esquina_esq.glb",
+   "tris": 225,
+   "bytes": 42852,
+   "nodes": [
+    "env_casa_esquina_esq"
+   ]
+  },
+  {
+   "name": "env_estandarte",
+   "file": "env_estandarte.glb",
+   "tris": 162,
+   "bytes": 31528,
+   "nodes": [
+    "env_estandarte",
+    "topo",
+    "pega"
+   ]
+  },
+  {
+   "name": "env_fogos_estouro",
+   "file": "env_fogos_estouro.glb",
+   "tris": 152,
+   "bytes": 29700,
+   "nodes": [
+    "env_fogos_estouro"
+   ]
+  },
+  {
+   "name": "env_fogos_chuveiro",
+   "file": "env_fogos_chuveiro.glb",
+   "tris": 200,
+   "bytes": 38352,
+   "nodes": [
+    "env_fogos_chuveiro"
+   ]
+  },
+  {
+   "name": "env_serpentinas",
+   "file": "env_serpentinas.glb",
+   "tris": 336,
+   "bytes": 66276,
+   "nodes": [
+    "env_serpentinas"
+   ]
+  },
+  {
+   "name": "env_bandeirinhas_seg3",
+   "file": "env_bandeirinhas_seg3.glb",
+   "tris": 80,
+   "bytes": 16840,
+   "nodes": [
+    "env_bandeirinhas_seg3",
+    "socket_a",
+    "socket_b"
+   ]
+  },
+  {
+   "name": "env_bandeirinhas_seg6",
+   "file": "env_bandeirinhas_seg6.glb",
+   "tris": 96,
+   "bytes": 19720,
+   "nodes": [
+    "env_bandeirinhas_seg6",
+    "socket_a",
+    "socket_b"
+   ]
+  },
+  {
+   "name": "env_roda_velas",
+   "file": "env_roda_velas.glb",
+   "tris": 640,
+   "bytes": 120804,
+   "nodes": [
+    "env_roda_velas",
+    "candle_00",
+    "candle_01",
+    "candle_02",
+    "candle_03",
+    "candle_04",
+    "candle_05",
+    "candle_06",
+    "candle_07",
+    "candle_08",
+    "candle_09",
+    "candle_10",
+    "candle_11",
+    "candle_12",
+    "candle_13",
+    "candle_14",
+    "candle_15"
+   ]
+  },
+  {
+   "name": "env_vagalumes_fita",
+   "file": "env_vagalumes_fita.glb",
+   "tris": 192,
+   "bytes": 36876,
+   "nodes": [
+    "env_vagalumes_fita"
+   ]
+  },
+  {
+   "name": "env_igreja_hero",
+   "file": "env_igreja_hero.glb",
+   "tris": 688,
+   "bytes": 126164,
+   "nodes": [
+    "env_igreja_hero"
+   ]
+  },
+  {
+   "name": "env_largo_titulo",
+   "file": "env_largo_titulo.glb",
+   "tris": 1610,
+   "bytes": 295704,
+   "nodes": [
+    "env_largo_titulo",
+    "camera_titulo",
+    "logo",
+    "spawn_tonho"
+   ]
+  }
+ ]
+}

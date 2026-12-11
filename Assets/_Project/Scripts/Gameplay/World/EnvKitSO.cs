@@ -29,6 +29,18 @@ namespace LevantaBoi.Gameplay
         [Tooltip("Data/Import/palettes.json (envClip = ENV.PALS do protoF).")]
         public TextAsset palettes;
 
+        [Header("Padroes pintados (unity-assets: Art/Textures/Env, cinza tingido pela paleta)")]
+        [Tooltip("Indice = id do padrao (1 paralelepipedo, 2 pedra portuguesa, 3 telha, 4 laje, 5 terra batida, 6 porta, 7 veneziana, 8 janela, 9 azulejo).")]
+        public Texture2D[] patterns = new Texture2D[10];
+        [Tooltip("Luminancia media de cada padrao (o material compensa para a cor media continuar a da paleta).")]
+        public float[] patMean = new float[10];
+        [Tooltip("Unidades de mundo por ladrilho (x, y).")]
+        public Vector2[] patTile = new Vector2[10];
+
+        public Texture2D Pattern(int id) => patterns != null && id > 0 && id < patterns.Length ? patterns[id] : null;
+        public Vector2 Tile(int id) => patTile != null && id > 0 && id < patTile.Length && patTile[id].x > 0 ? patTile[id] : new Vector2(2.4f, 2.4f);
+        public float Mean(int id) => patMean != null && id > 0 && id < patMean.Length && patMean[id] > 0.05f ? patMean[id] : 1f;
+
         [Header("Material (REV_ARTE b3)")]
         public float facadeAffine = 0.6f;
         public float groundAffine = 0f;

@@ -15,6 +15,7 @@ Shader "LevantaBoi/PSX Lit"
         [HideInInspector] _Outline ("", Float) = 0
         [HideInInspector] _RimK ("", Float) = 0
         [HideInInspector] _GoldFloor ("", Float) = 0
+        [HideInInspector] _CrowdK ("", Float) = 0
     }
     SubShader
     {
@@ -27,11 +28,15 @@ Shader "LevantaBoi/PSX Lit"
             HLSLPROGRAM
             #pragma vertex PSXVert
             #pragma fragment Frag
+            #define PSX_ENV 1
             #include "PSX_Common.hlsl"
             half4 Frag(PSXVaryings i) : SV_Target
             {
                 half4 a = PSXAlbedo(i);
-                return half4(PSXFinish(a.rgb * i.light, a, i), 1);
+                // protoF: o cenario e a cor da paleta com a sombra assada no vertice; a luz da cena entra pouco (_PSX_EnvLitK)
+                half3 L = lerp(half3(1, 1, 1), i.light, _PSX_EnvLitK);
+                // alfa = mascara para o pos: 0 = cor exata do cenario (envCor do protoF, _Unlit >= 0,5) pula a gradacao; 1 = gradua
+                return half4(PSXFinish(a.rgb * L, a, i), _Unlit >= 0.5 ? 0 : 1);
             }
             ENDHLSL
         }

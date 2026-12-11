@@ -9,7 +9,9 @@ namespace LevantaBoi.Gameplay
     [Serializable]
     public sealed class GameState
     {
-        public int score, chain, maxChain, mult = 1, folego = 3, folegoMax = 3, povo, cortejo, contras, fails, rewinds;
+        public int score, chain, maxChain, mult = 1, folego = 3, folegoMax = 3, povo, cortejo, contras, fails, rewinds, skipped;
+        /// <summary>V4: FEVER "BAQUE VIRADO" ligado (placar x2).</summary>
+        public bool fever;
         public float x, v;
         public double startSb, lastStrikeSb = -99;
         public double jumpT0 = double.NaN; public float jumpLen = 0.9f;

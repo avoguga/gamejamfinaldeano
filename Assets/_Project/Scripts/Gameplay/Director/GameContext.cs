@@ -55,14 +55,21 @@ namespace LevantaBoi.Gameplay
 
         public GamePhase Mode => getMode();
         public bool Playing { get { var m = Mode; return m == GamePhase.Run || m == GamePhase.Focus || m == GamePhase.Fight; } }
-        public JudgeWindows Win => cond.Latency.brincante ? JudgeWindows.Default.Scaled(2) : JudgeWindows.Default;
-        public JudgeWindows WinFocus => cond.Latency.brincante ? JudgeWindows.Focus.Scaled(2) : JudgeWindows.Focus;
+        /// <summary>V4 (REV_GAMEPLAY C1): escada de assistencia do cp atual, 0..3 (2 falhas, 3, 5). Ligado pelo GameDirector.</summary>
+        public Func<int> assistLevel = () => 0;
+        public int Assist => assistLevel();
+        static readonly double[] AssistKs = { 1, 1.5, 2, 2 };
+        public double AssistK => AssistKs[Mathf.Clamp(Assist, 0, 3)];
+        double WinK => (cond.Latency.brincante ? 2 : 1) * AssistK;
+        public JudgeWindows Win => WinK == 1 ? JudgeWindows.Default : JudgeWindows.Default.Scaled(WinK);
+        public JudgeWindows WinFocus => WinK == 1 ? JudgeWindows.Focus : JudgeWindows.Focus.Scaled(WinK);
         public double Heard => cond.DspHeard;
         public double SbNow => cond.Sb;
 
         // ------------------------------------------------------------ pontuacao e folego
-        public void AddScore(int v) { st.score += v; PublishScore(); }
-        public void PublishScore() => events.RaiseScore(new ScoreEvent { score = st.score, chain = st.chain, mult = st.mult, folego = st.folego });
+        /// <summary>Soma pontos (x2 no FEVER, so o que e positivo).</summary>
+        public void AddScore(int v) { st.score += st.fever && v > 0 ? v * 2 : v; PublishScore(); }
+        public void PublishScore() => events.RaiseScore(new ScoreEvent { score = st.score, chain = st.chain, mult = st.mult, folego = st.folego, fever = st.fever });
 
         /// <summary>Tira folego; devolve true se acabou (o chamador chama fail).</summary>
         public bool Hurt(int n, string why)
@@ -81,6 +88,7 @@ namespace LevantaBoi.Gameplay
             int m = midi >= 0 ? midi : melody.PitchAt(sb, filler).m;
             var (clip, pitch) = notes.Get(m);
             sched.PlayAt(clip, dsp, vel * notes.volume, pitch, AudioScheduler.Bus.Hand);
+            if (!filler) cond.DuckOnHand(dsp);   // V4: a guia abaixa quando a mao toca (song.json duckOnHand)
             return m;
         }
 

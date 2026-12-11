@@ -124,7 +124,12 @@ namespace LevantaBoi.Gameplay
                 for (int i = 0; i < hats.Count; i++) hats[i].gameObject.SetActive(i == pick);
             }
 
-            if (kind == Kind.Povo) VaryCrowd(m);
+            if (kind == Kind.Povo && VaryCrowd(m) == 0)
+            {
+                // sem canal de papel (uv1): tinge a figura inteira pela camisa sorteada (o ramo do povo guarda ~60% da cor propria)
+                tintBlock.SetColor("_BaseColor", Color.Lerp(Color.white, H(CrowdShirt[Hash(12) % CrowdShirt.Length]), 0.55f));
+                foreach (var r in m.GetComponentsInChildren<Renderer>(true)) r.SetPropertyBlock(tintBlock);
+            }
 
             player = new DancePlayer(dance, nodes);
             foreach (var f in faces) player.AddFace(f.r, f.i, f.st);
@@ -246,7 +251,7 @@ namespace LevantaBoi.Gameplay
             bool on = k > 0.02f; if (visual.gameObject.activeSelf != on) visual.gameObject.SetActive(on);
         }
         public const float NearHide = 2.5f, NearFull = 4.5f;
-        static bool s_WarnRead;
+        static bool s_WarnRead, s_WarnRole;
 
         int Hash(int salt)
         {
@@ -262,11 +267,15 @@ namespace LevantaBoi.Gameplay
         /// Povo variado (pedido do lead): cor de camisa/calca/pele/cabelo por instancia trocando as cores de vertice pelo
         /// papel do pano (uv1.y*255: 0 pele, 1 roupa, 2 cabelo, 3 calca, 4 detalhe), altura +-10% e giro solto.
         /// </summary>
-        void VaryCrowd(GameObject m)
+        // o glTFast vira o V (v' = 1 - v): papel 0..4 chega como 1..0,98. Aceita os dois sentidos.
+        static int Role(float y) { int r = Mathf.RoundToInt(y * 255f); return r > 127 ? 255 - r : r; }
+
+        int VaryCrowd(GameObject m)
         {
             Color Pick(string[] set, int salt) => H(set[Hash(salt) % set.Length]).linear;
             var role = new[] { Pick(CrowdSkin, 11), Pick(CrowdShirt, 12), Pick(CrowdHair, 13), Pick(CrowdPants, 14), Pick(CrowdShirt, 15) };
             var uv = new List<Vector2>(); var cols = new List<Color>();
+            int varied = 0;
             foreach (var mf in m.GetComponentsInChildren<MeshFilter>(true))
             {
                 var src = mf.sharedMesh; if (!src) continue;
@@ -275,21 +284,23 @@ namespace LevantaBoi.Gameplay
                 if (uv.Count != src.vertexCount) continue;
                 if (cols.Count != src.vertexCount) { cols.Clear(); for (int i = 0; i < src.vertexCount; i++) cols.Add(Color.white); }
                 var sum = new float[role.Length]; var cnt = new int[role.Length];
-                for (int i = 0; i < cols.Count; i++) { int r = Mathf.RoundToInt(uv[i].y * 255f); if (r >= 0 && r < role.Length) { sum[r] += cols[i].maxColorComponent; cnt[r]++; } }
+                for (int i = 0; i < cols.Count; i++) { int r = Role(uv[i].y); if (r >= 0 && r < role.Length) { sum[r] += cols[i].maxColorComponent; cnt[r]++; } }
                 for (int i = 0; i < cols.Count; i++)
                 {
-                    int r = Mathf.RoundToInt(uv[i].y * 255f);
+                    int r = Role(uv[i].y);
                     if (r < 0 || r >= role.Length) continue;
                     var o = cols[i]; float mean = sum[r] / Mathf.Max(1, cnt[r]);
                     float lum = mean > 1e-4f ? Mathf.Clamp(o.maxColorComponent / mean, 0.6f, 1.3f) : 1;   // guarda o sombreado assado relativo ao pano
                     var c = role[r] * lum; c.a = o.a; cols[i] = c;
                 }
                 var mesh = Instantiate(src); mesh.name = src.name + "_var"; mesh.SetColors(cols);
-                mf.sharedMesh = mesh;
+                mf.sharedMesh = mesh; varied++;
             }
             float hgt = 0.9f + (Hash(21) % 1000) / 1000f * 0.2f;
             baseScale = hgt; visual.localScale = Vector3.one * hgt;
             yawJitter = ((Hash(22) % 1000) / 1000f - 0.5f) * 40f;
+            if (varied == 0 && !s_WarnRole) { s_WarnRole = true; Debug.LogWarning("[Povo] nenhuma malha com papel (uv1) + cor de vertice; usando tinta por instancia"); }
+            return varied;
         }
 
         void LateUpdate()
