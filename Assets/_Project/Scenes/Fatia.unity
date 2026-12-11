@@ -235,7 +235,7 @@ MonoBehaviour:
   sidewalkSpacing: 3.4
   bakeCrowd: 1
   nearHideR: 4.5
-  logFrameTime: 1
+  logFrameTime: 0
   horizon: 1
   horizonScale: 0.6
   horizonFog: 0.3

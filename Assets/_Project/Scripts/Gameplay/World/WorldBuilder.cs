@@ -1815,7 +1815,7 @@ namespace LevantaBoi.Gameplay
         public float nearHideR = 4.5f;
         readonly List<(Transform t, Renderer[] r)> nearHide = new();
         [Tooltip("Loga tempo de quadro (media e p95) a cada 2 s com o trecho (diagnostico do custo do povo).")]
-        public bool logFrameTime = true;
+        public bool logFrameTime = false;
         readonly List<float> ft = new(); float ftT;
         void FrameStats()
         {
