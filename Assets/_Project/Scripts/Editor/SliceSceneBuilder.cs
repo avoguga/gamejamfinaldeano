@@ -141,9 +141,15 @@ namespace LevantaBoi.EditorTools
             var track = new GameObject("Pista").AddComponent<TrackComponent>();
             var mundo = new GameObject("Mundo");
             var world = mundo.AddComponent<WorldBuilder>();
+            world.kit = EnvKitBuilder.BuildKit();
             var visuals = mundo.AddComponent<RunVisuals>();
             var tonho = new GameObject("Tonho").AddComponent<ActorRig>(); tonho.kind = ActorRig.Kind.Tonho;
             var boi = new GameObject("Boi").AddComponent<ActorRig>(); boi.kind = ActorRig.Kind.Boi; boi.DanceIdle = "run";
+            var danca = CharacterKitBuilder.ImportDance();
+            tonho.model = CharacterKitBuilder.Model("tonho"); tonho.dance = danca;
+            tonho.kitMascarado = CharacterKitBuilder.Model("masc1");
+            tonho.kitPovo = CharacterKitBuilder.Model("povo_lod1");
+            boi.model = CharacterKitBuilder.Model("boi"); boi.dance = danca;
 
             // briga
             var duel = new GameObject("Duelo").AddComponent<DuelSystem>(); duel.data = d.duel;

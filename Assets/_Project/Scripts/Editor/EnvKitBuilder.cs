@@ -1,0 +1,97 @@
+using System.IO;
+using LevantaBoi.Gameplay;
+using UnityEditor;
+using UnityEngine;
+
+namespace LevantaBoi.EditorTools
+{
+    /// <summary>
+    /// Monta/atualiza o SO_EnvKit: carrega cada .glb de cenario (glTFast), mede os limites pelas malhas
+    /// (sharedMesh.bounds com as matrizes dos nos, relativo a raiz) e preenche as entradas.
+    /// Uso no montador da cena: world.kit = EnvKitBuilder.BuildKit();
+    /// </summary>
+    public static class EnvKitBuilder
+    {
+        public const string AssetPath = "Assets/_Project/ScriptableObjects/Fatia/SO_EnvKit.asset";
+        const string M = "Assets/_Project/Art/Models/";
+
+        static readonly (string id, string path)[] Items =
+        {
+            ("casa_porta", M + "Env/env_casa_porta.glb"),
+            ("casa_meia", M + "Env/env_casa_meia.glb"),
+            ("casa_orn", M + "Env/env_casa_orn.glb"),
+            ("casa_sobrado", M + "Env/env_casa_sobrado.glb"),
+            ("casa_laje", M + "Env/env_casa_laje.glb"),
+            ("igreja", M + "Env/env_igreja.glb"),
+            ("coqueiro", M + "Env/env_coqueiro.glb"),
+            ("poste", M + "Env/env_poste.glb"),
+            ("arco_bandeirinhas", M + "Env/env_arco_bandeirinhas.glb"),
+            ("arco_portal", M + "Env/env_arco_portal.glb"),
+            ("cordao_lanternas", M + "Env/env_cordao_lanternas.glb"),
+            ("banco", M + "Props/prop_banco.glb"),
+            ("carroca", M + "Props/prop_carroca.glb"),
+            ("cesto", M + "Props/prop_cesto.glb"),
+            ("povo", M + "Characters/povo.glb"),
+        };
+
+        [MenuItem("LevantaBoi/Montar Kit de Cenario (SO_EnvKit)")]
+        public static void Menu() { var k = BuildKit(); Selection.activeObject = k; }
+
+        public static EnvKitSO BuildKit()
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(AssetPath));
+            var kit = AssetDatabase.LoadAssetAtPath<EnvKitSO>(AssetPath);
+            if (!kit)
+            {
+                kit = ScriptableObject.CreateInstance<EnvKitSO>();
+                AssetDatabase.CreateAsset(kit, AssetPath);
+            }
+            // preserva ajustes manuais (peso, yaw) das entradas que ja existem
+            var old = new System.Collections.Generic.Dictionary<string, EnvKitSO.Entry>();
+            foreach (var e in kit.entries) if (e != null && !string.IsNullOrEmpty(e.id)) old[e.id] = e;
+            kit.entries.Clear();
+            foreach (var (id, path) in Items)
+            {
+                var go = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                if (!go) { Debug.LogWarning("[EnvKit] faltando: " + path); continue; }
+                var b = Measure(go);
+                old.TryGetValue(id, out var prev);
+                kit.entries.Add(new EnvKitSO.Entry
+                {
+                    id = id, prefab = go,
+                    width = b.size.x, depth = Mathf.Max(0, -b.min.z), height = b.max.y,
+                    boundsMin = b.min, boundsMax = b.max,
+                    yawOffset = prev != null ? prev.yawOffset : 0,
+                    weight = prev != null ? prev.weight : 1,
+                });
+                Debug.Log($"[EnvKit] {id}: w={b.size.x:0.00} d={-b.min.z:0.00} h={b.max.y:0.00} min={b.min} max={b.max}");
+            }
+            kit.palettes = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Project/Data/Import/palettes.json");
+            if (!kit.palettes) Debug.LogWarning("[EnvKit] palettes.json nao encontrado: o cenario fica com as cores assadas");
+            EditorUtility.SetDirty(kit);
+            AssetDatabase.SaveAssets();
+            return AssetDatabase.LoadAssetAtPath<EnvKitSO>(AssetPath);
+        }
+
+        /// <summary>Limites no espaco da raiz do prefab (sem instanciar).</summary>
+        static Bounds Measure(GameObject root)
+        {
+            var w2l = root.transform.worldToLocalMatrix;
+            bool any = false; var bb = new Bounds();
+            void Add(Mesh m, Matrix4x4 l2w)
+            {
+                if (!m) return;
+                var mb = m.bounds; var mat = w2l * l2w;
+                for (int i = 0; i < 8; i++)
+                {
+                    var c = mb.center + Vector3.Scale(mb.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                    var p = mat.MultiplyPoint3x4(c);
+                    if (!any) { bb = new Bounds(p, Vector3.zero); any = true; } else bb.Encapsulate(p);
+                }
+            }
+            foreach (var mf in root.GetComponentsInChildren<MeshFilter>(true)) Add(mf.sharedMesh, mf.transform.localToWorldMatrix);
+            foreach (var sr in root.GetComponentsInChildren<SkinnedMeshRenderer>(true)) Add(sr.sharedMesh, sr.transform.localToWorldMatrix);
+            return bb;
+        }
+    }
+}

@@ -1,0 +1,158 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2dd8d240546b594bbeb6219ce18b7ee, type: 3}
+  m_Name: SO_EnvKit
+  m_EditorClassIdentifier: LevantaBoi.Gameplay::LevantaBoi.Gameplay.EnvKitSO
+  entries:
+  - id: casa_porta
+    prefab: {fileID: -2479285664055412831, guid: e86addf76aa166b4ab8f92049b256797, type: 3}
+    width: 4.12
+    depth: 4.9297423
+    height: 4.1249733
+    yawOffset: 0
+    boundsMin: {x: -2.06, y: 0, z: -4.9297423}
+    boundsMax: {x: 2.06, y: 4.1249733, z: 0.15999985}
+    weight: 1
+  - id: casa_meia
+    prefab: {fileID: 3738635754415443485, guid: b9a969d3e1859984da8e69f8854cdc44, type: 3}
+    width: 4.9
+    depth: 5.2461934
+    height: 4.6162353
+    yawOffset: 0
+    boundsMin: {x: -2.45, y: 0, z: -5.2461934}
+    boundsMax: {x: 2.45, y: 4.6162353, z: 0.3499999}
+    weight: 1
+  - id: casa_orn
+    prefab: {fileID: -5819613688110041862, guid: 61c0aadee86088444a68d4eda15cc4bf, type: 3}
+    width: 5
+    depth: 4.81284
+    height: 4.962905
+    yawOffset: 0
+    boundsMin: {x: -2.5, y: 0, z: -4.81284}
+    boundsMax: {x: 2.5, y: 4.962905, z: 0.15999985}
+    weight: 1
+  - id: casa_sobrado
+    prefab: {fileID: 1164648216124573779, guid: da9ea971453e6b14eb581dd10084589b, type: 3}
+    width: 5.7
+    depth: 4.634709
+    height: 7.121728
+    yawOffset: 0
+    boundsMin: {x: -2.85, y: 0, z: -4.634709}
+    boundsMax: {x: 2.85, y: 7.121728, z: 0.5500002}
+    weight: 1
+  - id: casa_laje
+    prefab: {fileID: -8436525035663218215, guid: 88bacd5d1e185694c9dcdbb22afa8eae, type: 3}
+    width: 4.52
+    depth: 4.6833544
+    height: 4.9820623
+    yawOffset: 0
+    boundsMin: {x: -2.26, y: 0, z: -4.6833544}
+    boundsMax: {x: 2.26, y: 4.9820623, z: 0.15999985}
+    weight: 1
+  - id: igreja
+    prefab: {fileID: -7272011951646582454, guid: e5901db9795220e4db708eac0174885a, type: 3}
+    width: 14.4
+    depth: 10.35
+    height: 16.3
+    yawOffset: 0
+    boundsMin: {x: -7.2, y: -1, z: -10.35}
+    boundsMax: {x: 7.2, y: 16.3, z: 0.5500002}
+    weight: 1
+  - id: coqueiro
+    prefab: {fileID: 3500900876280636840, guid: a97a6f7041477ce43949f4d0c538a11d, type: 3}
+    width: 5.133816
+    depth: 3.1600273
+    height: 7.5
+    yawOffset: 0
+    boundsMin: {x: -3.9195397, y: 0, z: -3.1600273}
+    boundsMax: {x: 1.2142761, y: 7.5, z: 2.5469973}
+    weight: 1
+  - id: poste
+    prefab: {fileID: -5132766500777644933, guid: 6232ba27a11fa674dbe7cf0148fad7c5, type: 3}
+    width: 0.52
+    depth: 0.09
+    height: 3.4
+    yawOffset: 0
+    boundsMin: {x: -0.26, y: 0, z: -0.09}
+    boundsMax: {x: 0.26, y: 3.4, z: 0.9599999}
+    weight: 1
+  - id: arco_bandeirinhas
+    prefab: {fileID: -1510878229845137441, guid: cd836ab15857e934c9da6cb199732a32, type: 3}
+    width: 14.6
+    depth: 0.025
+    height: 6.3999996
+    yawOffset: 0
+    boundsMin: {x: -7.3, y: 1.2, z: -0.025}
+    boundsMax: {x: 7.3, y: 6.3999996, z: 0.025}
+    weight: 1
+  - id: arco_portal
+    prefab: {fileID: 1518988919273459211, guid: f3588203e81125c4ba64e136fc435020, type: 3}
+    width: 16.4
+    depth: 0.7794229
+    height: 6.4
+    yawOffset: 0
+    boundsMin: {x: -8.2, y: 0, z: -0.7794229}
+    boundsMax: {x: 8.2, y: 6.4, z: 0.7794229}
+    weight: 1
+  - id: cordao_lanternas
+    prefab: {fileID: 6005706029610995107, guid: 893311033769e0e44b53c413a87df649, type: 3}
+    width: 0.26
+    depth: 3
+    height: 4.5999994
+    yawOffset: 0
+    boundsMin: {x: -0.13, y: 3.46, z: -3}
+    boundsMax: {x: 0.13, y: 4.5999994, z: 3}
+    weight: 1
+  - id: banco
+    prefab: {fileID: -82739053453753183, guid: 542675117bf9bae44bacd58137a72fe1, type: 3}
+    width: 0.46500015
+    depth: 0.7
+    height: 0.9
+    yawOffset: 0
+    boundsMin: {x: -0.22500005, y: 0, z: -0.7}
+    boundsMax: {x: 0.2400001, y: 0.9, z: 0.69999987}
+    weight: 1
+  - id: carroca
+    prefab: {fileID: -9030725377020393584, guid: bf464b208f5c36c4ab432ff81fe41304, type: 3}
+    width: 2.6499999
+    depth: 0.59000015
+    height: 0.9549999
+    yawOffset: 0
+    boundsMin: {x: -1.8499999, y: 0, z: -0.59000015}
+    boundsMax: {x: 0.79999995, y: 0.9549999, z: 0.59000015}
+    weight: 1
+  - id: cesto
+    prefab: {fileID: 634716378172127911, guid: 85da79d7e33299b42aca8f27c1a48fcf, type: 3}
+    width: 0.7
+    depth: 0.35
+    height: 0.6
+    yawOffset: 0
+    boundsMin: {x: -0.35, y: 0.004999995, z: -0.35}
+    boundsMax: {x: 0.35, y: 0.6, z: 0.35}
+    weight: 1
+  - id: povo
+    prefab: {fileID: 6552677625927793858, guid: 4608fb28be2102d4e8f20ad5303c2101, type: 3}
+    width: 0.71599996
+    depth: 0.32000002
+    height: 1.5302019
+    yawOffset: 0
+    boundsMin: {x: -0.358, y: 0, z: -0.32000002}
+    boundsMax: {x: 0.35799995, y: 1.5302019, z: 0.35999998}
+    weight: 1
+  palettes: {fileID: 4900000, guid: 6ff449cd6cfafa949b5278e09c05c0fa, type: 3}
+  facadeAffine: 0.6
+  groundAffine: 0
+  envUnlit: 0
+  archMinHeight: 7.5
+  archMaxScaleY: 2
+  archSpanScale: 1.1
+  houseWidthScale: {x: 0.92, y: 1.12}

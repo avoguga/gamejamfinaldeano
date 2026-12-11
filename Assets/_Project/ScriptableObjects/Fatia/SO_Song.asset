@@ -3018,4 +3018,40 @@ MonoBehaviour:
     dur: 1
     m: 81
     who: 77
-  stems: []
+  stems:
+  - id: alfaias
+    file: Music/Stems/MUS_alfaias.wav
+    clip: {fileID: 8300000, guid: ddd96253aaf1a1648ac4acf8cac97f88, type: 3}
+  - id: caixas
+    file: Music/Stems/MUS_caixas.wav
+    clip: {fileID: 8300000, guid: 58f276b324ddc6d43a8718a14ccc6d49, type: 3}
+  - id: base
+    file: Music/Stems/MUS_base.wav
+    clip: {fileID: 8300000, guid: 4f87af135eb40e540a5e81a6ea63b5a6, type: 3}
+  - id: guia
+    file: Music/Stems/MUS_guia.wav
+    clip: {fileID: 8300000, guid: 19d2fb796bef49745814d2753a0e39ca, type: 3}
+  - id: coro
+    file: Music/Stems/MUS_coro.wav
+    clip: {fileID: 8300000, guid: 852ef1f2c18e67043af533350d7399f9, type: 3}
+  - id: boi
+    file: Music/Stems/MUS_boi.wav
+    clip: {fileID: 8300000, guid: fc0a73e004354454bb5dd843382e02a0, type: 3}
+  - id: agbe
+    file: Music/Stems/MUS_agbe.wav
+    clip: {fileID: 8300000, guid: 46342a47394872940a403568f2e6ae3f, type: 3}
+  - id: gongue
+    file: Music/Stems/MUS_gongue.wav
+    clip: {fileID: 8300000, guid: 963ca590fd718c54a839daf8880c8a57, type: 3}
+  - id: sanfona8va
+    file: Music/Stems/MUS_sanfona8va.wav
+    clip: {fileID: 8300000, guid: 7467cac298d230f4688d797254ac3686, type: 3}
+  - id: apitoBanda
+    file: Music/Stems/MUS_apitoBanda.wav
+    clip: {fileID: 8300000, guid: 0e841eaca53c7bd4b9c74d38245c45b8, type: 3}
+  - id: fx
+    file: Music/Stems/MUS_fx.wav
+    clip: {fileID: 8300000, guid: f52fbcd13a4b24c4b9bdacd1a1962a61, type: 3}
+  - id: amb
+    file: Music/Stems/MUS_amb.wav
+    clip: {fileID: 8300000, guid: 10f72bfb32e13404e8e0fa105c3b108d, type: 3}

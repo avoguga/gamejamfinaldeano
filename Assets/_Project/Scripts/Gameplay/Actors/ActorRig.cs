@@ -6,9 +6,10 @@ using UnityEngine;
 namespace LevantaBoi.Gameplay
 {
     /// <summary>
-    /// Personagem com rig rigido de nos nomeados (contrato com unity-assets: hip, chest, head, hat, armL/foreL,
-    /// armR/foreR, sword, thighL/shinL, thighR/shinR; Boi: body, neck, head, tail, skirt). Sem modelo .glb atribuido,
-    /// monta um provisorio low-poly com cor por vertice. Anima por codigo, preso a batida (porte de GM.setMove).
+    /// Personagem do jogo. Com modelo .glb (glTFast) atribuido: instancia, troca os materiais por PSX Char e anima os
+    /// pivos nomeados com o DancePlayer (poses do dance.json do protoF, presas a batida, 12 fps). Sem modelo, monta o
+    /// provisorio procedural (hip, chest, head, hat, armL/foreL, armR/foreR, sword, thighL/shinL, thighR/shinR;
+    /// Boi: body, neck, head, tail, skirt) e anima por codigo.
     /// </summary>
     public sealed class ActorRig : MonoBehaviour, IActorAnimator
     {
@@ -16,7 +17,14 @@ namespace LevantaBoi.Gameplay
         public Kind kind = Kind.Tonho;
         [Tooltip("Modelo .glb importado (glTFast) com os nos nomeados; vazio = provisorio procedural.")]
         public GameObject model;
+        [Tooltip("Poses e passos do protoF (SO_Danca, gerado do dance.json).")]
+        public DanceDataSO dance;
         public Color tint = Color.white;
+        [Tooltip("Fitas da vida amarradas no Boi (ribbon_00..23 visiveis).")]
+        public int boiRibbonsTied = 24;
+        [Header("Kit para atores criados em jogo (mascarados e povo sem modelo)")]
+        public GameObject kitMascarado;
+        public GameObject kitPovo;
 
         readonly Dictionary<string, Transform> nodes = new();
         Transform visual;
@@ -26,21 +34,178 @@ namespace LevantaBoi.Gameplay
         public string DanceIdle = "run";     // "run" na corrida, "pisada" na roda
         public float Speed01 = 1;             // 0 = parado (sem passada)
 
-        bool built;
-        void Awake() => EnsureBuilt();
+        DancePlayer player;
+        RibbonStrips ribbons;
+        int lastTied = -1;
+        Vector3 lastPos; bool hasLastPos; float measuredSpeed;
 
-        /// <summary>Monta o visual (no Awake em jogo; a previa do editor chama direto).</summary>
+        // kit compartilhado: o primeiro rig da cena com kit/danca abastece os criados por AddComponent em jogo
+        static GameObject s_Masc, s_Povo;
+        static DanceDataSO s_Dance;
+        static readonly Dictionary<(Material, float), (Material mat, bool face)> matCache = new();
+        static Material ribbonMat;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { s_Masc = null; s_Povo = null; s_Dance = null; matCache.Clear(); ribbonMat = null; }
+
+        bool built;
+        void Awake()
+        {
+            if (dance) s_Dance = dance;
+            if (kitMascarado) s_Masc = kitMascarado;
+            if (kitPovo) s_Povo = kitPovo;
+        }
+
+        /// <summary>Monta o visual (no Start em jogo, depois de quem criou o rig ajustar kind/modelo; a previa do editor chama direto).</summary>
         public void EnsureBuilt()
         {
             if (built) return; built = true;
+            // visual salvo na cena por uma previa antiga: descarta para nao duplicar
+            for (int i = transform.childCount - 1; i >= 0; i--)
+            {
+                var c = transform.GetChild(i);
+                if (c.name != "Visual" && c.name != "Sombra" && c.name != "Fitas") continue;
+                if (Application.isPlaying) { c.gameObject.SetActive(false); Destroy(c.gameObject); } else DestroyImmediate(c.gameObject);
+            }
+            nodes.Clear();
+            if (Application.isPlaying && !model) model = kind == Kind.Mascarado ? s_Masc : kind == Kind.Povo ? s_Povo : null;
+            if (!dance) dance = s_Dance;
             visual = new GameObject("Visual").transform; visual.SetParent(transform, false);
-            if (model) { var m = Instantiate(model, visual); m.name = "Modelo"; foreach (var t in m.GetComponentsInChildren<Transform>()) nodes[t.name] = t; }
+            if (model) BuildModel();
             else if (kind == Kind.Boi) BuildBoi(); else BuildPerson();
         }
 
-        void Start() => cond = Services.Get<SongConductor>();
+        void Start() { cond = Services.Get<SongConductor>(); EnsureBuilt(); }
 
         Transform N(string n) => nodes.TryGetValue(n, out var t) ? t : null;
+
+        // ------------------------------------------------------------ modelo .glb
+        void BuildModel()
+        {
+            var front = new GameObject("Frente").transform; front.SetParent(visual, false);
+            var m = Instantiate(model, front); m.name = "Modelo";
+            m.transform.localPosition = Vector3.zero; m.transform.localRotation = Quaternion.identity;
+            foreach (var t in m.GetComponentsInChildren<Transform>(true)) if (!nodes.ContainsKey(t.name)) nodes[t.name] = t;
+
+            // o Boi do protoF olha para +X do modelo: gira para olhar para o +Z do rig
+            if (kind == Kind.Boi && N("neck") && N("body"))
+            {
+                var d = m.transform.InverseTransformPoint(N("neck").position) - m.transform.InverseTransformPoint(N("body").position); d.y = 0;
+                if (d.sqrMagnitude > 1e-4f) front.localRotation = Quaternion.Euler(0, -Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, 0);
+            }
+
+            // materiais: PSX Char com a textura/cor do glTF
+            float outline = kind == Kind.Povo ? 0 : 0.012f;
+            var faces = new List<(Renderer r, int i, Vector4 st)>();
+            MaterialPropertyBlock tintBlock = null;
+            if (kind == Kind.Povo && tint != Color.white) { tintBlock = new MaterialPropertyBlock(); tintBlock.SetColor("_BaseColor", tint); }
+            foreach (var r in m.GetComponentsInChildren<Renderer>(true))
+            {
+                var src = r.sharedMaterials; var dst = new Material[src.Length];
+                for (int i = 0; i < src.Length; i++)
+                {
+                    dst[i] = PsxFrom(src[i], outline, out bool face);
+                    if (face && dst[i]) faces.Add((r, i, StOf(dst[i])));
+                }
+                r.sharedMaterials = dst;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
+                if (tintBlock != null) r.SetPropertyBlock(tintBlock);
+            }
+
+            // povo: 0 ou 1 chapeu (hat_*), escolhido pelo nome (estavel)
+            if (kind == Kind.Povo)
+            {
+                var hats = new List<Transform>();
+                foreach (var kv in nodes) if (kv.Key.StartsWith("hat_")) hats.Add(kv.Value);
+                hats.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
+                int h = 0; foreach (char ch in name) h = h * 31 + ch;
+                int pick = hats.Count > 0 ? (int)((uint)h % (uint)(hats.Count + 1)) - 1 : -1;
+                for (int i = 0; i < hats.Count; i++) hats[i].gameObject.SetActive(i == pick);
+            }
+
+            player = new DancePlayer(dance, nodes);
+            foreach (var f in faces) player.AddFace(f.r, f.i, f.st);
+            if (kind == Kind.Povo) { int h = 0; foreach (char ch in name) h = h * 17 + ch; player.phase = ((uint)h % 3u) == 0 ? 1f / 6 : 0; }
+            if (kind == Kind.Boi) player.exprBase = 0;
+
+            BuildRibbons();
+
+            float sr = kind == Kind.Boi ? 1.3f : kind == Kind.Povo ? 0.4f : 0.45f;
+            var shadow = new MeshKit(); shadow.Cylinder(new Vector3(0, 0.02f, 0), 0.001f, sr, sr, kind == Kind.Boi ? 12 : 10, H("#0E0B1F"), true);
+            MeshKit.Spawn("Sombra", shadow.Build("sombra"), PsxMaterials.Lit(Color.white, 1), transform);
+        }
+
+        void BuildRibbons()
+        {
+            var anchors = new List<Transform>();
+            foreach (var kv in nodes) if (kv.Key.StartsWith("ribbon_") || kv.Key.StartsWith("tailRibbon")) anchors.Add(kv.Value);
+            if (anchors.Count == 0) return;
+            anchors.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
+            if (!ribbonMat)
+            {
+                var sh = Shader.Find("LevantaBoi/PSX Char") ?? Shader.Find("Universal Render Pipeline/Unlit");
+                ribbonMat = new Material(sh) { name = "PSX_Fitas" };
+                ribbonMat.SetColor("_BaseColor", Color.white);
+                if (ribbonMat.HasProperty("_Outline")) ribbonMat.SetFloat("_Outline", 0);
+                if (ribbonMat.HasProperty("_Cull")) ribbonMat.SetFloat("_Cull", 0);
+                if (ribbonMat.HasProperty("_RimK")) ribbonMat.SetFloat("_RimK", 0.5f);
+            }
+            ribbons = new RibbonStrips(transform, ribbonMat);
+            string modelId = model ? model.name : "";
+            int n = 0;
+            foreach (var a in anchors)
+            {
+                int idx = -1;
+                if (a.name.StartsWith("ribbon_")) int.TryParse(a.name.Substring(7), out idx);
+                var spec = dance ? dance.FindRibbon(modelId, a.name) : null;
+                if (spec != null) ribbons.Add(a, idx, spec.len, spec.width, spec.stiff, spec.dir, spec.colors);
+                else
+                {
+                    var c = Festa[n % Festa.Length];
+                    ribbons.Add(a, idx, kind == Kind.Boi ? 0.6f : 0.5f, kind == Kind.Boi ? 0.14f : 0.1f, a.name.Contains("tail") ? 0.25f : 0, Vector3.down, new[] { H(c), H(c), H(c), Color.Lerp(H(c), Color.white, 0.25f) });
+                }
+                n++;
+            }
+        }
+
+        static readonly string[] Festa = { "#C21E3A", "#F2B822", "#138A4A", "#2457D6", "#E8409A", "#F1E6CC", "#FF7A1A", "#6FA8FF" };
+
+        /// <summary>Material PSX Char equivalente ao do glTFast (cache por material de origem).</summary>
+        static Material PsxFrom(Material src, float outline, out bool face)
+        {
+            face = false;
+            if (!src) return PsxMaterials.Char(Color.white, outline);
+            if (matCache.TryGetValue((src, outline), out var hit) && hit.mat) { face = hit.face; return hit.mat; }
+
+            string texProp = src.HasProperty("baseColorTexture") ? "baseColorTexture" : src.HasProperty("_BaseMap") ? "_BaseMap" : src.HasProperty("_MainTex") ? "_MainTex" : null;
+            Texture tex = texProp != null ? src.GetTexture(texProp) : null;
+            Vector2 sc = texProp != null ? src.GetTextureScale(texProp) : Vector2.one, of = texProp != null ? src.GetTextureOffset(texProp) : Vector2.zero;
+            Color col = src.HasProperty("baseColorFactor") ? src.GetColor("baseColorFactor") : src.HasProperty("_BaseColor") ? src.GetColor("_BaseColor") : src.HasProperty("_Color") ? src.GetColor("_Color") : Color.white;
+            string n = src.name;
+            bool mask = src.IsKeywordEnabled("_ALPHATEST_ON") || (src.renderQueue >= 2450 && src.renderQueue < 3000) || n.Contains("franja") || n.Contains("hatFront");
+            bool dbl = src.doubleSidedGI || (src.HasProperty("_CullMode") && src.GetFloat("_CullMode") < 0.5f) || mask || n.Contains("chita");
+            bool unlit = n.Contains("_unlit") || (src.shader && src.shader.name.Contains("Unlit"));
+            face = tex && n.Contains("head") && Mathf.Abs(sc.x - 0.25f) < 0.05f;
+
+            var sh = Shader.Find("LevantaBoi/PSX Char") ?? Shader.Find("Universal Render Pipeline/Unlit");
+            var m = new Material(sh) { name = "PSX_" + n, enableInstancing = true };
+            if (tex) { m.SetTexture("_BaseMap", tex); m.SetTextureScale("_BaseMap", sc); m.SetTextureOffset("_BaseMap", of); }
+            m.SetColor("_BaseColor", col);
+            if (m.HasProperty("_Outline")) m.SetFloat("_Outline", mask || unlit ? 0 : outline);
+            if (mask && m.HasProperty("_Cutoff")) m.SetFloat("_Cutoff", 0.5f);
+            if (dbl && m.HasProperty("_Cull")) m.SetFloat("_Cull", 0);
+            if (unlit && m.HasProperty("_Unlit")) m.SetFloat("_Unlit", 1);
+            if (n.Contains("_ouro_") && m.HasProperty("_GoldFloor")) m.SetFloat("_GoldFloor", 0.5f);
+            if (mask) m.renderQueue = 2450;
+            matCache[(src, outline)] = (m, face);
+            return m;
+        }
+
+        static Vector4 StOf(Material m)
+        {
+            var s = m.GetTextureScale("_BaseMap"); var o = m.GetTextureOffset("_BaseMap");
+            return new Vector4(s.x, s.y, o.x, o.y);
+        }
 
         // ------------------------------------------------------------ IActorAnimator
         public void SetMove(string m, double hitSb, float lenBeats = 1, int alt = 0)
@@ -53,6 +218,7 @@ namespace LevantaBoi.Gameplay
         {
             if (!Application.isPlaying) { transform.SetPositionAndRotation(p + Vector3.up * jy, Quaternion.LookRotation(f.sqrMagnitude > 1e-4f ? new Vector3(f.x, 0, f.z) : Vector3.forward, Vector3.up)); }
             pos = p; if (f.sqrMagnitude > 1e-4f) fwd = new Vector3(f.x, 0, f.z).normalized; lean = leanRad; jumpY = jy; bank = bk;
+            if (!Application.isPlaying && player != null) player.Apply(0, 0, DanceIdle, Speed01, null, 0, 0, 1, 0);   // previa do editor: pose de repouso da danca
         }
 
         // ------------------------------------------------------------ animacao
@@ -60,10 +226,29 @@ namespace LevantaBoi.Gameplay
         {
             double sb = cond ? cond.Sb : Time.time * 1.6;
             transform.SetPositionAndRotation(pos + Vector3.up * jumpY, Quaternion.LookRotation(fwd, Vector3.up));
+            if (player != null) { AnimateModel(sb); return; }
             float k = (float)((sb - moveStart) / moveLen);
             bool active = move != DanceIdle && k >= 0 && k < 1;
             if (!active) move = DanceIdle;
             if (kind == Kind.Boi) AnimateBoi(sb, active ? move : DanceIdle, Mathf.Clamp01(k)); else AnimatePerson(sb, active ? move : DanceIdle, Mathf.Clamp01(k));
+        }
+
+        void AnimateModel(double sb)
+        {
+            float dt = Time.deltaTime;
+            if (!hasLastPos) { lastPos = pos; hasLastPos = true; }
+            float sp = dt > 1e-5f ? Vector3.Distance(new Vector3(pos.x, 0, pos.z), new Vector3(lastPos.x, 0, lastPos.z)) / dt : 0;
+            lastPos = pos; measuredSpeed = Mathf.Lerp(measuredSpeed, Mathf.Min(sp, 30), 1 - Mathf.Exp(-dt * 6));
+            visual.localRotation = Quaternion.Euler(0, 0, -lean * Mathf.Rad2Deg); visual.localPosition = Vector3.zero;
+            // o Boi nao recebe Speed01 do diretor: mede a propria velocidade (corre na pista, danca parado na roda)
+            float sp01 = kind == Kind.Boi ? Mathf.Clamp01(measuredSpeed / 3f) : Speed01;
+            bool alive = player.Apply(sb, dt, DanceIdle, sp01, move, moveStart, moveHit, moveLen, moveAlt);
+            if (!alive) move = DanceIdle;
+            if (ribbons != null)
+            {
+                if (kind == Kind.Boi && boiRibbonsTied != lastTied) { lastTied = boiRibbonsTied; ribbons.SetOnBelow(boiRibbonsTied, 24); }
+                ribbons.Update(sb, dt);
+            }
         }
 
         static Quaternion E(float x, float y, float z) => Quaternion.Euler(x, y, z);

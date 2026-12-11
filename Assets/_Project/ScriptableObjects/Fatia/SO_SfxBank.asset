@@ -19,6 +19,9 @@ MonoBehaviour:
   - id: tum
     clip: {fileID: 8300000, guid: 11f9cfc034a1f1044a8e7625313dd2aa, type: 3}
     gain: 1
+  - id: alfaia
+    clip: {fileID: 8300000, guid: dcea3b8ae8f7a304125c9c73276df2d2, type: 3}
+    gain: 1
   - id: sino
     clip: {fileID: 8300000, guid: 9b094d7251c59e643b545e406ed9d065, type: 3}
     gain: 1

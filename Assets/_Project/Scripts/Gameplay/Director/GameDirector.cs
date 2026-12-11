@@ -138,7 +138,9 @@ namespace LevantaBoi.Gameplay
             Focus.ResetFrom(startSb);
             Run.Reset(startSb);
             Cp.TakeStart(startSb);
-            cond.Play(startSb);
+            double dsp0 = cond.Play(startSb);
+            var c0 = clips ? clips.At(startSb) : null;      // comecando no meio de um clipe: entra nele ja
+            if (c0 != null) EnterClip(c0, startSb, dsp0);
             sched.ResetGrid(startSb);
             SetMode(PlaymodeOrRun(startSb));
             Ctx.PublishScore();
@@ -275,7 +277,8 @@ namespace LevantaBoi.Gameplay
                 var p = s.Lateral(o.x);
                 if (joined) { p = s.Lateral(o.x + 3.2f) ; rig.DanceIdle = "giro"; }
                 rig.SetPose(p, joined ? s.tangent : -s.tangent, 0, 0, 0);
-                rig.gameObject.SetActive(!(passed && sb > o.b + 3));
+                // depois que passa, sai de cena antes de a camera (3 tb atras) chegar nele
+                rig.gameObject.SetActive(sb < o.b + 1.5);
             }
         }
 
