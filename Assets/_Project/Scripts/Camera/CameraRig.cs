@@ -269,9 +269,12 @@ namespace LevantaBoi.CameraSystem
         {
             var C = stage.fightCenter; var u = stage.fightAxis;
             float rel = (float)Math.Max(0, sb - key.b);
-            float yaw = Mathf.Atan2(u.x, u.z) + CameraKey.Or(key.yaw, 0) + key.drift * rel;
+            // LARGO DO BOI (na rua, sem roda de povo): plano aberto como os outros, quase no eixo da rua para as casas fecharem
+            // o fundo, camera baixa e sem a subida do raio da roda (que virava plongee torto)
+            bool largo = key.clipId == "boi";
+            float yaw = Mathf.Atan2(u.x, u.z) + (largo ? largoYaw : CameraKey.Or(key.yaw, 0)) + key.drift * rel;
             if (key.flip) { int n = Mathf.FloorToInt(rel / 16); float r = rel % 16; yaw += Mathf.PI * (n + LBMath.Smoother(Mathf.Clamp01((r - 14) / 2))); }
-            float fov = CameraKey.Or(key.fov, 40), e = CameraKey.Or(key.elev, 0.3f);
+            float fov = CameraKey.Or(key.fov, 40), e = largo ? largoElev : CameraKey.Or(key.elev, 0.3f);
             float tk = 0;
             if (!double.IsNaN(stage.fightPhrase0) && sb >= stage.fightPhrase0)
             {
@@ -318,12 +321,14 @@ namespace LevantaBoi.CameraSystem
             if (live) duelD = snap ? dd : LBMath.Damp(duelD, dd, dd > duelD ? 0.25f : 0.9f, dt);
             // o povo da roda comeca a 13,6 u do centro: quando a camera passa do raio, sobe um pouco (o resto e a regra de perto da lente do povo)
             var pos = M + Vector3.up * 1.0f + dir * duelD;
-            for (int i = 0; i < 3 && Flat(pos - C).magnitude > duelMaxR; i++)   // no maximo +0,15 rad: mais que isso vira plongee e perde o povo
+            for (int i = 0; i < 3 && !largo && Flat(pos - C).magnitude > duelMaxR; i++)   // no maximo +0,15 rad: mais que isso vira plongee e perde o povo
             { e += 0.05f; dir = YawDir(yaw) * Mathf.Cos(e) + Vector3.up * Mathf.Sin(e); pos = M + Vector3.up * 1.0f + dir * duelD; }
             o.pos = pos; o.look = M + Vector3.up * 1.15f; o.fov = fov; o.phi = e;
         }
         [Tooltip("Raio maximo (no chao) da camera do duelo a partir do centro da roda: povo a 13,6 u menos 4,6 u de folga.")]
         public float duelMaxR = 9.0f;
+        [Tooltip("Largo do Boi (sb 100-124): desvio da guinada a partir do eixo da rua e elevacao (rad).")]
+        public float largoYaw = 0.3f, largoElev = 0.2f;
         [Tooltip("Razao minima entre as distancias (perto/longe) de Tonho e Boi ate a camera do duelo: ambos no plano medio.")]
         public float duelDepthRatio = 0.66f;
 

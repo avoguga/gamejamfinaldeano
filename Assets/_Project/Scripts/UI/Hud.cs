@@ -822,8 +822,9 @@ namespace LevantaBoi.UI
 
         void DrawVaral()
         {
-            const int gap = 26, cx = W / 2, y = 19;
-            int x0 = cx - (int)(1.5f * gap) - 14, x1 = cx + 2 * gap + 14;
+            // bandeirinhas em 2x (16x19 -> 32x38): em 1x elas sumiam a 480x270
+            const int gap = 44, cx = W / 2, y = 19;
+            int x0 = cx - (int)(1.5f * gap) - 24, x1 = cx + 2 * gap + 24;
             for (int x = x0; x <= x1; x++) { int yy = RopeY(x, x0, x1, y); cv.Px(x, yy, HudStyle.Tinta); cv.Px(x, yy - 1, HudStyle.Corda); }
             bool blink = sb * 2 - Math.Floor(sb * 2) < 0.5;
             for (int i = 0; i < flags.Count; i++)
@@ -833,7 +834,7 @@ namespace LevantaBoi.UI
                 bool big = f.state == 2;
                 int st = big && blink ? 1 : f.state;
                 var spr = UiIcons.Flag(Shape(f.move), st, FlagIcon(f));
-                float s = big ? 1.4f : 1f;
+                float s = big ? 2.5f : 2f;
                 cv.Blit(spr, fx - Mathf.RoundToInt(spr.w * s) / 2, fy - 1, s);
             }
         }
