@@ -86,9 +86,15 @@ namespace LevantaBoi.Gameplay
         Transform N(string n) => nodes.TryGetValue(n, out var t) ? t : null;
 
         // ------------------------------------------------------------ modelo .glb
+        /// <summary>Escala do Boi no jogo (o .glb fica em 1,0): visual, sombra e fitas seguem. Camera/duelo/garupa leem daqui.</summary>
+        public const float BoiScale = Sizes.Boi;
+        /// <summary>Assento da garupa (empty "seat" no corpo do Boi), ou null se o modelo nao tiver.</summary>
+        public Transform Seat => nodes.TryGetValue("seat", out var t) ? t : null;
+
         void BuildModel()
         {
             var front = new GameObject("Frente").transform; front.SetParent(visual, false);
+            if (kind == Kind.Boi) front.localScale = Vector3.one * BoiScale;
             var m = Instantiate(model, front); m.name = "Modelo";
             m.transform.localPosition = Vector3.zero; m.transform.localRotation = Quaternion.identity;
             foreach (var t in m.GetComponentsInChildren<Transform>(true)) if (!nodes.ContainsKey(t.name)) nodes[t.name] = t;
@@ -149,7 +155,7 @@ namespace LevantaBoi.Gameplay
 
             BuildRibbons();
 
-            float sr = kind == Kind.Boi ? 1.3f : kind == Kind.Povo ? 0.4f : 0.45f;
+            float sr = kind == Kind.Boi ? 1.3f * BoiScale : kind == Kind.Povo ? 0.4f : 0.45f;
             var shadow = new MeshKit(); shadow.Cylinder(new Vector3(0, 0.02f, 0), 0.001f, sr, sr, kind == Kind.Boi ? 12 : 10, H("#0E0B1F"), true);
             MeshKit.Spawn("Sombra", shadow.Build("sombra"), PsxMaterials.Lit(Color.white, 1), transform);
         }
@@ -181,11 +187,12 @@ namespace LevantaBoi.Gameplay
                 int idx = -1;
                 if (a.name.StartsWith("ribbon_")) int.TryParse(a.name.Substring(7).Split('_')[0], out idx);
                 var spec = dance ? dance.FindRibbon(modelId, a.name) : null;
-                if (spec != null) ribbons.Add(a, idx, spec.len, spec.width, spec.stiff, spec.dir, spec.colors);
+                float rs = kind == Kind.Boi ? BoiScale : 1f;   // o verlet anda em unidades de mundo: as fitas do Boi crescem junto
+                if (spec != null) ribbons.Add(a, idx, spec.len * rs, spec.width * rs, spec.stiff, spec.dir, spec.colors);
                 else
                 {
                     var c = Festa[n % Festa.Length];
-                    ribbons.Add(a, idx, kind == Kind.Boi ? 0.6f : 0.5f, kind == Kind.Boi ? 0.14f : 0.1f, a.name.Contains("tail") ? 0.25f : 0, Vector3.down, new[] { H(c), H(c), H(c), Color.Lerp(H(c), Color.white, 0.25f) });
+                    ribbons.Add(a, idx, kind == Kind.Boi ? 0.6f * rs : 0.5f, kind == Kind.Boi ? 0.14f * rs : 0.1f, a.name.Contains("tail") ? 0.25f : 0, Vector3.down, new[] { H(c), H(c), H(c), Color.Lerp(H(c), Color.white, 0.25f) });
                 }
                 n++;
             }

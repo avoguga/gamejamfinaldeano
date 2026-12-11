@@ -114,6 +114,12 @@ namespace LevantaBoi.EditorTools
                     bank.entries.Add(new SfxBankSO.Entry { id = id, clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path), gain = 1 });
                     break;
                 }
+            // torcida (FeelAudio do AUDIO): nome exato (o prefixo "ee" pegaria o SFX_Ee_Fraco)
+            foreach (var (id, file) in new[] { ("aplauso", "SFX_Aplauso"), ("ee", "SFX_Ee"), ("ee_forte", "SFX_Ee_Forte") })
+            {
+                var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(Root + "/Audio/SFX/" + file + ".wav");
+                if (clip) bank.entries.Add(new SfxBankSO.Entry { id = id, clip = clip, gain = 1 }); else Debug.LogWarning("[Importar] sem " + file);
+            }
             // calibracao (CalibrationAudio do AUDIO): Audio/SFX/Calib/CAL_*.wav
             foreach (var (id, file) in new[] { ("cal_zab_forte", "CAL_Zabumba_Forte"), ("cal_zab", "CAL_Zabumba"), ("cal_apito", "CAL_Apito"), ("cal_toque", "CAL_Toque") })
             {

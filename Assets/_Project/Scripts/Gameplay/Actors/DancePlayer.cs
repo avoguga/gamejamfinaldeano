@@ -441,6 +441,7 @@ namespace LevantaBoi.Gameplay
         {
             if (!anchor) return;
             if (cols == null || cols.Length == 0) cols = new[] { Color.white };
+            var lin = new Color[cols.Length]; for (int i = 0; i < cols.Length; i++) lin[i] = cols[i].linear; cols = lin;   // hex sRGB -> cor de vertice linear (BOI-ARTE: saiam pastel)
             list.Add(new Rb { anchor = anchor, index = index, len = Mathf.Max(0.05f, len), width = Mathf.Max(0.01f, width), stiff = Mathf.Clamp01(stiff), dir = new Vector3(-dirThree.x, dirThree.y, dirThree.z), cols = cols });
             topology = false;
         }
