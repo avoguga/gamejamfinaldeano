@@ -63,7 +63,7 @@ Prioridade de leitura: `Data/Import` (unity-assets) > `Audio/song.json` (audio) 
 ## 5. Import no Unity
 
 - `Scripts/Editor/Import/ArtImportPostprocessor.cs`: aplica as opções de import. `Art/Textures/PSX` fica point, sem mips, sem compressão, repeat. `Art/Textures/LUT` fica linear, point e clamp; `CLUT_` usa bilinear; `PAL_` é readable.
-- `Scripts/Editor/Import/ArtImportCheck.cs`: menu **LevantaBoi > Arte > Verificar modelos importados**, ou em batch `-executeMethod LevantaBoi.EditorTools.ArtImportCheck.Run`. Carrega cada `.glb` via glTFast e confere tris, materiais, uv2 (ink/role) e os pivôs do rig. Grava `Tools~/export/unity_import_report.json`. Última execução: 35/35 ok.
+- `Scripts/Editor/Import/ArtImportCheck.cs`: menu **LevantaBoi > Arte > Verificar modelos importados**, ou em batch `-executeMethod LevantaBoi.EditorTools.ArtImportCheck.Run`. Carrega cada `.glb` via glTFast e confere tris, materiais, uv2 (ink/role) e os pivôs do rig. Grava `Tools~/export/unity_import_report.json`. Última execução (11/12): 51/51 ok.
 - Env e povo são só vertex colour. Para o glTF manter o `TEXCOORD_1` (ink, role), eles levam um `TEXCOORD_0` zerado e uma textura branca 4x4 multiplicada no material (o exportador do Blender descarta UVs de materiais sem textura).
 - `povo_lod1.glb`: figura de fundo (REV_ARTE c4) com os mesmos pivôs `armL`/`armR` e os 3 chapéus opcionais `hat_*` (cerca de 10 tris cada; mostrar 0 ou 1).
 
@@ -80,9 +80,10 @@ Rodam dentro do `refine.py`. Nenhum nó do rig é renomeado: os passes só **acr
 | Biluca (c2) | espada longa (a do Tonho, lâmina ×1,4) no lugar do pandeiro | `item_espada_*` (filhos de `item`) |
 | Kel (c2) | lira dourada em U de 0,3 u | `item` (novo, sob `itemPivot`), `item_lira`, `item_lira_cordas` |
 | Dedé (c2) | estrela de 5 pontas de 0,5 u na vara, espelho no centro | `item_star`, `item_star_mirror` |
+| Boi (mãos do miolo) | punho segurando o aro da armação na frente, para closes: palma e polegar por dentro, bloco de 4 dedos por cima do aro e descendo por fora, unhas nas pontas (sulcos e unhas na textura 8x8 `T_MaoMiolo`, `M_pele_miolo`). 42 tris por mão | `dancer_handL`, `dancer_handR` (filhos de `skirtG`) |
 | Boi (c3) | `jaw` com pivô na dobradiça (traseira de cima da mandíbula); `lidL/R` com pivô no centro do olho; saia erguida para mostrar 0,3 u das pernas do brincante; alpargata escura; corpo de veludo arredondado (Catmull-Clark + 230 tris); nós `knot_NN` com 6 tris | (nenhum) |
 
-Orçamentos finais: Tonho 722, Mateus 680, Zefa 498, Biluca 570, Kel 538, Dedé 505, masc1/2 540, Boi 1079, povo 196 (LOD1 31).
+Orçamentos finais: Tonho 722, Mateus 680, Zefa 498, Biluca 570, Kel 538, Dedé 505, masc1/2 540, Boi 1074 (com as mãos), povo 196 (LOD1 117 com os 3 chapéus).
 O Mateus já vem do protoF com o cone torto 12°.
 
 ## 7. Peças de cenário para o WorldBuilder (pedido do cenario)
@@ -110,3 +111,22 @@ Ids em `TEXCOORD_2.y*255`: 6 porta (folha com 1,6 u ou mais de altura), 7 venezi
 Para os ids 6 a 9, `TEXCOORD_0` vai de 0..1 por folha, vidro ou peça (u na horizontal da fachada, v de baixo para cima).
 Variação por casa: deslocamento de ±0,03 no canal de sombra (`TEXCOORD_2.x`). Sobrevive à recoloração por clipe.
 **Atenção ao V no glTFast:** como no uv1 dos personagens, o y de TODOS os canais UV chega como 1−y na Unity. Desfaça isso no shader: id = round((1−uv2.y)*255), papel = round((1−uv1.y)*255), e amostre as fachadas com (u, 1−v) para a porta ficar de pé.
+
+### 7.2 Lote festa / título / Levanta (11/12)
+
+Mesmas convenções da seção 7 (pivô na base, frente +Z, unlit, vertex colour assado, uv0/uv1/uv2 como acima; V invertido pelo glTFast). Gerados pelo `inpage.js` do protoF (passo 1) e refinados no `refine.py`. Sockets são nós vazios no .glb.
+
+| peça | paleta | o que é | tris | sockets / nós |
+|---|---|---|---|---|
+| `env_casa_esquina_esq` | (fachada, seed 24) | `env_casa_esquina` espelhada em X (winding corrigido), para o outro lado da rua: chanfro à esquerda | 225 | |
+| `env_estandarte` | boi | estandarte do folguedo: mastro de 2,9 u, travessa com 3 ponteiras, bandeira 1,0 × 1,4 u com ponta, borda, estrela (frente e verso), franja de 14 triângulos e 2 fitas. Bandeira dupla face, 6 cm à frente do mastro (passe `estandarte_front` no `redesign.py`; no protoF o mastro cortava a estrela) | 162 | `topo` (0; 2,9; 0), `pega` (0; 1,0; 0) para a mão |
+| `env_fogos_estouro` | festa | estouro: 18 raios em cartões cruzados + clarão central, raio ~1,0–1,4 u. Escalar/girar por instância | 80 | |
+| `env_fogos_chuveiro` | festa | chorão: 10 arcos caindo (tiras de 2 faces), dourado | 200 | |
+| `env_serpentinas` | festa | 3 serpentinas de papel (~1,3 u, caindo, 2 faces), cores flag, flag+2, flag+4 | 336 | malhas `serpentina_1`, `serpentina_2` |
+| `env_bandeirinhas_seg3` / `_seg6` | festa | segmento modular de bandeirinhas ao longo de +X, 3 u (8 bandeiras, flecha 0,3) e 6 u (16, flecha 0,6). Encadear socket_b → socket_a | 80 / 96 | `socket_a` (0,0,0), `socket_b` (3 ou 6, 0, 0) |
+| `env_roda_velas` | levanta | anel de 16 velas (r 2,4 u, alturas 0,26–0,46) para o Morre/Levanta; chamas numa malha separada para piscar/acender | 576 | nó `chama`; `candle_00`..`candle_15` na ponta de cada pavio (luz/partícula) |
+| `env_vagalumes_fita` | levanta | fita-vaga-lume: hélice subindo 5,5 u, larga no meio, 2 faces. `uv0.x` vai de 0 a 1 ao longo da fita: rolar no shader para a luz subir | 192 | |
+| `env_igreja_hero` | boi | igreja herói do título: pilastras, 3 portas + degraus, 3 sacadas do coro, óculo, frontão com volutas e pinhas, torres com aberturas, cruzes. Acima da meta de ~600 | 688 | |
+| `env_largo_titulo` | boi | cenário do título ao entardecer: chão em disco (pedra portuguesa no uv), cruzeiro, bancos, 2 postes com lanterna, bandeirinhas; a igreja herói 12 u atrás e 2 coqueiros em malhas separadas | 1610 | malhas `igreja`, `coqueiros`; `camera_titulo` (0; 1,7; 14), `logo` (0; 9; −6), `spawn_tonho` (0; 0; 5) |
+
+Prévias: `Docs/previews/<nome>.png` (4 vistas orto). Closes em perspectiva: `Docs/previews/closeup_{boi_maos,roda_velas,largo_titulo,igreja_hero,estandarte}.png`, gerados por `Tools~/blender/closeups.py` (só renderiza, não exporta).

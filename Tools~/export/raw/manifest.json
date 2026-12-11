@@ -1,7 +1,7 @@
 {
  "schema": "levantaboi.models-raw/1",
  "source": "protoF js/art (ACT, M, WD, ENV) via tools/unity_export",
- "exported": "2026-12-11T06:17:09.943Z",
+ "exported": "2026-12-11T09:52:32.244Z",
  "assets": [
   {
    "name": "povo",
@@ -311,46 +311,6 @@
     "ribbon_08",
     "ribbon_09",
     "ribbon_10"
-   ]
-  },
-  {
-   "name": "zefa",
-   "file": "zefa.glb",
-   "tris": 1318,
-   "bytes": 110176,
-   "nodes": [
-    "zefa",
-    "body",
-    "hips",
-    "thighL",
-    "shinL",
-    "footL",
-    "thighR",
-    "shinR",
-    "footR",
-    "chest",
-    "head",
-    "hatPivot",
-    "hat",
-    "ribbon_00",
-    "ribbon_01",
-    "ribbon_02",
-    "ribbon_03",
-    "ribbon_04",
-    "ribbon_05",
-    "ribbon_06",
-    "ribbon_07",
-    "ribbon_08",
-    "ribbon_09",
-    "ribbon_10",
-    "ribbon_11",
-    "uArmL",
-    "fArmL",
-    "handL",
-    "uArmR",
-    "fArmR",
-    "handR",
-    "itemPivot"
    ]
   },
   {
@@ -817,6 +777,46 @@
     "camera_titulo",
     "logo",
     "spawn_tonho"
+   ]
+  },
+  {
+   "name": "zefa",
+   "file": "zefa.glb",
+   "tris": 1284,
+   "bytes": 98912,
+   "nodes": [
+    "zefa",
+    "body",
+    "hips",
+    "thighL",
+    "shinL",
+    "footL",
+    "thighR",
+    "shinR",
+    "footR",
+    "chest",
+    "head",
+    "hatPivot",
+    "hat",
+    "ribbon_00",
+    "ribbon_01",
+    "ribbon_02",
+    "ribbon_03",
+    "ribbon_04",
+    "ribbon_05",
+    "ribbon_06",
+    "ribbon_07",
+    "ribbon_08",
+    "ribbon_09",
+    "ribbon_10",
+    "ribbon_11",
+    "uArmL",
+    "fArmL",
+    "handL",
+    "uArmR",
+    "fArmR",
+    "handR",
+    "itemPivot"
    ]
   }
  ]

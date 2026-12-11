@@ -1,0 +1,1023 @@
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.3/staging' branch; Version is '6000.3.21f1 (c02631ffc030) revision 12592689'; Using compiler version '194234433'; Build Type 'Release'
+OS: 'Windows 11  (10.0.26300) Professional' Language: 'pt' Physical Memory: 32690 MB
+[Licensing::IpcConnector] Channel LicenseClient-User doesn't exist
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-12-11T09:23:06Z
+[Licensing::Module] Successfully launched the LicensingClient (PId: 10672)
+
+COMMAND LINE ARGUMENTS:
+C:\Program Files\Unity\Hub\Editor\6000.3.21f1\Editor\Unity.exe
+-batchmode
+-quit
+-projectPath
+C:/Users/User/Documents/MANGO - Projetos e documentos/LevantaBoi-Unity
+-executeMethod
+LevantaBoi.EditorTools.ArtImportCheck.Run
+-logFile
+C:/Users/User/Documents/MANGO - Projetos e documentos/LevantaBoi-Unity/Tools~/export/artcheck.log
+Successfully changed project path to: C:/Users/User/Documents/MANGO - Projetos e documentos/LevantaBoi-Unity
+C:/Users/User/Documents/MANGO - Projetos e documentos/LevantaBoi-Unity
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+Player connection [28964]  Target information:
+
+Player connection [28964]  * "[IP] 192.168.0.34 [Port] 55504 [Flags] 2 [Guid] 3670960390 [EditorId] 3670960390 [Version] 1048832 [Id] WindowsEditor(7,DESKTOP-9J63D1G) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [28964]  * "[IP] 100.72.124.47 [Port] 55504 [Flags] 2 [Guid] 3670960390 [EditorId] 3670960390 [Version] 1048832 [Id] WindowsEditor(7,DESKTOP-9J63D1G) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [28964] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [28964] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Starting IPC server.
+Waiting for clients to connect on \\.\pipe\Unity-LicenseClient-User, press Ctrl-C to exit.
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-User" at "2026-12-11T09:23:06.4774113Z"
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 10672, path: "C:/Program Files/Unity/Hub/Editor/6000.3.21f1/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Package Manager] Connected to IPC stream "Upm-29364" after 0.3 seconds.
+[Licensing::Module] Licensing is not yet initialized.
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.18.1+9fbee8e
+  Session Id:              1783fab402484ea3bde9a666f2ff2853
+  Correlation Id:          abe55e0d0fd3633d58ba20f03e5a4eff
+  External correlation Id: 8383748387233827785
+  Machine Id:              mqEHzxfsiMYYg+VuROq3HgaEsw0=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-User" (connect: 0.38s, validation: 0.15s, handshake: 0.05s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-User-notifications" at "2026-12-11T09:23:06.6748973Z"
+[Licensing::Module] Connected to LicensingClient (PId: 10672, launch time: 0.01, total connection time: 0.57s)
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 4673198964576-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.01
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 0.65s
+[Licensing::Module] Licensing is initialized (took 0.15s).
+[Licensing::Client] Successfully resolved entitlement details
+Library Redirect Path: Library/
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Refreshing native plugins compatible for Editor in 0.17 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Initialize engine version: 6000.3.21f1 (c02631ffc030)
+[Subsystems] Discovering subsystems at path C:/Program Files/Unity/Hub/Editor/6000.3.21f1/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path C:/Users/User/Documents/MANGO - Projetos e documentos/LevantaBoi-Unity/Assets
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+d3d12: failed to query info queue interface (0x80004002).
+Direct3D:
+    Version:         Direct3D 12 [level 12.2]
+    Renderer:        AMD Radeon RX 6750 XT (ID=0x73df)
+    Vendor:          ATI
+    VRAM:            12243 MB
+    App VRAM Budget: 11475 MB
+    Driver:          32.0.21030.2001
+Initialize mono
+Mono path[0] = 'C:/Program Files/Unity/Hub/Editor/6000.3.21f1/Editor/Data/Managed'
+Mono path[1] = 'C:/Program Files/Unity/Hub/Editor/6000.3.21f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'C:/Program Files/Unity/Hub/Editor/6000.3.21f1/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56364
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.3.21f1/Editor/Data/PlaybackEngines/WebGLSupport/UnityEditor.WebGL.Extensions.dll
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.3.21f1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+[Licensing::Client] Successfully resolved entitlement details
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.3.21f1/Editor/Data/PlaybackEngines/MetroSupport/UnityEditor.UWP.Extensions.dll
+Registered in 0.007356 seconds.
+- Loaded All Assemblies, in  0.458 seconds
+Native extension for UWP target not found
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+Package Manager log level set to [2]
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:False
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  0.407 seconds
+Domain Reload Profiling: 860ms
+	BeginReloadAssembly (166ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (0ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (9ms)
+	RebuildCommonClasses (38ms)
+	RebuildNativeTypeToScriptingClass (13ms)
+	initialDomainReloadingComplete (62ms)
+	LoadAllAssembliesAndSetupDomain (174ms)
+		LoadAssemblies (151ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (169ms)
+			TypeCache.Refresh (168ms)
+				TypeCache.ScanAssembly (155ms)
+			BuildScriptInfoCaches (0ms)
+			ResolveRequiredComponents (0ms)
+	FinalizeReload (407ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (370ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (60ms)
+			SetLoadedEditorAssemblies (4ms)
+			BeforeProcessingInitializeOnLoad (86ms)
+			ProcessInitializeOnLoadAttributes (142ms)
+			ProcessInitializeOnLoadMethodAttributes (78ms)
+			AfterProcessingInitializeOnLoad (0ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (0ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 57 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.cinemachine@3.1.2 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.cinemachine@b2e7bffab772)
+    com.unity.ide.rider@3.0.40 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.ide.rider@e4950c6d131b)
+    com.unity.ide.visualstudio@2.0.26 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.ide.visualstudio@a99d56dec63f)
+    com.unity.inputsystem@1.20.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.inputsystem@7a4e1a2a8194)
+    com.unity.splines@2.9.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.splines@e6e1d5900acc)
+    com.unity.timeline@1.8.12 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.timeline@8cd8509afae5)
+    com.unity.mathematics@1.3.3 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.mathematics@19a9377c4ffa)
+    com.unity.settings-manager@2.1.1 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.settings-manager@0b8638c5ce86)
+    com.unity.searcher@4.9.4 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.searcher@d45a78918735)
+    com.unity.burst@1.8.30 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.burst@2f3d916873ea)
+    com.unity.collections@2.6.8 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.collections@84e8eb3fc12e)
+    com.unity.nuget.mono-cecil@1.11.6 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.nuget.mono-cecil@ecb9724e46ff)
+    com.unity.test-framework.performance@3.5.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.test-framework.performance@8b56083ec0f0)
+  Built-in packages:
+    com.unity.render-pipelines.universal@17.3.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.render-pipelines.universal@8aa8d736cba6)
+    com.unity.shadergraph@17.3.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.shadergraph@aa8306cf39d6)
+    com.unity.test-framework@1.6.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.test-framework@bd7f943e9647)
+    com.unity.ugui@2.0.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.ugui@e20f1880fa04)
+    com.unity.modules.accessibility@1.0.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.modules.accessibility)
+    com.unity.modules.adaptiveperformance@1.0.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.modules.adaptiveperformance)
+    com.unity.modules.ai@1.0.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.modules.ai)
+    com.unity.modules.androidjni@1.0.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.modules.androidjni)
+    com.unity.modules.animation@1.0.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.modules.animation)
+    com.unity.modules.assetbundle@1.0.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.modules.assetbundle)
+    com.unity.modules.audio@1.0.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.modules.audio)
+    com.unity.modules.cloth@1.0.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.modules.cloth)
+    com.unity.modules.director@1.0.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.modules.director)
+    com.unity.modules.imageconversion@1.0.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.modules.imageconversion)
+    com.unity.modules.imgui@1.0.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.modules.jsonserialize)
+    com.unity.modules.particlesystem@1.0.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.modules.particlesystem)
+    com.unity.modules.physics@1.0.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.modules.physics)
+    com.unity.modules.physics2d@1.0.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.modules.physics2d)
+    com.unity.modules.screencapture@1.0.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.modules.screencapture)
+    com.unity.modules.terrain@1.0.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.modules.terrain)
+    com.unity.modules.terrainphysics@1.0.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.modules.terrainphysics)
+    com.unity.modules.tilemap@1.0.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.modules.tilemap)
+    com.unity.modules.ui@1.0.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.modules.uielements)
+    com.unity.modules.umbra@1.0.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.modules.umbra)
+    com.unity.modules.unityanalytics@1.0.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.modules.unityanalytics)
+    com.unity.modules.unitywebrequest@1.0.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.modules.unitywebrequest)
+    com.unity.modules.unitywebrequestassetbundle@1.0.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.modules.unitywebrequestassetbundle)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.modules.unitywebrequestaudio)
+    com.unity.modules.unitywebrequesttexture@1.0.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.modules.unitywebrequesttexture)
+    com.unity.modules.unitywebrequestwww@1.0.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.modules.unitywebrequestwww)
+    com.unity.modules.vectorgraphics@1.0.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.modules.vectorgraphics)
+    com.unity.modules.vehicles@1.0.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.modules.vehicles)
+    com.unity.modules.video@1.0.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.modules.video)
+    com.unity.modules.vr@1.0.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.modules.vr)
+    com.unity.modules.wind@1.0.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.modules.wind)
+    com.unity.modules.xr@1.0.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.modules.xr)
+    com.unity.modules.subsystems@1.0.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.modules.subsystems)
+    com.unity.modules.hierarchycore@1.0.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.modules.hierarchycore)
+    com.unity.ext.nunit@2.0.5 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.ext.nunit@d8c07649098d)
+    com.unity.render-pipelines.core@17.3.0 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.render-pipelines.core@c67c01575725)
+    com.unity.render-pipelines.universal-config@17.0.3 (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.render-pipelines.universal-config@8dc1aab4af1d)
+  Local Tarball packages:
+    com.unity.cloud.gltfast@file:C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Packages\tarballs\com.unity.cloud.gltfast-6.10.2.tgz (location: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\Library\PackageCache\com.unity.cloud.gltfast@109c26b8bc67)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.02 seconds
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+[ScriptCompilation] Requested script compilation because: Assetdatabase observed changes in script compilation related files
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:80
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\User\Documents\MANGO - Projetos e documentos\LevantaBoi-Unity\
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 37.6148ms
+Starting: C:\Program Files\Unity\Hub\Editor\6000.3.21f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: C:/Users/User/Documents/MANGO - Projetos e documentos/LevantaBoi-Unity
+DisplayProgressbar: Compiling Scripts
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/ConfigurePostProcessors application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/ConfigurePostProcessors'
+warn: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Assembly system.runtime.interopservices.windowsruntime has duplicate hint path. Ignoring "C:\Program Files\Unity\Hub\Editor\6000.3.21f1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Runtime.InteropServices.WindowsRuntime.dll" in favor of "C:\Program Files\Unity\Hub\Editor\6000.3.21f1\Editor\Data\NetStandard\Extensions\2.0.0\System.Runtime.InteropServices.WindowsRuntime.dll"
+warn: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Assembly system.componentmodel.composition has duplicate hint path. Ignoring "C:\Program Files\Unity\Hub\Editor\6000.3.21f1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\System.ComponentModel.Composition.dll" in favor of "C:\Program Files\Unity\Hub\Editor\6000.3.21f1\Editor\Data\NetStandard\compat\2.1.0\shims\netfx\System.ComponentModel.Composition.dll"
+info: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Resolved Unity.Burst.Cecil, Version=0.11.6.0, Culture=neutral, PublicKeyToken=50cebf1cceb9d05e with Library\PackageCache\com.unity.burst@2f3d916873ea\Unity.Burst.CodeGen\Unity.Burst.Cecil.dll
+info: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Resolved Mono.Cecil, Version=0.11.5.0, Culture=neutral, PublicKeyToken=50cebf1cceb9d05e with Library\PackageCache\com.unity.nuget.mono-cecil@ecb9724e46ff\Mono.Cecil.dll
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/ConfigurePostProcessors'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/ConfigurePostProcessors application/grpc - - 200 - application/grpc 58.4635ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      Processing assembly Library/Bee/artifacts/1900b0aE.dag/LevantaBoi.Rhythm.dll, with 139 defines and 265 references
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      processors: Unity.Jobs.CodeGen.JobsILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running Unity.Jobs.CodeGen.JobsILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly application/grpc - - 200 - application/grpc 15.7358ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      Processing assembly Library/Bee/artifacts/1900b0aE.dag/LevantaBoi.Camera.dll, with 139 defines and 270 references
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      processors: Unity.Jobs.CodeGen.JobsILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running Unity.Jobs.CodeGen.JobsILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly application/grpc - - 200 - application/grpc 2.8293ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      Processing assembly Library/Bee/artifacts/1900b0aE.dag/LevantaBoi.UI.dll, with 139 defines and 268 references
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      processors: Unity.Jobs.CodeGen.JobsILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running Unity.Jobs.CodeGen.JobsILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly application/grpc - - 200 - application/grpc 2.3524ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      Processing assembly Library/Bee/artifacts/1900b0aE.dag/LevantaBoi.Gameplay.dll, with 139 defines and 269 references
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      processors: Unity.Jobs.CodeGen.JobsILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running Unity.Jobs.CodeGen.JobsILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly application/grpc - - 200 - application/grpc 3.1160ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      Processing assembly Library/Bee/artifacts/1900b0aE.dag/LevantaBoi.Fight.dll, with 139 defines and 268 references
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      processors: Unity.Jobs.CodeGen.JobsILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running Unity.Jobs.CodeGen.JobsILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly application/grpc - - 200 - application/grpc 2.5338ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      Processing assembly Library/Bee/artifacts/1900b0aE.dag/LevantaBoi.Tests.PlayMode.dll, with 139 defines and 264 references
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      processors: Unity.Jobs.CodeGen.JobsILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      Processing assembly Library/Bee/artifacts/1900b0aE.dag/LevantaBoi.Tests.EditMode.dll, with 137 defines and 275 references
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      processors: Unity.Jobs.CodeGen.JobsILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running Unity.Jobs.CodeGen.JobsILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running Unity.Jobs.CodeGen.JobsILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly application/grpc - - 200 - application/grpc 2.9614ms
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly application/grpc - - 200 - application/grpc 2.9992ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      Processing assembly Library/Bee/artifacts/1900b0aE.dag/LevantaBoi.Editor.dll, with 137 defines and 285 references
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      processors: Unity.Jobs.CodeGen.JobsILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running Unity.Jobs.CodeGen.JobsILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly application/grpc - - 200 - application/grpc 2.3163ms
+ExitCode: 0 Duration: 1s636ms
+[657/852    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[820/852    0s] Csc Library/Bee/artifacts/1900b0aE.dag/LevantaBoi.Rhythm.dll (+2 others)
+[821/852    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/LevantaBoi.Rhythm.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/LevantaBoi.Rhythm.dll, with 139 defines and 265 references
+
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[822/852    0s] CopyFiles Library/ScriptAssemblies/LevantaBoi.Rhythm.dll
+[823/852    0s] CopyFiles Library/ScriptAssemblies/LevantaBoi.Rhythm.pdb
+[824/852    0s] Csc Library/Bee/artifacts/1900b0aE.dag/LevantaBoi.Camera.dll (+2 others)
+[825/852    0s] Csc Library/Bee/artifacts/1900b0aE.dag/LevantaBoi.UI.dll (+2 others)
+[826/852    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/LevantaBoi.Camera.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/LevantaBoi.Camera.dll, with 139 defines and 270 references
+
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[827/852    0s] CopyFiles Library/ScriptAssemblies/LevantaBoi.Camera.pdb
+[828/852    0s] CopyFiles Library/ScriptAssemblies/LevantaBoi.Camera.dll
+[829/852    0s] Csc Library/Bee/artifacts/1900b0aE.dag/LevantaBoi.Gameplay.dll (+2 others)
+[830/852    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/LevantaBoi.UI.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/LevantaBoi.UI.dll, with 139 defines and 268 references
+
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[831/852    0s] CopyFiles Library/ScriptAssemblies/LevantaBoi.UI.pdb
+[832/852    0s] CopyFiles Library/ScriptAssemblies/LevantaBoi.UI.dll
+[833/852    0s] Csc Library/Bee/artifacts/1900b0aE.dag/LevantaBoi.Fight.dll (+2 others)
+[834/852    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/LevantaBoi.Gameplay.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/LevantaBoi.Gameplay.dll, with 139 defines and 269 references
+
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[835/852    0s] CopyFiles Library/ScriptAssemblies/LevantaBoi.Gameplay.pdb
+[836/852    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/LevantaBoi.Fight.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/LevantaBoi.Fight.dll, with 139 defines and 268 references
+
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[837/852    0s] CopyFiles Library/ScriptAssemblies/LevantaBoi.Fight.pdb
+[838/852    0s] CopyFiles Library/ScriptAssemblies/LevantaBoi.Fight.dll
+[839/852    0s] Csc Library/Bee/artifacts/1900b0aE.dag/LevantaBoi.Tests.PlayMode.dll (+2 others)
+[840/852    0s] Csc Library/Bee/artifacts/1900b0aE.dag/LevantaBoi.Tests.EditMode.dll (+2 others)
+[841/852    0s] Csc Library/Bee/artifacts/1900b0aE.dag/LevantaBoi.Editor.dll (+2 others)
+[842/852    0s] CopyFiles Library/ScriptAssemblies/LevantaBoi.Gameplay.dll
+[843/852    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/LevantaBoi.Tests.EditMode.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/LevantaBoi.Tests.EditMode.dll, with 137 defines and 275 references
+
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[844/852    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/LevantaBoi.Tests.PlayMode.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/LevantaBoi.Tests.PlayMode.dll, with 139 defines and 264 references
+
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[845/852    0s] CopyFiles Library/ScriptAssemblies/LevantaBoi.Tests.EditMode.dll
+[846/852    0s] CopyFiles Library/ScriptAssemblies/LevantaBoi.Tests.EditMode.pdb
+[847/852    0s] CopyFiles Library/ScriptAssemblies/LevantaBoi.Tests.PlayMode.dll
+[848/852    0s] CopyFiles Library/ScriptAssemblies/LevantaBoi.Tests.PlayMode.pdb
+[849/852    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/LevantaBoi.Editor.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/LevantaBoi.Editor.dll, with 137 defines and 285 references
+
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[850/852    0s] CopyFiles Library/ScriptAssemblies/LevantaBoi.Editor.pdb
+[851/852    0s] CopyFiles Library/ScriptAssemblies/LevantaBoi.Editor.dll
+*** Tundra build success (1.60 seconds), 33 items updated, 852 evaluated
+AssetDatabase: script compilation time: 2.092540s
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  1.467 seconds
+'Packages/com.unity.cinemachine/Editor/Editors/CinemachineVirtualCameraBaseEditor.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+'Packages/com.unity.cinemachine/Editor/Obsolete/CinemachineVirtualCameraBaseEditor.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+Refreshing native plugins compatible for Editor in 0.52 ms, found 0 plugins.
+Native extension for UWP target not found
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  3.081 seconds
+Domain Reload Profiling: 4539ms
+	BeginReloadAssembly (315ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (33ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (134ms)
+	RebuildCommonClasses (35ms)
+	RebuildNativeTypeToScriptingClass (12ms)
+	initialDomainReloadingComplete (31ms)
+	LoadAllAssembliesAndSetupDomain (1065ms)
+		LoadAssemblies (1009ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (162ms)
+			TypeCache.Refresh (100ms)
+				TypeCache.ScanAssembly (93ms)
+			BuildScriptInfoCaches (50ms)
+			ResolveRequiredComponents (10ms)
+	FinalizeReload (3081ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (2754ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (28ms)
+			SetLoadedEditorAssemblies (3ms)
+			BeforeProcessingInitializeOnLoad (166ms)
+			ProcessInitializeOnLoadAttributes (2367ms)
+			ProcessInitializeOnLoadMethodAttributes (177ms)
+			AfterProcessingInitializeOnLoad (12ms)
+			EditorAssembliesLoaded (1ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (40ms)
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+[ScriptCompilation] Requested script compilation because: Assetdatabase observed changes in script compilation related files
+AssetDatabase: script compilation time: 0.000580s
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/Ping'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/Ping application/grpc - - 200 - application/grpc 0.2020ms
+Starting: C:\Program Files\Unity\Hub\Editor\6000.3.21f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: C:/Users/User/Documents/MANGO - Projetos e documentos/LevantaBoi-Unity
+ExitCode: 4 Duration: 0s166ms
+Rebuilding DAG because FileSignature timestamp changed: Library/Bee/1900b0aE-inputdata.json
+*** Tundra requires additional run (0.14 seconds), 0 items updated, 530 evaluated
+Starting: C:\Program Files\Unity\Hub\Editor\6000.3.21f1\Editor\Data\netcorerun\netcorerun.exe "C:\Program Files\Unity\Hub\Editor\6000.3.21f1\Editor\Data\Tools\BuildPipeline\ScriptCompilationBuildProgram.exe" "Library/Bee/1900b0aE.dag.json" "Library/Bee/1900b0aE-inputdata.json" "Library\Bee\buildprogram0.traceevents"
+WorkingDir: C:/Users/User/Documents/MANGO - Projetos e documentos/LevantaBoi-Unity
+ExitCode: 0 Duration: 0s744ms
+Starting: C:\Program Files\Unity\Hub\Editor\6000.3.21f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --dagfilejson="Library\Bee\1900b0aE.dag.json" --profile="Library/Bee/backend2.traceevents" ScriptAssemblies
+WorkingDir: C:/Users/User/Documents/MANGO - Projetos e documentos/LevantaBoi-Unity
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/ConfigurePostProcessors application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/ConfigurePostProcessors'
+info: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Current configuration matches the requested one, skipping
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/ConfigurePostProcessors'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/ConfigurePostProcessors application/grpc - - 200 - application/grpc 1.3059ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly application/grpc -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      Processing assembly Library/Bee/artifacts/1900b0aE.dag/LevantaBoi.Tests.PlayMode.dll, with 139 defines and 264 references
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      processors: Unity.Jobs.CodeGen.JobsILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running Unity.Jobs.CodeGen.JobsILPostProcessor
+info: Unity.ILPP.Runner.PostProcessingPipeline[0]
+      running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'gRPC - /UnityILPP.PostProcessing/PostProcessAssembly'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/2 POST http://ilpp/UnityILPP.PostProcessing/PostProcessAssembly application/grpc - - 200 - application/grpc 2.0925ms
+ExitCode: 0 Duration: 0s693ms
+Finished compiling graph: 856 nodes, 15476 flattened edges (12874 ToBuild, 136 ToUse), maximum node priority 944
+[484/852    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/LevantaBoi.Tests.PlayMode.rsp
+[664/852    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[848/852    0s] Csc Library/Bee/artifacts/1900b0aE.dag/LevantaBoi.Tests.PlayMode.dll (+2 others)
+[849/852    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/LevantaBoi.Tests.PlayMode.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/LevantaBoi.Tests.PlayMode.dll, with 139 defines and 264 references
+
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[850/852    0s] CopyFiles Library/ScriptAssemblies/LevantaBoi.Tests.PlayMode.pdb
+[851/852    0s] CopyFiles Library/ScriptAssemblies/LevantaBoi.Tests.PlayMode.dll
+*** Tundra build success (0.67 seconds), 6 items updated, 852 evaluated
+Reloading assemblies after forced synchronous recompile.
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.978 seconds
+Refreshing native plugins compatible for Editor in 0.60 ms, found 0 plugins.
+Native extension for UWP target not found
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+Assembly reference Packages/com.unity.cinemachine/Editor/Samples/ExposeHDRPInternals/HDRP-Editor-ref.asmref has no target assembly definition
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  0.861 seconds
+Domain Reload Profiling: 1832ms
+	BeginReloadAssembly (654ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (39ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (377ms)
+	RebuildCommonClasses (57ms)
+	RebuildNativeTypeToScriptingClass (16ms)
+	initialDomainReloadingComplete (40ms)
+	LoadAllAssembliesAndSetupDomain (203ms)
+		LoadAssemblies (205ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (164ms)
+			TypeCache.Refresh (8ms)
+				TypeCache.ScanAssembly (0ms)
+			BuildScriptInfoCaches (123ms)
+			ResolveRequiredComponents (31ms)
+	FinalizeReload (862ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (630ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (35ms)
+			SetLoadedEditorAssemblies (4ms)
+			BeforeProcessingInitializeOnLoad (196ms)
+			ProcessInitializeOnLoadAttributes (293ms)
+			ProcessInitializeOnLoadMethodAttributes (90ms)
+			AfterProcessingInitializeOnLoad (11ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (31ms)
+Refreshing native plugins compatible for Editor in 0.63 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a3bba74faf414174aafc5e9c8850e6fd): Total: 11.398 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	Summary:
+		Imports: total=0 (actual=0, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=4498 ms
+		Asset DB Callback time: managed=419 ms, native=32 ms
+		Scripting: domain reloads=2, domain reload time=2472 ms, compile time=3913 ms, other=62 ms
+		Project Asset Count: scripts=1167, non-scripts=2392
+		Asset File Changes: new=1, changed=9, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokeCustomDependenciesCallbacks: 0.002ms
+	InvokePackagesCallback: 38.423ms
+	ApplyChangesToAssetFolders: 1.011ms
+	Scan: 146.529ms
+	OnSourceAssetsModified: 1.460ms
+	CategorizeAssetsWithTransientArtifact: 25.962ms
+	ProcessAssetsWithTransientArtifactChanges: 53.196ms
+	CategorizeAssets: 57.388ms
+	ImportOutOfDateAssets: 3954.199ms (35.190ms without children)
+		CompileScripts: 3912.661ms
+		CollectScriptTypesHashes: 3.366ms
+		ReloadNativeAssets: 0.871ms
+		UnloadImportedAssets: 1.054ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.555ms
+		InitializingProgressBar: 0.001ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.001ms
+		OnDemandSchedulerStart: 0.500ms
+	PostProcessAllAssets: 418.483ms
+	Hotreload: 5.354ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.003ms
+	UnloadStreamsBegin: 1.258ms
+	PersistCurrentRevisions: 0.097ms
+	UnloadStreamsEnd: 0.001ms
+	GenerateScriptTypeHashes: 4.468ms
+	Untracked: 6694.512ms
+
+Application.AssetDatabase Initial Refresh End
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.01 seconds
+Scanning for USB devices : 15.115ms
+Initializing Unity extensions:
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-LEVANTA, BOI!
+Unloading 56 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 4814 unused Assets / (11.9 MB). Loaded Objects now: 5619.
+Memory consumption went from 202.3 MB to 190.4 MB.
+Total: 11.934200 ms (FindLiveObjects: 0.303800 ms CreateObjectMapping: 0.233200 ms MarkObjects: 7.122500 ms  DeleteObjects: 4.274100 ms)
+
+Asset Pipeline Refresh (id=04ff7629152024c4a8e6c28a8f40f7eb): Total: 0.043 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/PSX/T_Chita.png using Guid(fc285c0e7fae0e948b631cc3f722644e) (TextureImporter) -> (artifact id: 'b497586817f1ff514987d6d9a692141a') in 0.0287569 seconds
+Refreshing native plugins compatible for Editor in 0.51 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=49903232e717d484c89949f3e452d4d5): Total: 0.058 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/PSX/T_EspelhosChapeu.png using Guid(949dbb0e167f2544398f358534a336b3) (TextureImporter) -> (artifact id: '69e43cedcc1adf036f5c5ff126c28743') in 0.0032225 seconds
+Refreshing native plugins compatible for Editor in 0.49 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ac4aa6243f0d1034d8580e6663436298): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/PSX/T_Fitas.png using Guid(65e364a2fa9b2cd4680b22be0b2a567b) (TextureImporter) -> (artifact id: '027d3b42faead1f1a17dfb83515b86e5') in 0.0030672 seconds
+Refreshing native plugins compatible for Editor in 0.51 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=5780ca314d05a5243a98f4b6bd002f1c): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/PSX/T_MadeiraDetail.png using Guid(72de6a60f74bd1142a643567780f55f7) (TextureImporter) -> (artifact id: '8c5cff5f2ab735dbb4049d4694b3e8f9') in 0.0025778 seconds
+Refreshing native plugins compatible for Editor in 0.48 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b2b7a8687dcd60946a119db2055816cb): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/PSX/T_Palha.png using Guid(12eb3796203f96040969c315fbaa43de) (TextureImporter) -> (artifact id: 'f6cc9ea096b93161d1cb4655b7136105') in 0.0028841 seconds
+Refreshing native plugins compatible for Editor in 0.51 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=cd110ee217ad52545a5ae742b86ae9aa): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/PSX/T_PedraPortuguesa.png using Guid(c83b49616e25e7b428d8a8a8b1bfff3e) (TextureImporter) -> (artifact id: '1d48c22d870c75c8845eafa12bae57c3') in 0.0031279 seconds
+Refreshing native plugins compatible for Editor in 0.60 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c0d20aaf6cc279848aa2aa2cc19cfaa1): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/PSX/T_RebocoDetail.png using Guid(8fce0945da66955489c944869fdbebfc) (TextureImporter) -> (artifact id: 'c3ff88b8dacdee5699fd7d58cb750eb0') in 0.0031494 seconds
+Refreshing native plugins compatible for Editor in 0.54 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=93f734989e8eb1f40b9e7d19ef85c059): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/PSX/T_SaiaFlorida.png using Guid(f61f2525c5b83724c8b8f70cf65651c4) (TextureImporter) -> (artifact id: '059a4442aa69afb61919ae40711d1226') in 0.0029438 seconds
+Refreshing native plugins compatible for Editor in 0.55 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=786721b9f6df10d4596851a4d17bfc8d): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/PSX/T_Telha.png using Guid(ec3bb6060865c94449838d3f4aa77dfb) (TextureImporter) -> (artifact id: '51981bf550eab73dbc9d35ee9abc415a') in 0.0026187 seconds
+Refreshing native plugins compatible for Editor in 0.50 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b48e0c2aa35cbf8478f34f3a7f4dac05): Total: 0.017 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/PSX/T_VeludoBordado.png using Guid(c32fccf5ddd08664fa356055df2d82c1) (TextureImporter) -> (artifact id: '64ccbe578438548605d337ce5c60f82a') in 0.0029319 seconds
+Refreshing native plugins compatible for Editor in 0.52 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c6afbcb8decd4054186b633c8757c4bc): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/CLUT_apito_v3.png using Guid(b10c73365d37ee647a6ce3b568e628dc) (TextureImporter) -> (artifact id: '1cb8cee8ac9b3864d19681ebd747eea8') in 0.004439 seconds
+Refreshing native plugins compatible for Editor in 0.49 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d5bc4620c5c9cb04c8faeebc1a666edd): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/CLUT_boi.png using Guid(eef813a98e51f724782e5a17a5a93905) (TextureImporter) -> (artifact id: '79d93f02fda749a6e0d3ad4a5e146d10') in 0.0032891 seconds
+Refreshing native plugins compatible for Editor in 0.51 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=033b31e4237ada34eba1d202a2c50819): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/CLUT_bossA.png using Guid(065c72e373bae29438ec9c76e5848e11) (TextureImporter) -> (artifact id: '2c3301a8a967c7d1a0928fddb904b5ec') in 0.0031157 seconds
+Refreshing native plugins compatible for Editor in 0.62 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=f34e44ac3f32dc84c8deb1ac802adc2e): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/CLUT_bossB.png using Guid(987fbd8db8887d742a5a6af463aa7723) (TextureImporter) -> (artifact id: '9e88f673d186c63767cf84827cd32545') in 0.0030105 seconds
+Refreshing native plugins compatible for Editor in 0.48 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=72288fd8144d51242b655364e3506d84): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/CLUT_bossC.png using Guid(0d0976f0e4d5a124abfc1701a4e1c414) (TextureImporter) -> (artifact id: '38642728196dfc7236c59cad4898a49b') in 0.0029941 seconds
+Refreshing native plugins compatible for Editor in 0.49 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=10e6d41f295729c44b92da50ab12c2c0): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/CLUT_creditos.png using Guid(87c67440243257641aa848948e86c8da) (TextureImporter) -> (artifact id: '2894db87e2521f3ab7e11dca3460b679') in 0.0032289 seconds
+Refreshing native plugins compatible for Editor in 0.49 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=2018bee60dd62fe46b87c4e59166c1bc): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/CLUT_festa.png using Guid(91c3d8e656814724490d9a4fee40cc31) (TextureImporter) -> (artifact id: '444e011bef8ac62f999acaadc4874118') in 0.0030079 seconds
+Refreshing native plugins compatible for Editor in 0.48 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c0a3d82fe724085489c16ba7e00fea9e): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/CLUT_festa_v3.png using Guid(f6efa74cdf818a74495b1031f8f451cd) (TextureImporter) -> (artifact id: '6ae660660b48025e1b17b02a2843f47f') in 0.002889 seconds
+Refreshing native plugins compatible for Editor in 0.55 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e1c3cdd3cc7e4ee43a9339b051d2bead): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/CLUT_ladeira.png using Guid(12dedbb9cfd83ff4797ef0fef304214c) (TextureImporter) -> (artifact id: 'e080b25c0333e11231db6280b4017d6b') in 0.0029487 seconds
+Refreshing native plugins compatible for Editor in 0.53 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=0165ceecaa2a5714494094b15a607e7f): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/CLUT_ladeira_sol.png using Guid(26b0097437951cf438c9aafdc7e69a5b) (TextureImporter) -> (artifact id: 'b4ec5e5977017855ac70fe20921da8e0') in 0.0031373 seconds
+Refreshing native plugins compatible for Editor in 0.49 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=384185878a0239945a43e498d510e217): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/CLUT_levanta.png using Guid(4bde18eca9f4dc242bf684c9b0dbbddc) (TextureImporter) -> (artifact id: 'edd607f25ca0ef55a36caa4a41666c6f') in 0.0029686 seconds
+Refreshing native plugins compatible for Editor in 0.49 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=0663216e859bf0643af4cb84f6575e97): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/CLUT_levanta_v3.png using Guid(bbf19217dc6feef45ad9562c1d612401) (TextureImporter) -> (artifact id: '2a1f1538fe3e00e7947932b6d2b7e93a') in 0.0030767 seconds
+Refreshing native plugins compatible for Editor in 0.57 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ea95da87ac8802145a9475528f5b435d): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/CLUT_morre.png using Guid(30eb663a66137ac4996d53d639edd12b) (TextureImporter) -> (artifact id: '52dc5e07a9286ab8bdff0aa46ae5ee28') in 0.0031108 seconds
+Refreshing native plugins compatible for Editor in 0.60 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9dc14abe98a3cd147a14f132ca0d1ac9): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/CLUT_noite.png using Guid(1504165d721854e48996eaf9a5721345) (TextureImporter) -> (artifact id: '2d0a93dd848993731e69b94b2203375a') in 0.0033979 seconds
+Refreshing native plugins compatible for Editor in 0.63 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=1710037ce1352894184bf82349de994f): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/CLUT_roda_a.png using Guid(e8312a9b2c7ab3d42bd2f1688e4e3d9a) (TextureImporter) -> (artifact id: '2245512572994ed4758efd5db1cd0966') in 0.0032535 seconds
+Refreshing native plugins compatible for Editor in 0.64 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c4b1693ac22ef6f4182d96d920e529d5): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/CLUT_roda_b.png using Guid(20bf97da87e7e7d479a1b8cfd649f38a) (TextureImporter) -> (artifact id: 'eb93b159d2243870dc5793a16c5fed9f') in 0.0032948 seconds
+Refreshing native plugins compatible for Editor in 0.51 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=88890c6b3662d0b40a7a7376278ba64f): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/CLUT_roda_c.png using Guid(8c0c4038c9e460e4db6a0e143ef6cc53) (TextureImporter) -> (artifact id: '0382ae9d5dc29260e54389e4940d2e2b') in 0.0030508 seconds
+Refreshing native plugins compatible for Editor in 0.61 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=edfd21e172d7bd54591dacc5fc903384): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/CLUT_rua.png using Guid(27644f560300e3545968fe6211e29664) (TextureImporter) -> (artifact id: 'b64fcd1881207e30cf56c55d0781ba47') in 0.0029929 seconds
+Refreshing native plugins compatible for Editor in 0.51 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=43286bab17ab52e429f3944d10d33c9e): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/CLUT_rua_manha.png using Guid(eeb36257ce1cc7f46b8f8b6edf01d1aa) (TextureImporter) -> (artifact id: 'f5eca7f00356ab62bfb017fa2eb2d861') in 0.0029316 seconds
+Refreshing native plugins compatible for Editor in 0.51 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=69048604461dfb144899f0d499a63182): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/CLUT_rua_noite.png using Guid(86d4c74f34789fa4ca892ebe7c7c3db5) (TextureImporter) -> (artifact id: 'e3de4a6b1bb9df8b4233e18e914ceac5') in 0.003341 seconds
+Refreshing native plugins compatible for Editor in 0.54 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=44118972a6bc00e4aa95e68b306a2bd7): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/CLUT_rua_tarde.png using Guid(df5b196f26bd572439efe0038c1b2891) (TextureImporter) -> (artifact id: 'bca612263fb30d9d54ec91b0aaacb910') in 0.0031111 seconds
+Refreshing native plugins compatible for Editor in 0.51 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=f7c4c6a2467f85c419b39abdc28e3c57): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/LUT_apito_v3.png using Guid(c9461c61ab664604b8f825547e0a9fc9) (TextureImporter) -> (artifact id: '2aa3266a813b6baa5a2aad5962a14d18') in 0.0043108 seconds
+Refreshing native plugins compatible for Editor in 0.61 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=67fb5d33cb6062a41a5e3c1087d7f6a8): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/LUT_boi.png using Guid(9a2640f185d8d114fb0c774f6959f5c5) (TextureImporter) -> (artifact id: '0985d6608e11feb7208f8eb41832f1d0') in 0.0044892 seconds
+Refreshing native plugins compatible for Editor in 0.59 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=49d9b7780d9316e49ad533483bde1e1c): Total: 0.021 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/LUT_bossA.png using Guid(e5d8f2203c10f4541b35c741a52271a0) (TextureImporter) -> (artifact id: '7af8cb7a17b579e9fe1e256ef209b47f') in 0.0044728 seconds
+Refreshing native plugins compatible for Editor in 0.52 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=e01f7305636fcf24699d36babf95fe11): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/LUT_bossB.png using Guid(0043bf3149eaf904f95f4debd2582c9a) (TextureImporter) -> (artifact id: 'b7d24f09437442275e51e3129ca7c3a2') in 0.0042951 seconds
+Refreshing native plugins compatible for Editor in 0.49 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=69fd71710fa1de34783b4fb9c631ca1f): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/LUT_bossC.png using Guid(0e7d5d98f88bb1049801985abfc4fe29) (TextureImporter) -> (artifact id: '41d485cf7b282090cd628f7d961c911b') in 0.0042008 seconds
+Refreshing native plugins compatible for Editor in 0.50 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=4fbe1ba2ad39cbf44b9a67a0cd8ae1c9): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/LUT_creditos.png using Guid(cc2682ff57e8d2446af272cda2048ded) (TextureImporter) -> (artifact id: '5f0cd0107cd09b62d3847121dcd6efa5') in 0.0046921 seconds
+Refreshing native plugins compatible for Editor in 0.52 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=167ecc59ef820914e91b53869bcbbeee): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/LUT_festa.png using Guid(a9dff6b3ce3292d40a5ffd97f495977e) (TextureImporter) -> (artifact id: 'e46009d0bd55f32fab952a9ea5e189c2') in 0.0047967 seconds
+Refreshing native plugins compatible for Editor in 0.51 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=58ef595416afa124d9f5fc761adc6c04): Total: 0.021 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/LUT_festa_v3.png using Guid(67efcab1f05e67544adc9b0884219741) (TextureImporter) -> (artifact id: '347011caffdb75412e1a56028a06a048') in 0.0042373 seconds
+Refreshing native plugins compatible for Editor in 0.50 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c04dcc9d0f77d3c43adb344600850e0c): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/LUT_ladeira.png using Guid(8a67cb8ed00a6d842b7da4ce44e92c46) (TextureImporter) -> (artifact id: '5ec3f3cc06b19fb00a673a32befc6ed2') in 0.0047853 seconds
+Refreshing native plugins compatible for Editor in 0.49 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=387c578178fde96489a4685a1313eb06): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/LUT_ladeira_sol.png using Guid(1ccbc4754fa5af047be3d8a2f8a26cb8) (TextureImporter) -> (artifact id: '9903d40a30fc9924e396419e17685d7d') in 0.0040742 seconds
+Refreshing native plugins compatible for Editor in 0.60 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=f712c2e48afa4b34eaf60df0ab069b80): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/LUT_levanta.png using Guid(0aa9fd64b098f8c4482c18fd35091785) (TextureImporter) -> (artifact id: '8739c4f04588873f3ec2381b2ba3d8d5') in 0.0042736 seconds
+Refreshing native plugins compatible for Editor in 0.50 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=07a7321a4c485f143b658dcf9a4e7f34): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/LUT_levanta_v3.png using Guid(be05ba2547bd8854c88549dc319070e2) (TextureImporter) -> (artifact id: '88559dd3ebd560e28f54abbf7227c93b') in 0.0043787 seconds
+Refreshing native plugins compatible for Editor in 0.61 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=37c95e486d4129c44b432ffc5ad3a2b0): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/LUT_morre.png using Guid(0987a7b3deca01747984eb4370cdd76c) (TextureImporter) -> (artifact id: '46a4e913576df4a54a3ddf5a87c15a46') in 0.0044058 seconds
+Refreshing native plugins compatible for Editor in 0.52 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=dba7ecbb4500d7c45b89b925ddf7d349): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/LUT_noite.png using Guid(b8c97659f46e8c442bc7de6418d17258) (TextureImporter) -> (artifact id: '8667598899f407c7db9c41995a02476e') in 0.0042812 seconds
+Refreshing native plugins compatible for Editor in 0.53 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=252a45572ac2a6c48b7ddacdf551d678): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/LUT_roda_a.png using Guid(7f6d2e5fa3ebd1b45a7ed41e9eb06ae7) (TextureImporter) -> (artifact id: '84ab4b273d17395e0d741f597e491a18') in 0.0042866 seconds
+Refreshing native plugins compatible for Editor in 0.61 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=44eb2ade53a16a848a9406fa708a4a13): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/LUT_roda_b.png using Guid(cae527bdc4beeb74b854787f74dd2b7f) (TextureImporter) -> (artifact id: 'f55376ee986a01fb3378e152f0ef1aa1') in 0.0042081 seconds
+Refreshing native plugins compatible for Editor in 0.49 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=547054541e2e08a44b29c673def1aa8e): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/LUT_roda_c.png using Guid(3211c1ef86285b1439a0b48c35bf52dd) (TextureImporter) -> (artifact id: 'd3ecd82b847a65e894858835dc0f0df7') in 0.0043697 seconds
+Refreshing native plugins compatible for Editor in 0.53 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=56d2aef951d536445ad6d41addc751f3): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/LUT_rua.png using Guid(8ed28d106c7cb9d44a95cd383e565fcc) (TextureImporter) -> (artifact id: '555849b8d2d799af83e9d4ff6d3598ba') in 0.0043916 seconds
+Refreshing native plugins compatible for Editor in 0.60 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=db48a8983cf9bbb43af87d6870bf2a49): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/LUT_rua_manha.png using Guid(a79df76621e6a8544a6bfb8a8f5872e8) (TextureImporter) -> (artifact id: 'ac5f5e22e2d0d00688d6a909e8ed26e8') in 0.0043726 seconds
+Refreshing native plugins compatible for Editor in 0.50 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=923b7c9973630414dbbe9642738cd309): Total: 0.021 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/LUT_rua_noite.png using Guid(8a932e28500674d43b80702fd2bbb2f1) (TextureImporter) -> (artifact id: 'd6b386735fd16f63a5c98f8ff697881b') in 0.0039657 seconds
+Refreshing native plugins compatible for Editor in 0.60 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=b13d1ae3c1f44c34cae0eae5b8c115d4): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/LUT_rua_tarde.png using Guid(89354a0b56642df49ac46ac84adfd177) (TextureImporter) -> (artifact id: '8c22e5ed6559bb65be63c4c528f0a61d') in 0.0042733 seconds
+Refreshing native plugins compatible for Editor in 0.52 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=9e1a4a871704643429b7a97a0ff9e8d6): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/PAL_apito_v3.png using Guid(7231afb52eabb3d46a12f552fd6409ad) (TextureImporter) -> (artifact id: 'dcb5db5eee339563a23ed032bf0a0230') in 0.0027887 seconds
+Refreshing native plugins compatible for Editor in 0.53 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=314769316f6cf694283d1efb3bc6e2b0): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/PAL_boi.png using Guid(b138a6163b6161f459d946a526838e57) (TextureImporter) -> (artifact id: '195eadab897c03d170d66753ae90a7b5') in 0.0025131 seconds
+Refreshing native plugins compatible for Editor in 0.59 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=fb1fc3dd3903ae5489f796d98ff62d28): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/PAL_bossA.png using Guid(f0e485910e76c9b4e8afa335b9a924e4) (TextureImporter) -> (artifact id: 'bb134606981fb5af903973397b13fd2c') in 0.0029628 seconds
+Refreshing native plugins compatible for Editor in 0.53 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=924f5861e25d8d24f8468c5e135c1e55): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/PAL_bossB.png using Guid(9984f8225438d654d82adc3940fdaae9) (TextureImporter) -> (artifact id: '70f2c832d6e1880b0157418cbb86294b') in 0.0028045 seconds
+Refreshing native plugins compatible for Editor in 0.53 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=f4b52dde600a7f74d8d73e1042da0cc3): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/PAL_bossC.png using Guid(ef1f731392e494c4eae24b76900eca19) (TextureImporter) -> (artifact id: 'ac9e269e51a1381f0c8ae98ac2bce732') in 0.0026717 seconds
+Refreshing native plugins compatible for Editor in 0.52 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=323dbf3579ab29d4a96dab10b8fdcbeb): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/PAL_creditos.png using Guid(1630932ed1e78044f9976848dafba55a) (TextureImporter) -> (artifact id: '41dc84b165db3ad302eb97636923fa10') in 0.0029399 seconds
+Refreshing native plugins compatible for Editor in 0.54 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d7b58ca198d4bcb4da55b4e09a60120a): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/PAL_festa.png using Guid(2d025b5abcdce2c4ba56146fd95c1b72) (TextureImporter) -> (artifact id: 'a1e4478956e5cea999730cb4c3dffc9f') in 0.0028683 seconds
+Refreshing native plugins compatible for Editor in 0.52 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=48e656741f003bc4cbc2a7c2c54a076d): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/PAL_festa_v3.png using Guid(19635c4ff0820aa45adc70705bdea0d6) (TextureImporter) -> (artifact id: 'f254a26f057a482862bdab0deca3db12') in 0.0031446 seconds
+Refreshing native plugins compatible for Editor in 0.57 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=cae2b6f7b6eed0a409d5bae4f9cf179f): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/PAL_ladeira.png using Guid(28bc3ec7fe121294d8a372f3bf088325) (TextureImporter) -> (artifact id: '2d5073e9aa39f1f09eabd0296366aebf') in 0.0028934 seconds
+Refreshing native plugins compatible for Editor in 0.54 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c3acf2dab0383724a8847c39c490f9c7): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/PAL_ladeira_sol.png using Guid(94a317218dda063469b36b7509a8364d) (TextureImporter) -> (artifact id: '0d40e8073c219ab06c35c304fd8dcafb') in 0.0025905 seconds
+Refreshing native plugins compatible for Editor in 0.54 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=34d03a73a9bf4834f9e2622f7fe2eed4): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/PAL_levanta.png using Guid(7f6b09195007214489ac9baf75ae8215) (TextureImporter) -> (artifact id: 'f4351523036e418986b72f736e6ce4e6') in 0.0025711 seconds
+Refreshing native plugins compatible for Editor in 0.51 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a0501709e836c054db907308d0cf38e1): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/PAL_levanta_v3.png using Guid(c04590ff4c7564c4ca9d6fbaa2df0f47) (TextureImporter) -> (artifact id: '3637fc07b9f2821252fb01a6316e2f89') in 0.0026989 seconds
+Refreshing native plugins compatible for Editor in 0.55 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=09107c49169356f4291967f07dfb1ada): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/PAL_morre.png using Guid(b2c24da7a73f90648bea81915750d86b) (TextureImporter) -> (artifact id: '17009502599278261be9c884d16ff9ca') in 0.0030383 seconds
+Refreshing native plugins compatible for Editor in 0.51 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=5c253ff7ac887d742b72061749236086): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/PAL_noite.png using Guid(a5efb1d7acb4c6a4f9e4712ac602b3e8) (TextureImporter) -> (artifact id: '3ee830e50ac88452aeaaa9fc8180ac68') in 0.0029079 seconds
+Refreshing native plugins compatible for Editor in 0.58 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=65c2b92ce5c6d0a47802c1ffa27061f5): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/PAL_roda_a.png using Guid(7e4a898f7c998274eb33dd99a57681cc) (TextureImporter) -> (artifact id: 'dc1ad4516abcc48b1840a20ebdf52b5e') in 0.0028455 seconds
+Refreshing native plugins compatible for Editor in 0.57 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=76130161e348ca9489643764da850436): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/PAL_roda_b.png using Guid(77a38d395ab9f73418d173145aaaa248) (TextureImporter) -> (artifact id: '4ce82a8758ad7179fe2bcb4bcf76f641') in 0.0027802 seconds
+Refreshing native plugins compatible for Editor in 0.57 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=18521d372db817f409c0b7710d995ab0): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/PAL_roda_c.png using Guid(6f23e0f0f917e7748a2195a316fa7e3b) (TextureImporter) -> (artifact id: '883d81f32103f1dfb6b2616ebd088b30') in 0.0028506 seconds
+Refreshing native plugins compatible for Editor in 0.53 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=4dce065fd3b47e84190b5dfbe6e2c554): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/PAL_rua.png using Guid(47f18920190ca8c4ea90a234e0877177) (TextureImporter) -> (artifact id: '42443b6a3d69b6fc7e3f30b702c6737d') in 0.0026234 seconds
+Refreshing native plugins compatible for Editor in 0.63 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=f60d952d1a5e018468f29ad56f09342e): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/PAL_rua_manha.png using Guid(2dce45c8e983fdd4eb7304ea821e928e) (TextureImporter) -> (artifact id: '13fa218cce5bf0bd94e65ee625916ad8') in 0.0028854 seconds
+Refreshing native plugins compatible for Editor in 0.59 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=1605c0cd6b5eee34c93c58fed5d6bff5): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/PAL_rua_noite.png using Guid(25b541891c39b014e8f21f621d913e74) (TextureImporter) -> (artifact id: '1e3d250770dd7edaefa6033d96cc5f4f') in 0.0026019 seconds
+Refreshing native plugins compatible for Editor in 0.55 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=7ac80065d3a04ea49933e9997efe3012): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/_Project/Art/Textures/LUT/PAL_rua_tarde.png using Guid(4ace73ed032371440afad574d7d53985) (TextureImporter) -> (artifact id: '187597e9bc25fb723621c33fd8e6c99f') in 0.0029565 seconds
+Refreshing native plugins compatible for Editor in 0.59 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=1cffb65f10cbf544696bfc36d158b948): Total: 0.018 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+[ArtImportCheck] 51 models ok, 0 with problems -> Tools~/export/unity_import_report.json
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+LevantaBoi.EditorTools.ArtImportCheck:Run () (at Assets/_Project/Scripts/Editor/Import/ArtImportCheck.cs:46)
+
+(Filename: Assets/_Project/Scripts/Editor/Import/ArtImportCheck.cs Line: 46)
+
+Batchmode quit successfully invoked - shutting down!
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-User-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-User channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+Cleanup mono
+Shut down.
+abort_threads: Failed aborting id: 0000000000003A08, mono_thread_manage will ignore it
+
+abort_threads: Failed aborting id: 0000000000007250, mono_thread_manage will ignore it
+
+abort_threads: Failed aborting id: 0000000000003A08, mono_thread_manage will ignore it
+
+abort_threads: Failed aborting id: 0000000000007250, mono_thread_manage will ignore it
+
+debugger-agent: Unable to listen on 3840
+Exiting batchmode successfully now!
+Exiting without the bug reporter. Application will terminate with return code 0

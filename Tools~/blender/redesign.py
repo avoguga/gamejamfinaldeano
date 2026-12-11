@@ -9,7 +9,7 @@ from mathutils import Vector, Matrix
 INK = {'env': 0, 'breu': 1, 'enc': 2, 'pele': 3, 'ouro': 4, 'azul': 5, 'cal': 6, 'boi': 7, 'boiHead': 8, 'raw': 13, 'mirror': 15}
 # tris added in post(), reserved before decimation
 EXTRA = {'tonho': 84 + 60, 'mateus': 48, 'zefa': 72 + 60, 'biluca': 0, 'dede': 50, 'kel': 70,
-         'masc1': 48, 'masc2': 48, 'boi': 48}  # feet now come from protoF (arte fixed actors.js:66); add_feet() is only a fallback
+         'masc1': 48, 'masc2': 48, 'boi': 84}  # feet now come from protoF (arte fixed actors.js:66); add_feet() is only a fallback
 CAST = ('tonho', 'mateus', 'zefa', 'biluca', 'dede', 'kel', 'masc1', 'masc2')
 
 def hex2lin(h, a=1.0):
@@ -408,34 +408,80 @@ def _collapse(o, target):
     m = o.modifiers.new('co', 'DECIMATE'); m.decimate_type = 'COLLAPSE'; m.ratio = target / t; m.use_collapse_triangulate = True
     bpy.ops.object.modifier_apply(modifier=m.name)
 
-def T_pele():
-    return tex_image('T_PeleMiolo', 4, 4, lambda x, y: '#5E3826' if bayer(x, y) > 0.8 else '#7A4A30')
+def T_mao():
+    """8x8 hand skin (CC0, procedural). Rows 0-3 (v 0..0.5): finger strip, 4 fingers across u, dark grooves, nails on row 0.
+    Rows 4-7 (v 0.5..1): plain skin, one shade row."""
+    def f(x, y):
+        if y < 4:
+            if x % 2 == 1 and x < 7: return '#5E3826'
+            if y == 0: return '#C8967A'
+            return '#7E4E32' if y == 1 else '#9A6440'
+        return '#7E4E32' if (y == 4 and bayer(x, y) > 0.4) else '#9A6440'
+    return tex_image('T_MaoMiolo', 8, 8, f)
+
+def _box_uv(b, rects, drop=()):
+    """b = (x0, x1, y0, y1, z0, z1). rects: {face: (u0, v0, u1, v1)}; faces -z +z -y +x +y -x.
+    u runs along y on the x faces and top/bottom (finger order), along x on the y faces; v along z (x on top/bottom)."""
+    x0, x1, y0, y1, z0, z1 = b
+    V = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0), (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]
+    F = {'-z': (0, 3, 2, 1), '+z': (4, 5, 6, 7), '-y': (0, 1, 5, 4), '+x': (1, 2, 6, 5), '+y': (2, 3, 7, 6), '-x': (3, 0, 4, 7)}
+    ax = {'-z': (1, 0), '+z': (1, 0), '-y': (0, 2), '+y': (0, 2), '+x': (1, 2), '-x': (1, 2)}
+    lo, hi = (x0, y0, z0), (x1, y1, z1)
+    faces, uvs = [], []
+    for k, f in F.items():
+        if k in drop: continue
+        ua, va = ax[k]; u0, v0, u1, v1 = rects.get(k, (0, 0.5, 1, 1))
+        faces.append(f)
+        uvs.append([(u0 + (u1 - u0) * (V[i][ua] - lo[ua]) / (hi[ua] - lo[ua]),
+                     v0 + (v1 - v0) * (V[i][va] - lo[va]) / (hi[va] - lo[va])) for i in f])
+    return V, faces, uvs
 
 def boi_hands():
-    """batch 3: the dancer's (miolo) hands gripping the frame rim at the front, visible on close-ups. Parented to skirtG."""
+    """the dancer's (miolo) hands gripping the frame rim at the front, for close-ups. Parented to skirtG.
+    Palm + thumb inside the frame, 4 fingers (one block, grooves in the texture) over the rim and down the outside,
+    nails at the tips. 42 tris per hand (faces hidden against the rim are dropped)."""
     sk = ob('skirtG'); rim = [c for c in (sk.children if sk else []) if c.type == 'MESH' and any(m and 'gold' in m.name for m in c.data.materials)]
     if not rim: return []
     ws = [rim[0].matrix_world @ v.co for v in rim[0].data.vertices]
     top = max(w.z for w in ws)
-    mat = tex_material('M_pele_miolo', T_pele(), INK['pele'])
+    mat = tex_material('M_pele_miolo', T_mao(), INK['pele'])
+    FIN = (0, 0, 1, 0.5); PLAIN = (0, 0.5, 1, 1)
     out = []
     for s, y in (('L', 0.42), ('R', -0.42)):
-        # rim point at the front quarter on this side
         cand = [w for w in ws if (w.y * y) > 0 and abs(w.y - y) < 0.2 and w.z > top - 0.08]
         if not cand: continue
         p = max(cand, key=lambda w: w.x); x, z = p.x - 0.03, top
-        # fingers over the rim (outside), palm inside below the rim, thumb inside: 3 boxes, 36 tris
-        def bx(x0, x1, y0, y1, z0, z1): return [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0), (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]
-        parts = [bx(x - 0.02, x + 0.07, y - 0.06, y + 0.06, z - 0.06, z + 0.035),  # fingers wrapping the rim
-                 bx(x - 0.09, x - 0.02, y - 0.065, y + 0.065, z - 0.17, z + 0.02),  # palm (inside)
-                 bx(x - 0.07, x - 0.01, y - 0.09 if y > 0 else y + 0.04, y - 0.04 if y > 0 else y + 0.09, z - 0.09, z - 0.02)]  # thumb
+        sg = 1 if y > 0 else -1  # thumb on the inner side (towards the Boi's centre line)
+        parts = [
+            # palm, inside the frame, below the rim
+            ((x - 0.10, x - 0.025, y - 0.06, y + 0.06, z - 0.16, z + 0.01), {}, ()),
+            # finger block over the top of the rim
+            ((x - 0.025, x + 0.05, y - 0.058, y + 0.058, z + 0.0, z + 0.035), {'+z': (0, 0.12, 1, 0.5)}, ('-z',)),
+            # fingers hanging down the outside, tips (nails) at the bottom
+            ((x + 0.05, x + 0.08, y - 0.058, y + 0.058, z - 0.075, z + 0.035), {'+x': FIN, '-y': PLAIN, '+y': PLAIN}, ('-x',)),
+            # thumb, inside, pressing the rim
+            ((x - 0.075, x - 0.02, (y - 0.095) if sg > 0 else (y + 0.06), (y - 0.06) if sg > 0 else (y + 0.095), z - 0.085, z - 0.025),
+             {}, ('+y',) if sg > 0 else ('-y',)),
+        ]
         verts, faces, uvs = [], [], []
-        for b in parts:
-            o = len(verts); verts += b
-            for f in [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]:
-                faces.append(tuple(i + o for i in f)); uvs.append([(0, 0), (1, 0), (1, 1), (0, 1)])
+        for b, rects, drop in parts:
+            V, F, U = _box_uv(b, rects, drop); o = len(verts); verts += V
+            faces += [tuple(i + o for i in f) for f in F]; uvs += U
         out.append(add_mesh('dancer_hand' + s, sk, (x, y, z), verts, faces, uvs, mat, INK['pele'], smooth=False))
     return out
+
+def estandarte_front():
+    """the banner, fringe and ribbons hang IN FRONT of the pole (protoF put them on the pole plane, so the pole cut the star).
+    Moves every vertex near the pole plane and below the crossbar 6 cm towards the front (glTF +Z = Blender -Y)."""
+    n = 0
+    for o in [o for o in bpy.data.objects if o.type == 'MESH']:
+        mw = o.matrix_world; inv = mw.inverted()
+        for v in o.data.vertices:
+            w = mw @ v.co
+            if abs(w.y) <= 0.025 and w.z < 2.5:
+                w.y -= 0.06; v.co = inv @ w; n += 1
+        o.data.update()
+    print('[redesign] estandarte_front moved', n, 'verts')
 
 # ---------------------------------------------------------------- entry points
 def pre(name, ctx):
@@ -444,10 +490,19 @@ def pre(name, ctx):
     if name in CAST:
         protect |= {o.name for o in bpy.data.objects if o.type == 'MESH' and o.parent and (o.parent.name.startswith('fArm') or o.name == 'headMesh')}
     if name == 'tonho': tonho_trousers()
+    if name == 'zefa':  # queen crown (REV_ARTE a.5): 10-sided alpha-cut band + bead fringe, ~60 tris: never decimate it
+        def under_hat(o):
+            q = o.parent
+            while q is not None:
+                if q.name in ('hat', 'hatPivot'): return True
+                q = q.parent
+            return False
+        exempt |= {o.name for o in bpy.data.objects if o.type == 'MESH' and under_hat(o)}
     if name == 'boi':
         exempt |= set(boi_pre())
         protect |= {o.name for o in bpy.data.objects if o.type == 'MESH' and o.parent and o.parent.name in ('head', 'jaw', 'eyeL', 'eyeR', 'lidL', 'lidR')}
     if name == 'biluca' and ctx.get('sword'): attach_long_sword(ctx['sword'])
+    if name == 'env_estandarte': estandarte_front()
     return exempt, protect
 
 def post(name, ctx):

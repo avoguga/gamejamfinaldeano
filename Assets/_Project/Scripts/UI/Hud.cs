@@ -835,19 +835,70 @@ namespace LevantaBoi.UI
         void DrawTitle()
         {
             bool pulse = ((int)(now / 0.6f) & 1) == 1;
+            if (menu != null && menu.page == MenuState.Page.Calib) { DrawCalib(); return; }
+            if (menu != null && menu.page == MenuState.Page.Opc) { DrawOptions(30, pulse, true); return; }   // protoF drawOptions(true, 30)
             var tc = pulse ? HudStyle.Ouro : TituloA;
             cv.Text("LEVANTA,", 17, 84, tc, TextAlign.Left, 2);
             cv.Text("BOI!", 17, 104, tc, TextAlign.Left, 2);
             if (menu != null && menu.page == MenuState.Page.Como) DrawComo();
             else if (menu != null && menu.Open)
-            {
-                bool opc = menu.page == MenuState.Page.Opc;
-                int y0 = opc ? 126 : 144, step = opc ? 12 : 14, x1 = opc ? 262 : 110;
-                cv.Dither(11, y0 - 5, x1 - 11, menu.items.Length * step + 8, HudStyle.Tinta, 0.5f);   // fundo para ler sobre as fachadas claras
-                DrawMenuList(19, y0, step, 190, pulse);
+            {   // protoF MENU_MAIN: x 26, y 120, 12 px por linha, cursor ouro que pulsa
+                const int y0 = 132, step = 12;
+                cv.Dither(14, y0 - 5, 110, menu.items.Length * step + 8, HudStyle.Tinta, 0.5f);   // fundo para ler sobre as fachadas claras
+                DrawMenuList(18, y0, step, 0, pulse);
                 cv.Text("↑ ↓ ESCOLHE · " + UiIcons.Espaco + " CONFIRMA", 17, 218, HudStyle.Cinza);
             }
             cv.Text("AVISO: LUZES PISCANTES", W / 2, 256, HudStyle.Creme, TextAlign.Center);
+        }
+
+        static readonly Color32 OpcLigado = new(0x7D, 0xBE, 0x5A, 255), OpcDesligado = new(0x8A, 0x84, 0xA0, 255);
+
+        // OPCOES (protoF hud.js drawOptions): painel roxo x 70 w 260 (centrado aqui: tela de 480), titulo em ouro,
+        // linhas de 13 px, valor alinhado a direita (LIGADO verde, DESLIGADO cinza), dica da linha escolhida no pe
+        void DrawOptions(int y, bool pulse, bool title)
+        {
+            var it = menu.items; const int w = 260; int x = W / 2 - w / 2, h = 30 + it.Length * 13 + 22;
+            cv.Rect(x, y, w, h, HudStyle.Tinta); cv.Rect(x + 1, y + 1, w - 2, h - 2, HudStyle.PainelRoxo);
+            cv.Text("OPÇÕES", W / 2, y + 8, HudStyle.Ouro, TextAlign.Center);
+            int y0 = y + 26;
+            for (int i = 0; i < it.Length; i++)
+            {
+                bool sel = menu.sel == i; int yy = y0 + i * 13;
+                if (sel) cv.Text(">", x + 8 + (pulse ? 1 : 0), yy, HudStyle.Ouro);
+                cv.Text(it[i].label, x + 18, yy, sel ? HudStyle.Ouro : HudStyle.Creme);
+                if (it[i].value == null) continue;
+                string v = it[i].value; var c = it[i].slider ? HudStyle.Creme : it[i].on ? OpcLigado : OpcDesligado;
+                int vx = x + w - 10;
+                if (it[i].slider && sel) { cv.Text("→", vx, yy, HudStyle.Ouro, TextAlign.Right); vx -= PixelFont.TextW("→") + 4; }
+                cv.Text(v, vx, yy, c, TextAlign.Right);
+                if (it[i].slider && sel) cv.Text("←", vx - PixelFont.TextW(v) - 4, yy, HudStyle.Ouro, TextAlign.Right);
+            }
+            var cur = menu.sel >= 0 && menu.sel < it.Length ? it[menu.sel] : default;
+            string hint = cur.hint ?? (cur.key == "voltar" ? "ESC TAMBÉM VOLTA" : "");
+            if (cur.key == "psx" && title) hint = "MUDA O VISUAL NA HORA";
+            cv.Text(hint, W / 2, y + h - 14, HudStyle.Cinza, TextAlign.Center);
+        }
+
+        // CALIBRAR (protoF drawTitle, ramo calib): tela escurecida; passo 1 bolinhas dos toques; passo 2 quadrado piscando
+        void DrawCalib()
+        {
+            var c = menu.calib;
+            cv.Dither(0, 0, W, H, HudStyle.Tinta, 0.6f);
+            const int pw = 300; int px = W / 2 - pw / 2;
+            cv.Rect(px, 84, pw, 124, HudStyle.Tinta); cv.Rect(px + 1, 85, pw - 2, 122, HudStyle.PainelRoxo);   // a fachada clara do largo atravessava o xadrez
+            cv.Text("CALIBRAR", W / 2, 96, HudStyle.Ouro, TextAlign.Center, 2);
+            if (c.step == 1)
+            {
+                cv.Text("1. BATA O " + UiIcons.Espaco + " JUNTO COM O BUMBO", W / 2, 150, HudStyle.Creme, TextAlign.Center);
+                for (int i = 0; i < 8; i++) cv.Rect(W / 2 - 32 + i * 8, 166, 5, 5, i < c.taps ? HudStyle.Ouro : HudStyle.FormaOff);
+            }
+            else
+            {
+                cv.Rect(W / 2 - 12, 124, 24, 24, c.blink ? (Color32)Color.white : HudStyle.FormaOff);
+                cv.Text("2. ← → ATÉ O PISCAR CAIR NO BUMBO · " + UiIcons.Espaco + " CONFIRMA", W / 2, 160, HudStyle.Creme, TextAlign.Center);
+                cv.Text("ENTRADA " + c.inputMs + " MS · OLHO " + c.olhoMs + " MS", W / 2, 172, HudStyle.Cinza, TextAlign.Center);
+            }
+            cv.Text("ESC SAI SEM MUDAR", W / 2, 190, HudStyle.Cinza, TextAlign.Center);
         }
 
         // COMO JOGAR (o painel do protoF): o botao unico, as setas, o rebobinar
@@ -879,16 +930,17 @@ namespace LevantaBoi.UI
             }
         }
 
-        // PAUSA (protoF hud.js): tela escurecida em xadrez, PAUSA x2 em ouro, lista no centro
+        // PAUSA (protoF hud.js drawPause): tela escurecida em xadrez, painel de 230, PAUSA x2 em ouro; OPCOES = o mesmo painel do titulo
         void DrawPause()
         {
             bool pulse = ((int)(now / 0.6f) & 1) == 1;
             cv.Dither(0, 0, W, H, HudStyle.Tinta, 0.5f);
-            bool opc = menu.page == MenuState.Page.Opc;
-            cv.Text(opc ? "OPÇÕES" : "PAUSA", W / 2, 70, HudStyle.Ouro, TextAlign.Center, 2);
-            if (opc) DrawMenuList(W / 2 - 150, 110, 14, W / 2 + 40, pulse);
-            else DrawMenuList(W / 2 - 84, 110, 16, 0, pulse);
-            cv.Text("↑ ↓ ESCOLHE · " + UiIcons.Espaco + " CONFIRMA · ESC VOLTA", W / 2, 236, HudStyle.Cinza, TextAlign.Center);
+            if (menu.page == MenuState.Page.Opc) { DrawOptions(40, pulse, false); return; }
+            const int w = 230; int x = W / 2 - w / 2, y = 60, h = 40 + menu.items.Length * 16 + 8;
+            cv.Rect(x, y, w, h, HudStyle.Tinta); cv.Rect(x + 1, y + 1, w - 2, h - 2, HudStyle.PainelRoxo);
+            cv.Text("PAUSA", W / 2, y + 10, HudStyle.Ouro, TextAlign.Center, 2);
+            DrawMenuList(x + 30, y + 42, 16, 0, pulse);
+            cv.Text("↑ ↓ ESCOLHE · " + UiIcons.Espaco + " CONFIRMA · ESC VOLTA", W / 2, y + h + 8, HudStyle.Creme, TextAlign.Center);
         }
 
         // o Estandarte: painel interno escuro com texto creme (fix 15)

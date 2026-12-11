@@ -16,6 +16,27 @@ Shader "LevantaBoi/PSX Lit"
         [HideInInspector] _RimK ("", Float) = 0
         [HideInInspector] _GoldFloor ("", Float) = 0
         [HideInInspector] _CrowdK ("", Float) = 0
+        [Header(Padroes pintados ids 1 a 9 (PSXPatterns.Apply))]
+        [Toggle(_PSX_PAT)] _PatOn ("Padroes por vertice (uv2)", Float) = 0
+        [NoScaleOffset] _Pat1 ("1 paralelepipedo", 2D) = "white" {}
+        [NoScaleOffset] _Pat2 ("2 pedra portuguesa", 2D) = "white" {}
+        [NoScaleOffset] _Pat3 ("3 telha", 2D) = "white" {}
+        [NoScaleOffset] _Pat4 ("4 laje", 2D) = "white" {}
+        [NoScaleOffset] _Pat5 ("5 terra batida", 2D) = "white" {}
+        [NoScaleOffset] _Pat6 ("6 porta", 2D) = "white" {}
+        [NoScaleOffset] _Pat7 ("7 veneziana", 2D) = "white" {}
+        [NoScaleOffset] _Pat8 ("8 janela", 2D) = "white" {}
+        [NoScaleOffset] _Pat9 ("9 azulejo", 2D) = "white" {}
+        _PatMeanA ("Media 1-4", Vector) = (1,1,1,1)
+        _PatMeanB ("Media 5-8", Vector) = (1,1,1,1)
+        _PatMeanC ("Media 9", Vector) = (1,1,1,1)
+        _PatTileA ("Ladrilho u: id1 xy, id2 zw", Vector) = (2.4,2.4,2.4,2.4)
+        _PatTileB ("Ladrilho u: id3 xy, id4 zw", Vector) = (1.3,1.1,4,4)
+        _PatTileC ("Ladrilho u: id5 xy", Vector) = (3.2,3.2,1,1)
+        _PatKA ("Contraste 1-4", Vector) = (0.18,0.55,0.2,0.09)
+        _PatKB ("Contraste 5-8", Vector) = (0.12,1,1,1)
+        _PatKC ("Contraste 9", Vector) = (1,1,1,1)
+        _PatFlipV ("Pecas: v invertido (glTFast)", Float) = 1
     }
     SubShader
     {
@@ -28,6 +49,7 @@ Shader "LevantaBoi/PSX Lit"
             HLSLPROGRAM
             #pragma vertex PSXVert
             #pragma fragment Frag
+            #pragma multi_compile_local _ _PSX_PAT   // multi_compile: materiais criados em runtime (WorldBuilder) nao podem ter a variante removida no build
             #define PSX_ENV 1
             #include "PSX_Common.hlsl"
             half4 Frag(PSXVaryings i) : SV_Target
@@ -50,7 +72,7 @@ Shader "LevantaBoi/PSX Lit"
             #pragma vertex PSXVert
             #pragma fragment FragDepth
             #include "PSX_Common.hlsl"
-            half4 FragDepth(PSXVaryings i) : SV_Target { PSXAlbedo(i); return 0; }
+            half4 FragDepth(PSXVaryings i) : SV_Target { PSXAlbedo(i); return 0; }   // sem _PSX_PAT: o recorte so usa o alfa da _BaseMap
             ENDHLSL
         }
     }

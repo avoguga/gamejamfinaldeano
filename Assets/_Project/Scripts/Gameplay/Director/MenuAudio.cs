@@ -14,15 +14,19 @@ namespace LevantaBoi.Gameplay
         public AudioMixerGroup uiGroup, musicGroup;
         public AudioClip[] mover = new AudioClip[8];
         public AudioClip selecionar, voltar, negar, opcaoLiga, opcaoDesliga, jogar, pausa, despausa, pausaCama, tituloMusica;
+        [Tooltip("CALIBRAR: apito da contagem e bumbo (zabumba) agendados no dsp exato.")]
+        public AudioClip calibApito, calibZab, calibZabForte, calibToque;
         [Range(0, 1)] public float volume = 0.8f, tituloVolume = 0.7f;
 
-        AudioSource[] voices; int next; AudioSource cama, titulo;
+        AudioSource[] voices, calib; int next, nextCalib; AudioSource cama, titulo;
         float camaTarget, camaSpeed, tituloTarget, tituloSpeed;
 
         void Awake()
         {
             voices = new AudioSource[6];
             for (int i = 0; i < voices.Length; i++) voices[i] = Src("UI_Voz_" + i, uiGroup, false);
+            calib = new AudioSource[14];
+            for (int i = 0; i < calib.Length; i++) calib[i] = Src("UI_Calib_" + i, uiGroup, false);
             cama = Src("UI_PausaCama", uiGroup, true); cama.clip = pausaCama; cama.volume = 0;
             titulo = Src("MUS_Titulo", musicGroup, true); titulo.clip = tituloMusica; titulo.volume = 0; titulo.ignoreListenerPause = false;
         }
@@ -49,6 +53,19 @@ namespace LevantaBoi.Gameplay
         public void Jogar() { Play(jogar); TituloMusica(false); }
         public void Pausa() { Play(pausa); Cama(true); }
         public void Despausa(bool som) { if (som) Play(despausa); Cama(false); }
+
+        void At(AudioClip c, double dsp, float vol, float pitch)
+        {
+            if (!c || calib == null) return;
+            var s = calib[nextCalib]; nextCalib = (nextCalib + 1) % calib.Length;
+            s.Stop(); s.clip = c; s.volume = vol; s.pitch = pitch; s.PlayScheduled(dsp);
+        }
+        // CAL_* do AUDIO: transiente a 24 amostras do inicio (CalibrationAudio.OnsetSec) -> agenda adiantado para bater no grid
+        const double Onset = 24.0 / 48000.0;
+        public void CalibApito(double dsp) { At(calibApito, dsp - Onset, 1f, 1f); TituloMusica(false); }
+        public void CalibZab(double dsp, bool accent) => At(accent && calibZabForte ? calibZabForte : calibZab, dsp - Onset, 1f, 1f);
+        public void CalibToque() => At(calibToque, AudioSettings.dspTime + 0.005, 0.8f, 1f);
+        public void CalibStop() { if (calib != null) foreach (var s in calib) if (s) s.Stop(); TituloMusica(true); }
 
         void Cama(bool on)
         {

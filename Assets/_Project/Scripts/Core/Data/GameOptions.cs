@@ -9,9 +9,11 @@ namespace LevantaBoi.Core
     /// </summary>
     public static class GameOptions
     {
-        const string KPsx = "lb.opt.psx", KFlash = "lb.opt.reduceFlash", KShake = "lb.opt.reduceShake", KScore = "lb.opt.showScore";
+        const string KAssist = "lb.opt.assist", KPsx = "lb.opt.psx", KFlash = "lb.opt.reduceFlash", KShake = "lb.opt.reduceShake", KScore = "lb.opt.showScore";
 
         public static bool Psx = true, ReduceFlash, ReduceShake, ShowScore = true;
+        /// <summary>AJUDA AUTOMATICA (protoF GM.OPT.assist): escada de assistencia e passe automatico depois de 5 falhas.</summary>
+        public static bool Assist = true;
         static bool loaded;
 
         /// <summary>Disparado depois de qualquer mudanca (quem aplica: PSXOptionBridge, Hud, CameraRig).</summary>
@@ -21,13 +23,13 @@ namespace LevantaBoi.Core
         {
             if (loaded) return; loaded = true;
             Psx = PlayerPrefs.GetInt(KPsx, 1) == 1; ReduceFlash = PlayerPrefs.GetInt(KFlash, 0) == 1;
-            ReduceShake = PlayerPrefs.GetInt(KShake, 0) == 1; ShowScore = PlayerPrefs.GetInt(KScore, 1) == 1;
+            ReduceShake = PlayerPrefs.GetInt(KShake, 0) == 1; ShowScore = PlayerPrefs.GetInt(KScore, 1) == 1; Assist = PlayerPrefs.GetInt(KAssist, 1) == 1;
         }
 
         public static void Save()
         {
             PlayerPrefs.SetInt(KPsx, Psx ? 1 : 0); PlayerPrefs.SetInt(KFlash, ReduceFlash ? 1 : 0);
-            PlayerPrefs.SetInt(KShake, ReduceShake ? 1 : 0); PlayerPrefs.SetInt(KScore, ShowScore ? 1 : 0);
+            PlayerPrefs.SetInt(KShake, ReduceShake ? 1 : 0); PlayerPrefs.SetInt(KScore, ShowScore ? 1 : 0); PlayerPrefs.SetInt(KAssist, Assist ? 1 : 0);
             PlayerPrefs.Save();
             Changed?.Invoke();
         }
@@ -42,15 +44,23 @@ namespace LevantaBoi.Core
     /// </summary>
     public sealed class MenuState
     {
-        public enum Page { None, Main, Como, Opc, Pause }
-        public struct Item { public string key, label, value; public bool on, slider; }
+        public enum Page { None, Main, Como, Opc, Pause, Calib }
+        public struct Item { public string key, label, value, hint; public bool on, slider; }
 
         public Page page = Page.None;
         public int sel;
         /// <summary>De onde as OPCOES foram abertas (Main ou Pause), para o VOLTAR.</summary>
         public Page optFrom = Page.Main;
         public Item[] items = Array.Empty<Item>();
+        public CalibState calib = new();
         public bool Paused => page == Page.Pause || (page == Page.Opc && optFrom == Page.Pause);
         public bool Open => page != Page.None;
+    }
+
+    /// <summary>CALIBRAR (protoF startCalib): passo 1 bate junto com 8 bumbos (entrada); passo 2 acerta o piscar no bumbo (olho).</summary>
+    public sealed class CalibState
+    {
+        public int step, taps, inputMs, olhoMs;
+        public bool blink;
     }
 }

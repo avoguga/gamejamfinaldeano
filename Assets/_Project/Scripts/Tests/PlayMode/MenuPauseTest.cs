@@ -28,7 +28,7 @@ namespace LevantaBoi.Tests
             var M = dir.Menu;
             Assert.AreEqual(GamePhase.Title, dir.Mode);
             Assert.AreEqual(MenuState.Page.Main, M.page);
-            CollectionAssert.AreEqual(new[] { "jogar", "como", "opc" }, System.Array.ConvertAll(M.items, i => i.key));
+            CollectionAssert.AreEqual(new[] { "jogar", "como", "opc", "calib" }, System.Array.ConvertAll(M.items, i => i.key));
             yield return Wait(1f); SliceCaptureTest.Save(Prev("menu_titulo.png"));
 
             // COMO JOGAR e volta
@@ -37,16 +37,31 @@ namespace LevantaBoi.Tests
             yield return null; yield return null; SliceCaptureTest.Save(Prev("menu_como_jogar.png"));
             dir.MenuNav(false, false, false, false, true, false); Assert.AreEqual(MenuState.Page.Main, M.page);
 
-            // OPCOES: atraso do audio sobe 10 ms e volta; brincante liga e desliga
-            double off0 = dir.Ctx.cond.Latency.audioOffset; bool br0 = dir.Ctx.cond.Latency.brincante;
+            // OPCOES (lista do protoF): AJUSTE DO TEMPO sobe 5 ms e volta; brincante liga e desliga
+            double off0 = dir.Ctx.cond.Latency.inputOffset; bool br0 = dir.Ctx.cond.Latency.brincante;
             M.sel = 2; dir.MenuNav(false, false, false, false, true, false); Assert.AreEqual(MenuState.Page.Opc, M.page);
-            M.sel = 1; Assert.AreEqual("atraso", M.items[1].key);
+            CollectionAssert.AreEqual(new[] { "brincante", "assist", "offset", "psx", "flash", "tremida", "pontos", "voltar" }, System.Array.ConvertAll(M.items, i => i.key));
+            M.sel = 2;
             yield return null; yield return null; SliceCaptureTest.Save(Prev("menu_opcoes.png"));
-            dir.MenuNav(false, false, false, true, false, false); Assert.AreEqual(off0 + 0.01, dir.Ctx.cond.Latency.audioOffset, 1e-6);
-            dir.MenuNav(false, false, true, false, false, false); Assert.AreEqual(off0, dir.Ctx.cond.Latency.audioOffset, 1e-6);
+            dir.MenuNav(false, false, false, true, false, false); Assert.AreEqual(System.Math.Clamp(off0 + 0.005, -0.25, 0.25), dir.Ctx.cond.Latency.inputOffset, 1e-6);
+            dir.MenuNav(false, false, true, false, false, false); Assert.AreEqual(off0, dir.Ctx.cond.Latency.inputOffset, 1e-6);
             M.sel = 0; dir.MenuNav(false, false, false, false, true, false); Assert.AreEqual(!br0, dir.Ctx.cond.Latency.brincante);
             dir.MenuNav(false, false, false, false, true, false); Assert.AreEqual(br0, dir.Ctx.cond.Latency.brincante);
             dir.MenuNav(false, false, false, false, false, true); Assert.AreEqual(MenuState.Page.Main, M.page);
+
+            // CALIBRAR: passo 1 (bumbos), passo 2 (piscar) depois de ~6,9 s; ESC sai sem mudar os ajustes
+            double aud0 = dir.Ctx.cond.Latency.audioOffset;
+            M.sel = 3; dir.MenuNav(false, false, false, false, true, false); Assert.AreEqual(MenuState.Page.Calib, M.page);
+            Assert.AreEqual(1, M.calib.step);
+            yield return Wait(1.5f); SliceCaptureTest.Save(Prev("menu_calibrar_1.png"));
+            float tc = Time.realtimeSinceStartup; while (M.calib.step == 1 && Time.realtimeSinceStartup - tc < 9) yield return null;
+            Assert.AreEqual(2, M.calib.step, "o CALIBRAR nao passou ao passo 2");
+            dir.MenuNav(false, false, false, true, false, false); yield return null;
+            Assert.AreEqual(aud0 + 0.005, dir.Ctx.cond.Latency.audioOffset, 1e-6);
+            yield return Wait(0.6f); SliceCaptureTest.Save(Prev("menu_calibrar_2.png"));
+            dir.MenuNav(false, false, false, false, false, true); yield return null;
+            Assert.AreEqual(MenuState.Page.Main, M.page); Assert.AreEqual(3, M.sel);
+            Assert.AreEqual(aud0, dir.Ctx.cond.Latency.audioOffset, 1e-6); Assert.AreEqual(off0, dir.Ctx.cond.Latency.inputOffset, 1e-6);
 
             // JOGAR
             M.sel = 0; dir.MenuNav(false, false, false, false, true, false);

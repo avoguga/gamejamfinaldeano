@@ -57,6 +57,7 @@ namespace LevantaBoi.Rendering
         }
         void OnDisable()
         {
+            PSXFeature.Sun.w = 0;
             if (!events) return;
             events.FocusJudge -= OnJudge; events.FightJudge -= OnJudge; events.RunCollect -= OnCollect; events.RunJump -= OnJump;
             events.RunGolpe -= OnGolpe; events.FocusExit -= OnFocusExit; events.ClipEnter -= OnClip; events.RunHit -= OnHit;
@@ -71,6 +72,14 @@ namespace LevantaBoi.Rendering
         {
             Step(Time.deltaTime);
             var cam = Camera.main; if (cam) Rebuild(cam);
+            var tn = Tonho(); if (tn && !tn.GetComponent<PSXXrayTarget>()) tn.gameObject.AddComponent<PSXXrayTarget>();   // silhueta do Tonho atras do que o tapa
+            if (Time.unscaledTime < sunUntil && cam)
+            {
+                var vp = cam.WorldToViewportPoint(TonhoPos() + Vector3.up * 1.3f);
+                PSXFeature.Sun = vp.z > 0 ? new Vector4(vp.x, vp.y, sunR, 1) : new Vector4(0.5f, 0.6f, sunR, 1);
+                PSXFeature.Sun2 = new Vector4(vp.z > 0 ? vp.z : 1e5f, 0, 0, 0);
+            }
+            else PSXFeature.Sun.w = 0;
         }
 
         public void Ensure()
@@ -113,7 +122,7 @@ namespace LevantaBoi.Rendering
         void OnJump(ActionEvent e) => Dust(Feet(e.pos), 6);
         void OnGolpe(ActionEvent e) => Smear(Feet(e.pos) + Vector3.up * 1.1f, Vector3.zero);
         void OnHit(HitEvent e) => Judge(Judgement.Miss, Feet(e.pos) + Vector3.up);
-        void OnFocusExit(FocusEvent e) { if (e.ok) FocusBurst(Feet(e.pos) + Vector3.up * 1.4f); }
+        void OnFocusExit(FocusEvent e) { if (e.ok) { FocusBurst(Feet(e.pos) + Vector3.up * 1.4f); if (e.id == "salto") SunFrame(); } }   // salto -> onSuccess cortaSol (focus.json)
         void OnClip(ClipEvent e) { var id = (e.id ?? "") + (e.mec ?? ""); SetConfetti(id.Contains("levanta") || id.Contains("festa")); }
         Vector3 Feet(Vector3 p) => p == Vector3.zero ? TonhoPos() : p;
 
@@ -132,6 +141,10 @@ namespace LevantaBoi.Rendering
         }
 
         // ------------------------------------------------------------------ efeitos (API)
+        float sunUntil = -1, sunR = 0.3f;
+        /// <summary>Quadro "CORTOU O SOL!" (REV_ARTE #16): tudo em silhueta #241A44, disco #FFF6DE atras do Tonho, borda de ouro no primeiro plano. Tempo real.</summary>
+        public void SunFrame(float dur = 0.9f, float radius = 0.3f) { sunUntil = Time.unscaledTime + dur; sunR = radius; }
+
         /// <summary>Flash + fagulhas por faixa de julgamento. Espelho = estrela branca/ouro grande; Bom = creme; Raspou = poucas; Miss = "tuc" cinza.</summary>
         public void Judge(Judgement j, Vector3 at)
         {

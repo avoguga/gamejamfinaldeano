@@ -51,18 +51,62 @@ namespace LevantaBoi.Tests
             yield return null; yield return null;
             var dir = Object.FindFirstObjectByType<GameDirector>();
             string outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../Docs/previa"));
-            float t0 = Time.realtimeSinceStartup;
+            float t0 = Time.realtimeSinceStartup; bool fixedSet = false; Vector3 fixedPos = default; Quaternion fixedRot = default;
             foreach (var (sb, name) in new[] { (207.05, "povo_balanco_a.png"), (207.55, "povo_balanco_b.png"), (208.1, "povo_balanco_c.png") })
             {
                 while (dir.Ctx.SbNow < sb && Time.realtimeSinceStartup - t0 < 150) yield return null;
                 yield return null;
                 Debug.Log($"[Povo] sb={dir.Ctx.SbNow:0.000} beatPhase={Shader.GetGlobalFloat("_BeatPhase"):0.000}");
-                var cam = Camera.main; var rt = cam.targetTexture; var prev = RenderTexture.active; RenderTexture.active = rt;
+                var cam = Camera.main;
+                if (!fixedSet) { fixedPos = cam.transform.position; fixedRot = cam.transform.rotation; fixedSet = true; }
+                cam.transform.SetPositionAndRotation(fixedPos, fixedRot); cam.Render();   // camera parada: so o povo mexe
+                var rt = cam.targetTexture; var prev = RenderTexture.active; RenderTexture.active = rt;
                 var img = new Texture2D(rt.width, rt.height, TextureFormat.RGBA32, false); img.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); img.Apply();
                 RenderTexture.active = prev;
                 File.WriteAllBytes(Path.Combine(outDir, name), img.EncodeToPNG());
             }
             GameDirector.BeforeStart = null;
+        }
+
+        /// <summary>ARTE (REV_ARTE #16): quadro "CORTOU O SOL!" no fim natural do foco 'salto' (bar 184, autoPlay). --filter Sol_Quadro.</summary>
+        [UnityTest, Explicit, Timeout(240000)]
+        public IEnumerator Sol_Quadro()
+        {
+            GameDirector.BeforeStart = d => { d.startSb = 176; d.autoPlay = true; d.startOnPress = false; };
+            yield return SceneManager.LoadSceneAsync("Fatia");
+            yield return null; yield return null;
+            var dir = Object.FindFirstObjectByType<GameDirector>();
+            System.Reflection.FieldInfo sunF = null;
+            foreach (var asm in System.AppDomain.CurrentDomain.GetAssemblies()) { var t = asm.GetType("LevantaBoi.Rendering.PSXFeature"); if (t != null) { sunF = t.GetField("Sun"); break; } }
+            Assert.IsNotNull(sunF, "PSXFeature.Sun");
+            dir.events.FocusEnter += e => Debug.Log($"[Sol] enter {e.id} sb={e.sb:0.0}");
+            dir.events.FocusExit += e => Debug.Log($"[Sol] exit {e.id} ok={e.ok} sb={e.sb:0.0}");
+            string outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../Docs/previa"));
+            float t0 = Time.realtimeSinceStartup;
+            while (((Vector4)sunF.GetValue(null)).w < 0.5f && dir.Ctx.SbNow < 187 && Time.realtimeSinceStartup - t0 < 180) yield return null;
+            if (((Vector4)sunF.GetValue(null)).w < 0.5f)
+            {   // sem o foco natural na fatia: dispara na mao (PSXVfx.SunFrame) para checar o visual
+                Debug.Log("[Sol] foco salto nao saiu ate sb 187; disparo manual");
+                var vfx = Object.FindFirstObjectByType(System.Type.GetType("LevantaBoi.Rendering.PSXVfx, " + sunF.DeclaringType.Assembly.FullName));
+                Assert.IsNotNull(vfx, "PSXVfx");
+                vfx.GetType().GetMethod("SunFrame").Invoke(vfx, new object[] { 3f, 0.3f });
+                for (int k = 0; k < 2; k++) yield return null;
+            }
+            Debug.Log($"[Sol] sb={dir.Ctx.SbNow:0.000} sun={(Vector4)sunF.GetValue(null)}");
+            Assert.Greater(((Vector4)sunF.GetValue(null)).w, 0.5f, "o quadro do sol nao disparou (foco salto ok?)");
+            for (int k = 0; k < 3; k++) yield return null;
+            Save(Camera.main, Path.Combine(outDir, "sol_quadro.png"));
+            float t1 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t1 < 1.3f) yield return null;
+            Save(Camera.main, Path.Combine(outDir, "sol_depois.png"));
+            GameDirector.BeforeStart = null;
+        }
+
+        static void Save(Camera cam, string path)
+        {
+            var rt = cam.targetTexture; var prev = RenderTexture.active; RenderTexture.active = rt;
+            var img = new Texture2D(rt.width, rt.height, TextureFormat.RGBA32, false); img.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); img.Apply();
+            RenderTexture.active = prev;
+            File.WriteAllBytes(path, img.EncodeToPNG());
         }
 }
 }

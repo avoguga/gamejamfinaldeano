@@ -14,6 +14,10 @@ namespace LevantaBoi.Rendering
     {
         public List<PaletteDef> pals = new();
         public List<string> aliasFrom = new(), aliasTo = new();
+        [Tooltip("Ceu e nevoa do CENARIO por clipe (env.js P[clipe], envClip do palettes.json). A nevoa e a do 1o clipe de cada paleta (syncPostFog).")]
+        public List<EnvLookDef> envLooks = new();
+
+        public EnvLookDef Env(string clipId) => string.IsNullOrEmpty(clipId) ? null : envLooks.Find(x => x.id == clipId);
 
         public PaletteDef Get(string id)
         {
@@ -31,6 +35,21 @@ namespace LevantaBoi.Rendering
             var root = MiniJson.Parse(json).AsObj();
             pals.Clear(); aliasFrom.Clear(); aliasTo.Clear();
             if (root.Get("alias") is Dictionary<string, object> al) foreach (var kv in al) { aliasFrom.Add(kv.Key); aliasTo.Add(kv.Value as string); }
+            // cenario (env.js): ceu do proprio clipe; nevoa do 1o clipe que usa a mesma paleta (protoF syncPostFog -> RND.setEnvPalette)
+            envLooks.Clear();
+            var fogByPal = new Dictionary<string, (Color c, float n, float f)>();
+            if (root.Get("envClip") is Dictionary<string, object> ec)
+                foreach (var kv in ec)
+                {
+                    var d = kv.Value.AsObj(); if (d == null) continue;
+                    var e = new EnvLookDef { id = kv.Key };
+                    foreach (var h in d.Get("sky").AsList()) if (h is string s) e.sky.Add(LBMath.Hex(s));
+                    var fc = d.Str("fog"); var own = (c: fc != null ? LBMath.Hex(fc) : (e.sky.Count > 2 ? e.sky[2] : Color.gray), n: (float)d.Num("fogN", 16), f: (float)d.Num("fogF", 70));
+                    int ai = aliasFrom.IndexOf(kv.Key); string pal = ai >= 0 ? aliasTo[ai] : kv.Key;
+                    if (!fogByPal.TryGetValue(pal, out var fg)) fogByPal[pal] = fg = own;
+                    e.fogColor = fg.c; e.fogNear = fg.n; e.fogFar = fg.f;
+                    envLooks.Add(e);
+                }
             foreach (var kv in root.Get("pals").AsObj())
             {
                 var d = kv.Value.AsObj();
@@ -47,6 +66,15 @@ namespace LevantaBoi.Rendering
                 pals.Add(p);
             }
         }
+    }
+
+    [Serializable]
+    public sealed class EnvLookDef
+    {
+        public string id;
+        public List<Color> sky = new();   // topo, meio, horizonte (sRGB)
+        public Color fogColor = Color.gray;
+        public float fogNear = 16, fogFar = 70;
     }
 
     [Serializable]

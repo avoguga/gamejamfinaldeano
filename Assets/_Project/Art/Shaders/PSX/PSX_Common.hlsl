@@ -11,8 +11,21 @@ CBUFFER_START(UnityPerMaterial)
     float4 _BaseMap_ST;
     half4 _BaseColor;
     half _SnapK, _Affine, _Unlit, _Emission, _FogK, _Outline, _Cutoff, _RimK, _GoldFloor, _CrowdK;
+    // padroes pintados (ARTE + CENARIO): ids 1-9, ver PSXPatFactor
+    float4 _PatMeanA, _PatMeanB, _PatMeanC;   // luminancia media (cinza cru) dos ids 1-4, 5-8, 9
+    float4 _PatTileA, _PatTileB, _PatTileC;   // u de mundo por ladrilho: A = id1.xy id2.zw, B = id3 id4, C = id5
+    float4 _PatKA, _PatKB, _PatKC;            // contraste por id (0 = liso, 1 = cinza/media cheio)
+    half _PatFlipV;
+    half _CrowdWobble;   // povo assado (CENARIO): 1 = balanco + palma pela batida (uv3 = pivo do pe xyz + mascara de braco w)
 CBUFFER_END
 
+#ifdef _PSX_PAT
+TEXTURE2D(_Pat1); TEXTURE2D(_Pat2); TEXTURE2D(_Pat3); TEXTURE2D(_Pat4); TEXTURE2D(_Pat5);
+TEXTURE2D(_Pat6); TEXTURE2D(_Pat7); TEXTURE2D(_Pat8); TEXTURE2D(_Pat9);
+SAMPLER(sampler_point_repeat);
+#endif
+
+float  _BeatPhase;         // batida da musica (sb continuo), escrito pelo condutor
 float4 _PSX_SnapGrid;      // xy = grade (240,135), z = liga
 float4 _PSX_Fog;           // x = perto, y = longe, z = liga
 half4  _PSX_FogColor;
@@ -31,6 +44,9 @@ struct PSXAttributes
     float4 positionOS : POSITION;
     float3 normalOS   : NORMAL;
     float2 uv         : TEXCOORD0;
+    float2 uv1        : TEXCOORD1;   // papel (glTFast inverte o v: papel = round((1-v)*255))
+    float2 uv2        : TEXCOORD2;   // x = sombra assada, y = padrao (id = round((1-v)*255))
+    float4 uv3        : TEXCOORD3;   // povo assado: xyz = pivo do pe da figura (espaco do objeto), w = mascara de braco (0..1)
     half4  color      : COLOR;
 };
 
@@ -44,6 +60,9 @@ struct PSXVaryings
     half   fog        : TEXCOORD3;
     float3 normalWS   : TEXCOORD4;
     float3 viewWS     : TEXCOORD5;
+#ifdef _PSX_PAT
+    float4 pat        : TEXCOORD6;   // x = id do padrao, yzw = posicao no mundo
+#endif
 };
 
 // b2: snap do vertice em NDC (grade = metade da resolucao interna). k = 0 desliga; 0,5 = grade mais grossa.
@@ -83,9 +102,27 @@ half PSXFog(float3 positionWS)
     return saturate((viewZ - _PSX_Fog.x) / max(0.01, _PSX_Fog.y - _PSX_Fog.x)) * _PSX_Fog.z;
 }
 
+// Povo assado em malha estatica: balanco e palma pela batida, em degrau (PSX: 2 quadros por batida, nada de seno macio).
+// Fase por figura pelo hash do pivo: metade bate no tempo, metade no contratempo; amplitude 0,6..1. +-0,06 u.
+float3 PSXCrowdWobble(float3 p, float4 piv)
+{
+    float h = frac(sin(dot(piv.xz, float2(12.9898, 78.233))) * 43758.5453);
+    float ph = h < 0.5 ? 0.0 : 0.5, amp = 0.6 + 0.4 * frac(h * 7.0);
+    float f = frac(_BeatPhase + ph);
+    float bob = (f < 0.5 ? 1.0 : 0.0) * 0.06 * amp;      // sobe na 1a metade da batida
+    float clap = f < 0.25 ? 1.0 : 0.0;                    // maos juntas no 1o quarto (palma seca)
+    float up = saturate((p.y - piv.y) / 0.3);             // pe preso no chao
+    p.y += bob * up;
+    float w = saturate(piv.w);
+    p.xz -= (p.xz - piv.xz) * 0.45 * clap * w;            // bracos fecham para o eixo do corpo
+    p.y += 0.06 * clap * w;
+    return p;
+}
+
 PSXVaryings PSXVert(PSXAttributes v)
 {
     PSXVaryings o;
+    if (_CrowdWobble > 0.5) v.positionOS.xyz = PSXCrowdWobble(v.positionOS.xyz, v.uv3);
     float3 pW = TransformObjectToWorld(v.positionOS.xyz);
     float3 nW = TransformObjectToWorldNormal(v.normalOS);
     float4 cs = PSXSnap(TransformWorldToHClip(pW), _SnapK);
@@ -101,13 +138,51 @@ PSXVaryings PSXVert(PSXAttributes v)
 #endif
     o.normalWS = nW;
     o.viewWS = GetWorldSpaceViewDir(pW);
+#ifdef _PSX_PAT
+    o.pat = float4(round((1.0 - v.uv2.y) * 255.0), pW);   // malha sem uv2 -> 255 = sem padrao
+#endif
     return o;
 }
+
+#ifdef _PSX_PAT
+// Padrao pintado em cinza, tingido pela cor do papel (vertice) e compensado pela media: a cor media continua a da paleta.
+// 1 paralelepipedo, 2 pedra portuguesa, 3 telha, 4 laje, 5 terra batida: ladrilho em u de mundo (planar pela normal)
+// 6 porta, 7 veneziana, 8 janela, 9 azulejo: UV 0..1 da peca (TEXCOORD_0, v invertido pelo glTFast -> _PatFlipV)
+// Devolve o fator em gamma (o cinza esta cru, sem sRGB) e o chamador aplica em linear (^2,2).
+half PSXPatFactor(PSXVaryings i, float2 uvPiece)
+{
+    int id = (int)i.pat.x;
+    if (id < 1 || id > 9) return 1;
+    float3 p = i.pat.yzw;
+    float2 uvW;
+    float3 n = normalize(i.normalWS);
+    if (abs(n.y) > 0.5) uvW = p.xz;
+    else { float2 t = normalize(float2(n.z, -n.x) + 1e-5); uvW = float2(dot(p.xz, t), p.y); }
+    float2 uvP = float2(uvPiece.x, _PatFlipV > 0.5 ? 1.0 - uvPiece.y : uvPiece.y);
+    half g = 1, m = 1, k = 0;
+    switch (id)
+    {
+        case 1: g = SAMPLE_TEXTURE2D_LOD(_Pat1, sampler_point_repeat, uvW / max(0.05, _PatTileA.xy), 0).r; m = _PatMeanA.x; k = _PatKA.x; break;
+        case 2: g = SAMPLE_TEXTURE2D_LOD(_Pat2, sampler_point_repeat, uvW / max(0.05, _PatTileA.zw), 0).r; m = _PatMeanA.y; k = _PatKA.y; break;
+        case 3: g = SAMPLE_TEXTURE2D_LOD(_Pat3, sampler_point_repeat, uvW / max(0.05, _PatTileB.xy), 0).r; m = _PatMeanA.z; k = _PatKA.z; break;
+        case 4: g = SAMPLE_TEXTURE2D_LOD(_Pat4, sampler_point_repeat, uvW / max(0.05, _PatTileB.zw), 0).r; m = _PatMeanA.w; k = _PatKA.w; break;
+        case 5: g = SAMPLE_TEXTURE2D_LOD(_Pat5, sampler_point_repeat, uvW / max(0.05, _PatTileC.xy), 0).r; m = _PatMeanB.x; k = _PatKB.x; break;
+        case 6: g = SAMPLE_TEXTURE2D_LOD(_Pat6, sampler_point_repeat, uvP, 0).r; m = _PatMeanB.y; k = _PatKB.y; break;
+        case 7: g = SAMPLE_TEXTURE2D_LOD(_Pat7, sampler_point_repeat, uvP, 0).r; m = _PatMeanB.z; k = _PatKB.z; break;
+        case 8: g = SAMPLE_TEXTURE2D_LOD(_Pat8, sampler_point_repeat, uvP, 0).r; m = _PatMeanB.w; k = _PatKB.w; break;
+        default: g = SAMPLE_TEXTURE2D_LOD(_Pat9, sampler_point_repeat, uvP, 0).r; m = _PatMeanC.x; k = _PatKC.x; break;
+    }
+    return max(0, 1 + k * (g / max(0.05, m) - 1));
+}
+#endif
 
 half4 PSXAlbedo(PSXVaryings i)
 {
     float2 uv = lerp(i.uv, i.uvAff, _Affine);   // b3: warp afim
     half4 c = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv) * _BaseColor * i.color;
+#ifdef _PSX_PAT
+    c.rgb *= pow(PSXPatFactor(i, uv), 2.2);   // fator em gamma (cinza cru) -> linear
+#endif
     if (_Cutoff > 0.001) clip(c.a - _Cutoff);
     return c;
 }

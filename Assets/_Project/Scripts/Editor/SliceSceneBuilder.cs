@@ -213,6 +213,12 @@ namespace LevantaBoi.EditorTools
             ma.opcaoLiga = C("UI_OpcaoLiga"); ma.opcaoDesliga = C("UI_OpcaoDesliga"); ma.jogar = C("UI_Jogar");
             ma.pausa = C("UI_Pausa"); ma.despausa = C("UI_Despausa"); ma.pausaCama = C("UI_PausaCama_loop");
             ma.tituloMusica = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/Music/Stems/MUS_titulo_96.wav");
+            const string cal = "Assets/_Project/Audio/SFX/Calib/";   // sons do CALIBRAR feitos pelo AUDIO
+            ma.calibApito = AssetDatabase.LoadAssetAtPath<AudioClip>(cal + "CAL_Apito.wav");
+            ma.calibZab = AssetDatabase.LoadAssetAtPath<AudioClip>(cal + "CAL_Zabumba.wav");
+            ma.calibZabForte = AssetDatabase.LoadAssetAtPath<AudioClip>(cal + "CAL_Zabumba_Forte.wav");
+            ma.calibToque = AssetDatabase.LoadAssetAtPath<AudioClip>(cal + "CAL_Toque.wav");
+            if (!ma.calibApito || !ma.calibZab || !ma.calibZabForte || !ma.calibToque) Debug.LogWarning("[Fatia] sons do CALIBRAR faltando");
             foreach (var o in AssetDatabase.LoadAllAssetsAtPath("Assets/_Project/Audio/Mixers/LevantaBoi_Mixer.mixer"))
                 if (o is UnityEngine.Audio.AudioMixerGroup g) { if (g.name == "UI") ma.uiGroup = g; else if (g.name == "Stems") ma.musicGroup = g; }
             if (!ma.uiGroup) Debug.LogWarning("[Fatia] grupo UI do mixer nao achado");

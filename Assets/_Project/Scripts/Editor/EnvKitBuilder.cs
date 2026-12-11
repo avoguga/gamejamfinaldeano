@@ -25,6 +25,10 @@ namespace LevantaBoi.EditorTools
             ("casa_laje", M + "Env/env_casa_laje.glb"),
             ("casa_esquina", M + "Env/env_casa_esquina.glb"),
             ("casa_azulejo", M + "Env/env_casa_azulejo.glb"),
+            ("casa_esquina_esq", M + "Env/env_casa_esquina_esq.glb"),
+            ("roda_velas", M + "Env/env_roda_velas.glb"),
+            ("bandeirinhas_seg6", M + "Env/env_bandeirinhas_seg6.glb"),
+            ("estandarte", M + "Env/env_estandarte.glb"),
             ("sobrado3", M + "Env/env_sobrado3.glb"),
             ("vela", M + "Env/env_vela.glb"),
             ("lanterna_papel", M + "Env/env_lanterna_papel.glb"),
@@ -73,6 +77,7 @@ namespace LevantaBoi.EditorTools
                 Debug.Log($"[EnvKit] {id}: w={b.size.x:0.00} d={-b.min.z:0.00} h={b.max.y:0.00} min={b.min} max={b.max}");
             }
             LoadPatterns(kit);
+            MeasureFlip(kit);
             kit.palettes = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Project/Data/Import/palettes.json");
             if (!kit.palettes) Debug.LogWarning("[EnvKit] palettes.json nao encontrado: o cenario fica com as cores assadas");
             EditorUtility.SetDirty(kit);
@@ -101,6 +106,26 @@ namespace LevantaBoi.EditorTools
                 kit.patMean[id] = px.Length > 0 ? (float)(sum / px.Length) : 1; Object.DestroyImmediate(tmp);
                 Debug.Log($"[EnvKit] padrao {id} {kv.Key}: tile={kit.patTile[id]} media={kit.patMean[id]:0.00}");
             }
+        }
+
+        /// <summary>Qual leitura do V (v ou 1-v) poe os papeis de cor (uv1.y) e os ids de padrao (uv2.y) nas faixas validas (papeis 0..66, ids 0..9).</summary>
+        static void MeasureFlip(EnvKitSO kit)
+        {
+            int rv = 0, rf = 0, pv = 0, pf = 0;
+            foreach (var id in new[] { "casa_porta", "casa_meia", "casa_azulejo", "sobrado3" })
+            {
+                var e = kit.Get(id); if (e == null) continue;
+                foreach (var mf in e.prefab.GetComponentsInChildren<MeshFilter>(true))
+                {
+                    var m = mf.sharedMesh; if (!m || !m.isReadable) continue;
+                    var u1 = new System.Collections.Generic.List<Vector2>(); m.GetUVs(1, u1);
+                    var u2 = new System.Collections.Generic.List<Vector2>(); m.GetUVs(2, u2);
+                    foreach (var u in u1) { int a = Mathf.RoundToInt(u.y * 255), b = Mathf.RoundToInt((1 - u.y) * 255); if (a <= 66) rv++; if (b <= 66) rf++; }
+                    foreach (var u in u2) { int a = Mathf.RoundToInt(u.y * 255), b = Mathf.RoundToInt((1 - u.y) * 255); if (a <= 9) pv++; if (b <= 9) pf++; }
+                }
+            }
+            kit.flipRoles = rf > rv;
+            Debug.Log($"[EnvKit] V do glTFast: papeis v={rv} 1-v={rf} -> flipRoles={kit.flipRoles}; ids de padrao v={pv} 1-v={pf} (o shader usa 1-v)");
         }
 
         /// <summary>Limites no espaco da raiz do prefab (sem instanciar).</summary>

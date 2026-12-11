@@ -8629,6 +8629,160 @@
    "mixerGroup": "Povo",
    "samples": 68110,
    "truePeakDb": -24.4
+  },
+  {
+   "id": "UI_Mover_0",
+   "file": "SFX/UI/UI_Mover_0.wav",
+   "mixerGroup": "UI",
+   "samples": 7306,
+   "truePeakDb": -15.55
+  },
+  {
+   "id": "UI_Mover_1",
+   "file": "SFX/UI/UI_Mover_1.wav",
+   "mixerGroup": "UI",
+   "samples": 7305,
+   "truePeakDb": -15.84
+  },
+  {
+   "id": "UI_Mover_2",
+   "file": "SFX/UI/UI_Mover_2.wav",
+   "mixerGroup": "UI",
+   "samples": 7292,
+   "truePeakDb": -15.21
+  },
+  {
+   "id": "UI_Mover_3",
+   "file": "SFX/UI/UI_Mover_3.wav",
+   "mixerGroup": "UI",
+   "samples": 7304,
+   "truePeakDb": -14.42
+  },
+  {
+   "id": "UI_Mover_4",
+   "file": "SFX/UI/UI_Mover_4.wav",
+   "mixerGroup": "UI",
+   "samples": 7296,
+   "truePeakDb": -15.09
+  },
+  {
+   "id": "UI_Mover_5",
+   "file": "SFX/UI/UI_Mover_5.wav",
+   "mixerGroup": "UI",
+   "samples": 7307,
+   "truePeakDb": -14.82
+  },
+  {
+   "id": "UI_Mover_6",
+   "file": "SFX/UI/UI_Mover_6.wav",
+   "mixerGroup": "UI",
+   "samples": 7293,
+   "truePeakDb": -14.86
+  },
+  {
+   "id": "UI_Mover_7",
+   "file": "SFX/UI/UI_Mover_7.wav",
+   "mixerGroup": "UI",
+   "samples": 7293,
+   "truePeakDb": -14.23
+  },
+  {
+   "id": "UI_Selecionar",
+   "file": "SFX/UI/UI_Selecionar.wav",
+   "mixerGroup": "UI",
+   "samples": 25193,
+   "truePeakDb": -9.1
+  },
+  {
+   "id": "UI_Voltar",
+   "file": "SFX/UI/UI_Voltar.wav",
+   "mixerGroup": "UI",
+   "samples": 14578,
+   "truePeakDb": -15.25
+  },
+  {
+   "id": "UI_Negar",
+   "file": "SFX/UI/UI_Negar.wav",
+   "mixerGroup": "UI",
+   "samples": 8849,
+   "truePeakDb": -9.59
+  },
+  {
+   "id": "UI_OpcaoLiga",
+   "file": "SFX/UI/UI_OpcaoLiga.wav",
+   "mixerGroup": "UI",
+   "samples": 10172,
+   "truePeakDb": -12.44
+  },
+  {
+   "id": "UI_OpcaoDesliga",
+   "file": "SFX/UI/UI_OpcaoDesliga.wav",
+   "mixerGroup": "UI",
+   "samples": 7306,
+   "truePeakDb": -14.4
+  },
+  {
+   "id": "UI_Pausa",
+   "file": "SFX/UI/UI_Pausa.wav",
+   "mixerGroup": "UI",
+   "samples": 16581,
+   "truePeakDb": -11.75
+  },
+  {
+   "id": "UI_Despausa",
+   "file": "SFX/UI/UI_Despausa.wav",
+   "mixerGroup": "UI",
+   "samples": 23651,
+   "truePeakDb": -8.62
+  },
+  {
+   "id": "UI_Jogar",
+   "file": "SFX/UI/UI_Jogar.wav",
+   "mixerGroup": "UI",
+   "samples": 31669,
+   "truePeakDb": -2.86
+  },
+  {
+   "id": "UI_PausaCama_loop",
+   "file": "SFX/UI/UI_PausaCama_loop.wav",
+   "mixerGroup": "UI",
+   "samples": 240000,
+   "truePeakDb": -27.8,
+   "loop": true,
+   "bpm": 96,
+   "beats": 8
+  },
+  {
+   "id": "CAL_Zabumba_Forte",
+   "file": "SFX/Calib/CAL_Zabumba_Forte.wav",
+   "mixerGroup": "UI",
+   "samples": 38391,
+   "onsetSamples": 24,
+   "truePeakDb": -2.73
+  },
+  {
+   "id": "CAL_Zabumba",
+   "file": "SFX/Calib/CAL_Zabumba.wav",
+   "mixerGroup": "UI",
+   "samples": 37933,
+   "onsetSamples": 24,
+   "truePeakDb": -6.85
+  },
+  {
+   "id": "CAL_Apito",
+   "file": "SFX/Calib/CAL_Apito.wav",
+   "mixerGroup": "UI",
+   "samples": 18986,
+   "onsetSamples": 24,
+   "truePeakDb": -17.92
+  },
+  {
+   "id": "CAL_Toque",
+   "file": "SFX/Calib/CAL_Toque.wav",
+   "mixerGroup": "UI",
+   "samples": 2941,
+   "onsetSamples": 24,
+   "truePeakDb": -11.91
   }
  ],
  "sfxGainDb": -1.58,
@@ -8702,5 +8856,6 @@
  "loopsDone": true,
  "feverDone": true,
  "stemsBits": 16,
- "stemsDither": "TPDF"
+ "stemsDither": "TPDF",
+ "uiGainDb": -1.58
 }

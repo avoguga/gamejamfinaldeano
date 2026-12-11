@@ -37,6 +37,9 @@ namespace LevantaBoi.Gameplay
         [Tooltip("Unidades de mundo por ladrilho (x, y).")]
         public Vector2[] patTile = new Vector2[10];
 
+        [Tooltip("O glTFast entrega V como 1-v: papel = round((1-uv1.y)*255). Medido pelo EnvKitBuilder.")]
+        public bool flipRoles;
+
         public Texture2D Pattern(int id) => patterns != null && id > 0 && id < patterns.Length ? patterns[id] : null;
         public Vector2 Tile(int id) => patTile != null && id > 0 && id < patTile.Length && patTile[id].x > 0 ? patTile[id] : new Vector2(2.4f, 2.4f);
         public float Mean(int id) => patMean != null && id > 0 && id < patMean.Length && patMean[id] > 0.05f ? patMean[id] : 1f;

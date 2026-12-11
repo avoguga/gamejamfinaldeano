@@ -23,6 +23,9 @@ namespace LevantaBoi.Rendering
         [Header("Paridade com o protoF PSX (ARTE)")]
         [Tooltip("Nevoa do cenario (env.js uFogP): perto/longe em u do protoF, teto e faixas.")]
         public float envFogNear = 30f, envFogFar = 80f, envFogMax = 0.86f, envFogSteps = 4f;
+        [Tooltip("protoF PSX (render.js, tinta 9): ceu do env.js P[clipe] e nevoa continua do 1o clipe da paleta, teto 0,82. Desligado = valores fixos acima + ceu do SEC.")]
+        public bool envLookFromClip = true;
+        public float envFogMaxClip = 0.82f;
         [Tooltip("0 = cenario com a cor chapada da paleta/vertice (protoF), 1 = gouraud cheio.")]
         [Range(0, 1)] public float envLitK = 0.35f;
         [Tooltip("ditherK de dia / de noite (render.js: 0,8 / 1,5).")]
@@ -36,7 +39,7 @@ namespace LevantaBoi.Rendering
             Crowd0 = Shader.PropertyToID("_PSX_Crowd0"), Crowd1 = Shader.PropertyToID("_PSX_Crowd1"), Crowd2 = Shader.PropertyToID("_PSX_Crowd2"),
             Pal = Shader.PropertyToID("_PSX_Pal"), PalLab = Shader.PropertyToID("_PSX_PalLab"), Post = Shader.PropertyToID("_PSX_PostParams");
 
-        struct Look { public Color key, hemiS, hemiG, rim, fog, s0, s1, s2; public Vector3 dir; public float fogN, fogF, dither; }
+        struct Look { public Color key, hemiS, hemiG, rim, fog, s0, s1, s2; public Vector3 dir; public float fogN, fogF, dither, eN, eF, eMax, eSteps; }
         Look from, to, cur; float t0 = -10;
         readonly Vector4[] pal = new Vector4[32], lab = new Vector4[32];
         public string Current { get; private set; }
@@ -44,13 +47,17 @@ namespace LevantaBoi.Rendering
         void OnEnable() { if (events) events.ClipEnter += OnClip; Set(startPalette, true); }
         void OnDisable() { if (events) events.ClipEnter -= OnClip; }
 
-        void OnClip(ClipEvent e) => Set(e.pal ?? e.id, false);
+        void OnClip(ClipEvent e) => Set(e.pal ?? e.id, false, e.id);
 
-        public void Set(string id, bool instant)
+        public void Set(string id, bool instant) => Set(id, instant, id);
+
+        /// <param name="id">paleta do pos (SEC)</param><param name="clipId">clipe (ceu e nevoa do cenario, env.js)</param>
+        public void Set(string id, bool instant, string clipId)
         {
             var p = palettes ? palettes.Get(id) : null;
             if (p == null) return;
             Current = p.id;
+            var env = envLookFromClip && palettes ? palettes.Env(clipId) : null;
             var l = new Look
             {
                 key = p.keyColor.linear * (p.keyIntensity * keyScale), dir = p.keyPos.normalized,
@@ -59,7 +66,14 @@ namespace LevantaBoi.Rendering
                 fog = p.fogColor.linear, fogN = p.fogNear * fogScale, fogF = p.fogFar * fogScale,
                 s0 = (p.sky.Count > 0 ? p.sky[0] : p.fogColor).linear, s1 = (p.sky.Count > 1 ? p.sky[1] : p.fogColor).linear, s2 = (p.sky.Count > 2 ? p.sky[2] : p.fogColor).linear,
                 dither = p.night ? ditherNight : ditherDay,
+                eN = envFogNear, eF = envFogFar, eMax = envFogMax, eSteps = envFogSteps,
             };
+            if (env != null)
+            {
+                // protoF PSX: o cenario de cor exata (tinta 9) pega a nevoa do pos com f continuo * 0,82 e o ceu do env.js
+                if (env.sky.Count >= 3) { l.s0 = env.sky[0].linear; l.s1 = env.sky[1].linear; l.s2 = env.sky[2].linear; }
+                l.fog = env.fogColor.linear; l.eN = env.fogNear; l.eF = env.fogFar; l.eMax = envFogMaxClip; l.eSteps = 0;
+            }
             from = instant ? l : cur; to = l; t0 = instant ? -10 : Time.unscaledTime;
             // paleta da gradacao: env + char (sem repetir)
             var cols = new List<Color>();
@@ -90,6 +104,7 @@ namespace LevantaBoi.Rendering
                 key = Color.Lerp(from.key, to.key, k), dir = Vector3.Slerp(from.dir, to.dir, k), hemiS = Color.Lerp(from.hemiS, to.hemiS, k), hemiG = Color.Lerp(from.hemiG, to.hemiG, k),
                 rim = Color.Lerp(from.rim, to.rim, k), fog = Color.Lerp(from.fog, to.fog, k), fogN = Mathf.Lerp(from.fogN, to.fogN, k), fogF = Mathf.Lerp(from.fogF, to.fogF, k),
                 s0 = Color.Lerp(from.s0, to.s0, k), s1 = Color.Lerp(from.s1, to.s1, k), s2 = Color.Lerp(from.s2, to.s2, k), dither = Mathf.Lerp(from.dither, to.dither, k),
+                eN = Mathf.Lerp(from.eN, to.eN, k), eF = Mathf.Lerp(from.eF, to.eF, k), eMax = Mathf.Lerp(from.eMax, to.eMax, k), eSteps = k < 0.5f ? from.eSteps : to.eSteps,
             };
             Push(cur);
         }
@@ -99,7 +114,7 @@ namespace LevantaBoi.Rendering
             Shader.SetGlobalColor(KeyColor, l.key); Shader.SetGlobalVector(KeyDir, l.dir);
             Shader.SetGlobalColor(HemiSky, l.hemiS); Shader.SetGlobalColor(HemiGround, l.hemiG); Shader.SetGlobalColor(Rim, l.rim);
             Shader.SetGlobalVector(Fog, new Vector4(l.fogN, l.fogF, 1, 0)); Shader.SetGlobalColor(FogColor, l.fog);
-            Shader.SetGlobalVector(EnvFog, new Vector4(envFogNear * fogScale, envFogFar * fogScale, envFogMax, envFogSteps)); Shader.SetGlobalFloat(EnvLitK, envLitK);
+            Shader.SetGlobalVector(EnvFog, new Vector4(l.eN * fogScale, l.eF * fogScale, l.eMax, l.eSteps)); Shader.SetGlobalFloat(EnvLitK, envLitK);
             Shader.SetGlobalColor(Sky0, l.s0); Shader.SetGlobalColor(Sky1, l.s1); Shader.SetGlobalColor(Sky2, l.s2);
             var prof = !psxVolume ? null : Application.isPlaying ? psxVolume.profile : psxVolume.sharedProfile;
             if (prof && prof.TryGet<PSXSettings>(out var s)) { s.ditherK.overrideState = true; s.ditherK.value = l.dither; }

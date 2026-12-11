@@ -370,32 +370,6 @@
   "file": "Assets/_Project/Art/Models/Characters/tonho.glb"
  },
  {
-  "name": "zefa",
-  "kind": "char",
-  "tris_raw": 1318,
-  "tris_clean": 1214,
-  "tris_out": 498,
-  "budget": 428,
-  "nodes": 32,
-  "meshes": 35,
-  "added": [
-   "ribbon_00_strip",
-   "ribbon_01_strip",
-   "ribbon_02_strip",
-   "ribbon_03_strip",
-   "ribbon_04_strip",
-   "ribbon_05_strip",
-   "ribbon_06_strip",
-   "ribbon_07_strip",
-   "ribbon_08_strip",
-   "ribbon_09_strip",
-   "ribbon_10_strip",
-   "ribbon_11_strip",
-   "hat_rim"
-  ],
-  "file": "Assets/_Project/Art/Models/Characters/zefa.glb"
- },
- {
   "name": "env_coqueiro",
   "kind": "env",
   "tris_raw": 168,
@@ -546,21 +520,6 @@
   "file": "Assets/_Project/Art/Models/Env/env_sobrado3.glb"
  },
  {
-  "name": "boi",
-  "kind": "boi",
-  "tris_raw": 2520,
-  "tris_clean": 2434,
-  "tris_out": 1104,
-  "budget": 1052,
-  "nodes": 60,
-  "meshes": 56,
-  "added": [
-   "dancer_handL",
-   "dancer_handR"
-  ],
-  "file": "Assets/_Project/Art/Models/Characters/boi.glb"
- },
- {
   "name": "env_bandeirinhas_seg3",
   "kind": "env",
   "tris_raw": 80,
@@ -595,18 +554,6 @@
   "meshes": 1,
   "added": [],
   "file": "Assets/_Project/Art/Models/Env/env_casa_esquina_esq.glb"
- },
- {
-  "name": "env_estandarte",
-  "kind": "env",
-  "tris_raw": 162,
-  "tris_clean": 162,
-  "tris_out": 162,
-  "budget": 162,
-  "nodes": 3,
-  "meshes": 1,
-  "added": [],
-  "file": "Assets/_Project/Art/Models/Env/env_estandarte.glb"
  },
  {
   "name": "env_fogos_chuveiro",
@@ -691,5 +638,57 @@
   "meshes": 1,
   "added": [],
   "file": "Assets/_Project/Art/Models/Env/env_vagalumes_fita.glb"
+ },
+ {
+  "name": "boi",
+  "kind": "boi",
+  "tris_raw": 2520,
+  "tris_clean": 2434,
+  "tris_out": 1074,
+  "budget": 1016,
+  "nodes": 60,
+  "meshes": 56,
+  "added": [
+   "dancer_handL",
+   "dancer_handR"
+  ],
+  "file": "Assets/_Project/Art/Models/Characters/boi.glb"
+ },
+ {
+  "name": "env_estandarte",
+  "kind": "env",
+  "tris_raw": 162,
+  "tris_clean": 162,
+  "tris_out": 162,
+  "budget": 162,
+  "nodes": 3,
+  "meshes": 1,
+  "added": [],
+  "file": "Assets/_Project/Art/Models/Env/env_estandarte.glb"
+ },
+ {
+  "name": "zefa",
+  "kind": "char",
+  "tris_raw": 1284,
+  "tris_clean": 1180,
+  "tris_out": 485,
+  "budget": 428,
+  "nodes": 32,
+  "meshes": 30,
+  "added": [
+   "ribbon_00_strip",
+   "ribbon_01_strip",
+   "ribbon_02_strip",
+   "ribbon_03_strip",
+   "ribbon_04_strip",
+   "ribbon_05_strip",
+   "ribbon_06_strip",
+   "ribbon_07_strip",
+   "ribbon_08_strip",
+   "ribbon_09_strip",
+   "ribbon_10_strip",
+   "ribbon_11_strip"
+  ],
+  "file": "Assets/_Project/Art/Models/Characters/zefa.glb"
  }
 ]

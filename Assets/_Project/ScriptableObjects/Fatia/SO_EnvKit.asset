@@ -76,6 +76,42 @@ MonoBehaviour:
     boundsMin: {x: -2.36, y: 0, z: -4.8}
     boundsMax: {x: 2.36, y: 3.9783661, z: 0.15999985}
     weight: 1
+  - id: casa_esquina_esq
+    prefab: {fileID: -5776304492181695623, guid: 482a328296b38a84893f8f739aab5fe8, type: 3}
+    width: 5.7497053
+    depth: 5.08
+    height: 4.26
+    yawOffset: 0
+    boundsMin: {x: -2.83, y: 0, z: -5.08}
+    boundsMax: {x: 2.9197054, y: 4.26, z: 0.16970539}
+    weight: 1
+  - id: roda_velas
+    prefab: {fileID: 1653726321683423512, guid: 24248bdd6f898f14f9e5ae15937dec8e, type: 3}
+    width: 4.734176
+    depth: 2.445713
+    height: 0.6177143
+    yawOffset: 0
+    boundsMin: {x: -2.3643012, y: 0, z: -2.445713}
+    boundsMax: {x: 2.369875, y: 0.6177143, z: 2.445713}
+    weight: 1
+  - id: bandeirinhas_seg6
+    prefab: {fileID: 3565189997740642271, guid: 47daa50c44a343841ae2796c48449a0b, type: 3}
+    width: 6.000952
+    depth: 0.015
+    height: 0
+    yawOffset: 0
+    boundsMin: {x: -6.000476, y: -0.94211084, z: -0.015}
+    boundsMax: {x: 0.00047588348, y: 0, z: 0.017572157}
+    weight: 1
+  - id: estandarte
+    prefab: {fileID: -7380832227085963087, guid: f1e177763f500f54d924efbf0d855872, type: 3}
+    width: 1.3439538
+    depth: 0.04
+    height: 3.06
+    yawOffset: 0
+    boundsMin: {x: -0.6739539, y: 0, z: -0.04}
+    boundsMax: {x: 0.66999996, y: 3.06, z: 0.083}
+    weight: 1
   - id: sobrado3
     prefab: {fileID: 3126369086070763506, guid: ee462765cc48d304b9161980166fdc4c, type: 3}
     width: 6.9
@@ -194,6 +230,40 @@ MonoBehaviour:
     boundsMax: {x: 0.35799995, y: 1.5302019, z: 0.35999998}
     weight: 1
   palettes: {fileID: 4900000, guid: 6ff449cd6cfafa949b5278e09c05c0fa, type: 3}
+  patterns:
+  - {fileID: 0}
+  - {fileID: 2800000, guid: 9678d999f5d8ecb4bb4db463868bd88e, type: 3}
+  - {fileID: 2800000, guid: 6d9b954c979f1c34e900cb175c6acec8, type: 3}
+  - {fileID: 2800000, guid: 3a7341d32790a3740a00b2f239d90615, type: 3}
+  - {fileID: 2800000, guid: 72d2b8982e6a67244ad200e57fe9c4ae, type: 3}
+  - {fileID: 2800000, guid: fad86d03f185be44b8e8ec62014c3b0a, type: 3}
+  - {fileID: 2800000, guid: 77b125884ed78d0439502cb59c3e332a, type: 3}
+  - {fileID: 2800000, guid: 39374b7c41eb38946b5b99b421a983e0, type: 3}
+  - {fileID: 2800000, guid: cc71a10d6deb17d44b2a68534a6e769b, type: 3}
+  - {fileID: 2800000, guid: 47e45f8b018800d498e1ed97ee237fea, type: 3}
+  patMean:
+  - 0
+  - 0.6364584
+  - 0.54607844
+  - 0.7569853
+  - 0.6912033
+  - 0.69344366
+  - 0.62647635
+  - 0.5698376
+  - 0.6552678
+  - 0.5904412
+  patTile:
+  - {x: 0, y: 0}
+  - {x: 2.4, y: 2.4}
+  - {x: 4, y: 4}
+  - {x: 1.3, y: 1.1}
+  - {x: 4, y: 4}
+  - {x: 3.2, y: 3.2}
+  - {x: 1, y: 1}
+  - {x: 1, y: 1}
+  - {x: 1, y: 1}
+  - {x: 1, y: 1}
+  flipRoles: 1
   facadeAffine: 0.6
   groundAffine: 0
   envUnlit: 0

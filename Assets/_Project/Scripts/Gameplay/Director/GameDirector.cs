@@ -409,16 +409,18 @@ namespace LevantaBoi.Gameplay
         {
             var L = new List<MenuState.Item>();
             void Add(string k, string t) => L.Add(new MenuState.Item { key = k, label = t });
-            void Tog(string k, string t, bool on) => L.Add(new MenuState.Item { key = k, label = t, on = on, value = on ? "LIGADO" : "DESLIGADO" });
+            void Tog(string k, string t, bool on, string hint = null) => L.Add(new MenuState.Item { key = k, label = t, on = on, value = on ? "LIGADO" : "DESLIGADO", hint = hint });
             switch (Menu.page)
             {
-                case MenuState.Page.Main: Add("jogar", "JOGAR"); Add("como", "COMO JOGAR"); Add("opc", "OPÇÕES"); break;
+                case MenuState.Page.Main: Add("jogar", "JOGAR"); Add("como", "COMO JOGAR"); Add("opc", "OPÇÕES"); Add("calib", "CALIBRAR"); break;
                 case MenuState.Page.Pause: Add("continuar", "CONTINUAR"); Add("recomecar", "RECOMEÇAR TRECHO"); Add("opc", "OPÇÕES"); Add("sair", "SAIR PARA O TÍTULO"); break;
                 case MenuState.Page.Opc:
-                    Tog("brincante", "MODO BRINCANTE", cond.Latency.brincante);
-                    int ms = Mathf.RoundToInt((float)(cond.Latency.audioOffset * 1000));
-                    L.Add(new MenuState.Item { key = "atraso", label = "ATRASO DO ÁUDIO", value = (ms > 0 ? "+" : "") + ms + " MS", slider = true, on = true });
-                    Tog("psx", "FILTRO PSX", GameOptions.Psx);
+                    // protoF GM.MENU_OPC: a mesma lista no titulo e na pausa (FILTRO PSX so no titulo)
+                    Tog("brincante", "MODO BRINCANTE", cond.Latency.brincante, "JANELAS DE TEMPO 2X MAIORES");
+                    Tog("assist", "AJUDA AUTOMÁTICA", GameOptions.Assist, "ERROU MUITO? O JOGO FACILITA O TRECHO");
+                    int ms = Mathf.RoundToInt((float)(cond.Latency.inputOffset * 1000));
+                    L.Add(new MenuState.Item { key = "offset", label = "AJUSTE DO TEMPO", value = (ms > 0 ? "+" : "") + ms + " MS", slider = true, on = ms != 0, hint = "← → DE 5 EM 5 MS · OU USE CALIBRAR" });
+                    if (Menu.optFrom != MenuState.Page.Pause) Tog("psx", "FILTRO PSX", GameOptions.Psx);
                     Tog("flash", "REDUZIR FLASHES", GameOptions.ReduceFlash);
                     Tog("tremida", "REDUZIR TREMIDA", GameOptions.ReduceShake);
                     Tog("pontos", "MOSTRAR PONTOS", GameOptions.ShowScore);
@@ -439,6 +441,7 @@ namespace LevantaBoi.Gameplay
             bool lf = Hit(kb?.leftArrowKey, kb?.aKey, gp?.dpad.left), rt = Hit(kb?.rightArrowKey, kb?.dKey, gp?.dpad.right);
             bool ok = Hit(kb?.spaceKey, kb?.enterKey, kb?.numpadEnterKey, kb?.jKey, gp?.buttonSouth);
             bool back = Hit(kb?.backspaceKey, gp?.buttonEast);   // Esc / Start chegam pelo OnPauseKey
+            if (Menu.page == MenuState.Page.Main && Hit(kb?.cKey)) { StartCalib(); return; }   // atalho do protoF (nao aparece)
             MenuNav(up, dn, lf, rt, ok, back);
         }
 
@@ -447,13 +450,15 @@ namespace LevantaBoi.Gameplay
         {
             var M = Menu; int n = M.items.Length;
             if (M.page == MenuState.Page.Como) { if (ok || back) OpenMenu(MenuState.Page.Main, 1); return; }
+            if (M.page == MenuState.Page.Calib) { if (calib != null && calib.Tick(ok, lf, rt, ok, back)) { if (back && menuAudio) menuAudio.Voltar(); OpenMenu(MenuState.Page.Main, 3); } return; }
             if (n == 0) return;
             if (up || dn) { M.sel = (M.sel + (dn ? 1 : n - 1)) % n; if (menuAudio) menuAudio.Mover(M.sel); return; }
             if (back) { MenuBack(); return; }
             var it = M.items[M.sel];
-            if ((lf || rt) && it.key == "atraso")
-            {
-                cond.Latency.audioOffset = Math.Round(Math.Clamp(cond.Latency.audioOffset + (rt ? 0.01 : -0.01), -0.3, 0.3), 3);
+            if (it.key == "offset")
+            {   // AJUSTE DO TEMPO: atraso da tecla, de 5 em 5 ms, +-250 ms (protoF A.cal.input)
+                if (!(lf || rt)) return;
+                cond.Latency.inputOffset = Math.Round(Math.Clamp(cond.Latency.inputOffset + (rt ? 0.005 : -0.005), -0.25, 0.25), 3);
                 cond.SaveLatency(); RebuildMenu(); if (menuAudio) menuAudio.Mover(M.sel + (rt ? 1 : 0)); return;
             }
             if ((lf || rt) && M.page == MenuState.Page.Opc && it.value != null && !it.slider) ok = true;   // seta tambem liga/desliga
@@ -471,6 +476,8 @@ namespace LevantaBoi.Gameplay
             {
                 case "jogar": Begin(); break;
                 case "como": OpenMenu(MenuState.Page.Como); break;
+                case "calib": StartCalib(); break;
+                case "assist": GameOptions.Assist = !GameOptions.Assist; GameOptions.Save(); RebuildMenu(); break;
                 case "opc": M.optFrom = M.page; OpenMenu(MenuState.Page.Opc); break;
                 case "voltar": MenuBack(); break;
                 case "continuar": Resume(); break;
@@ -487,12 +494,21 @@ namespace LevantaBoi.Gameplay
         void MenuBack()
         {
             var M = Menu;
+            if (M.page == MenuState.Page.Calib) { MenuNav(false, false, false, false, false, true); return; }   // o Tick toca o voltar
             if (menuAudio && M.page != MenuState.Page.Pause) menuAudio.Voltar();
             if (M.page == MenuState.Page.Opc) OpenMenu(M.optFrom, 2);
             else if (M.page == MenuState.Page.Como) OpenMenu(MenuState.Page.Main, 1);
             else if (M.page == MenuState.Page.Pause) { if (menuAudio) menuAudio.Despausa(true); Resume(); }
         }
 
+
+        CalibrationFlow calib;
+        public void StartCalib()
+        {
+            if (Mode != GamePhase.Title) return;
+            calib ??= new CalibrationFlow(cond, menuAudio, Menu.calib);
+            OpenMenu(MenuState.Page.Calib); calib.Start();
+        }
 
         void OnPauseKey()
         {

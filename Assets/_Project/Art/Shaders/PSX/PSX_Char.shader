@@ -16,6 +16,7 @@ Shader "LevantaBoi/PSX Char"
         _GoldFloor ("Piso do ouro", Range(0,1)) = 0
         _CrowdK ("Povo (meio-tom quente)", Range(0,1)) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2
+        _CrowdWobble ("Povo assado: balanco pela batida (uv3)", Float) = 0
     }
     SubShader
     {
@@ -50,8 +51,8 @@ Shader "LevantaBoi/PSX Char"
                     half l = dot(c, half3(0.299, 0.587, 0.114));
                     half3 rmp = l < 0.047 ? _PSX_Crowd0.rgb : (l < 0.18 ? _PSX_Crowd1.rgb : _PSX_Crowd2.rgb);   // limiares 0,24/0,46 do protoF (sRGB) em linear
                     half3 own = saturate(a.rgb * (0.45 / max(max(a.r, max(a.g, a.b)), 0.003)) /* cor por pessoa le (pedido do lead) */);
-                    own = lerp(dot(own, half3(0.299, 0.587, 0.114)).xxx, own, 0.85);
-                    c = lerp(rmp, own, 0.8);
+                    own = lerp(dot(own, half3(0.299, 0.587, 0.114)).xxx, own, 0.7);   // ARTE V4: paridade com o protoF PSX (chita a 68%)
+                    c = lerp(rmp, own, 0.62);                                            // (0,8 deixava a pele salmao saturada na roda a noite)
                     half rimk = smoothstep(0.5, 0.8, fres) * (0.55 + 0.45 * step(0.0, n.y));
                     c = lerp(c, half3(1.0, 0.54, 0.18) * (0.53 + 0.47 * _PSX_Crowd2.r), rimk * 0.55);
                     if (_PSX_CrowdWarm > 0.5) c *= half3(1.1, 0.99, 0.88);   // so um toque de lampiao, sem matar a chita   // (1,12 0,98 0,84) do protoF em linear
@@ -82,6 +83,35 @@ Shader "LevantaBoi/PSX Char"
                 half4 a = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv) * _BaseColor * i.color;
                 if (_CrowdK > 0.5) return half4(lerp(a.rgb * 0.55, _PSX_FogColor.rgb, i.fog * 0.41), 1);
                 return half4(lerp(a.rgb * 0.35, _PSX_FogColor.rgb, i.fog), 1);
+            }
+            ENDHLSL
+        }
+        // V4 (GAMEPLAY): silhueta do Tonho atras do Boi/cenario. Desenhada pelo PSXFeature so nos renderers marcados (PSXXrayTarget,
+        // renderingLayerMask). ZTest Greater com o vertice puxado 0,4 u para a camera: as partes dele atras dele mesmo nao contam.
+        // Cor chapada com dither ordenado 4x4 (opacidade = limiar), alfa 0 = cor exata no pos.
+        Pass
+        {
+            Name "PSXXray"
+            Tags { "LightMode"="PSXXray" }
+            ZTest Greater ZWrite Off Cull Back
+            HLSLPROGRAM
+            #pragma vertex VertX
+            #pragma fragment FragX
+            #include "PSX_Common.hlsl"
+            half4 _PSX_XrayColor;   // rgb linear, a = opacidade (0 = desliga)
+            PSXVaryings VertX(PSXAttributes v)
+            {
+                PSXVaryings o = PSXVert(v);
+                float3 pW = TransformObjectToWorld(v.positionOS.xyz);
+                o.positionCS = PSXSnap(TransformWorldToHClip(pW + normalize(_WorldSpaceCameraPos - pW) * 0.4), _SnapK);
+                return o;
+            }
+            static const float BAYER[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
+            half4 FragX(PSXVaryings i) : SV_Target
+            {
+                uint2 p = uint2(i.positionCS.xy) & 3;
+                clip(_PSX_XrayColor.a - (BAYER[p.y * 4 + p.x] + 0.5) / 16.0);
+                return half4(_PSX_XrayColor.rgb, 0);
             }
             ENDHLSL
         }

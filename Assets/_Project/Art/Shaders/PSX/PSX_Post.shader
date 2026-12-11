@@ -19,6 +19,7 @@ Shader "Hidden/LevantaBoi/PSX Post"
             float4 _PSX_Pal[32];      // linear
             float4 _PSX_PalLab[32];   // OKLab
             float4 _PSX_PostParams;   // x gradeK, y ditherK, z n cores, w dither liga
+            float4 _PSX_PostParams2;  // x saturacao do cenario exato + ceu (paridade com o protoF PSX, que chega mais pastel)
 
             static const float PSX_DITHER[16] = { -4, 0, -3, 1, 2, -2, 3, -1, -3, 1, -4, 0, 3, -1, 2, -2 };
 
@@ -54,16 +55,74 @@ Shader "Hidden/LevantaBoi/PSX Post"
                     float3 graded = lerp(_PSX_Pal[i1].rgb, _PSX_Pal[i2].rgb, t);
                     c = lerp(c, graded, _PSX_PostParams.x);
                 }
+                if (exact && _PSX_PostParams2.x < 0.999 && _PSX_PostParams2.y < 0.5)
+                {
+                    float3 s0 = LinearToSRGB(saturate(c));
+                    float l0 = dot(s0, float3(0.299, 0.587, 0.114));
+                    c = SRGBToLinear(lerp(l0.xxx, s0, _PSX_PostParams2.x));
+                }
                 if (_PSX_PostParams.w > 0.5)
                 {
                     float3 s = LinearToSRGB(saturate(c));
                     uint2 p = uint2(i.positionCS.xy) & 3;
-                    float d = PSX_DITHER[p.y * 4 + p.x] * _PSX_PostParams.y;
+                    float d = PSX_DITHER[p.y * 4 + p.x] * _PSX_PostParams.y * (1.0 - _PSX_PostParams2.y);   // quadro do sol: chapado, sem dither
                     float3 c8 = clamp(floor(s * 255.0 + d), 0.0, 255.0);
                     s = floor(c8 / 8.0) * 8.0 / 255.0;
                     c = SRGBToLinear(s);
                 }
                 return half4(c, 1);
+            }
+            ENDHLSL
+        }
+        // REV_ARTE d/#16: quadro "CORTOU O SOL!" (antes do pos): toda geometria em silhueta _PSX_SunSil, o ceu dentro do disco
+        // (centro/raio em _PSX_Sun.xyz, raio em fracao da altura) em _PSX_SunDisc e borda de ouro onde a profundidade salta
+        // (silhueta perto da camera contra o fundo). Alfa 0 = cor exata (o pos pula a gradacao).
+        Pass
+        {
+            Name "PSXSunFrame"
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment FragSun
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
+
+            TEXTURE2D_X_FLOAT(_PSX_SunDepth);
+            float4 _PSX_SunDepthTexel;   // xy 1/tamanho, zw tamanho
+            float4 _PSX_Sun;             // xy centro (uv), z raio (fracao da altura), w liga
+            float4 _PSX_Sun2;            // x profundidade do Tonho (u): o que fica 4 u atras dele vira sol (sem ceu no quadro, ex. roda)
+            float4 _PSX_SunSil, _PSX_SunDisc, _PSX_SunRim;   // linear
+
+            float RawD(float2 uv) { return SAMPLE_TEXTURE2D_X(_PSX_SunDepth, sampler_PointClamp, uv).r; }
+            bool IsFar(float raw)
+            {
+            #if UNITY_REVERSED_Z
+                return raw <= 1e-6;
+            #else
+                return raw >= 0.999999;
+            #endif
+            }
+
+            half4 FragSun(Varyings i) : SV_Target
+            {
+                float2 uv = i.texcoord;
+                float raw = RawD(uv);
+                bool far = IsFar(raw);
+                float z = far ? 1e6 : LinearEyeDepth(raw, _ZBufferParams);
+                float2 sd = (uv - _PSX_Sun.xy) * float2(_PSX_SunDepthTexel.z / _PSX_SunDepthTexel.w, 1.0);
+                if ((far || z > 350.0 || z > _PSX_Sun2.x + 4.0) && length(sd) < _PSX_Sun.z) return half4(_PSX_SunDisc.rgb, 0);
+                float3 c = _PSX_SunSil.rgb;
+                if (!far && z < 18.0)   // so o primeiro plano (elenco); o chao em angulo raso salta ~0,46 u/px a 18 u
+                {
+                    float2 o[4] = { float2(1, 0), float2(-1, 0), float2(0, 1), float2(0, -1) };
+                    float thr = 0.16 + z * 0.004;
+                    [unroll] for (int k = 0; k < 4; k++)
+                    {
+                        float rn = RawD(uv + o[k] * _PSX_SunDepthTexel.xy);
+                        float zn = IsFar(rn) ? 1e6 : LinearEyeDepth(rn, _ZBufferParams);
+                        if (zn - z > max(thr, 0.5)) c = _PSX_SunRim.rgb;
+                    }
+                }
+                return half4(c, 0);
             }
             ENDHLSL
         }

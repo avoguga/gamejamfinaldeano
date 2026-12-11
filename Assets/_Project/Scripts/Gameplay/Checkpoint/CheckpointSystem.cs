@@ -39,7 +39,7 @@ namespace LevantaBoi.Gameplay
         public string Last => last;
 
         /// <summary>V4 (REV_GAMEPLAY C1): 2 falhas no cp = janelas x1,5; 3 = foco simplificado e x2; 5 = o povo carrega.</summary>
-        public int AssistLevel { get { int f = last != null ? cpFails.GetValueOrDefault(last) : 0; return f >= 5 ? 3 : f >= 3 ? 2 : f >= 2 ? 1 : 0; } }
+        public int AssistLevel { get { if (!GameOptions.Assist) return 0; int f = last != null ? cpFails.GetValueOrDefault(last) : 0; return f >= 5 ? 3 : f >= 3 ? 2 : f >= 2 ? 1 : 0; } }
 
         public CheckpointSystem(GameContext ctx) { g = ctx; }
 
@@ -178,7 +178,7 @@ namespace LevantaBoi.Gameplay
             }
             int fails = cpFails.GetValueOrDefault(snap.id);
             bool hasNext = !skipping && NextCpAfter(snap) != null;
-            bool carry = hasNext && fails >= 5;
+            bool carry = hasNext && fails >= 5 && GameOptions.Assist;   // AJUDA AUTOMATICA desligada: sem passe automatico
             bool offer = carry || (hasNext && fails >= (g.cond.Latency.brincante ? 1 : 3));
             Rw = new Rewind { snap = snap, sbTarget = sbTarget, dsp0 = now, dsp1 = dsp1, tbFrom = tbFrom, tbTo = (float)g.beatMap.TB(sbSeek), skipOffer = offer, skipping = skipping, carry = carry, fails = fails, reason = lastReason };
             g.events.RaiseCpRewind(new CheckpointEvent { id = snap.id, sb = g.SbNow, targetSb = sbTarget, dsp = dsp1, offerSkip = offer && !carry, carried = carry, fails = fails, assist = AssistLevel, reason = lastReason });
