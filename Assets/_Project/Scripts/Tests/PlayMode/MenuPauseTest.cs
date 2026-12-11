@@ -28,7 +28,7 @@ namespace LevantaBoi.Tests
             var M = dir.Menu;
             Assert.AreEqual(GamePhase.Title, dir.Mode);
             Assert.AreEqual(MenuState.Page.Main, M.page);
-            CollectionAssert.AreEqual(new[] { "jogar", "assistir", "como", "opc", "calib" }, System.Array.ConvertAll(M.items, i => i.key));
+            CollectionAssert.AreEqual(new[] { "jogar", "assistir", "como", "opc" }, System.Array.ConvertAll(M.items, i => i.key));
             yield return Wait(1f); SliceCaptureTest.Save(Prev("menu_titulo.png"));
 
             // COMO JOGAR e volta
@@ -40,7 +40,7 @@ namespace LevantaBoi.Tests
             // OPCOES (lista do protoF): AJUSTE DO TEMPO sobe 5 ms e volta; brincante liga e desliga
             double off0 = dir.Ctx.cond.Latency.inputOffset; bool br0 = dir.Ctx.cond.Latency.brincante;
             M.sel = 3; dir.MenuNav(false, false, false, false, true, false); Assert.AreEqual(MenuState.Page.Opc, M.page);
-            CollectionAssert.AreEqual(new[] { "brincante", "assist", "offset", "psx", "flash", "tremida", "pontos", "voltar" }, System.Array.ConvertAll(M.items, i => i.key));
+            CollectionAssert.AreEqual(new[] { "brincante", "assist", "offset", "psx", "flash", "tremida", "pontos", "calib", "voltar" }, System.Array.ConvertAll(M.items, i => i.key));
             M.sel = 2;
             yield return null; yield return null; SliceCaptureTest.Save(Prev("menu_opcoes.png"));
             dir.MenuNav(false, false, false, true, false, false); Assert.AreEqual(System.Math.Clamp(off0 + 0.005, -0.25, 0.25), dir.Ctx.cond.Latency.inputOffset, 1e-6);
@@ -51,7 +51,8 @@ namespace LevantaBoi.Tests
 
             // CALIBRAR: passo 1 (bumbos), passo 2 (piscar) depois de ~6,9 s; ESC sai sem mudar os ajustes
             double aud0 = dir.Ctx.cond.Latency.audioOffset;
-            M.sel = 4; dir.MenuNav(false, false, false, false, true, false); Assert.AreEqual(MenuState.Page.Calib, M.page);
+            M.sel = 3; dir.MenuNav(false, false, false, false, true, false); Assert.AreEqual(MenuState.Page.Opc, M.page);   // CALIBRAR mora em OPCOES
+            M.sel = System.Array.FindIndex(M.items, i => i.key == "calib"); dir.MenuNav(false, false, false, false, true, false); Assert.AreEqual(MenuState.Page.Calib, M.page);
             Assert.AreEqual(1, M.calib.step);
             yield return Wait(1.5f); SliceCaptureTest.Save(Prev("menu_calibrar_1.png"));
             float tc = Time.realtimeSinceStartup; while (M.calib.step == 1 && Time.realtimeSinceStartup - tc < 9) yield return null;
@@ -60,7 +61,8 @@ namespace LevantaBoi.Tests
             Assert.AreEqual(aud0 + 0.005, dir.Ctx.cond.Latency.audioOffset, 1e-6);
             yield return Wait(0.6f); SliceCaptureTest.Save(Prev("menu_calibrar_2.png"));
             dir.MenuNav(false, false, false, false, false, true); yield return null;
-            Assert.AreEqual(MenuState.Page.Main, M.page); Assert.AreEqual(4, M.sel);
+            Assert.AreEqual(MenuState.Page.Opc, M.page); Assert.AreEqual("calib", M.items[M.sel].key);
+            dir.MenuNav(false, false, false, false, false, true); Assert.AreEqual(MenuState.Page.Main, M.page);
             Assert.AreEqual(aud0, dir.Ctx.cond.Latency.audioOffset, 1e-6); Assert.AreEqual(off0, dir.Ctx.cond.Latency.inputOffset, 1e-6);
 
             // JOGAR

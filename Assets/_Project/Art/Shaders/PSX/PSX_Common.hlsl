@@ -136,13 +136,15 @@ PSXVaryings PSXVert(PSXAttributes v)
         o.crowd = half2(frac(sin(dot(v.uv3.xz, float2(12.9898, 78.233))) * 43758.5453), v.positionOS.y - v.uv3.y);
         v.positionOS.xyz = PSXCrowdWobble(v.positionOS.xyz, v.uv3);
     }
-    else if (_PSX_Hype > 0.001 && v.uv3.x > 0.5)
+    else if (v.uv3.x > 0.5)
     {   // JUICE/CENARIO: mundo pulsa na batida (uv3.x 1 = bandeirinha balanca, peso em uv3.y; 2 = brilho do lampiao, fase em uv3.y). Degrau, sem seno.
         float hp = saturate(_PSX_Hype);
         if (v.uv3.x < 1.5)
         {   // ao longo da normal (objeto), num hemisferio so: frente e verso de bandeira dupla andam juntos
             float3 sn = v.normalOS * (v.normalOS.x + v.normalOS.z < 0 ? -1.0 : 1.0);
-            v.positionOS.xyz += sn * ((frac(_BeatPhase * 0.5) < 0.5 ? 0.04 : -0.04) * hp * saturate(v.uv3.y));
+            float tw = floor(_Time.y * 15.0) / 15.0;   // vento constante (CENARIO): +-0,02 u a ~0,4 Hz, fase pela posicao, em degraus de 15 qps
+            float wind = 0.02 * sin(6.2832 * 0.4 * tw + (v.positionOS.x + v.positionOS.z) * 0.9);
+            v.positionOS.xyz += sn * ((wind + (frac(_BeatPhase * 0.5) < 0.5 ? 0.04 : -0.04) * hp) * saturate(v.uv3.y));
         }
         else if (v.uv3.x < 2.5) lampK = 1.0 + 0.15 * hp * (frac(_BeatPhase + v.uv3.y) < 0.5 ? 1.0 : 0.0);
     }

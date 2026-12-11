@@ -291,7 +291,7 @@ namespace LevantaBoi.Gameplay
         {
             if (Ctx == null || Paused) return;
             if (Mode == GamePhase.Title) return;   // o titulo e um menu (MenuInput)
-            if (Mode == GamePhase.Results) { if (act == "golpe" || act == "ginga") SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex >= 0 ? SceneManager.GetActiveScene().name : "Fatia"); return; }
+            if (Mode == GamePhase.Results) { if (Menu.resultsHold) return; if (act == "golpe" || act == "ginga") SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex >= 0 ? SceneManager.GetActiveScene().name : "Fatia"); return; }
             if (Mode == GamePhase.Rewind || Mode == GamePhase.CountIn) { if (act == "golpe" || act == "ginga") Cp.AcceptSkip(); return; }   // V4: Espaco aceita o "deixa passar" no rebobinar
             double heard = cond.HeardOfInput(realTime);
             switch (Mode)
@@ -544,7 +544,7 @@ namespace LevantaBoi.Gameplay
             void Tog(string k, string t, bool on, string hint = null) => L.Add(new MenuState.Item { key = k, label = t, on = on, value = on ? "LIGADO" : "DESLIGADO", hint = hint });
             switch (Menu.page)
             {
-                case MenuState.Page.Main: Add("jogar", "JOGAR"); Add("assistir", "ASSISTIR (AUTOMÁTICO)"); Add("como", "COMO JOGAR"); Add("opc", "OPÇÕES"); Add("calib", "CALIBRAR"); break;
+                case MenuState.Page.Main: Add("jogar", "JOGAR"); Add("assistir", "VER A RODA"); Add("como", "COMO JOGAR"); Add("opc", "OPÇÕES"); break;   // SPEC_UI_GAME §8: CALIBRAR mora em OPCOES
                 case MenuState.Page.Pause: Add("continuar", "CONTINUAR"); Add("recomecar", "RECOMEÇAR TRECHO"); Add("opc", "OPÇÕES"); Add("sair", "SAIR PARA O TÍTULO"); break;
                 case MenuState.Page.Opc:
                     // protoF GM.MENU_OPC: a mesma lista no titulo e na pausa (FILTRO PSX so no titulo)
@@ -557,6 +557,7 @@ namespace LevantaBoi.Gameplay
                     Tog("flash", "REDUZIR FLASHES", GameOptions.ReduceFlash);
                     Tog("tremida", "REDUZIR MOVIMENTO", GameOptions.ReduceShake, "MENOS TREMIDA NA CÂMERA E MENOS ANIMAÇÃO NA TELA");   // UI_REF: movimento reduzido (camera + HUD)
                     Tog("pontos", "MOSTRAR PONTOS", GameOptions.ShowScore);
+                    if (Menu.optFrom != MenuState.Page.Pause) Add("calib", "CALIBRAR");   // SPEC_UI_GAME §8 (so no titulo: precisa da musica parada)
                     Add("voltar", "VOLTAR");
                     break;
             }
@@ -568,6 +569,7 @@ namespace LevantaBoi.Gameplay
 
         void MenuInput()
         {
+            if (Menu.bootUp) return;   // UI-UX: a tela de boot (aviso de luzes) esta na frente; o Hud a fecha com qualquer tecla
             if (Time.frameCount == menuFrame) return;   // a tecla que abriu o menu nao conta
             var kb = Keyboard.current; var gp = Gamepad.current;
             bool up = Hit(kb?.upArrowKey, kb?.wKey, gp?.dpad.up), dn = Hit(kb?.downArrowKey, kb?.sKey, gp?.dpad.down);
@@ -583,7 +585,7 @@ namespace LevantaBoi.Gameplay
         {
             var M = Menu; int n = M.items.Length;
             if (M.page == MenuState.Page.Como) { if (ok || back) OpenMenu(MenuState.Page.Main, 2); return; }
-            if (M.page == MenuState.Page.Calib) { if (calib != null && calib.Tick(ok, lf, rt, ok, back)) { if (back && menuAudio) menuAudio.Voltar(); OpenMenu(MenuState.Page.Main, 4); } return; }
+            if (M.page == MenuState.Page.Calib) { if (calib != null && calib.Tick(ok, lf, rt, ok, back)) { if (back && menuAudio) menuAudio.Voltar(); BackToCalibItem(); } return; }
             if (n == 0) return;
             if (up || dn) { M.sel = (M.sel + (dn ? 1 : n - 1)) % n; if (menuAudio) menuAudio.Mover(M.sel); return; }
             if (back) { MenuBack(); return; }
@@ -637,6 +639,13 @@ namespace LevantaBoi.Gameplay
 
 
         CalibrationFlow calib;
+        // o CALIBRAR volta para as OPCOES com a linha CALIBRAR escolhida
+        void BackToCalibItem()
+        {
+            Menu.optFrom = MenuState.Page.Main; OpenMenu(MenuState.Page.Opc);
+            Menu.sel = Mathf.Max(0, System.Array.FindIndex(Menu.items, i => i.key == "calib"));
+        }
+
         public void StartCalib()
         {
             if (Mode != GamePhase.Title) return;

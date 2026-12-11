@@ -1,93 +1,1865 @@
-quadros 2546  mediana 6,0 ms  p95 7,4  max 44,8  >45ms 0  >30ms 3
+quadros 1710  mediana 7,4 ms  p95 18,1  max 80,3  >45ms 19  >30ms 37
 
-sb 73,50  dt 40,1 ms  gc0 +0  frame 8426
-      439,6  Idle
-       79,2  Semaphore.WaitForSignal
-       39,9  Main Thread
-       28,9  UpdateScene
-       28,3  PlayerLoop
-       14,1  Update.ScriptRunBehaviourUpdate
-       14,1  BehaviourUpdate
-       13,6  Gfx.CreateTexture
-       13,5  CreateCommittedResourceWithTag
-       10,9  EditorLoop
-       10,5  GfxDeviceD3D12.ExecuteCommandList
-       10,2  PostLateUpdate.BatchModeUpdate
-        3,1  Audio.Thread
-        2,5  RenderLoop.ScheduleDraw
-  [perfil 7581: 6,1 ms]
-     5,1  PlayerLoop
-       5,0  UpdateScene
-  [perfil 7582: 5,4 ms]
-     4,7  PlayerLoop
-       4,6  UpdateScene
-  [perfil 7583: 8,5 ms]
-     6,9  PlayerLoop
-       6,8  UpdateScene
-         3,4  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+sb 68,56  dt 52,4 ms  gc0 +0  frame 6430
+       98,1  Idle
+       65,6  Semaphore.WaitForSignal
+       52,2  Main Thread
+       51,1  UpdateScene
+       50,4  PlayerLoop
+       33,0  Update.ScriptRunBehaviourUpdate
+       33,0  BehaviourUpdate
+       32,2  Gfx.CreateTexture
+       32,2  CreateCommittedResourceWithTag
+       16,6  RenderLoop.ScheduleDraw
+        9,7  Inl_UniversalRenderTotal
+        9,7  Inl_RenderCameraStack
+        8,7  Inl_ScriptableRenderContext.Submit
+        8,7  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+  [perfil 5397: 6,5 ms]
+     5,2  PlayerLoop
+       5,1  UpdateScene
+  [perfil 5398: 9,0 ms]
+     7,9  PlayerLoop
+       7,8  UpdateScene
+         4,1  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           4,1  Inl_UniversalRenderTotal
+             4,1  Inl_RenderCameraStack
+               3,3  Inl_ScriptableRenderContext.Submit
+                 3,2  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,2  ExecuteRenderGraph
+  [perfil 5399: 14,2 ms]
+    10,8  PlayerLoop
+      10,7  UpdateScene
+         4,5  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           4,5  Inl_UniversalRenderTotal
+             4,5  Inl_RenderCameraStack
+               3,5  Inl_ScriptableRenderContext.Submit
+                 3,5  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,5  ExecuteRenderGraph
+                     3,1  DrawOpaqueObjects
+                       3,1  RenderLoop.ScheduleDraw
+                         3,1  RenderLoop.ScheduleDraw
+                           3,1  RenderLoop.Draw
+sb 68,67  dt 66,9 ms  gc0 +0  frame 6431
+      313,0  Idle
+      125,8  Semaphore.WaitForSignal
+       66,7  Main Thread
+       65,3  UpdateScene
+       64,9  PlayerLoop
+       33,6  Update.ScriptRunDelayedDynamicFrameRate
+       33,6  CoroutinesDelayedCalls
+       29,4  Mono.JIT
+       16,5  PostLateUpdate.BatchModeUpdate
+        7,2  Update.ScriptRunBehaviourUpdate
+        7,2  BehaviourUpdate
+        6,5  Gfx.CreateTexture
+        6,4  CreateCommittedResourceWithTag
+        6,3  RenderLoop.ScheduleDraw
+  [perfil 5399: 14,2 ms]
+    10,8  PlayerLoop
+      10,7  UpdateScene
+         4,5  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           4,5  Inl_UniversalRenderTotal
+             4,5  Inl_RenderCameraStack
+               3,5  Inl_ScriptableRenderContext.Submit
+                 3,5  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,5  ExecuteRenderGraph
+                     3,1  DrawOpaqueObjects
+                       3,1  RenderLoop.ScheduleDraw
+                         3,1  RenderLoop.ScheduleDraw
+                           3,1  RenderLoop.Draw
+  [perfil 5400: 27,4 ms]
+    24,0  PlayerLoop
+      23,9  UpdateScene
+         9,3  Update.ScriptRunBehaviourUpdate
+           9,3  BehaviourUpdate
+             9,2  LevantaBoi.UI.dll!LevantaBoi.UI::Hud.Update() [Invoke]
+               8,7  Gfx.CreateTexture
+                 8,7  CreateCommittedResourceWithTag
+         6,0  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           6,0  Inl_UniversalRenderTotal
+             5,9  Inl_RenderCameraStack
+               4,9  Inl_ScriptableRenderContext.Submit
+                 4,9  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   4,9  ExecuteRenderGraph
+                     4,3  DrawOpaqueObjects
+                       4,3  RenderLoop.ScheduleDraw
+                         4,3  RenderLoop.ScheduleDraw
+                           4,2  RenderLoop.Draw
+         5,3  PostLateUpdate.BatchModeUpdate
+  [perfil 5401: 52,4 ms]
+    50,4  PlayerLoop
+      50,3  UpdateScene
+        33,0  Update.ScriptRunBehaviourUpdate
+          33,0  BehaviourUpdate
+            32,9  LevantaBoi.UI.dll!LevantaBoi.UI::Hud.Update() [Invoke]
+              32,2  Gfx.CreateTexture
+                32,2  CreateCommittedResourceWithTag
+         9,8  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           9,7  Inl_UniversalRenderTotal
+             9,7  Inl_RenderCameraStack
+               8,7  Inl_ScriptableRenderContext.Submit
+                 8,7  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   8,6  ExecuteRenderGraph
+                     6,9  DrawOpaqueObjects
+                       6,8  RenderLoop.ScheduleDraw
+                         6,8  RenderLoop.ScheduleDraw
+                           6,8  RenderLoop.Draw
+         5,0  PostLateUpdate.BatchModeUpdate
+sb 68,82  dt 55,2 ms  gc0 +0  frame 6436
+      424,6  Idle
+       55,1  Main Thread
+       54,9  Semaphore.WaitForSignal
+       49,2  UpdateScene
+       48,6  PlayerLoop
+       23,6  Update.ScriptRunBehaviourUpdate
+       23,6  BehaviourUpdate
+       23,0  Gfx.CreateTexture
+       23,0  CreateCommittedResourceWithTag
+       16,0  PostLateUpdate.BatchModeUpdate
+        9,7  RenderLoop.ScheduleDraw
+        7,1  Inl_UniversalRenderTotal
+        7,1  Inl_RenderCameraStack
+        5,8  EditorLoop
+  [perfil 5404: 7,0 ms]
+     5,7  PlayerLoop
+       5,7  UpdateScene
+  [perfil 5405: 7,5 ms]
+     6,5  PlayerLoop
+       6,4  UpdateScene
+         3,3  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           3,3  Inl_UniversalRenderTotal
+             3,3  Inl_RenderCameraStack
+  [perfil 5406: 11,2 ms]
+     6,6  PlayerLoop
+       6,5  UpdateScene
+         3,5  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
            3,4  Inl_UniversalRenderTotal
              3,4  Inl_RenderCameraStack
-sb 73,57  dt 44,8 ms  gc0 +0  frame 8427
-      332,9  Idle
-       88,8  Semaphore.WaitForSignal
-       44,7  Main Thread
-       44,1  UpdateScene
-       43,6  PlayerLoop
-       29,8  Update.ScriptRunBehaviourUpdate
-       29,8  BehaviourUpdate
-       29,2  Gfx.CreateTexture
-       29,2  CreateCommittedResourceWithTag
-        9,0  CoroutinesDelayedCalls
-        9,0  Update.ScriptRunDelayedDynamicFrameRate
-        4,3  Mono.JIT
-        2,8  Audio.Thread
-        2,7  RenderLoop.ScheduleDraw
-  [perfil 7582: 5,4 ms]
-     4,7  PlayerLoop
-       4,6  UpdateScene
-  [perfil 7583: 8,5 ms]
-     6,9  PlayerLoop
-       6,8  UpdateScene
-         3,4  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
-           3,4  Inl_UniversalRenderTotal
-             3,4  Inl_RenderCameraStack
-  [perfil 7584: 40,1 ms]
-    28,3  PlayerLoop
-      28,1  UpdateScene
-        14,1  Update.ScriptRunBehaviourUpdate
-          14,1  BehaviourUpdate
-            14,1  LevantaBoi.UI.dll!LevantaBoi.UI::Hud.Update() [Invoke]
-              13,6  Gfx.CreateTexture
-                13,5  CreateCommittedResourceWithTag
-        10,2  PostLateUpdate.BatchModeUpdate
-    10,9  EditorLoop
-sb 73,66  dt 35,2 ms  gc0 +0  frame 8430
-      323,7  Idle
-       69,7  Semaphore.WaitForSignal
-       35,1  Main Thread
-       34,5  UpdateScene
-       34,2  PlayerLoop
-       29,3  Update.ScriptRunBehaviourUpdate
-       29,3  BehaviourUpdate
-       28,8  Gfx.CreateTexture
-       28,8  CreateCommittedResourceWithTag
-        2,7  Audio.Thread
-        2,1  RenderLoop.ScheduleDraw
-  [perfil 7585: 44,8 ms]
-    43,6  PlayerLoop
-      43,5  UpdateScene
-        29,8  Update.ScriptRunBehaviourUpdate
-          29,8  BehaviourUpdate
-            29,7  LevantaBoi.UI.dll!LevantaBoi.UI::Hud.Update() [Invoke]
-              29,2  Gfx.CreateTexture
-                29,2  CreateCommittedResourceWithTag
-         9,0  Update.ScriptRunDelayedDynamicFrameRate
-           9,0  CoroutinesDelayedCalls
-             9,0  UnityEngine.TestRunner.dll!UnityEngine.TestTools.TestRunner::PlaymodeTestsController.ExecuteEnumerableAndRecordExceptions() [Coroutine: MoveNext] [Invoke]
-               4,2  Mono.JIT
-  [perfil 7586: 7,7 ms]
+     4,0  EditorLoop
+sb 68,98  dt 37,5 ms  gc0 +0  frame 6439
+      347,7  Idle
+       69,6  Semaphore.WaitForSignal
+       37,3  Main Thread
+       35,7  RenderLoop.ScheduleDraw
+       34,7  UpdateScene
+       33,7  PlayerLoop
+       22,2  Inl_UniversalRenderTotal
+       22,2  Inl_RenderCameraStack
+       21,0  Inl_ScriptableRenderContext.Submit
+       20,9  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+       20,9  ExecuteRenderGraph
+       17,8  RenderLoop.Draw
+       17,7  DrawOpaqueObjects
+        8,3  BatchRenderer.Flush
+  [perfil 5407: 55,2 ms]
+    48,6  PlayerLoop
+      48,5  UpdateScene
+        23,6  Update.ScriptRunBehaviourUpdate
+          23,6  BehaviourUpdate
+            23,5  LevantaBoi.UI.dll!LevantaBoi.UI::Hud.Update() [Invoke]
+              23,0  Gfx.CreateTexture
+                23,0  CreateCommittedResourceWithTag
+        16,0  PostLateUpdate.BatchModeUpdate
+         7,2  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           7,1  Inl_UniversalRenderTotal
+             7,1  Inl_RenderCameraStack
+               5,4  Inl_ScriptableRenderContext.Submit
+                 5,3  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   5,2  ExecuteRenderGraph
+                     3,1  DrawOpaqueObjects
+                       3,1  RenderLoop.ScheduleDraw
+                         3,1  RenderLoop.ScheduleDraw
+                           3,0  RenderLoop.Draw
+     5,8  EditorLoop
+  [perfil 5408: 29,4 ms]
+    26,7  PlayerLoop
+      26,6  UpdateScene
+        15,9  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+          15,9  Inl_UniversalRenderTotal
+            15,9  Inl_RenderCameraStack
+              14,6  Inl_ScriptableRenderContext.Submit
+                14,6  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                  14,5  ExecuteRenderGraph
+                    13,1  DrawOpaqueObjects
+                      13,1  RenderLoop.ScheduleDraw
+                        13,0  RenderLoop.ScheduleDraw
+                          13,0  RenderLoop.Draw
+                             6,9  StdRender.ApplyShader
+                             6,0  BatchRenderer.Flush
+  [perfil 5409: 27,6 ms]
+    22,0  PlayerLoop
+      21,9  UpdateScene
+         9,7  Update.ScriptRunBehaviourUpdate
+           9,7  BehaviourUpdate
+             9,6  LevantaBoi.UI.dll!LevantaBoi.UI::Hud.Update() [Invoke]
+               9,1  Gfx.CreateTexture
+                 9,0  CreateCommittedResourceWithTag
+         5,9  PostLateUpdate.BatchModeUpdate
+         3,7  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           3,6  Inl_UniversalRenderTotal
+             3,6  Inl_RenderCameraStack
+     4,8  EditorLoop
+sb 70,12  dt 54,4 ms  gc0 +0  frame 6515
+      363,4  Idle
+      108,2  Semaphore.WaitForSignal
+       61,9  RenderLoop.ScheduleDraw
+       54,2  Main Thread
+       40,4  UpdateScene
+       39,8  PlayerLoop
+       35,7  Inl_UniversalRenderTotal
+       35,6  Inl_RenderCameraStack
+       32,2  Inl_ScriptableRenderContext.Submit
+       32,2  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+       32,1  ExecuteRenderGraph
+       30,8  DrawOpaqueObjects
+       30,7  RenderLoop.Draw
+       29,3  StdRender.ApplyShader
+  [perfil 5483: 7,9 ms]
+     6,5  PlayerLoop
+       6,4  UpdateScene
+  [perfil 5484: 7,6 ms]
      6,2  PlayerLoop
        6,1  UpdateScene
-  [perfil 7587: 7,2 ms]
-     6,0  PlayerLoop
-       6,0  UpdateScene
+         3,2  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           3,2  Inl_UniversalRenderTotal
+             3,2  Inl_RenderCameraStack
+  [perfil 5485: 10,6 ms]
+     9,0  PlayerLoop
+       8,9  UpdateScene
+         4,5  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           4,5  Inl_UniversalRenderTotal
+             4,5  Inl_RenderCameraStack
+               3,5  Inl_ScriptableRenderContext.Submit
+                 3,4  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,4  ExecuteRenderGraph
+sb 70,18  dt 36,3 ms  gc0 +0  frame 6516
+       92,4  Idle
+       36,1  Main Thread
+       34,9  UpdateScene
+       34,2  PlayerLoop
+       23,5  Update.ScriptRunBehaviourUpdate
+       23,5  BehaviourUpdate
+       22,9  Semaphore.WaitForSignal
+       22,8  Gfx.CreateTexture
+       22,8  CreateCommittedResourceWithTag
+        6,6  RenderLoop.ScheduleDraw
+        5,0  Inl_UniversalRenderTotal
+        5,0  Inl_RenderCameraStack
+        4,2  Audio.Thread
+        3,8  Inl_ScriptableRenderContext.Submit
+  [perfil 5483: 7,9 ms]
+     6,5  PlayerLoop
+       6,4  UpdateScene
+  [perfil 5484: 7,6 ms]
+     6,2  PlayerLoop
+       6,1  UpdateScene
+         3,2  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           3,2  Inl_UniversalRenderTotal
+             3,2  Inl_RenderCameraStack
+  [perfil 5485: 10,6 ms]
+     9,0  PlayerLoop
+       8,9  UpdateScene
+         4,5  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           4,5  Inl_UniversalRenderTotal
+             4,5  Inl_RenderCameraStack
+               3,5  Inl_ScriptableRenderContext.Submit
+                 3,4  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,4  ExecuteRenderGraph
+sb 70,28  dt 46,0 ms  gc0 +0  frame 6518
+      555,6  Idle
+       57,9  Semaphore.WaitForSignal
+       45,8  Main Thread
+       44,6  UpdateScene
+       43,9  PlayerLoop
+       36,1  PostLateUpdate.BatchModeUpdate
+        5,6  RenderLoop.ScheduleDraw
+        5,4  Audio.Thread
+        4,4  Inl_UniversalRenderTotal
+        4,4  Inl_RenderCameraStack
+        3,2  Inl_ScriptableRenderContext.Submit
+        3,2  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+        3,2  ExecuteRenderGraph
+        2,7  RenderLoop.Draw
+  [perfil 5483: 7,9 ms]
+     6,5  PlayerLoop
+       6,4  UpdateScene
+  [perfil 5484: 7,6 ms]
+     6,2  PlayerLoop
+       6,1  UpdateScene
+         3,2  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           3,2  Inl_UniversalRenderTotal
+             3,2  Inl_RenderCameraStack
+  [perfil 5485: 10,6 ms]
+     9,0  PlayerLoop
+       8,9  UpdateScene
+         4,5  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           4,5  Inl_UniversalRenderTotal
+             4,5  Inl_RenderCameraStack
+               3,5  Inl_ScriptableRenderContext.Submit
+                 3,4  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,4  ExecuteRenderGraph
+sb 70,34  dt 40,4 ms  gc0 +0  frame 6519
+      245,1  Idle
+       66,2  Semaphore.WaitForSignal
+       40,2  Main Thread
+       34,2  UpdateScene
+       29,3  Profiler.ParseBlock
+       25,5  PlayerLoop
+       12,4  Update.ScriptRunBehaviourUpdate
+       12,4  BehaviourUpdate
+       11,2  Gfx.CreateTexture
+       11,1  CreateCommittedResourceWithTag
+        9,0  Application.Tick
+        8,8  Application.UpdateScene
+        8,8  UpdateSceneIfNeeded
+        8,8  Profiler.FlushCounters
+  [perfil 5483: 7,9 ms]
+     6,5  PlayerLoop
+       6,4  UpdateScene
+  [perfil 5484: 7,6 ms]
+     6,2  PlayerLoop
+       6,1  UpdateScene
+         3,2  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           3,2  Inl_UniversalRenderTotal
+             3,2  Inl_RenderCameraStack
+  [perfil 5485: 10,6 ms]
+     9,0  PlayerLoop
+       8,9  UpdateScene
+         4,5  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           4,5  Inl_UniversalRenderTotal
+             4,5  Inl_RenderCameraStack
+               3,5  Inl_ScriptableRenderContext.Submit
+                 3,4  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,4  ExecuteRenderGraph
+sb 70,53  dt 68,2 ms  gc0 +0  frame 6522
+      495,5  Idle
+       75,7  Semaphore.WaitForSignal
+       68,1  Main Thread
+       56,5  UpdateScene
+       56,4  PlayerLoop
+       41,2  Profiler.SyncGlobalData
+       23,6  Update.ScriptRunBehaviourUpdate
+       23,6  BehaviourUpdate
+       23,5  PostLateUpdate.BatchModeUpdate
+       22,6  Gfx.CreateTexture
+       22,6  CreateCommittedResourceWithTag
+       10,7  EditorLoop
+        9,8  GfxDeviceD3D12.ExecuteCommandList
+        6,1  RenderLoop.ScheduleDraw
+  [perfil 5487: 36,3 ms]
+    34,2  PlayerLoop
+      34,1  UpdateScene
+        23,5  Update.ScriptRunBehaviourUpdate
+          23,5  BehaviourUpdate
+            23,3  LevantaBoi.UI.dll!LevantaBoi.UI::Hud.Update() [Invoke]
+              22,8  Gfx.CreateTexture
+                22,8  CreateCommittedResourceWithTag
+         5,0  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           5,0  Inl_UniversalRenderTotal
+             5,0  Inl_RenderCameraStack
+               3,8  Inl_ScriptableRenderContext.Submit
+                 3,7  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,7  ExecuteRenderGraph
+                     3,1  DrawOpaqueObjects
+                       3,1  RenderLoop.ScheduleDraw
+                         3,1  RenderLoop.ScheduleDraw
+                           3,0  RenderLoop.Draw
+  [perfil 5488: 11,9 ms]
+    10,1  PlayerLoop
+      10,0  UpdateScene
+         3,6  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           3,6  Inl_UniversalRenderTotal
+             3,6  Inl_RenderCameraStack
+  [perfil 5489: 46,0 ms]
+    43,9  PlayerLoop
+      43,8  UpdateScene
+        36,1  PostLateUpdate.BatchModeUpdate
+         4,4  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           4,4  Inl_UniversalRenderTotal
+             4,4  Inl_RenderCameraStack
+               3,2  Inl_ScriptableRenderContext.Submit
+                 3,2  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,2  ExecuteRenderGraph
+sb 70,70  dt 45,8 ms  gc0 +0  frame 6528
+      272,9  Idle
+       90,7  Semaphore.WaitForSignal
+       45,6  Main Thread
+       42,3  UpdateScene
+       41,9  PlayerLoop
+       23,1  Update.ScriptRunBehaviourUpdate
+       23,1  BehaviourUpdate
+       21,2  Gfx.CreateTexture
+       21,1  CreateCommittedResourceWithTag
+       11,4  PostLateUpdate.BatchModeUpdate
+        4,8  RenderLoop.ScheduleDraw
+        4,4  Audio.Thread
+        4,3  Inl_UniversalRenderTotal
+        4,2  Inl_RenderCameraStack
+  [perfil 5495: 11,1 ms]
+     9,1  PlayerLoop
+       9,0  UpdateScene
+         4,7  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           4,7  Inl_UniversalRenderTotal
+             4,7  Inl_RenderCameraStack
+               3,6  Inl_ScriptableRenderContext.Submit
+                 3,5  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,5  ExecuteRenderGraph
+  [perfil 5496: 11,4 ms]
+     9,2  PlayerLoop
+       8,9  UpdateScene
+         4,5  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           4,5  Inl_UniversalRenderTotal
+             4,5  Inl_RenderCameraStack
+               3,5  Inl_ScriptableRenderContext.Submit
+                 3,5  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,4  ExecuteRenderGraph
+  [perfil 5497: 11,4 ms]
+     9,3  PlayerLoop
+       9,1  UpdateScene
+         4,6  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           4,6  Inl_UniversalRenderTotal
+             4,4  Inl_RenderCameraStack
+               3,2  Inl_ScriptableRenderContext.Submit
+                 3,2  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,1  ExecuteRenderGraph
+sb 70,80  dt 57,6 ms  gc0 +0  frame 6529
+      403,9  Idle
+       86,0  Semaphore.WaitForSignal
+       57,4  Main Thread
+       29,3  UpdateScene
+       28,5  PlayerLoop
+       28,0  EditorLoop
+       27,0  GfxDeviceD3D12.ExecuteCommandList
+       15,1  Update.ScriptRunBehaviourUpdate
+       15,1  BehaviourUpdate
+       12,6  Gfx.CreateTexture
+       12,6  CreateCommittedResourceWithTag
+       11,4  Profiler.SyncGlobalData
+        7,4  RenderLoop.ScheduleDraw
+        6,9  Inl_UniversalRenderTotal
+  [perfil 5497: 11,4 ms]
+     9,3  PlayerLoop
+       9,1  UpdateScene
+         4,6  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           4,6  Inl_UniversalRenderTotal
+             4,4  Inl_RenderCameraStack
+               3,2  Inl_ScriptableRenderContext.Submit
+                 3,2  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,1  ExecuteRenderGraph
+  [perfil 5498: 11,2 ms]
+     9,0  PlayerLoop
+       8,9  UpdateScene
+         3,8  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           3,8  Inl_UniversalRenderTotal
+             3,7  Inl_RenderCameraStack
+  [perfil 5499: 45,8 ms]
+    41,9  PlayerLoop
+      41,7  UpdateScene
+        23,1  Update.ScriptRunBehaviourUpdate
+          23,1  BehaviourUpdate
+            22,9  LevantaBoi.UI.dll!LevantaBoi.UI::Hud.Update() [Invoke]
+              21,2  Gfx.CreateTexture
+                21,1  CreateCommittedResourceWithTag
+        11,4  PostLateUpdate.BatchModeUpdate
+         4,3  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           4,3  Inl_UniversalRenderTotal
+             4,2  Inl_RenderCameraStack
+     3,1  EditorLoop
+sb 71,44  dt 39,1 ms  gc0 +0  frame 6566
+      427,8  Idle
+       75,7  Semaphore.WaitForSignal
+       39,0  Main Thread
+       31,8  UpdateScene
+       31,4  PlayerLoop
+       18,8  PostLateUpdate.BatchModeUpdate
+        9,8  Profiler.SyncGlobalData
+        9,0  GfxDeviceD3D12.ExecuteCommandList
+        7,0  EditorLoop
+        5,7  Profiler.ParseThreadData
+        5,3  Update.ScriptRunBehaviourUpdate
+        5,3  BehaviourUpdate
+        4,8  RenderLoop.ScheduleDraw
+        4,7  Gfx.CreateTexture
+  [perfil 5534: 24,0 ms]
+     9,6  PlayerLoop
+       8,4  UpdateScene
+         4,1  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           4,1  Inl_UniversalRenderTotal
+             4,0  Inl_RenderCameraStack
+     8,8  EditorLoop
+  [perfil 5535: 10,4 ms]
+     8,4  PlayerLoop
+       8,3  UpdateScene
+         4,0  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           4,0  Inl_UniversalRenderTotal
+             3,8  Inl_RenderCameraStack
+  [perfil 5536: 15,7 ms]
+    14,5  PlayerLoop
+      14,4  UpdateScene
+         5,2  Update.ScriptRunBehaviourUpdate
+           5,2  BehaviourUpdate
+             5,1  LevantaBoi.UI.dll!LevantaBoi.UI::Hud.Update() [Invoke]
+               4,3  Gfx.CreateTexture
+                 4,3  CreateCommittedResourceWithTag
+         4,8  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           4,8  Inl_UniversalRenderTotal
+             4,8  Inl_RenderCameraStack
+               3,8  Inl_ScriptableRenderContext.Submit
+                 3,8  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,8  ExecuteRenderGraph
+                     3,3  DrawOpaqueObjects
+                       3,3  RenderLoop.ScheduleDraw
+                         3,3  RenderLoop.ScheduleDraw
+                           3,3  RenderLoop.Draw
+sb 71,56  dt 48,0 ms  gc0 +0  frame 6568
+      348,7  Idle
+       81,7  Semaphore.WaitForSignal
+       47,8  Main Thread
+       43,0  UpdateScene
+       41,7  PlayerLoop
+       24,5  Profiler.SyncGlobalData
+       16,9  PostLateUpdate.BatchModeUpdate
+       16,2  Update.ScriptRunBehaviourUpdate
+       16,2  BehaviourUpdate
+       15,6  Gfx.CreateTexture
+       15,5  CreateCommittedResourceWithTag
+        7,6  RenderLoop.ScheduleDraw
+        5,6  Inl_UniversalRenderTotal
+        5,6  Inl_RenderCameraStack
+  [perfil 5536: 15,7 ms]
+    14,5  PlayerLoop
+      14,4  UpdateScene
+         5,2  Update.ScriptRunBehaviourUpdate
+           5,2  BehaviourUpdate
+             5,1  LevantaBoi.UI.dll!LevantaBoi.UI::Hud.Update() [Invoke]
+               4,3  Gfx.CreateTexture
+                 4,3  CreateCommittedResourceWithTag
+         4,8  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           4,8  Inl_UniversalRenderTotal
+             4,8  Inl_RenderCameraStack
+               3,8  Inl_ScriptableRenderContext.Submit
+                 3,8  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,8  ExecuteRenderGraph
+                     3,3  DrawOpaqueObjects
+                       3,3  RenderLoop.ScheduleDraw
+                         3,3  RenderLoop.ScheduleDraw
+                           3,3  RenderLoop.Draw
+  [perfil 5537: 39,1 ms]
+    31,4  PlayerLoop
+      31,3  UpdateScene
+        18,8  PostLateUpdate.BatchModeUpdate
+         5,3  Update.ScriptRunBehaviourUpdate
+           5,3  BehaviourUpdate
+             5,2  LevantaBoi.UI.dll!LevantaBoi.UI::Hud.Update() [Invoke]
+               4,7  Gfx.CreateTexture
+                 4,7  CreateCommittedResourceWithTag
+         3,9  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           3,9  Inl_UniversalRenderTotal
+             3,7  Inl_RenderCameraStack
+     7,0  EditorLoop
+  [perfil 5538: 27,7 ms]
+    25,0  PlayerLoop
+      24,9  UpdateScene
+        12,6  Update.ScriptRunBehaviourUpdate
+          12,6  BehaviourUpdate
+            12,6  LevantaBoi.UI.dll!LevantaBoi.UI::Hud.Update() [Invoke]
+              12,0  Gfx.CreateTexture
+                11,9  CreateCommittedResourceWithTag
+         3,9  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           3,8  Inl_UniversalRenderTotal
+             3,8  Inl_RenderCameraStack
+         3,3  PostLateUpdate.BatchModeUpdate
+sb 72,13  dt 76,5 ms  gc0 +0  frame 6595
+      277,6  Idle
+      151,1  Semaphore.WaitForSignal
+       76,4  Main Thread
+       52,4  UpdateScene
+       51,3  PlayerLoop
+       23,8  EditorLoop
+       22,0  GfxDeviceD3D12.ExecuteCommandList
+       21,8  Update.ScriptRunBehaviourUpdate
+       21,8  BehaviourUpdate
+       18,7  Inl_UniversalRenderTotal
+       18,6  Inl_RenderCameraStack
+       12,2  RenderLoop.ScheduleDraw
+       11,4  Inl_UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+       10,3  Inl_ExecuteRenderGraph
+  [perfil 5563: 18,0 ms]
+    15,3  PlayerLoop
+      15,0  UpdateScene
+         8,9  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           8,8  Inl_UniversalRenderTotal
+             8,8  Inl_RenderCameraStack
+               6,9  Inl_ScriptableRenderContext.Submit
+                 6,8  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   6,7  ExecuteRenderGraph
+                     6,2  DrawOpaqueObjects
+                       6,2  RenderLoop.ScheduleDraw
+                         6,2  RenderLoop.ScheduleDraw
+                           6,1  RenderLoop.Draw
+                             3,1  StdRender.ApplyShader
+  [perfil 5564: 13,5 ms]
+    10,2  PlayerLoop
+      10,0  UpdateScene
+         5,6  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           5,5  Inl_UniversalRenderTotal
+             5,5  Inl_RenderCameraStack
+               4,3  Inl_ScriptableRenderContext.Submit
+                 4,3  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   4,2  ExecuteRenderGraph
+                     3,7  DrawOpaqueObjects
+                       3,7  RenderLoop.ScheduleDraw
+                         3,7  RenderLoop.ScheduleDraw
+                           3,6  RenderLoop.Draw
+  [perfil 5565: 14,8 ms]
+    10,1  PlayerLoop
+       9,9  UpdateScene
+         4,7  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           4,7  Inl_UniversalRenderTotal
+             4,6  Inl_RenderCameraStack
+               3,7  Inl_ScriptableRenderContext.Submit
+                 3,6  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,6  ExecuteRenderGraph
+                     3,2  DrawOpaqueObjects
+                       3,2  RenderLoop.ScheduleDraw
+                         3,2  RenderLoop.ScheduleDraw
+                           3,2  RenderLoop.Draw
+     3,5  EditorLoop
+sb 72,27  dt 80,3 ms  gc0 +0  frame 6596
+      394,7  Idle
+      121,8  Semaphore.WaitForSignal
+       80,1  Main Thread
+       68,7  UpdateScene
+       66,5  PlayerLoop
+       26,1  CoroutinesDelayedCalls
+       26,1  Update.ScriptRunDelayedDynamicFrameRate
+       21,2  LargeAllocation.Alloc
+       15,6  Update.ScriptRunBehaviourUpdate
+       15,6  BehaviourUpdate
+       14,8  Gfx.CreateTexture
+       14,7  CreateCommittedResourceWithTag
+       11,2  EditorLoop
+       10,6  RenderLoop.ScheduleDraw
+  [perfil 5564: 13,5 ms]
+    10,2  PlayerLoop
+      10,0  UpdateScene
+         5,6  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           5,5  Inl_UniversalRenderTotal
+             5,5  Inl_RenderCameraStack
+               4,3  Inl_ScriptableRenderContext.Submit
+                 4,3  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   4,2  ExecuteRenderGraph
+                     3,7  DrawOpaqueObjects
+                       3,7  RenderLoop.ScheduleDraw
+                         3,7  RenderLoop.ScheduleDraw
+                           3,6  RenderLoop.Draw
+  [perfil 5565: 14,8 ms]
+    10,1  PlayerLoop
+       9,9  UpdateScene
+         4,7  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           4,7  Inl_UniversalRenderTotal
+             4,6  Inl_RenderCameraStack
+               3,7  Inl_ScriptableRenderContext.Submit
+                 3,6  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,6  ExecuteRenderGraph
+                     3,2  DrawOpaqueObjects
+                       3,2  RenderLoop.ScheduleDraw
+                         3,2  RenderLoop.ScheduleDraw
+                           3,2  RenderLoop.Draw
+     3,5  EditorLoop
+  [perfil 5566: 76,5 ms]
+    51,3  PlayerLoop
+      51,1  UpdateScene
+        21,8  Update.ScriptRunBehaviourUpdate
+          21,8  BehaviourUpdate
+            21,0  LevantaBoi.UI.dll!LevantaBoi.UI::Hud.Update() [Invoke]
+        18,7  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+          18,7  Inl_UniversalRenderTotal
+            18,6  Inl_RenderCameraStack
+              11,4  Inl_UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                10,3  Inl_ExecuteRenderGraph
+                   9,6  Inl_PSX Post (paleta + dither 15 bits)
+               6,7  Inl_ScriptableRenderContext.Submit
+                 6,6  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   6,6  ExecuteRenderGraph
+                     5,9  DrawOpaqueObjects
+                       5,9  RenderLoop.ScheduleDraw
+                         5,9  RenderLoop.ScheduleDraw
+                           5,8  RenderLoop.Draw
+         4,4  PreLateUpdate.ScriptRunBehaviourLateUpdate
+           4,4  LateBehaviourUpdate
+         3,6  PostLateUpdate.BatchModeUpdate
+    23,8  EditorLoop
+sb 72,40  dt 60,6 ms  gc0 +0  frame 6598
+      297,6  Idle
+      121,5  Semaphore.WaitForSignal
+       60,4  Main Thread
+       52,2  UpdateScene
+       51,3  PlayerLoop
+       30,9  Update.ScriptRunBehaviourUpdate
+       30,9  BehaviourUpdate
+       30,1  Gfx.CreateTexture
+       30,0  CreateCommittedResourceWithTag
+        8,9  RenderLoop.ScheduleDraw
+        8,1  EditorLoop
+        7,0  PostLateUpdate.BatchModeUpdate
+        6,4  Inl_UniversalRenderTotal
+        6,3  Inl_RenderCameraStack
+  [perfil 5566: 76,5 ms]
+    51,3  PlayerLoop
+      51,1  UpdateScene
+        21,8  Update.ScriptRunBehaviourUpdate
+          21,8  BehaviourUpdate
+            21,0  LevantaBoi.UI.dll!LevantaBoi.UI::Hud.Update() [Invoke]
+        18,7  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+          18,7  Inl_UniversalRenderTotal
+            18,6  Inl_RenderCameraStack
+              11,4  Inl_UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                10,3  Inl_ExecuteRenderGraph
+                   9,6  Inl_PSX Post (paleta + dither 15 bits)
+               6,7  Inl_ScriptableRenderContext.Submit
+                 6,6  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   6,6  ExecuteRenderGraph
+                     5,9  DrawOpaqueObjects
+                       5,9  RenderLoop.ScheduleDraw
+                         5,9  RenderLoop.ScheduleDraw
+                           5,8  RenderLoop.Draw
+         4,4  PreLateUpdate.ScriptRunBehaviourLateUpdate
+           4,4  LateBehaviourUpdate
+         3,6  PostLateUpdate.BatchModeUpdate
+    23,8  EditorLoop
+  [perfil 5567: 80,3 ms]
+    66,5  PlayerLoop
+      66,3  UpdateScene
+        26,1  Update.ScriptRunDelayedDynamicFrameRate
+          26,1  CoroutinesDelayedCalls
+            26,1  UnityEngine.TestRunner.dll!UnityEngine.TestTools.TestRunner::PlaymodeTestsController.ExecuteEnumerableAndRecordExceptions() [Coroutine: MoveNext] [Invoke]
+              21,2  LargeAllocation.Alloc
+        15,6  Update.ScriptRunBehaviourUpdate
+          15,6  BehaviourUpdate
+            15,4  LevantaBoi.UI.dll!LevantaBoi.UI::Hud.Update() [Invoke]
+              14,8  Gfx.CreateTexture
+                14,7  CreateCommittedResourceWithTag
+         8,8  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           8,5  Inl_UniversalRenderTotal
+             8,5  Inl_RenderCameraStack
+               6,1  Inl_ScriptableRenderContext.Submit
+                 6,0  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   5,9  ExecuteRenderGraph
+                     5,0  DrawOpaqueObjects
+                       5,0  RenderLoop.ScheduleDraw
+                         5,0  RenderLoop.ScheduleDraw
+                           4,9  RenderLoop.Draw
+         8,5  PostLateUpdate.BatchModeUpdate
+         4,9  PreLateUpdate.ScriptRunBehaviourLateUpdate
+           4,8  LateBehaviourUpdate
+    11,2  EditorLoop
+  [perfil 5568: 20,0 ms]
+    16,6  PlayerLoop
+      16,5  UpdateScene
+         5,5  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           5,5  Inl_UniversalRenderTotal
+             5,4  Inl_RenderCameraStack
+               4,0  Inl_ScriptableRenderContext.Submit
+                 4,0  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   4,0  ExecuteRenderGraph
+                     3,4  DrawOpaqueObjects
+                       3,4  RenderLoop.ScheduleDraw
+                         3,4  RenderLoop.ScheduleDraw
+                           3,3  RenderLoop.Draw
+         4,5  PreLateUpdate.ScriptRunBehaviourLateUpdate
+           4,5  LateBehaviourUpdate
+         3,2  Update.ScriptRunDelayedDynamicFrameRate
+           3,2  CoroutinesDelayedCalls
+             3,2  UnityEngine.TestRunner.dll!UnityEngine.TestTools.TestRunner::PlaymodeTestsController.ExecuteEnumerableAndRecordExceptions() [Coroutine: MoveNext] [Invoke]
+sb 72,47  dt 39,6 ms  gc0 +0  frame 6599
+      153,3  Idle
+       40,8  Semaphore.WaitForSignal
+       39,4  Main Thread
+       34,9  UpdateScene
+       34,1  PlayerLoop
+        8,9  PreLateUpdate.ScriptRunBehaviourLateUpdate
+        8,9  LateBehaviourUpdate
+        8,9  Inl_UniversalRenderTotal
+        8,9  Inl_RenderCameraStack
+        7,4  RenderLoop.ScheduleDraw
+        7,0  PostLateUpdate.BatchModeUpdate
+        4,7  Inl_ScriptableRenderContext.Submit
+        4,6  Audio.Thread
+        4,4  EditorLoop
+  [perfil 5567: 80,3 ms]
+    66,5  PlayerLoop
+      66,3  UpdateScene
+        26,1  Update.ScriptRunDelayedDynamicFrameRate
+          26,1  CoroutinesDelayedCalls
+            26,1  UnityEngine.TestRunner.dll!UnityEngine.TestTools.TestRunner::PlaymodeTestsController.ExecuteEnumerableAndRecordExceptions() [Coroutine: MoveNext] [Invoke]
+              21,2  LargeAllocation.Alloc
+        15,6  Update.ScriptRunBehaviourUpdate
+          15,6  BehaviourUpdate
+            15,4  LevantaBoi.UI.dll!LevantaBoi.UI::Hud.Update() [Invoke]
+              14,8  Gfx.CreateTexture
+                14,7  CreateCommittedResourceWithTag
+         8,8  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           8,5  Inl_UniversalRenderTotal
+             8,5  Inl_RenderCameraStack
+               6,1  Inl_ScriptableRenderContext.Submit
+                 6,0  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   5,9  ExecuteRenderGraph
+                     5,0  DrawOpaqueObjects
+                       5,0  RenderLoop.ScheduleDraw
+                         5,0  RenderLoop.ScheduleDraw
+                           4,9  RenderLoop.Draw
+         8,5  PostLateUpdate.BatchModeUpdate
+         4,9  PreLateUpdate.ScriptRunBehaviourLateUpdate
+           4,8  LateBehaviourUpdate
+    11,2  EditorLoop
+  [perfil 5568: 20,0 ms]
+    16,6  PlayerLoop
+      16,5  UpdateScene
+         5,5  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           5,5  Inl_UniversalRenderTotal
+             5,4  Inl_RenderCameraStack
+               4,0  Inl_ScriptableRenderContext.Submit
+                 4,0  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   4,0  ExecuteRenderGraph
+                     3,4  DrawOpaqueObjects
+                       3,4  RenderLoop.ScheduleDraw
+                         3,4  RenderLoop.ScheduleDraw
+                           3,3  RenderLoop.Draw
+         4,5  PreLateUpdate.ScriptRunBehaviourLateUpdate
+           4,5  LateBehaviourUpdate
+         3,2  Update.ScriptRunDelayedDynamicFrameRate
+           3,2  CoroutinesDelayedCalls
+             3,2  UnityEngine.TestRunner.dll!UnityEngine.TestTools.TestRunner::PlaymodeTestsController.ExecuteEnumerableAndRecordExceptions() [Coroutine: MoveNext] [Invoke]
+  [perfil 5569: 60,6 ms]
+    51,3  PlayerLoop
+      51,1  UpdateScene
+        30,9  Update.ScriptRunBehaviourUpdate
+          30,9  BehaviourUpdate
+            30,8  LevantaBoi.UI.dll!LevantaBoi.UI::Hud.Update() [Invoke]
+              30,1  Gfx.CreateTexture
+                30,0  CreateCommittedResourceWithTag
+         7,0  PostLateUpdate.BatchModeUpdate
+         6,4  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           6,4  Inl_UniversalRenderTotal
+             6,3  Inl_RenderCameraStack
+               5,0  Inl_ScriptableRenderContext.Submit
+                 5,0  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   5,0  ExecuteRenderGraph
+                     4,2  DrawOpaqueObjects
+                       4,2  RenderLoop.ScheduleDraw
+                         4,2  RenderLoop.ScheduleDraw
+                           4,1  RenderLoop.Draw
+     8,1  EditorLoop
+sb 72,52  dt 33,1 ms  gc0 +0  frame 6600
+      179,0  Idle
+       63,4  Semaphore.WaitForSignal
+       32,9  Main Thread
+       31,1  UpdateScene
+       30,2  PlayerLoop
+       11,0  PostLateUpdate.BatchModeUpdate
+        8,5  RenderLoop.ScheduleDraw
+        6,6  Inl_UniversalRenderTotal
+        6,5  Inl_RenderCameraStack
+        5,0  Inl_ScriptableRenderContext.Submit
+        4,9  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+        4,9  ExecuteRenderGraph
+        4,1  RenderLoop.Draw
+        3,9  CoroutinesDelayedCalls
+  [perfil 5568: 20,0 ms]
+    16,6  PlayerLoop
+      16,5  UpdateScene
+         5,5  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           5,5  Inl_UniversalRenderTotal
+             5,4  Inl_RenderCameraStack
+               4,0  Inl_ScriptableRenderContext.Submit
+                 4,0  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   4,0  ExecuteRenderGraph
+                     3,4  DrawOpaqueObjects
+                       3,4  RenderLoop.ScheduleDraw
+                         3,4  RenderLoop.ScheduleDraw
+                           3,3  RenderLoop.Draw
+         4,5  PreLateUpdate.ScriptRunBehaviourLateUpdate
+           4,5  LateBehaviourUpdate
+         3,2  Update.ScriptRunDelayedDynamicFrameRate
+           3,2  CoroutinesDelayedCalls
+             3,2  UnityEngine.TestRunner.dll!UnityEngine.TestTools.TestRunner::PlaymodeTestsController.ExecuteEnumerableAndRecordExceptions() [Coroutine: MoveNext] [Invoke]
+  [perfil 5569: 60,6 ms]
+    51,3  PlayerLoop
+      51,1  UpdateScene
+        30,9  Update.ScriptRunBehaviourUpdate
+          30,9  BehaviourUpdate
+            30,8  LevantaBoi.UI.dll!LevantaBoi.UI::Hud.Update() [Invoke]
+              30,1  Gfx.CreateTexture
+                30,0  CreateCommittedResourceWithTag
+         7,0  PostLateUpdate.BatchModeUpdate
+         6,4  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           6,4  Inl_UniversalRenderTotal
+             6,3  Inl_RenderCameraStack
+               5,0  Inl_ScriptableRenderContext.Submit
+                 5,0  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   5,0  ExecuteRenderGraph
+                     4,2  DrawOpaqueObjects
+                       4,2  RenderLoop.ScheduleDraw
+                         4,2  RenderLoop.ScheduleDraw
+                           4,1  RenderLoop.Draw
+     8,1  EditorLoop
+  [perfil 5570: 39,6 ms]
+    34,1  PlayerLoop
+      34,0  UpdateScene
+         9,1  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           8,9  Inl_UniversalRenderTotal
+             8,9  Inl_RenderCameraStack
+               4,7  Inl_ScriptableRenderContext.Submit
+                 4,2  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   4,2  ExecuteRenderGraph
+                     3,5  DrawOpaqueObjects
+                       3,5  RenderLoop.ScheduleDraw
+                         3,5  RenderLoop.ScheduleDraw
+                           3,4  RenderLoop.Draw
+         8,9  PreLateUpdate.ScriptRunBehaviourLateUpdate
+           8,9  LateBehaviourUpdate
+             8,4  LevantaBoi.Gameplay.dll!LevantaBoi.Gameplay::ActorRig.LateUpdate() [Invoke]
+         7,0  PostLateUpdate.BatchModeUpdate
+         3,2  Update.ScriptRunDelayedDynamicFrameRate
+           3,2  CoroutinesDelayedCalls
+             3,2  UnityEngine.TestRunner.dll!UnityEngine.TestTools.TestRunner::PlaymodeTestsController.ExecuteEnumerableAndRecordExceptions() [Coroutine: MoveNext] [Invoke]
+     4,4  EditorLoop
+sb 72,70  dt 41,7 ms  gc0 +0  frame 6605
+      244,9  Idle
+       75,8  Semaphore.WaitForSignal
+       41,5  Main Thread
+       38,9  UpdateScene
+       37,4  PlayerLoop
+       18,5  PreLateUpdate.ScriptRunBehaviourLateUpdate
+       18,5  LateBehaviourUpdate
+       11,3  Update.ScriptRunBehaviourUpdate
+       11,3  BehaviourUpdate
+        7,5  Profiler.ParseBlock
+        6,8  RenderLoop.ScheduleDraw
+        5,4  Inl_UniversalRenderTotal
+        5,3  Inl_RenderCameraStack
+        4,7  Audio.Thread
+  [perfil 5573: 11,9 ms]
+    10,0  PlayerLoop
+       9,9  UpdateScene
+         4,4  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           4,3  Inl_UniversalRenderTotal
+             4,3  Inl_RenderCameraStack
+               3,4  Inl_ScriptableRenderContext.Submit
+                 3,3  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,3  ExecuteRenderGraph
+  [perfil 5574: 20,6 ms]
+    12,9  PlayerLoop
+      12,7  UpdateScene
+         8,2  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           8,2  Inl_UniversalRenderTotal
+             8,1  Inl_RenderCameraStack
+               7,1  Inl_ScriptableRenderContext.Submit
+                 7,1  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   6,9  ExecuteRenderGraph
+                     6,0  DrawOpaqueObjects
+                       6,0  RenderLoop.ScheduleDraw
+                         6,0  RenderLoop.ScheduleDraw
+                           5,9  RenderLoop.Draw
+                             3,5  BatchRenderer.Flush
+     6,6  EditorLoop
+  [perfil 5575: 17,3 ms]
+    15,0  PlayerLoop
+      14,8  UpdateScene
+         6,7  Update.ScriptRunBehaviourUpdate
+           6,7  BehaviourUpdate
+             6,5  LevantaBoi.UI.dll!LevantaBoi.UI::Hud.Update() [Invoke]
+               6,0  Gfx.CreateTexture
+                 5,9  CreateCommittedResourceWithTag
+         4,4  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           4,3  Inl_UniversalRenderTotal
+             4,3  Inl_RenderCameraStack
+               3,0  Inl_ScriptableRenderContext.Submit
+sb 72,79  dt 38,9 ms  gc0 +0  frame 6607
+      239,9  Idle
+       76,2  Semaphore.WaitForSignal
+       38,7  Main Thread
+       27,4  UpdateScene
+       26,6  PlayerLoop
+       11,1  EditorLoop
+       10,4  GfxDeviceD3D12.ExecuteCommandList
+        9,0  Update.ScriptRunBehaviourUpdate
+        9,0  BehaviourUpdate
+        8,8  PreLateUpdate.ScriptRunBehaviourLateUpdate
+        8,8  LateBehaviourUpdate
+        7,9  Gfx.CreateTexture
+        7,8  CreateCommittedResourceWithTag
+        6,3  RenderLoop.ScheduleDraw
+  [perfil 5575: 17,3 ms]
+    15,0  PlayerLoop
+      14,8  UpdateScene
+         6,7  Update.ScriptRunBehaviourUpdate
+           6,7  BehaviourUpdate
+             6,5  LevantaBoi.UI.dll!LevantaBoi.UI::Hud.Update() [Invoke]
+               6,0  Gfx.CreateTexture
+                 5,9  CreateCommittedResourceWithTag
+         4,4  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           4,3  Inl_UniversalRenderTotal
+             4,3  Inl_RenderCameraStack
+               3,0  Inl_ScriptableRenderContext.Submit
+  [perfil 5576: 41,7 ms]
+    37,4  PlayerLoop
+      37,2  UpdateScene
+        18,5  PreLateUpdate.ScriptRunBehaviourLateUpdate
+          18,5  LateBehaviourUpdate
+            16,1  LevantaBoi.Gameplay.dll!LevantaBoi.Gameplay::ActorRig.LateUpdate() [Invoke]
+        11,3  Update.ScriptRunBehaviourUpdate
+          11,3  BehaviourUpdate
+            11,2  LevantaBoi.UI.dll!LevantaBoi.UI::Hud.Update() [Invoke]
+         5,4  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           5,4  Inl_UniversalRenderTotal
+             5,3  Inl_RenderCameraStack
+               4,1  Inl_ScriptableRenderContext.Submit
+                 4,0  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   4,0  ExecuteRenderGraph
+                     3,2  DrawOpaqueObjects
+                       3,2  RenderLoop.ScheduleDraw
+                         3,2  RenderLoop.ScheduleDraw
+                           3,1  RenderLoop.Draw
+  [perfil 5577: 15,4 ms]
+    13,4  PlayerLoop
+      13,3  UpdateScene
+         5,0  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           4,9  Inl_UniversalRenderTotal
+             4,9  Inl_RenderCameraStack
+               3,8  Inl_ScriptableRenderContext.Submit
+                 3,7  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,7  ExecuteRenderGraph
+sb 72,88  dt 54,9 ms  gc0 +0  frame 6608
+      179,9  Idle
+       69,2  Semaphore.WaitForSignal
+       54,7  Main Thread
+       50,1  UpdateScene
+       49,3  PlayerLoop
+       18,5  Update.ScriptRunBehaviourUpdate
+       18,5  BehaviourUpdate
+        9,4  Inl_UniversalRenderTotal
+        9,4  Inl_RenderCameraStack
+        9,0  PostLateUpdate.BatchModeUpdate
+        7,6  Gfx.CreateTexture
+        7,6  CreateCommittedResourceWithTag
+        6,0  Audio.Thread
+        5,8  CoroutinesDelayedCalls
+  [perfil 5576: 41,7 ms]
+    37,4  PlayerLoop
+      37,2  UpdateScene
+        18,5  PreLateUpdate.ScriptRunBehaviourLateUpdate
+          18,5  LateBehaviourUpdate
+            16,1  LevantaBoi.Gameplay.dll!LevantaBoi.Gameplay::ActorRig.LateUpdate() [Invoke]
+        11,3  Update.ScriptRunBehaviourUpdate
+          11,3  BehaviourUpdate
+            11,2  LevantaBoi.UI.dll!LevantaBoi.UI::Hud.Update() [Invoke]
+         5,4  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           5,4  Inl_UniversalRenderTotal
+             5,3  Inl_RenderCameraStack
+               4,1  Inl_ScriptableRenderContext.Submit
+                 4,0  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   4,0  ExecuteRenderGraph
+                     3,2  DrawOpaqueObjects
+                       3,2  RenderLoop.ScheduleDraw
+                         3,2  RenderLoop.ScheduleDraw
+                           3,1  RenderLoop.Draw
+  [perfil 5577: 15,4 ms]
+    13,4  PlayerLoop
+      13,3  UpdateScene
+         5,0  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           4,9  Inl_UniversalRenderTotal
+             4,9  Inl_RenderCameraStack
+               3,8  Inl_ScriptableRenderContext.Submit
+                 3,7  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,7  ExecuteRenderGraph
+  [perfil 5578: 38,9 ms]
+    26,6  PlayerLoop
+      26,4  UpdateScene
+         9,0  Update.ScriptRunBehaviourUpdate
+           9,0  BehaviourUpdate
+             8,9  LevantaBoi.UI.dll!LevantaBoi.UI::Hud.Update() [Invoke]
+               7,9  Gfx.CreateTexture
+                 7,8  CreateCommittedResourceWithTag
+         8,8  PreLateUpdate.ScriptRunBehaviourLateUpdate
+           8,8  LateBehaviourUpdate
+             8,1  LevantaBoi.Gameplay.dll!LevantaBoi.Gameplay::ActorRig.LateUpdate() [Invoke]
+         4,8  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           4,8  Inl_UniversalRenderTotal
+             4,7  Inl_RenderCameraStack
+               3,7  Inl_ScriptableRenderContext.Submit
+                 3,6  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,6  ExecuteRenderGraph
+    11,1  EditorLoop
+sb 73,08  dt 60,8 ms  gc0 +0  frame 6614
+      476,1  Idle
+      119,1  Semaphore.WaitForSignal
+       60,6  Main Thread
+       53,4  UpdateScene
+       52,6  PlayerLoop
+       14,8  PreLateUpdate.ScriptRunBehaviourLateUpdate
+       14,8  LateBehaviourUpdate
+       14,2  Update.ScriptRunBehaviourUpdate
+       14,2  BehaviourUpdate
+       13,7  PostLateUpdate.BatchModeUpdate
+       12,6  Gfx.CreateTexture
+       12,5  CreateCommittedResourceWithTag
+       11,2  RenderLoop.ScheduleDraw
+       10,6  Profiler.ParseThreadData
+  [perfil 5582: 7,2 ms]
+     5,8  PlayerLoop
+       5,7  UpdateScene
+  [perfil 5583: 8,3 ms]
+     6,6  PlayerLoop
+       6,5  UpdateScene
+         3,3  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           3,3  Inl_UniversalRenderTotal
+             3,3  Inl_RenderCameraStack
+  [perfil 5584: 18,5 ms]
+     8,9  PlayerLoop
+       8,1  UpdateScene
+         3,9  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           3,9  Inl_UniversalRenderTotal
+             3,8  Inl_RenderCameraStack
+     8,4  EditorLoop
+sb 73,15  dt 41,1 ms  gc0 +0  frame 6615
+      167,6  Idle
+       64,6  Semaphore.WaitForSignal
+       40,8  Main Thread
+       38,9  UpdateScene
+       37,8  PlayerLoop
+       17,7  Inl_UniversalRenderTotal
+       17,7  Inl_RenderCameraStack
+       13,9  Inl_UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+       12,3  PostLateUpdate.BatchModeUpdate
+       12,2  Inl_ExecuteRenderGraph
+       11,3  Inl_NRPRGComp_ExecuteDestroyResources
+       10,7  Profiler.WriteBuffer
+        6,0  RenderLoop.ScheduleDraw
+        3,6  Inl_ScriptableRenderContext.Submit
+  [perfil 5582: 7,2 ms]
+     5,8  PlayerLoop
+       5,7  UpdateScene
+  [perfil 5583: 8,3 ms]
+     6,6  PlayerLoop
+       6,5  UpdateScene
+         3,3  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           3,3  Inl_UniversalRenderTotal
+             3,3  Inl_RenderCameraStack
+  [perfil 5584: 18,5 ms]
+     8,9  PlayerLoop
+       8,1  UpdateScene
+         3,9  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           3,9  Inl_UniversalRenderTotal
+             3,8  Inl_RenderCameraStack
+     8,4  EditorLoop
+sb 74,35  dt 34,5 ms  gc0 +0  frame 6675
+       59,0  Idle
+       46,5  Semaphore.WaitForSignal
+       34,4  Main Thread
+       20,8  UpdateScene
+       20,0  PlayerLoop
+       13,4  EditorLoop
+       12,2  Update.ScriptRunBehaviourUpdate
+       12,2  BehaviourUpdate
+       11,5  Gfx.CreateTexture
+       11,5  CreateCommittedResourceWithTag
+        8,6  GfxDeviceD3D12.ExecuteCommandList
+        4,3  Inl_UniversalRenderTotal
+        4,2  Inl_RenderCameraStack
+        4,0  RenderLoop.ScheduleDraw
+  [perfil 5633: 11,3 ms]
+     8,4  PlayerLoop
+       8,3  UpdateScene
+         3,9  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           3,9  Inl_UniversalRenderTotal
+             3,9  Inl_RenderCameraStack
+  [perfil 5634: 15,1 ms]
+    12,2  PlayerLoop
+      12,1  UpdateScene
+         5,0  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           5,0  Inl_UniversalRenderTotal
+             4,9  Inl_RenderCameraStack
+               3,9  Inl_ScriptableRenderContext.Submit
+                 3,9  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,8  ExecuteRenderGraph
+  [perfil 5635: 23,8 ms]
+    21,6  PlayerLoop
+      21,5  UpdateScene
+         4,8  PreUpdate.Physics2DUpdate
+         4,5  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           4,4  Inl_UniversalRenderTotal
+             4,4  Inl_RenderCameraStack
+               3,1  Inl_ScriptableRenderContext.Submit
+                 3,1  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,1  ExecuteRenderGraph
+         3,6  PostLateUpdate.BatchModeUpdate
+sb 74,49  dt 31,6 ms  gc0 +0  frame 6678
+      117,0  Idle
+       49,5  Semaphore.WaitForSignal
+       34,1  RenderLoop.ScheduleDraw
+       31,4  Main Thread
+       29,6  UpdateScene
+       28,8  PlayerLoop
+       19,8  Inl_UniversalRenderTotal
+       19,7  Inl_RenderCameraStack
+       17,7  Inl_ScriptableRenderContext.Submit
+       17,6  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+       17,5  ExecuteRenderGraph
+       16,9  RenderLoop.Draw
+       16,8  DrawOpaqueObjects
+       15,3  StdRender.ApplyShader
+  [perfil 5633: 11,3 ms]
+     8,4  PlayerLoop
+       8,3  UpdateScene
+         3,9  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           3,9  Inl_UniversalRenderTotal
+             3,9  Inl_RenderCameraStack
+  [perfil 5634: 15,1 ms]
+    12,2  PlayerLoop
+      12,1  UpdateScene
+         5,0  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           5,0  Inl_UniversalRenderTotal
+             4,9  Inl_RenderCameraStack
+               3,9  Inl_ScriptableRenderContext.Submit
+                 3,9  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,8  ExecuteRenderGraph
+  [perfil 5635: 23,8 ms]
+    21,6  PlayerLoop
+      21,5  UpdateScene
+         4,8  PreUpdate.Physics2DUpdate
+         4,5  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           4,4  Inl_UniversalRenderTotal
+             4,4  Inl_RenderCameraStack
+               3,1  Inl_ScriptableRenderContext.Submit
+                 3,1  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,1  ExecuteRenderGraph
+         3,6  PostLateUpdate.BatchModeUpdate
+sb 74,62  dt 53,8 ms  gc0 +0  frame 6680
+      213,5  Idle
+      124,0  Semaphore.WaitForSignal
+       53,6  Main Thread
+       32,1  UpdateScene
+       30,5  PlayerLoop
+       21,3  EditorLoop
+       20,1  GfxDeviceD3D12.ExecuteCommandList
+       12,5  PostLateUpdate.BatchModeUpdate
+        9,0  RenderLoop.ScheduleDraw
+        8,3  Update.ScriptRunBehaviourUpdate
+        8,3  BehaviourUpdate
+        7,3  Gfx.CreateTexture
+        7,3  CreateCommittedResourceWithTag
+        6,7  Inl_UniversalRenderTotal
+  [perfil 5633: 11,3 ms]
+     8,4  PlayerLoop
+       8,3  UpdateScene
+         3,9  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           3,9  Inl_UniversalRenderTotal
+             3,9  Inl_RenderCameraStack
+  [perfil 5634: 15,1 ms]
+    12,2  PlayerLoop
+      12,1  UpdateScene
+         5,0  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           5,0  Inl_UniversalRenderTotal
+             4,9  Inl_RenderCameraStack
+               3,9  Inl_ScriptableRenderContext.Submit
+                 3,9  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,8  ExecuteRenderGraph
+  [perfil 5635: 23,8 ms]
+    21,6  PlayerLoop
+      21,5  UpdateScene
+         4,8  PreUpdate.Physics2DUpdate
+         4,5  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           4,4  Inl_UniversalRenderTotal
+             4,4  Inl_RenderCameraStack
+               3,1  Inl_ScriptableRenderContext.Submit
+                 3,1  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,1  ExecuteRenderGraph
+         3,6  PostLateUpdate.BatchModeUpdate
+sb 74,75  dt 76,4 ms  gc0 +0  frame 6681
+      249,4  Idle
+      135,2  Semaphore.WaitForSignal
+       76,2  Main Thread
+       73,4  UpdateScene
+       72,0  PlayerLoop
+       29,5  PreLateUpdate.ScriptRunBehaviourLateUpdate
+       29,5  LateBehaviourUpdate
+       25,2  PostLateUpdate.BatchModeUpdate
+        8,0  Update.ScriptRunBehaviourUpdate
+        8,0  BehaviourUpdate
+        7,7  Audio.Thread
+        7,0  Gfx.CreateTexture
+        6,9  CreateCommittedResourceWithTag
+        5,8  RenderLoop.ScheduleDraw
+  [perfil 5634: 15,1 ms]
+    12,2  PlayerLoop
+      12,1  UpdateScene
+         5,0  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           5,0  Inl_UniversalRenderTotal
+             4,9  Inl_RenderCameraStack
+               3,9  Inl_ScriptableRenderContext.Submit
+                 3,9  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,8  ExecuteRenderGraph
+  [perfil 5635: 23,8 ms]
+    21,6  PlayerLoop
+      21,5  UpdateScene
+         4,8  PreUpdate.Physics2DUpdate
+         4,5  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           4,4  Inl_UniversalRenderTotal
+             4,4  Inl_RenderCameraStack
+               3,1  Inl_ScriptableRenderContext.Submit
+                 3,1  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,1  ExecuteRenderGraph
+         3,6  PostLateUpdate.BatchModeUpdate
+  [perfil 5636: 16,7 ms]
+    11,8  PlayerLoop
+      11,3  UpdateScene
+         4,0  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           4,0  Inl_UniversalRenderTotal
+             3,9  Inl_RenderCameraStack
+     3,5  EditorLoop
+sb 82,99  dt 38,6 ms  gc0 +0  frame 7280
+      241,6  Idle
+       82,7  Semaphore.WaitForSignal
+       38,2  Main Thread
+       25,1  EditorLoop
+       22,2  GfxDeviceD3D12.ExecuteCommandList
+       12,9  UpdateScene
+        9,2  PlayerLoop
+        4,7  Application.Tick
+        4,1  Application.UpdateScene
+        4,1  UpdateSceneIfNeeded
+        4,1  RenderLoop.ScheduleDraw
+        4,0  Profiler.FlushCounters
+        3,9  Profiler.FlushMemoryCounters
+        3,3  Inl_UniversalRenderTotal
+  [perfil 6248: 9,3 ms]
+     7,9  PlayerLoop
+       7,8  UpdateScene
+         3,5  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           3,5  Inl_UniversalRenderTotal
+             3,4  Inl_RenderCameraStack
+  [perfil 6249: 17,5 ms]
+    15,3  PlayerLoop
+      15,1  UpdateScene
+         5,5  PostLateUpdate.BatchModeUpdate
+         5,0  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           5,0  Inl_UniversalRenderTotal
+             4,9  Inl_RenderCameraStack
+               3,2  Inl_ScriptableRenderContext.Submit
+                 3,1  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,1  ExecuteRenderGraph
+  [perfil 6250: 11,0 ms]
+     8,7  PlayerLoop
+       8,5  UpdateScene
+         3,4  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           3,4  Inl_UniversalRenderTotal
+             3,4  Inl_RenderCameraStack
+sb 83,05  dt 36,0 ms  gc0 +0  frame 7281
+      137,9  Idle
+       42,4  Semaphore.WaitForSignal
+       35,9  Main Thread
+       33,6  UpdateScene
+       31,2  PlayerLoop
+        9,8  Update.ScriptRunBehaviourUpdate
+        9,8  BehaviourUpdate
+        9,0  RenderLoop.ScheduleDraw
+        8,5  Gfx.CreateTexture
+        8,5  Inl_UniversalRenderTotal
+        8,4  Inl_RenderCameraStack
+        8,4  CreateCommittedResourceWithTag
+        5,8  Inl_ScriptableRenderContext.Submit
+        5,7  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+  [perfil 6249: 17,5 ms]
+    15,3  PlayerLoop
+      15,1  UpdateScene
+         5,5  PostLateUpdate.BatchModeUpdate
+         5,0  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           5,0  Inl_UniversalRenderTotal
+             4,9  Inl_RenderCameraStack
+               3,2  Inl_ScriptableRenderContext.Submit
+                 3,1  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,1  ExecuteRenderGraph
+  [perfil 6250: 11,0 ms]
+     8,7  PlayerLoop
+       8,5  UpdateScene
+         3,4  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           3,4  Inl_UniversalRenderTotal
+             3,4  Inl_RenderCameraStack
+  [perfil 6251: 38,6 ms]
+    25,1  EditorLoop
+     9,2  PlayerLoop
+       8,8  UpdateScene
+         3,3  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           3,3  Inl_UniversalRenderTotal
+             3,3  Inl_RenderCameraStack
+     4,0  Profiler.FlushCounters
+       3,9  Profiler.FlushMemoryCounters
+sb 83,36  dt 33,4 ms  gc0 +0  frame 7289
+      235,2  Idle
+       33,3  Main Thread
+       32,2  Semaphore.WaitForSignal
+       24,7  UpdateScene
+       24,3  PlayerLoop
+       12,2  Inl_UniversalRenderTotal
+       12,2  Inl_RenderCameraStack
+        8,2  Inl_UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+        8,0  EditorLoop
+        7,2  Inl_RecordRenderGraph
+        7,2  Inl_On Record Render Graph
+        7,1  GfxDeviceD3D12.ExecuteCommandList
+        6,1  RenderLoop.ScheduleDraw
+        4,7  Update.ScriptRunBehaviourUpdate
+  [perfil 6257: 23,4 ms]
+    18,4  PlayerLoop
+      18,2  UpdateScene
+         7,1  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           7,1  Inl_UniversalRenderTotal
+             7,1  Inl_RenderCameraStack
+               5,3  Inl_ScriptableRenderContext.Submit
+                 5,3  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   5,2  ExecuteRenderGraph
+                     4,6  DrawOpaqueObjects
+                       4,6  RenderLoop.ScheduleDraw
+                         4,6  RenderLoop.ScheduleDraw
+                           4,6  RenderLoop.Draw
+         4,7  Update.ScriptRunBehaviourUpdate
+           4,7  BehaviourUpdate
+             4,7  LevantaBoi.UI.dll!LevantaBoi.UI::Hud.Update() [Invoke]
+               3,9  Gfx.CreateTexture
+                 3,9  CreateCommittedResourceWithTag
+     3,8  EditorLoop
+  [perfil 6258: 23,0 ms]
+    17,2  PlayerLoop
+      17,0  UpdateScene
+         6,8  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           6,8  Inl_UniversalRenderTotal
+             6,8  Inl_RenderCameraStack
+               4,6  Inl_ScriptableRenderContext.Submit
+                 4,5  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,4  ExecuteRenderGraph
+         6,2  Update.ScriptRunBehaviourUpdate
+           6,2  BehaviourUpdate
+             6,1  LevantaBoi.UI.dll!LevantaBoi.UI::Hud.Update() [Invoke]
+               5,4  Gfx.CreateTexture
+                 5,3  CreateCommittedResourceWithTag
+     4,7  EditorLoop
+  [perfil 6259: 28,4 ms]
+    23,8  PlayerLoop
+      23,6  UpdateScene
+         9,2  Update.ScriptRunBehaviourUpdate
+           9,1  BehaviourUpdate
+             9,0  LevantaBoi.UI.dll!LevantaBoi.UI::Hud.Update() [Invoke]
+               8,2  Gfx.CreateTexture
+                 8,2  CreateCommittedResourceWithTag
+         6,9  PreLateUpdate.ScriptRunBehaviourLateUpdate
+           6,9  LateBehaviourUpdate
+             4,0  LevantaBoi.Gameplay.dll!LevantaBoi.Gameplay::ActorRig.LateUpdate() [Invoke]
+         5,4  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           5,4  Inl_UniversalRenderTotal
+             5,4  Inl_RenderCameraStack
+               3,3  Inl_ScriptableRenderContext.Submit
+                 3,2  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,2  ExecuteRenderGraph
+     3,3  EditorLoop
+sb 83,41  dt 30,3 ms  gc0 +0  frame 7290
+      129,4  Idle
+       42,8  Semaphore.WaitForSignal
+       30,1  Main Thread
+       28,8  UpdateScene
+       28,0  PlayerLoop
+       16,1  Update.ScriptRunBehaviourUpdate
+       16,1  BehaviourUpdate
+       15,1  Gfx.CreateTexture
+       15,1  CreateCommittedResourceWithTag
+        5,7  RenderLoop.ScheduleDraw
+        4,5  Inl_UniversalRenderTotal
+        4,5  Inl_RenderCameraStack
+        3,7  Audio.Thread
+        3,5  CoroutinesDelayedCalls
+  [perfil 6258: 23,0 ms]
+    17,2  PlayerLoop
+      17,0  UpdateScene
+         6,8  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           6,8  Inl_UniversalRenderTotal
+             6,8  Inl_RenderCameraStack
+               4,6  Inl_ScriptableRenderContext.Submit
+                 4,5  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,4  ExecuteRenderGraph
+         6,2  Update.ScriptRunBehaviourUpdate
+           6,2  BehaviourUpdate
+             6,1  LevantaBoi.UI.dll!LevantaBoi.UI::Hud.Update() [Invoke]
+               5,4  Gfx.CreateTexture
+                 5,3  CreateCommittedResourceWithTag
+     4,7  EditorLoop
+  [perfil 6259: 28,4 ms]
+    23,8  PlayerLoop
+      23,6  UpdateScene
+         9,2  Update.ScriptRunBehaviourUpdate
+           9,1  BehaviourUpdate
+             9,0  LevantaBoi.UI.dll!LevantaBoi.UI::Hud.Update() [Invoke]
+               8,2  Gfx.CreateTexture
+                 8,2  CreateCommittedResourceWithTag
+         6,9  PreLateUpdate.ScriptRunBehaviourLateUpdate
+           6,9  LateBehaviourUpdate
+             4,0  LevantaBoi.Gameplay.dll!LevantaBoi.Gameplay::ActorRig.LateUpdate() [Invoke]
+         5,4  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           5,4  Inl_UniversalRenderTotal
+             5,4  Inl_RenderCameraStack
+               3,3  Inl_ScriptableRenderContext.Submit
+                 3,2  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,2  ExecuteRenderGraph
+     3,3  EditorLoop
+  [perfil 6260: 33,4 ms]
+    24,3  PlayerLoop
+      23,7  UpdateScene
+        12,2  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+          12,2  Inl_UniversalRenderTotal
+            12,2  Inl_RenderCameraStack
+               8,2  Inl_UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                 7,2  Inl_RecordRenderGraph
+                   7,2  Inl_On Record Render Graph
+               3,8  Inl_ScriptableRenderContext.Submit
+                 3,8  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,7  ExecuteRenderGraph
+         4,7  Update.ScriptRunBehaviourUpdate
+           4,7  BehaviourUpdate
+             4,5  LevantaBoi.UI.dll!LevantaBoi.UI::Hud.Update() [Invoke]
+               3,6  Gfx.CreateTexture
+                 3,6  CreateCommittedResourceWithTag
+         3,2  PreLateUpdate.ScriptRunBehaviourLateUpdate
+           3,2  LateBehaviourUpdate
+     8,0  EditorLoop
+sb 84,22  dt 41,6 ms  gc0 +0  frame 7341
+      401,8  Idle
+       82,9  Semaphore.WaitForSignal
+       41,5  Main Thread
+       25,4  EditorLoop
+       23,9  GfxDeviceD3D12.ExecuteCommandList
+       20,0  RenderLoop.ScheduleDraw
+       16,0  UpdateScene
+       15,4  PlayerLoop
+       11,4  Inl_UniversalRenderTotal
+       11,3  Inl_RenderCameraStack
+       10,4  Inl_ScriptableRenderContext.Submit
+       10,4  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+       10,4  ExecuteRenderGraph
+        9,9  RenderLoop.Draw
+  [perfil 6309: 12,0 ms]
+    10,5  PlayerLoop
+      10,4  UpdateScene
+         4,3  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           4,3  Inl_UniversalRenderTotal
+             4,3  Inl_RenderCameraStack
+               3,3  Inl_ScriptableRenderContext.Submit
+                 3,3  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,2  ExecuteRenderGraph
+  [perfil 6310: 8,3 ms]
+     7,0  PlayerLoop
+       6,9  UpdateScene
+  [perfil 6311: 10,4 ms]
+     8,5  PlayerLoop
+       8,3  UpdateScene
+         4,1  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           4,1  Inl_UniversalRenderTotal
+             4,1  Inl_RenderCameraStack
+               3,1  Inl_ScriptableRenderContext.Submit
+                 3,1  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,1  ExecuteRenderGraph
+sb 84,33  dt 67,0 ms  gc0 +0  frame 7342
+      250,4  Idle
+       86,0  Semaphore.WaitForSignal
+       66,8  Main Thread
+       52,5  UpdateScene
+       51,7  PlayerLoop
+       27,5  Update.ScriptRunBehaviourUpdate
+       27,5  BehaviourUpdate
+       26,1  Gfx.CreateTexture
+       26,1  CreateCommittedResourceWithTag
+       14,2  RenderLoop.ScheduleDraw
+       13,9  EditorLoop
+       13,2  TransformChangeSystem
+       12,9  FlushDirty
+       12,8  Profiler.ParseThreadData
+  [perfil 6310: 8,3 ms]
+     7,0  PlayerLoop
+       6,9  UpdateScene
+  [perfil 6311: 10,4 ms]
+     8,5  PlayerLoop
+       8,3  UpdateScene
+         4,1  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           4,1  Inl_UniversalRenderTotal
+             4,1  Inl_RenderCameraStack
+               3,1  Inl_ScriptableRenderContext.Submit
+                 3,1  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,1  ExecuteRenderGraph
+  [perfil 6312: 41,6 ms]
+    25,4  EditorLoop
+    15,4  PlayerLoop
+      15,3  UpdateScene
+        11,4  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+          11,4  Inl_UniversalRenderTotal
+            11,3  Inl_RenderCameraStack
+              10,4  Inl_ScriptableRenderContext.Submit
+                10,4  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                  10,4  ExecuteRenderGraph
+                     9,9  DrawOpaqueObjects
+                       9,9  RenderLoop.ScheduleDraw
+                         9,9  RenderLoop.ScheduleDraw
+                           9,8  RenderLoop.Draw
+                             8,8  StdRender.ApplyShader
+sb 84,40  dt 41,6 ms  gc0 +0  frame 7343
+      349,9  Idle
+       82,3  Semaphore.WaitForSignal
+       41,5  Main Thread
+       29,1  UpdateScene
+       25,7  PlayerLoop
+       12,9  EditorLoop
+        9,0  GfxDeviceD3D12.Reuse
+        8,5  RenderLoop.ScheduleDraw
+        7,9  PostLateUpdate.BatchModeUpdate
+        7,6  Inl_UniversalRenderTotal
+        7,6  Inl_RenderCameraStack
+        5,3  Inl_ScriptableRenderContext.Submit
+        5,3  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+        5,3  ExecuteRenderGraph
+  [perfil 6311: 10,4 ms]
+     8,5  PlayerLoop
+       8,3  UpdateScene
+         4,1  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           4,1  Inl_UniversalRenderTotal
+             4,1  Inl_RenderCameraStack
+               3,1  Inl_ScriptableRenderContext.Submit
+                 3,1  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,1  ExecuteRenderGraph
+  [perfil 6312: 41,6 ms]
+    25,4  EditorLoop
+    15,4  PlayerLoop
+      15,3  UpdateScene
+        11,4  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+          11,4  Inl_UniversalRenderTotal
+            11,3  Inl_RenderCameraStack
+              10,4  Inl_ScriptableRenderContext.Submit
+                10,4  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                  10,4  ExecuteRenderGraph
+                     9,9  DrawOpaqueObjects
+                       9,9  RenderLoop.ScheduleDraw
+                         9,9  RenderLoop.ScheduleDraw
+                           9,8  RenderLoop.Draw
+                             8,8  StdRender.ApplyShader
+  [perfil 6313: 67,0 ms]
+    51,7  PlayerLoop
+      51,3  UpdateScene
+        27,5  Update.ScriptRunBehaviourUpdate
+          27,5  BehaviourUpdate
+            27,3  LevantaBoi.UI.dll!LevantaBoi.UI::Hud.Update() [Invoke]
+              26,1  Gfx.CreateTexture
+                26,1  CreateCommittedResourceWithTag
+        10,3  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+          10,3  Inl_UniversalRenderTotal
+            10,0  Inl_RenderCameraStack
+               7,6  Inl_ScriptableRenderContext.Submit
+                 7,4  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   7,4  ExecuteRenderGraph
+                     7,0  DrawOpaqueObjects
+                       7,0  RenderLoop.ScheduleDraw
+                         7,0  RenderLoop.ScheduleDraw
+                           6,9  RenderLoop.Draw
+                             4,3  BatchRenderer.Flush
+         9,3  Update.ScriptRunDelayedDynamicFrameRate
+           9,3  CoroutinesDelayedCalls
+             9,3  UnityEngine.TestRunner.dll!UnityEngine.TestTools.TestRunner::PlaymodeTestsController.ExecuteEnumerableAndRecordExceptions() [Coroutine: MoveNext] [Invoke]
+               5,1  LargeAllocation.Alloc
+    13,9  EditorLoop
+sb 84,50  dt 58,2 ms  gc0 +0  frame 7344
+      692,5  Idle
+      115,4  Semaphore.WaitForSignal
+       58,0  Main Thread
+       35,0  UpdateScene
+       33,2  PlayerLoop
+       22,9  EditorLoop
+       21,7  GfxDeviceD3D12.ExecuteCommandList
+       13,9  RenderLoop.ScheduleDraw
+       11,7  CoroutinesDelayedCalls
+       11,7  Update.ScriptRunDelayedDynamicFrameRate
+        9,5  Inl_UniversalRenderTotal
+        9,4  Inl_RenderCameraStack
+        8,2  Inl_ScriptableRenderContext.Submit
+        8,1  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+  [perfil 6312: 41,6 ms]
+    25,4  EditorLoop
+    15,4  PlayerLoop
+      15,3  UpdateScene
+        11,4  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+          11,4  Inl_UniversalRenderTotal
+            11,3  Inl_RenderCameraStack
+              10,4  Inl_ScriptableRenderContext.Submit
+                10,4  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                  10,4  ExecuteRenderGraph
+                     9,9  DrawOpaqueObjects
+                       9,9  RenderLoop.ScheduleDraw
+                         9,9  RenderLoop.ScheduleDraw
+                           9,8  RenderLoop.Draw
+                             8,8  StdRender.ApplyShader
+  [perfil 6313: 67,0 ms]
+    51,7  PlayerLoop
+      51,3  UpdateScene
+        27,5  Update.ScriptRunBehaviourUpdate
+          27,5  BehaviourUpdate
+            27,3  LevantaBoi.UI.dll!LevantaBoi.UI::Hud.Update() [Invoke]
+              26,1  Gfx.CreateTexture
+                26,1  CreateCommittedResourceWithTag
+        10,3  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+          10,3  Inl_UniversalRenderTotal
+            10,0  Inl_RenderCameraStack
+               7,6  Inl_ScriptableRenderContext.Submit
+                 7,4  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   7,4  ExecuteRenderGraph
+                     7,0  DrawOpaqueObjects
+                       7,0  RenderLoop.ScheduleDraw
+                         7,0  RenderLoop.ScheduleDraw
+                           6,9  RenderLoop.Draw
+                             4,3  BatchRenderer.Flush
+         9,3  Update.ScriptRunDelayedDynamicFrameRate
+           9,3  CoroutinesDelayedCalls
+             9,3  UnityEngine.TestRunner.dll!UnityEngine.TestTools.TestRunner::PlaymodeTestsController.ExecuteEnumerableAndRecordExceptions() [Coroutine: MoveNext] [Invoke]
+               5,1  LargeAllocation.Alloc
+    13,9  EditorLoop
+  [perfil 6314: 41,6 ms]
+    25,7  PlayerLoop
+      25,6  UpdateScene
+         7,9  PostLateUpdate.BatchModeUpdate
+         7,6  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           7,6  Inl_UniversalRenderTotal
+             7,6  Inl_RenderCameraStack
+               5,3  Inl_ScriptableRenderContext.Submit
+                 5,3  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   5,3  ExecuteRenderGraph
+                     4,1  DrawOpaqueObjects
+                       4,1  RenderLoop.ScheduleDraw
+                         4,1  RenderLoop.ScheduleDraw
+                           3,4  RenderLoop.Draw
+         4,5  Update.ScriptRunBehaviourUpdate
+           4,5  BehaviourUpdate
+             3,8  LevantaBoi.UI.dll!LevantaBoi.UI::Hud.Update() [Invoke]
+    12,9  EditorLoop
+sb 84,64  dt 57,6 ms  gc0 +0  frame 7346
+      274,7  Idle
+       47,4  Semaphore.WaitForSignal
+       39,2  Main Thread
+       34,3  UpdateScene
+       33,4  PlayerLoop
+       24,2  Update.ScriptRunBehaviourUpdate
+       24,2  BehaviourUpdate
+       23,1  Gfx.CreateTexture
+       23,0  CreateCommittedResourceWithTag
+       14,6  Profiler.ParseBlock
+        8,8  Profiler.SyncGlobalData
+        4,8  RenderLoop.ScheduleDraw
+        4,7  Inl_UniversalRenderTotal
+        4,7  Inl_RenderCameraStack
+  [perfil 6314: 41,6 ms]
+    25,7  PlayerLoop
+      25,6  UpdateScene
+         7,9  PostLateUpdate.BatchModeUpdate
+         7,6  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           7,6  Inl_UniversalRenderTotal
+             7,6  Inl_RenderCameraStack
+               5,3  Inl_ScriptableRenderContext.Submit
+                 5,3  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   5,3  ExecuteRenderGraph
+                     4,1  DrawOpaqueObjects
+                       4,1  RenderLoop.ScheduleDraw
+                         4,1  RenderLoop.ScheduleDraw
+                           3,4  RenderLoop.Draw
+         4,5  Update.ScriptRunBehaviourUpdate
+           4,5  BehaviourUpdate
+             3,8  LevantaBoi.UI.dll!LevantaBoi.UI::Hud.Update() [Invoke]
+    12,9  EditorLoop
+  [perfil 6315: 58,2 ms]
+    33,2  PlayerLoop
+      33,0  UpdateScene
+        11,7  Update.ScriptRunDelayedDynamicFrameRate
+          11,7  CoroutinesDelayedCalls
+            11,7  UnityEngine.TestRunner.dll!UnityEngine.TestTools.TestRunner::PlaymodeTestsController.ExecuteEnumerableAndRecordExceptions() [Coroutine: MoveNext] [Invoke]
+         9,5  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           9,5  Inl_UniversalRenderTotal
+             9,4  Inl_RenderCameraStack
+               8,2  Inl_ScriptableRenderContext.Submit
+                 8,1  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   8,0  ExecuteRenderGraph
+                     6,6  DrawOpaqueObjects
+                       6,6  RenderLoop.ScheduleDraw
+                         6,6  RenderLoop.ScheduleDraw
+                           6,5  RenderLoop.Draw
+                             3,4  BatchRenderer.Flush
+         4,5  PostLateUpdate.BatchModeUpdate
+         4,4  Update.ScriptRunBehaviourUpdate
+           4,4  BehaviourUpdate
+             4,1  LevantaBoi.UI.dll!LevantaBoi.UI::Hud.Update() [Invoke]
+    22,9  EditorLoop
+  [perfil 6316: 25,5 ms]
+    22,2  PlayerLoop
+      22,0  UpdateScene
+         8,9  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           8,9  Inl_UniversalRenderTotal
+             8,9  Inl_RenderCameraStack
+               7,2  Inl_ScriptableRenderContext.Submit
+                 7,1  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   7,1  ExecuteRenderGraph
+                     5,5  DrawOpaqueObjects
+                       5,5  RenderLoop.ScheduleDraw
+                         5,4  RenderLoop.ScheduleDraw
+                           5,3  RenderLoop.Draw
+                             3,1  BatchRenderer.Flush
+         3,9  Update.ScriptRunBehaviourUpdate
+           3,9  BehaviourUpdate
+             3,8  LevantaBoi.UI.dll!LevantaBoi.UI::Hud.Update() [Invoke]
+         3,1  Update.ScriptRunDelayedDynamicFrameRate
+           3,1  CoroutinesDelayedCalls
+             3,0  UnityEngine.TestRunner.dll!UnityEngine.TestTools.TestRunner::PlaymodeTestsController.ExecuteEnumerableAndRecordExceptions() [Coroutine: MoveNext] [Invoke]
+         3,0  PreLateUpdate.ScriptRunBehaviourLateUpdate
+           3,0  LateBehaviourUpdate
+sb 88,98  dt 43,9 ms  gc0 +0  frame 7681
+      492,0  Idle
+       87,5  Semaphore.WaitForSignal
+       43,8  Main Thread
+       32,5  EditorLoop
+       31,5  GfxDeviceD3D12.ExecuteCommandList
+       11,1  UpdateScene
+       10,4  PlayerLoop
+        6,4  RenderLoop.ScheduleDraw
+        5,2  Inl_UniversalRenderTotal
+        5,1  Inl_RenderCameraStack
+        4,6  Audio.Thread
+        3,8  Inl_ScriptableRenderContext.Submit
+        3,8  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+        3,8  ExecuteRenderGraph
+  [perfil 6649: 10,5 ms]
+     8,0  PlayerLoop
+       7,9  UpdateScene
+         3,6  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           3,6  Inl_UniversalRenderTotal
+             3,6  Inl_RenderCameraStack
+  [perfil 6650: 11,3 ms]
+     9,4  PlayerLoop
+       9,2  UpdateScene
+         4,6  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           4,6  Inl_UniversalRenderTotal
+             4,6  Inl_RenderCameraStack
+               3,6  Inl_ScriptableRenderContext.Submit
+                 3,5  UniversalRenderPipeline.RenderSingleCameraInternal: CameraJogo
+                   3,5  ExecuteRenderGraph
+  [perfil 6651: 18,7 ms]
+    16,2  PlayerLoop
+      16,1  UpdateScene
+         9,2  Update.ScriptRunBehaviourUpdate
+           9,2  BehaviourUpdate
+             9,1  LevantaBoi.UI.dll!LevantaBoi.UI::Hud.Update() [Invoke]
+               6,4  Gfx.CreateTexture
+                 6,4  CreateCommittedResourceWithTag
+         4,1  UnityEngine.CoreModule.dll!UnityEngine.Rendering::RenderPipelineManager.DoRenderLoop_Internal() [Invoke]
+           4,1  Inl_UniversalRenderTotal
+             4,0  Inl_RenderCameraStack
