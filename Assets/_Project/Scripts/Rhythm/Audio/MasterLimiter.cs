@@ -6,7 +6,9 @@ namespace LevantaBoi.Rhythm
     /// <summary>
     /// Limitador do master (pedido do audio: ~+7 dB de makeup num limitador com teto -1 dBFS, alvo -11 a -14 LUFS).
     /// O mixer do Unity nao tem limitador de verdade, entao ele roda no fim da cadeia, no AudioListener:
-    /// lookahead curto (pico por amostra, min-filter na janela), ataque dentro do lookahead e soltura exponencial.
+    /// lookahead curto (pico VERDADEIRO 4x: a amostra mais 3 pontos interpolados entre amostras por um FIR polifasico Lanczos
+    /// de 8 taps, min-filter na janela), ataque dentro do lookahead e soltura exponencial. O pico entre amostras (intersample)
+    /// passava antes: +1,3 dBTP no bossC e +1,5 no levanta (medicao do audio).
     /// Precisa ficar no mesmo GameObject do AudioListener.
     /// </summary>
     [RequireComponent(typeof(AudioListener))]
@@ -18,6 +20,38 @@ namespace LevantaBoi.Rhythm
         [Range(0.5f, 10)] public float lookaheadMs = 2.5f;
         [Range(10, 500)] public float releaseMs = 120f;
         public bool bypass;
+        [Tooltip("Deteccao de pico verdadeiro (4x). Desligado = pico por amostra (o de antes).")]
+        public bool truePeak = true;
+
+        // FIR polifasico 4x: 3 fases (0,25/0,5/0,75) x 8 taps (Lanczos a = 4). O ponto interpolado fica entre hist[3] e hist[4]
+        const int Taps = 8;
+        static readonly float[,] Poly = BuildPoly();
+        static float[,] BuildPoly()
+        {
+            var h = new float[3, Taps];
+            for (int p = 0; p < 3; p++)
+            {
+                double t = (p + 1) * 0.25, sum = 0;
+                for (int k = 0; k < Taps; k++) { double x = t - (k - 3); double v = Math.Abs(x) < 1e-9 ? 1 : (Math.Sin(Math.PI * x) / (Math.PI * x)) * (Math.Abs(x) < 4 ? Math.Sin(Math.PI * x / 4) / (Math.PI * x / 4) : 0); h[p, k] = (float)v; sum += v; }
+                for (int k = 0; k < Taps; k++) h[p, k] = (float)(h[p, k] / sum);   // ganho DC 1
+            }
+            return h;
+        }
+        float[] hist = Array.Empty<float>();    // ultimas 8 amostras por canal (anel)
+        int hpos;
+
+        /// <summary>Pico verdadeiro (4x) de um canal no ponto mais novo do anel: max(|amostra|, |3 interpolados|), atrasado 4 amostras.</summary>
+        static float TruePeakOf(float[] h, int baseIdx, int head)
+        {
+            float best = 0;
+            for (int p = 0; p < 3; p++)
+            {
+                float y = 0;
+                for (int k = 0; k < Taps; k++) y += Poly[p, k] * h[baseIdx + ((head + k) & (Taps - 1))];
+                float a = y < 0 ? -y : y; if (a > best) best = a;
+            }
+            return best;
+        }
 
         /// <summary>Maior reducao de ganho (dB, positivo) desde a ultima leitura. Para debug/teste.</summary>
         public float TakeMaxReductionDb() { float r = maxRedDb; maxRedDb = 0; return r; }
@@ -38,7 +72,7 @@ namespace LevantaBoi.Rhythm
         {
             if (rate <= 0) rate = 48000;
             chans = ch; len = Mathf.Max(1, Mathf.RoundToInt(lookaheadMs * 0.001f * rate));
-            delay = new float[len * ch]; gReq = new float[len + 1]; dq = new long[len + 2];
+            delay = new float[len * ch]; gReq = new float[len + 1]; dq = new long[len + 2]; hist = new float[Taps * ch]; hpos = 0;
             dqHead = dqTail = 0; pos = 0; frame = 0; env = 1;
             relCoef = Mathf.Exp(-1f / (releaseMs * 0.001f * rate));
         }
@@ -63,7 +97,17 @@ namespace LevantaBoi.Rhythm
             {
                 int o = f * channels;
                 float peak = 0;
-                for (int c = 0; c < channels; c++) { float x = data[o + c] * mk; data[o + c] = x; float a = x < 0 ? -x : x; if (a > peak) peak = a; }
+                for (int c = 0; c < channels; c++)
+                {
+                    float x = data[o + c] * mk; data[o + c] = x; float a = x < 0 ? -x : x; if (a > peak) peak = a;
+                    if (truePeak) { hist[c * Taps + hpos] = x; }
+                }
+                if (truePeak)
+                {   // hpos+1 = a mais velha do anel (k = 0); os interpolados ficam 4 amostras atras, dentro do lookahead
+                    int head = (hpos + 1) & (Taps - 1);
+                    for (int c = 0; c < channels; c++) { float tp = TruePeakOf(hist, c * Taps, head); if (tp > peak) peak = tp; }
+                    hpos = (hpos + 1) & (Taps - 1);
+                }
                 float g = peak > cl ? cl / peak : 1f;
                 gReq[(int)(frame % ring)] = g;
                 // janela [frame-len, frame] (inclui a amostra que sai agora do atraso)

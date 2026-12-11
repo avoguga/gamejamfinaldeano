@@ -54,6 +54,9 @@ namespace LevantaBoi.Core
         public event Action<string> Results;
         /// <summary>Palma do Levanta (LV15-32): JudgeEvent com dsp no grid (AUDIO: LevantaClap.Palma). j = Miss quando fora do tempo.</summary>
         public event Action<JudgeEvent> LevantaPalma;
+        /// <summary>Recompensa (texto dourado ao lado do tronco do Tonho; recompensa != instrucao). Dispara em GameContext.Reward.</summary>
+        public event Action<string> Reward;
+        public void RaiseReward(string text) => Reward?.Invoke(text);
         /// <summary>Finale (Morre / Levantada / garupa / festa): kind = vela | levantada | rideCollect | rideMiss | mesura, sb, dsp.</summary>
         public event Action<FightEvent> Finale;
         public void RaiseLevantaPalma(JudgeEvent e) => LevantaPalma?.Invoke(e);
@@ -97,7 +100,7 @@ namespace LevantaBoi.Core
             RunCollect = RunMiss = RunLineFull = null; RunHit = null; RunJump = RunGolpe = RunGraze = null; RunObstacleWarn = null;
             FocusAnticipa = FocusEnter = FocusExit = null; FocusPrompt = null; FocusJudge = null;
             CpReached = CpFail = CpRewind = CpCountIn = CpResume = CpSkip = null; Fever = null; ClipGrade = null; ClipEnter = null; Fight = null; FightJudge = null;
-            ScoreChanged = null; Caption = null; Pop = null; TitleCard = null; Fade = null; CutFlash = null; Results = null; LevantaPalma = null; Finale = null;
+            ScoreChanged = null; Caption = null; Pop = null; TitleCard = null; Fade = null; CutFlash = null; Results = null; LevantaPalma = null; Finale = null; Reward = null;
         }
 
         void OnDisable() => ClearAll();

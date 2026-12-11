@@ -223,7 +223,7 @@ namespace LevantaBoi.CameraSystem
             var poses = key.poses != null && key.poses.Length > 0 ? key.poses : new[] { "default" };
             int idx = (int)Math.Floor(Math.Max(0, sb - key.b) / 4 + 1e-6) % poses.Length;
             var P = PoseOf(poses[idx]);
-            float back = P.back, up = P.up, fov = P.fov, frac = PoseHeightFrac(poses[idx]);
+            float back = P.back * LadeiraPull(key), up = P.up * LadeiraPull(key), fov = P.fov, frac = PoseHeightFrac(poses[idx]);
             if (!float.IsNaN(key.craneB0) && sb >= key.craneB0) { float n = Mathf.Min((float)(sb - key.craneB0) / 2, (key.craneB1 - key.craneB0) / 2); up += key.craneStep * back * (Mathf.Floor(n) + LBMath.Smooth((n % 1) * 4)); }
             if (live) { back = LBMath.Critical(ref backX, ref backV, back, 3, dt); up = LBMath.Critical(ref upX, ref upV, up, 3, dt); fov = LBMath.Critical(ref fovX, ref fovV, fov, 3, dt); }
             else { back = backX; up = upX; fov = fovX; }
@@ -243,9 +243,13 @@ namespace LevantaBoi.CameraSystem
 
         static Vector3 Flat(Vector3 v) => new(v.x, 0, v.z);
 
+        // ladeira (CORRE e MIRANTE): a camera 17% mais perto para o Tonho ler com 48-56 px de altura na rua (ARTE REV d/#15)
+        public float ladeiraPull = 0.83f;
+        float LadeiraPull(CameraKey key) => key.clipId == "corre" || key.clipId == "mirante" ? ladeiraPull : 1f;
+
         void Front(CameraKey key, double sb, float tb, W o)
         {
-            float dist = CameraKey.Or(key.dist, 8.5f), h = CameraKey.Or(key.h, 1);
+            float dist = CameraKey.Or(key.dist, 8.5f) * LadeiraPull(key), h = CameraKey.Or(key.h, 1) * LadeiraPull(key);
             float sway = key.swayDeg != 0 ? key.swayDeg * Mathf.Deg2Rad * Mathf.Cos(2 * Mathf.PI * (float)(sb - key.b) / Mathf.Max(1, key.swayBeats)) : 0;
             float bob = key.bob != 0 ? key.bob * Mathf.Sin(Mathf.PI * (float)sb) : 0;
             var a = track.Sample(tb + dist / 4);

@@ -30,7 +30,7 @@ namespace LevantaBoi.UI
         /// <summary>Obstaculos de corrida que pedem o Espaco e o verbo escrito nas 2 primeiras vezes (fix 2).</summary>
         public static readonly Dictionary<string, string> RunVerbs = new()
         {
-            ["varal"] = "PULA!", ["platibanda"] = "PULA!", ["banco"] = "PULA!", ["cesto"] = "PULA!", ["masc"] = "AMARRA!",
+            ["varal"] = "PULA!", ["platibanda"] = "PULA!", ["banco"] = "PULA!", ["cesto"] = "REBATE!", ["masc"] = "AMARRA!",
         };
 
         // ------------------------------------------------------------ estado
@@ -119,7 +119,7 @@ namespace LevantaBoi.UI
             if (e)
             {
                 e.ScoreChanged += OnScore; e.Caption += OnCaption; e.TitleCard += OnTitle; e.Fade += OnFade; e.CutFlash += OnFlash;
-                e.Pop += OnPop; e.Results += OnResults; e.FocusAnticipa += OnFocusAnticipa; e.FocusEnter += OnFocusEnter; e.FocusPrompt += OnPrompt;
+                e.Pop += OnPop; e.Reward += OnReward; e.Results += OnResults; e.FocusAnticipa += OnFocusAnticipa; e.FocusEnter += OnFocusEnter; e.FocusPrompt += OnPrompt;
                 e.FocusJudge += OnFocusJudge; e.FocusExit += OnFocusExit; e.Fight += OnFight; e.FightJudge += OnFightJudge;
                 e.CpFail += OnCpFail; e.CpRewind += OnRewind; e.CpResume += OnResume; e.RunObstacleWarn += OnWarn; e.RunHit += OnRunHit;
                 e.Fever += OnFever; e.ClipGrade += OnGrade; e.CpSkip += OnSkip;
@@ -219,6 +219,51 @@ namespace LevantaBoi.UI
             if ((t == lastWord || t + "!" == lastWord) && now - lastWordAt < 2f) return;
             if (mode == StageContext.Mode.Rewind || mode == StageContext.Mode.CountIn) return;
             Post(new Msg { kind = MsgKind.Grito, l1 = t, col = HudStyle.Ouro, dur = spb }, 0);
+        }
+
+        // ---------------- recompensa: dourado pequeno ao lado do tronco do Tonho, sem caixa, sobe ~10 px e some em 0,9 s.
+        // Nunca na area do prompt: direita do tronco, senao esquerda, senao espera (ate 1,5 s, depois descarta)
+        readonly List<(string t, float at)> rewardQ = new();
+        string rewardTxt; float rewardT0; int rewardX, rewardY; TextAlign rewardAl;
+        void OnReward(string text)
+        {
+            string t = HudStyle.Pt(text);
+            if (t.Length == 0 || mode == StageContext.Mode.Rewind || mode == StageContext.Mode.CountIn) return;
+            if (rewardQ.Count < 3) rewardQ.Add((t, now));
+        }
+
+        bool Blocked(int x0, int y0, int x1, int y1)
+        {
+            bool Hit(int cx, int cy, int r) => x1 >= cx - r && x0 <= cx + r && y1 >= cy - r && y0 <= cy + r;
+            if ((focusOn || fprompts.Count > 0) && havePromptPos && Hit(promptPos.x, promptPos.y, 44)) return true;
+            if (runCues.Count > 0 && Hero(out var head, out var feet))
+                foreach (var c in runCues)
+                {
+                    if (sb < c.hitSb - 2.02 || sb > c.hitSb + 1.0) continue;
+                    var p = Clamp(new Vector2Int(head.x + c.side * (HalfWidth(head, feet) + 30), head.y - 22), 36, 24, W - 36, 204);
+                    if (Hit(p.x, p.y + 4, 33)) return true;
+                }
+            return x0 < 2 || x1 > W - 2;
+        }
+
+        void DrawReward()
+        {
+            if (rewardTxt != null && now - rewardT0 >= 0.9f) rewardTxt = null;
+            if (rewardTxt == null && rewardQ.Count > 0)
+            {
+                if (now - rewardQ[0].at > 1.5f) { rewardQ.RemoveAt(0); return; }
+                if (!Hero(out var head, out var feet)) return;
+                int hw = HalfWidth(head, feet), ty = head.y + (feet.y - head.y) * 2 / 5 - 3, tw = PixelFont.TextW(rewardQ[0].t);
+                int xr = head.x + hw + 4, xl = head.x - hw - 4;
+                if (!Blocked(xr, ty - 12, xr + tw, ty + 7)) { rewardX = xr; rewardAl = TextAlign.Left; }
+                else if (!Blocked(xl - tw, ty - 12, xl, ty + 7)) { rewardX = xl; rewardAl = TextAlign.Right; }
+                else return;   // espera o prompt sair
+                rewardY = ty; rewardTxt = rewardQ[0].t; rewardT0 = now; rewardQ.RemoveAt(0);
+            }
+            if (rewardTxt == null) return;
+            float k = Mathf.Clamp01((now - rewardT0) / 0.9f);
+            int rise = Mathf.RoundToInt(10 * (1 - (1 - k) * (1 - k)));
+            cv.Text(rewardTxt, rewardX, rewardY - rise, HudStyle.Ouro, rewardAl);
         }
 
         static bool IsJudge(string t, out Color32 c)
@@ -459,7 +504,9 @@ namespace LevantaBoi.UI
                 if (focusOn || fprompts.Count > 0) DrawFocus();
                 DrawRunCues();
                 DrawIntroArrows();
+                DrawReward();
             }
+            else { rewardTxt = null; rewardQ.Clear(); }
             DrawRewind(rewinding);
         }
 
