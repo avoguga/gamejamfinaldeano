@@ -60,18 +60,20 @@ namespace LevantaBoi.Feel.Tests
         }
 
         [Test]
-        public void Marca_do_agora_fecha_trava_e_respeita_reduzir()
+        public void Espelho_de_chao_fecha_trava_e_respeita_reduzir()
         {
-            var far = CueMarks.Look(1.6, 1, true, 0); var near = CueMarks.Look(0.6, 1, true, 0); var now = CueMarks.Look(0.0, 1, true, 0);
+            var far = PressPads.LookAt(1.6, 2, 1, true); var near = PressPads.LookAt(0.6, 2, 1, true); var now = PressPads.LookAt(0.0, 2, 1, true);
             Assert.That(far.r, Is.GreaterThan(near.r), "o aro fecha conforme a batida chega");
+            Assert.That(near.r, Is.GreaterThan(PressPads.R0), "so trava na borda no AGORA");
             Assert.IsFalse(far.now); Assert.IsTrue(now.now, "na batida do acerto: AGORA");
-            var c0 = CueMarks.Look(0.0, 1, true, 0f).col; var c1 = CueMarks.Look(0.0, 1, true, 1f / 12f + 0.001f).col;
-            Assert.AreNotEqual(c0, c1, "cicla as cores a 12 fps");
-            var rm = CueMarks.Look(1.6, 0, true, 0); var rmNow = CueMarks.Look(0.0, 0, true, 0); var rmNow2 = CueMarks.Look(0.0, 0, true, 0.5f);
-            Assert.AreEqual(CueMarks.R0, rm.r, 1e-5, "REDUZIR MOVIMENTO: tamanho fixo");
-            Assert.AreEqual(rmNow.col, rmNow2.col, "REDUZIR MOVIMENTO: so troca de cor, sem ciclar");
-            Assert.AreNotEqual(rm.col, rmNow.col, "mas a cor muda no AGORA");
-            Assert.AreEqual(CueMarks.Look(0.0, 1, false, 0).col, CueMarks.Look(0.0, 1, false, 0.5f).col, "REDUZIR FLASHES: sem ciclar");
+            Assert.AreEqual(PressPads.R0, now.r, 1e-5, "AGORA: aro na borda do espelho");
+            Assert.That(near.flutter, Is.GreaterThan(far.flutter), "a bandeirola tremula mais rapido perto da batida");
+            Assert.IsTrue(PressPads.LookAt(1.0, 2, 1, true).beat, "acende na batida da contagem");
+            var rm = PressPads.LookAt(1.6, 2, 0, true); var rm2 = PressPads.LookAt(0.6, 2, 0, true);
+            Assert.AreEqual(rm.r, rm2.r, 1e-5, "REDUZIR MOVIMENTO: tamanho fixo");
+            Assert.AreEqual(0, rm.flutter, "REDUZIR MOVIMENTO: bandeirola parada");
+            Assert.AreNotEqual(rm.ring, PressPads.LookAt(0.0, 2, 0, true).ring, "mas a cor muda no AGORA");
+            Assert.AreNotEqual(Color.white, PressPads.LookAt(0.0, 2, 1, false).ring, "REDUZIR FLASHES: sem branco no AGORA");
         }
 
         [Test]

@@ -718,9 +718,16 @@ namespace LevantaBoi.UI
 
         // ---------------- corrida: a tecla ESPACO 2 batidas antes, aro fechando no tempo, verbo nas 2 primeiras vezes (fix 2)
         Vector2Int RunCuePos(RunCue c, Vector2Int head, Vector2Int feet)
-        {   // P3: o aro fica NO obstaculo (posicao do aviso); sem posicao, ao lado do Tonho como antes
-            var fb = ClampCue(new Vector2Int(head.x + c.side * (HalfWidth(head, feet) + 36), head.y - 22));
-            return c.hasPos ? CueAt(c.pos + Vector3.up * 1.2f, fb) : fb;
+        {   // Playtest 12/2026: a marca da corrida e o espelho de chao 3D (Feel/PressPads). Aqui so a etiqueta da tecla (1as vezes),
+            // logo acima das bandeirolas do espelho, na posicao REAL projetada (o ClampCue antigo prendia o aro em y <= 150, no ceu).
+            var fb = new Vector2Int(head.x + c.side * (HalfWidth(head, feet) + 36), head.y - 22);
+            if (c.hasPos && worldCamera)
+            {
+                var vp = worldCamera.WorldToViewportPoint(c.pos + Vector3.up * 2.3f);
+                if (vp.z > 2.5f) fb = new Vector2Int(Mathf.RoundToInt(vp.x * W), Mathf.RoundToInt((1 - vp.y) * H));
+            }
+            fb.x = Mathf.Clamp(fb.x, 28, W - 28); fb.y = Mathf.Clamp(fb.y, CueTop(fb.x) + 10, H - 70);
+            return fb;
         }
 
         void DrawRunCues()
@@ -732,13 +739,20 @@ namespace LevantaBoi.UI
                 var c = runCues[i];
                 if (sb > c.hitSb + 1.5 || sb < c.hitSb - 8) { runCues.RemoveAt(i); continue; }
                 if (sb < c.hitSb - c.lead - 0.02 || !hasHero) continue;
-                var p = RunCuePos(c, head, feet); cueOnTonho = !c.hasPos;
-                if (!double.IsNaN(c.okAt)) { DrawCue(p, c.hitSb, "golpe", false, 1, (float)((sb - c.okAt) * spb), null, false); continue; }
-                if (!double.IsNaN(c.hitAt)) { DrawCue(p, c.hitSb, "golpe", false, 2, (float)((sb - c.hitAt) * spb), c.missTag, false); continue; }
-                double win = WinBeats(false);
-                if (sb > c.hitSb + win) continue;   // passou sem pulo: o RunHit (se pegou) desenha o erro
-                DrawCue(p, c.hitSb, "golpe", false, 0, 0, c.showVerb ? c.verb : null, false, c.lead);
-                Callout("cue", new[] { "PRIMEIRA VEZ", "APERTE QUANDO O ARO", "FECHAR NA TECLA" }, p);
+                var p = RunCuePos(c, head, feet); cueOnTonho = false;
+                // sem aro 2D: o AGORA, o acerto e o erro sao do espelho de chao 3D. O HUD so escreve CEDO/TARDE no erro e,
+                // nas 2 primeiras vezes de cada verbo, a tecla + verbo em cima do espelho durante a aproximacao.
+                if (!double.IsNaN(c.okAt)) continue;
+                if (!double.IsNaN(c.hitAt))
+                {
+                    if (c.missTag != null && (sb - c.hitAt) * spb < 0.8) UiKit.GText(cv, BitmapFont.Jogo11, c.missTag, p.x, p.y + 4, cErr, TextAlign.Center);
+                    continue;
+                }
+                double t = sb - c.hitSb;
+                if (!c.showVerb || t > -WinBeats(false)) continue;
+                CueKey("golpe", p.x, p.y - 6, false);
+                UiKit.GText(cv, BitmapFont.Jogo11, c.verb, p.x, p.y + 6, cCreme, TextAlign.Center);
+                Callout("cue", new[] { "PRIMEIRA VEZ", "APERTE QUANDO O ARO", "FECHAR NO ESPELHO" }, new Vector2Int(p.x, p.y - 14));
             }
         }
 

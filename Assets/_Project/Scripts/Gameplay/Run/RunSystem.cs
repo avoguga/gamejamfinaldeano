@@ -49,7 +49,7 @@ namespace LevantaBoi.Gameplay
                     if (Math.Abs(d - 0.5) < 1e-6) { var oo = o; double t0 = o.b - 0.45; g.At(dsp, () => { if (oo.state != ItemState.None) return; g.st.jumpT0 = t0; g.st.jumpLen = 0.9f; g.tonho?.SetMove("salto", t0, 0.9f); }); }
                     continue;
                 }
-                if (o.kind == "cesto" && Math.Abs(sb - o.kick) < 1e-6) { g.Sfx("casco", dsp, 0.8f); g.events.RaiseRunObstacleWarn(new ObstacleWarnEvent { sb = sb, dsp = dsp, kind = o.kind, hitSb = o.b, press = true, pos = ObstPos(o) }); }
+                if (o.kind == "cesto" && Math.Abs(sb - o.kick) < 1e-6) { g.Sfx("casco", dsp, 0.8f); g.events.RaiseRunObstacleWarn(Warn(o, sb, dsp, true)); }
                 else if ((Math.Abs(d - 2) < 1e-6 || Math.Abs(d - 1) < 1e-6) && o.kind != "cesto")
                 {
                     bool one = Math.Abs(d - 1) < 1e-6;
@@ -57,7 +57,7 @@ namespace LevantaBoi.Gameplay
                 }
                 if (o.kind != "cesto" && Math.Abs(d - g.CueLead) < 1e-6)
                 {   // PLAYTEST_1 P3: a marca no objeto sai CueLead batidas antes (FACIL 3); os zabumbas continuam em 2 e 1
-                    g.events.RaiseRunObstacleWarn(new ObstacleWarnEvent { sb = sb, dsp = dsp, kind = o.kind, side = Math.Sign(o.x), hitSb = o.b, press = o.jumpable || o.golpe, pos = ObstPos(o) });
+                    g.events.RaiseRunObstacleWarn(Warn(o, sb, dsp, o.jumpable || o.golpe));
                 }
                 if (o.kind == "cesto" && (Math.Abs(d - 2) < 1e-6 || Math.Abs(d - 1) < 1e-6)) g.Sfx("chocalho", dsp, 0.6f, Math.Abs(d - 1) < 1e-6 ? 1.26f : 1f);
             }
@@ -95,6 +95,11 @@ namespace LevantaBoi.Gameplay
         }
 
         Vector3 ObstPos(Obstacle o) => g.track.Sample((float)g.beatMap.TB(o.b)).Lateral(o.hasX ? o.x : 0);
+        ObstacleWarnEvent Warn(Obstacle o, double sb, double dsp, bool press)
+        {
+            var fr = g.track.Sample((float)g.beatMap.TB(o.b));
+            return new ObstacleWarnEvent { sb = sb, dsp = dsp, kind = o.kind, side = Math.Sign(o.x), hitSb = o.b, press = press, pos = fr.Lateral(o.hasX ? o.x : 0), right = fr.side, fwd = fr.tangent, halfW = o.w };
+        }
 
         // PLAYTEST_1 (lider): o obstaculo de tecla que fecha sem ser vencido avisa o HUD/juice. RunJump ok=false, sb = hitSb,
         // pos = obstaculo, target = "cedo" (apertou antes da janela, ate 1 batida), "nenhum"; um aperto logo depois do fechamento
@@ -224,7 +229,10 @@ namespace LevantaBoi.Gameplay
             Fwd = fr.tangent; Side = fr.side; Bank = fr.bank;
             Pos = fr.pos + fr.side * st.x;
             float jy = 0;
-            if (!double.IsNaN(st.jumpT0)) { double k = (sb - st.jumpT0) / st.jumpLen; if (k >= 1 || k < 0) st.jumpT0 = double.NaN; else jy = Mathf.Sin((float)k * Mathf.PI) * 1.25f; }
+            // Pulo marcado para um instante que ainda nao chegou (k < 0) espera, nao cancela: o pulo automatico do varal marca t0 = b - 0,45
+            // num callback que dispara em ~b - 0,5, e o pulo do piloto/tecla marca t0 no tempo OUVIDO, que pode estar a frente do cond.Sb.
+            // Antes, k < 0 zerava o jumpT0 e o Tonho nunca saia do chao (bug do playtest: "atravessa os varais").
+            if (!double.IsNaN(st.jumpT0)) { double k = (sb - st.jumpT0) / st.jumpLen; if (k >= 1 || k < -1) st.jumpT0 = double.NaN; else if (k > 0) jy = Mathf.Sin((float)k * Mathf.PI) * 1.25f; }
             JumpY = jy; Lean = Mathf.Clamp(-st.v * 3f * Mathf.Deg2Rad, -0.5f, 0.5f);
             if (!active) return;
             // fitas que passaram
@@ -244,7 +252,7 @@ namespace LevantaBoi.Gameplay
             foreach (var o in ch.obst)
             {
                 if (o.state != ItemState.None) continue;
-                if (o.kind == "cesto" && !o.hasX && sb >= o.kick) { o.x = Mathf.Clamp(st.x, -XMAX + 0.4f, XMAX - 0.4f); o.hasX = true; g.events.RaiseRunObstacleWarn(new ObstacleWarnEvent { sb = sb, dsp = AudioSettings.dspTime, kind = o.kind, hitSb = o.b, press = true, pos = ObstPos(o) }); }   // P3: posicao final do cesto (o HUD atualiza a marca)
+                if (o.kind == "cesto" && !o.hasX && sb >= o.kick) { o.x = Mathf.Clamp(st.x, -XMAX + 0.4f, XMAX - 0.4f); o.hasX = true; g.events.RaiseRunObstacleWarn(Warn(o, sb, AudioSettings.dspTime, true)); }   // P3: posicao final do cesto (o HUD atualiza a marca)
                 if (sb < o.b + (w.dodgeLate + 0.06) / spb) continue;
                 bool over = Mathf.Abs(st.x - o.x) < o.w + TON_W;
                 if (o.golpe && o.struck) { o.state = ItemState.Ok; Unmask(o, false); continue; }
@@ -278,7 +286,7 @@ namespace LevantaBoi.Gameplay
             foreach (var f in g.chart.fitas) { if (f.state != ItemState.None || f.b <= sb - 0.05) continue; if (f.b >= sb + 2.5) break; tgt = g.BotSkip(f) ? f.x + (f.x > 0 ? -1.6f : 1.6f) : f.x; break; }
             foreach (var o in g.chart.obst)
             {
-                if (o.state != ItemState.None || o.b < sb - 0.5 || o.b > sb + 1.6 || o.jumpable || o.golpe) continue;
+                if (o.state != ItemState.None || o.b < sb - 0.5 || o.b > sb + 1.6 || o.jumpable || o.golpe || o.auto) continue;   // varal automatico: pula, nao desvia
                 float ox = o.hasX ? o.x : st.x;
                 if (Mathf.Abs(tgt - ox) < o.w + 0.6f) tgt = ox + (ox > 0 || (ox == 0 && tgt < 0) ? -1 : 1) * (o.w + 0.75f);
             }

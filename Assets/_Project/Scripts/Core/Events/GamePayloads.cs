@@ -27,7 +27,8 @@ namespace LevantaBoi.Core
         /// <summary>PLAYTEST_1: desvio do toque em segundos (+ = TARDE, - = CEDO); NaN = sem toque. 0 quando nao se aplica.</summary>
         public double err; }
 
-    public struct ObstacleWarnEvent { public double sb, dsp, hitSb; public string kind; public int side; public Vector3 pos; public bool press; }
+    /// <summary>Aviso de obstaculo da corrida. right/fwd = eixos da pista no obstaculo (o espelho de chao 3D se deita neles); halfW = meia largura do obstaculo.</summary>
+    public struct ObstacleWarnEvent { public double sb, dsp, hitSb; public string kind; public int side; public Vector3 pos, right, fwd; public float halfW; public bool press; }
 
     public struct JudgeEvent
     {

@@ -22,15 +22,15 @@ namespace LevantaBoi.Feel
         public GameEventsSO events;
         [Tooltip("Liga as bandeirinhas do BAQUE VIRADO na borda de cima da tela.")]
         public bool feverFrame = true;
-        [Tooltip("Aro proprio no chao em volta dos obstaculos (CueMarks). DESLIGADO: o cue unico do ui-ux ja marca o AGORA (decisao do lider).")]
-        public bool cueRings = false;
+        [Tooltip("Espelho de chao 3D nos obstaculos de apertar da corrida (PressPads). Playtest 12/2026: substitui o aro 2D do HUD na corrida.")]
+        public bool pressPads = true;
         [Tooltip("Brilho dourado de borda no FEVER. DESLIGADO: o HUD do ui-ux ja desenha a borda magenta/amarela do DANCE DANCE! (sem dobrar).")]
         public bool feverEdge = false;
 
         internal readonly FeelCamera cam = new();
         internal readonly ActorFeel tonho = new("Tonho", 0.6f), boi = new("Boi", 0.6f);   // ~1,08/0,96 no ESPELHO por cima do squash dos clipes
         internal readonly FeverFrame frame = new();
-        internal readonly CueMarks marks = new();
+        internal readonly PressPads marks = new();
         internal readonly MirrorShards shards = new();
         internal readonly RewindFx rewind = new();
         SongConductor cond; StageContext stage;
@@ -107,7 +107,7 @@ namespace LevantaBoi.Feel
             }
             marks.Ensure(transform, FxShader());
             bool hideM = stage == null || stage.mode == StageContext.Mode.Results || stage.mode == StageContext.Mode.Title || PSXFeature.Sun.w > 0.5f;
-            marks.Build(c, dt, cond ? cond.Sb : 0, mk, Feel.FlashK > 0, hideM || !cueRings);
+            marks.Build(c, dt, cond ? cond.Sb : 0, mk, Feel.FlashK > 0, hideM || !pressPads, stage != null ? stage.playerPos : Vector3.zero);
             shards.Ensure(transform, FxShader());
             shards.Build(c, dt, Feel.FlashK > 0);
             rewind.Ensure(transform, FxShader());
@@ -231,8 +231,10 @@ namespace LevantaBoi.Feel
         Vector3 ToBoi => stage == null ? Vector3.zero : Flat(stage.boiPos - stage.tonPos);
 
         // ------------------------------------------------------------ corrida
-        // PLAYTEST_1 P3/P6: aro do AGORA no objeto de apertar (CueMarks)
-        void OnWarn(ObstacleWarnEvent e) { if (cueRings && e.press && e.pos != Vector3.zero) marks.Add(e.pos, e.hitSb, e.kind); }
+        // Playtest 12/2026: espelho de chao 3D no obstaculo de apertar (PressPads), no lugar do aro 2D do HUD
+        void OnWarn(ObstacleWarnEvent e) { if (pressPads && e.press && e.pos != Vector3.zero) marks.Add(e.pos, e.right, e.fwd, e.hitSb, e.sb, e.kind, e.halfW); }
+        /// <summary>Acerto no espelho: confete de chita sobe do chao dele (alem do estilhaco do acerto).</summary>
+        void PadConfetti(double sb, double dsp) { if (pressPads && marks.PosOf(sb, out var pp)) At(dsp, () => Vfx()?.ConfettiBurst(pp, Feel.MotionK > 0 ? 14 : 6, 1.1f)); }
 
         void OnCollect(NoteEvent e)
         {
@@ -262,7 +264,7 @@ namespace LevantaBoi.Feel
             }
             if (e.target == "vazio") { At(e.dsp, () => tonho.Pulse(0.08f)); return; }   // so o corpo: nao conta corrente nem estilhaca
             bool perfect = e.target == "notempo";
-            Good(); marks.Resolve(e.sb, true);
+            Good(); PadConfetti(e.sb, e.dsp); marks.Resolve(e.sb, true);
             At(e.dsp, () => { Shards(e.pos + Vector3.up * 1.2f, perfect ? 10 : 5); tonho.Pulse(perfect ? 0.18f : 0.15f); cam.Impulse(Vector3.up, perfect ? 0.07f : 0.05f); });
         }
 
@@ -278,7 +280,7 @@ namespace LevantaBoi.Feel
         void OnGolpe(ActionEvent e)
         {
             bool hit = e.ok && !string.IsNullOrEmpty(e.target);
-            if (hit) { Good(); marks.Resolve(e.sb, true); }
+            if (hit) { Good(); PadConfetti(e.sb, e.dsp); marks.Resolve(e.sb, true); }
             // o RunSystem manda pos = Tonho no golpe do mascarado: o alvo de verdade e o rig "Mascarado_" + id (GameDirector.SpawnMascarados)
             var masc = hit ? GameObject.Find("Mascarado_" + e.target) : null;
             At(e.dsp, () =>
