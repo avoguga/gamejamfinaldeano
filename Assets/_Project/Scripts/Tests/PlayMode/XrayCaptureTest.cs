@@ -101,6 +101,54 @@ namespace LevantaBoi.Tests
             GameDirector.BeforeStart = null;
         }
 
+        /// <summary>ARTE (REV_ARTE #21): troca de paleta em dissolve Bayer. Forca ClipLookDriver.Set(nova, false) e fotografa no meio do blend. --filter Wipe_Paleta.</summary>
+        [UnityTest, Explicit, Timeout(200000)]
+        public IEnumerator Wipe_Paleta()
+        {
+            GameDirector.BeforeStart = d => { d.startSb = 30; d.autoPlay = true; d.startOnPress = false; };
+            yield return SceneManager.LoadSceneAsync("Fatia");
+            yield return null; yield return null;
+            var dir = Object.FindFirstObjectByType<GameDirector>();
+            float t0 = Time.realtimeSinceStartup; while (dir.Ctx.SbNow < 36 && Time.realtimeSinceStartup - t0 < 120) yield return null;
+            System.Type lt = null; foreach (var asm in System.AppDomain.CurrentDomain.GetAssemblies()) { lt = asm.GetType("LevantaBoi.Rendering.ClipLookDriver"); if (lt != null) break; }
+            var drv = Object.FindFirstObjectByType(lt); Assert.IsNotNull(drv, "ClipLookDriver");
+            var bl = lt.GetField("blendSeconds"); bl.SetValue(drv, 4f);
+            lt.GetMethod("Set", new[] { typeof(string), typeof(bool), typeof(string) }).Invoke(drv, new object[] { "ladeira_sol", false, "mirante" });
+            string outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../Docs/previa"));
+            var cam = Camera.main; var pos = cam.transform.position; var rot = cam.transform.rotation;
+            foreach (var (wait, name) in new[] { (1.6f, "wipe_meio.png"), (3.2f, "wipe_fim.png") })
+            {
+                float t1 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t1 < wait - (name == "wipe_fim.png" ? 1.6f : 0)) yield return null;
+                Debug.Log($"[Wipe] {name} wipe={Shader.GetGlobalVector("_PSX_Wipe")}");
+                cam.transform.SetPositionAndRotation(pos, rot); cam.Render(); Save(cam, Path.Combine(outDir, name));
+            }
+            bl.SetValue(drv, 1f);
+            GameDirector.BeforeStart = null;
+        }
+
+        /// <summary>ARTE (REV_ARTE #20): brilho dos espelhos do Tonho na batida (fases 0 e 1). --filter Espelho_Brilho.</summary>
+        [UnityTest, Explicit, Timeout(200000)]
+        public IEnumerator Espelho_Brilho()
+        {
+            GameDirector.BeforeStart = d => { d.startSb = 56; d.autoPlay = true; d.startOnPress = false; };
+            yield return SceneManager.LoadSceneAsync("Fatia");
+            yield return null; yield return null;
+            var dir = Object.FindFirstObjectByType<GameDirector>();
+            string outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../Docs/previa"));
+            float t0 = Time.realtimeSinceStartup;
+            foreach (var (sb, name) in new[] { (60.56, "espelho_a.png"), (62.01, "espelho_b.png"), (62.2, "espelho_c.png") })
+            {
+                while (dir.Ctx.SbNow < sb && Time.realtimeSinceStartup - t0 < 150) yield return null;
+                yield return new WaitForEndOfFrameShim();
+                System.Type vt = null; foreach (var asm in System.AppDomain.CurrentDomain.GetAssemblies()) { vt = asm.GetType("LevantaBoi.Rendering.PSXVfx"); if (vt != null) break; }
+                var vfx = Object.FindFirstObjectByType(vt); var mir = vt.GetField("mirrors", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(vfx) as System.Collections.ICollection;
+                Debug.Log($"[Espelho] {name} sb={dir.Ctx.SbNow:0.000} beat={Shader.GetGlobalFloat("_BeatPhase"):0.000} espelhos={mir?.Count}");
+                Save(Camera.main, Path.Combine(outDir, name));
+            }
+            GameDirector.BeforeStart = null;
+        }
+        class WaitForEndOfFrameShim : CustomYieldInstruction { int f = Time.frameCount; public override bool keepWaiting => Time.frameCount == f; }
+
         static void Save(Camera cam, string path)
         {
             var rt = cam.targetTexture; var prev = RenderTexture.active; RenderTexture.active = rt;

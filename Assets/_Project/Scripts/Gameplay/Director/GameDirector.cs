@@ -184,7 +184,11 @@ namespace LevantaBoi.Gameplay
             // comecando no meio (teste/atalho): o que ficou para tras nao conta como erro
             foreach (var f in Ctx.chart.fitas) if (f.b < startSb - 1e-6) f.state = ItemState.Skip;
             foreach (var o in Ctx.chart.obst) if (o.b < startSb - 1e-6) o.state = ItemState.Skip;
-            Focus.MarkSkipped(-1e9, startSb - 0.01);   // foco que ja comecou antes do inicio nao cobra (o sb da largada vem um pouco antes)
+            Focus.MarkSkipped(-1e9, startSb - 0.01);
+            // comecando numa secao adiantada: as fitas que uma run boa ja teria amarrado (protoF main.js preTie)
+            int preTie = startSb >= 416 ? 24 : startSb >= 352 ? 23 : startSb >= 304 ? 18 : startSb >= 256 ? 12 : startSb >= 192 ? 6 : startSb >= 128 ? 2 : 0;
+            Ctx.st.tied = Math.Max(Ctx.st.tied, preTie);
+            if (startSb >= 352) { Ctx.st.boiDown = true; Ctx.st.boiDownSb = startSb - 4; }   // foco que ja comecou antes do inicio nao cobra (o sb da largada vem um pouco antes)
             Focus.ResetFrom(startSb);
             Run.Reset(startSb);
             Cp.TakeStart(startSb);
@@ -320,6 +324,7 @@ namespace LevantaBoi.Gameplay
         void PublishStage(double sb)
         {
             stage.sb = (float)sb;
+            if (boi && Ctx != null) boi.boiRibbonsTied = Ctx.st.tied;   // as fitas do Boi enchem de cor
             stage.playerPos = Mode == GamePhase.Fight || (Mode == GamePhase.Focus && stage.focusWhere == "fight") ? stage.tonPos : Run.Pos;
             stage.playerFwd = Run.Fwd; stage.playerSide = Run.Side; stage.playerX = Ctx.st.x; stage.playerV = Ctx.st.v; stage.jumpY = Run.JumpY; stage.lean = Run.Lean;
             stage.inFight = Mode == GamePhase.Fight || (Mode == GamePhase.Focus && stage.focusWhere == "fight") || (Mode == GamePhase.Transition && fightJumped);

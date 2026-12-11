@@ -31,7 +31,8 @@ namespace LevantaBoi.Gameplay
         string move = "run"; double moveHit, moveStart; float moveLen = 1; int moveAlt;
         Vector3 pos, fwd = Vector3.forward; float lean, jumpY, bank;
         SongConductor cond;
-        public string DanceIdle = "run";     // "run" na corrida, "pisada" na roda
+        [SerializeField, UnityEngine.Serialization.FormerlySerializedAs("DanceIdle")] string danceIdle = "run";     // "run" na corrida, "pisada" na roda
+        public string DanceIdle { get => danceIdle; set => danceIdle = value; }
         public float Speed01 = 1;             // 0 = parado (sem passada)
 
         DancePlayer player;

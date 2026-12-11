@@ -27,6 +27,7 @@ namespace LevantaBoi.Fight
         {
             new Round { phase = "A", sec = "bossA", b0 = 192, n = 4 },
             new Round { phase = "B", sec = "bossB", b0 = 256, n = 3 },
+            new Round { phase = "C", sec = "bossC", b0 = 304, n = 3 },
         };
         [Header("Ciranda (Roda B)")]
         [Tooltip("Cordao de dentro e de fora (protoF 2,7 / 4,4 na escala da roda do protoF, x1,33 aqui).")]
@@ -382,7 +383,7 @@ namespace LevantaBoi.Fight
                 case "ciranda": Finisher(sb, "rodopio"); for (int i = 0; i < 3; i++) TieNext(SecAt(sb - 2) ?? "bossB"); g.Caption("CIRANDA!"); break;
                 case "boiCaiu":
                     TieNext("bossC"); g.st.boiDown = true; g.st.boiDownSb = sb; g.Caption("O BOI CAIU!");
-                    g.boi?.SetMove("morre", sb, 2); break;
+                    g.boi?.SetMove("cai", sb, 1.5f); break;
                 default: return false;
             }
             g.events.RaiseFight(new FightEvent { kind = "finisher", move = what, sb = sb, dsp = AudioSettings.dspTime });
@@ -429,6 +430,7 @@ namespace LevantaBoi.Fight
                 boi = C + axis * (spacing - e * 2 * spacing) + side * (0.7f * Mathf.Sin(invE * Mathf.PI));
                 ton += side * (-1.5f * Mathf.Sin(invE * Mathf.PI));
             }
+            if (g.boi != null) g.boi.DanceIdle = g.st.boiDown ? "caido" : "bambole";   // PANCADA: o Boi cai e fica
             bool ciranda = sec == "bossB" && InFight(sb);
             Cordoes(ciranda); g.stage.ringRun = ciranda;
             if (ciranda)

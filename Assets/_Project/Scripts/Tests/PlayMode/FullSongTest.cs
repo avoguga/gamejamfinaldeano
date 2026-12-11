@@ -81,5 +81,20 @@ namespace LevantaBoi.Tests
             Assert.GreaterOrEqual(pr.judgedOk, 7, "INVESTIDA 3 + BALANCO 4 (a 3a frase e a frase-foco)");
             Assert.GreaterOrEqual(dir.Ctx.SbNow, 303.5, "a Roda B nao chegou ao fim");
         }
+
+        [UnityTest, Explicit, Timeout(200000)]
+        public IEnumerator Secao_RodaC_Canta()
+        {
+            var pr = new Probe();
+            yield return Run(304, 354, pr, "rodaC", new[] { 309.0, 314.0, 325.0, 333.0, 341.0, 348.5, 350.5 }, 160);
+            var dir = Object.FindFirstObjectByType<GameDirector>();
+            Assert.Contains("pancada", pr.focusOk, "o foco PANCADA nao foi acertado");
+            Assert.Contains("boiCaiu", pr.finishers, "o Boi nao caiu");
+            Assert.IsTrue(dir.Ctx.st.boiDown);
+            Assert.AreEqual(0, pr.rewinds, "piloto automatico nao deveria rebobinar " + pr.why);
+            Assert.GreaterOrEqual(pr.judgedOk, 9, "TOADA 4 + CANTORIA 5 (a 3a frase e a frase-foco)");
+            Assert.GreaterOrEqual(dir.Ctx.st.tied, 19);
+            Assert.GreaterOrEqual(dir.Ctx.SbNow, 351.5, "a Roda C nao chegou ao fim");
+        }
     }
 }

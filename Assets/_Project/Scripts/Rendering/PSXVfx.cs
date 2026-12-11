@@ -71,7 +71,8 @@ namespace LevantaBoi.Rendering
         void LateUpdate()
         {
             Step(Time.deltaTime);
-            var cam = Camera.main; if (cam) Rebuild(cam);
+            var cam = Camera.main; if (cam) MirrorSparks(cam);
+            if (cam) Rebuild(cam);
             var tn = Tonho(); if (tn && !tn.GetComponent<PSXXrayTarget>()) tn.gameObject.AddComponent<PSXXrayTarget>();   // silhueta do Tonho atras do que o tapa
             if (cutFlashN > 0) { var fc = new Color(0.949f, 0.886f, 0.769f).linear; PSXFeature.Flash = new Vector4(fc.r, fc.g, fc.b, 0.35f * cutFlashN / 2f); cutFlashN--; }
             else PSXFeature.Flash.w = 0;
@@ -143,6 +144,49 @@ namespace LevantaBoi.Rendering
             var st = Services.Get<StageContext>();
             if (st != null && st.mode != StageContext.Mode.Title) { var p = st.inFight ? st.tonPos : st.playerPos; if (p != Vector3.zero) return p; }
             var t = Tonho(); return t ? t.position : (Camera.main ? Camera.main.transform.position + Camera.main.transform.forward * 6 : Vector3.zero);
+        }
+
+        // ------------------------------------------------------------------ brilho de espelho (REV_ARTE #20, porta o fx.js mirrorSparks)
+        // Cada espelho (submalhas com material "mirror" no Tonho, a estrela do Boi) pisca um sprite de ~5 px numa batida sim, outra nao,
+        // com fase propria: 1/8 de batida estrela grande, mais 1/8 cruz pequena. Quad de 1 quadro por espelho, puxado 0,08 u para a camera.
+        public bool mirrorSparkles = true;
+        readonly List<(Transform t, Vector3 local)> mirrors = new(); Transform mirTonho, mirBoi; float mirLook;
+        void MirrorSparks(Camera cam)
+        {
+            if (!mirrorSparkles) return;
+            var tn = Tonho(); Transform boi = mirBoi;
+            if (Time.unscaledTime > mirLook) { mirLook = Time.unscaledTime + 1; var bg = GameObject.Find("Boi"); boi = bg ? bg.transform : null; }
+            if (tn != mirTonho || boi != mirBoi) { mirTonho = tn; mirBoi = boi; mirrors.Clear(); if (tn) FindMirrors(tn); if (boi) foreach (var t in boi.GetComponentsInChildren<Transform>(true)) if (t.name == "star") { mirrors.Add((t, Vector3.zero)); break; } }
+            if (mirrors.Count == 0) return;
+            float sb = Shader.GetGlobalFloat("_BeatPhase"); if (sb <= 0) return;
+            float h = 2f * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) / 270f;   // u de mundo por pixel do RT a 1 u de profundidade
+            for (int i = 0; i < mirrors.Count && i < 6; i++)
+            {
+                var (t, local) = mirrors[i]; if (!t || !t.gameObject.activeInHierarchy) continue;
+                float s2 = sb + i * 0.37f + 0.11f, ph = s2 - Mathf.Floor(s2); if ((((int)Mathf.Floor(s2)) + i) % 2 != 0 || ph >= 0.25f) continue;
+                var wp = t.TransformPoint(local); var toCam = cam.transform.position - wp; float d = Vector3.Dot(-toCam, cam.transform.forward); if (d <= cam.nearClipPlane) continue;
+                wp += toCam.normalized * 0.08f;
+                float pxs = ph < 0.125f ? 7f : 4f;   // celula de 16 px do atlas: a cruz ocupa ~15 -> ~5 / ~3 px na tela
+                float size = pxs * h * d / px;
+                Add(new P { pos = wp, shape = Shape.Sparkle, size = size, size1 = size, max = 0.0001f, col = ph < 0.125f ? Branco : OuroL, add = false });
+            }
+        }
+        void FindMirrors(Transform root)
+        {
+            foreach (var r in root.GetComponentsInChildren<Renderer>(true))
+            {
+                var mats = r.sharedMaterials; Mesh mesh = r is SkinnedMeshRenderer sk ? sk.sharedMesh : r.GetComponent<MeshFilter>() ? r.GetComponent<MeshFilter>().sharedMesh : null;
+                for (int si = 0; si < mats.Length; si++)
+                {
+                    if (!mats[si] || !mats[si].name.ToLowerInvariant().Contains("mirror")) continue;
+                    if (r is SkinnedMeshRenderer || !mesh || !mesh.isReadable || si >= mesh.subMeshCount) { mirrors.Add((r.transform, r.transform.InverseTransformPoint(r.bounds.center))); continue; }
+                    // agrupa os vertices da submalha em celulas de 0,1 u (o chapeu tem 3 espelhos de folego numa malha so)
+                    var vs = mesh.vertices; var cells = new Dictionary<Vector3Int, (Vector3 sum, int n)>();
+                    foreach (int vi in mesh.GetTriangles(si)) { var p = vs[vi]; var k = Vector3Int.RoundToInt(r.transform.TransformVector(p) / 0.1f); cells.TryGetValue(k, out var c0); cells[k] = (c0.sum + p, c0.n + 1); }
+                    var used = new List<Vector3>();
+                    foreach (var c0 in cells.Values) { var ctr = c0.sum / c0.n; bool near = false; foreach (var u in used) if (r.transform.TransformVector(u - ctr).magnitude < 0.15f) { near = true; break; } if (!near) { used.Add(ctr); mirrors.Add((r.transform, ctr)); } }
+                }
+            }
         }
 
         // ------------------------------------------------------------------ efeitos (API)

@@ -32,6 +32,8 @@ namespace LevantaBoi.Gameplay
     {
         void SetMove(string move, double hitSb, float lenBeats = 1, int alt = 0);
         void SetPose(Vector3 pos, Vector3 fwd, float lean, float jumpY, float bank);
+        /// <summary>Danca de repouso (quando nenhum passo esta tocando): pisada, run, bambole, caido...</summary>
+        string DanceIdle { get; set; }
     }
 
     /// <summary>

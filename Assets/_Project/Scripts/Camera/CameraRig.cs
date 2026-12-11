@@ -249,8 +249,9 @@ namespace LevantaBoi.CameraSystem
                 var fw = (M + Vector3.up * 1.15f - cp).normalized; var rt = Vector3.Cross(Vector3.up, fw).normalized; var up = Vector3.Cross(fw, rt);
                 // os dois no plano medio: quem esta mais perto da lente nao pode ficar muito maior que o outro (depois do giro
                 // de 180 graus da frase o de perto estourava no canto: Boi enorme ou Tonho cortado)
-                float zT = Vector3.Dot(tp - cp, fw) - 0.5f, zB = Vector3.Dot(bp - cp, fw) - 2.0f;   // o corpo do Boi (2,6 u) chega mais perto da lente
-                if (Mathf.Min(zT, zB) / Mathf.Max(0.01f, Mathf.Max(zT, zB)) < duelDepthRatio) return false;
+                float zT = Vector3.Dot(tp - cp, fw), zB = Vector3.Dot(bp - cp, fw);
+                float near = Mathf.Min(zT - 0.5f, zB - 2.0f), far = Mathf.Max(zT, zB);   // a ponta mais perto (o corpo do Boi tem 2,6 u) contra o centro do mais longe
+                if (near / Mathf.Max(0.01f, far) < duelDepthRatio) return false;
                 foreach (var p in DuelPts)
                 {
                     var bse = p.boi == 1 ? bp : tp; float R0 = p.boi == 1 ? 2.6f : 0.8f;
