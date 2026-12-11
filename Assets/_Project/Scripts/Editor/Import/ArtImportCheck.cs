@@ -14,6 +14,7 @@ namespace LevantaBoi.EditorTools
     public static class ArtImportCheck
     {
         static readonly string[] Rig = { "body", "hips", "chest", "head", "hatPivot", "thighL", "shinL", "footL", "thighR", "shinR", "footR", "uArmL", "fArmL", "handL", "uArmR", "fArmR", "handR" };
+        static readonly string[] Crowd = { "body", "armL", "armR" }; // povo* (ActorRig Kind.Povo): palm pivots + 0..n optional hat_*
 
         [MenuItem("LevantaBoi/Arte/Verificar modelos importados")]
         public static void Run()
@@ -31,11 +32,15 @@ namespace LevantaBoi.EditorTools
                 if (go == null) { bad++; sb.Append($" {{\"name\":\"{name}\",\"error\":\"not imported\"}},\n"); Debug.LogError("[ArtImportCheck] not imported: " + p); continue; }
                 int tris = 0; var mats = new HashSet<string>(); int renderers = 0;
                 foreach (var mf in go.GetComponentsInChildren<MeshFilter>(true)) if (mf.sharedMesh) tris += mf.sharedMesh.triangles.Length / 3;
+                foreach (var sm in go.GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (sm.sharedMesh) tris += sm.sharedMesh.triangles.Length / 3; // skinned cast (modelador)
                 foreach (var r in go.GetComponentsInChildren<Renderer>(true)) { renderers++; foreach (var m in r.sharedMaterials) if (m) mats.Add(m.name); }
                 var missing = new List<string>();
                 bool isChar = p.Contains("/Characters/") && !name.StartsWith("povo") && name != "boi";
-                if (isChar) { var all = new HashSet<string>(); foreach (var t in go.GetComponentsInChildren<Transform>(true)) all.Add(t.name); foreach (var k in Rig) if (!all.Contains(k)) missing.Add(k); }
+                bool isCrowd = p.Contains("/Characters/") && name.StartsWith("povo");
+                if (isChar || isCrowd) { var all = new HashSet<string>(); foreach (var t in go.GetComponentsInChildren<Transform>(true)) all.Add(t.name); foreach (var k in isChar ? Rig : Crowd) if (!all.Contains(k)) missing.Add(k); }
+                if (isCrowd && tris > 200) { missing.Add("budget>200"); }
                 bool uv2 = false; foreach (var mf in go.GetComponentsInChildren<MeshFilter>(true)) if (mf.sharedMesh && mf.sharedMesh.uv2 != null && mf.sharedMesh.uv2.Length > 0) { uv2 = true; break; }
+                if (!uv2) foreach (var sm in go.GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (sm.sharedMesh && sm.sharedMesh.uv2 != null && sm.sharedMesh.uv2.Length > 0) { uv2 = true; break; }
                 if (missing.Count > 0) bad++;
                 n++;
                 sb.Append($" {{\"name\":\"{name}\",\"tris\":{tris},\"renderers\":{renderers},\"materials\":{mats.Count},\"uv1InkRole\":{(uv2 ? "true" : "false")},\"missingPivots\":[{string.Join(",", missing.ConvertAll(s => "\"" + s + "\""))}]}},\n");

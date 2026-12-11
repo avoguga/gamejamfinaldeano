@@ -63,9 +63,25 @@ Prioridade de leitura: `Data/Import` (unity-assets) > `Audio/song.json` (audio) 
 ## 5. Import no Unity
 
 - `Scripts/Editor/Import/ArtImportPostprocessor.cs`: aplica as opções de import. `Art/Textures/PSX` fica point, sem mips, sem compressão, repeat. `Art/Textures/LUT` fica linear, point e clamp; `CLUT_` usa bilinear; `PAL_` é readable.
-- `Scripts/Editor/Import/ArtImportCheck.cs`: menu **LevantaBoi > Arte > Verificar modelos importados**, ou em batch `-executeMethod LevantaBoi.EditorTools.ArtImportCheck.Run`. Carrega cada `.glb` via glTFast e confere tris, materiais, uv2 (ink/role) e os pivôs do rig. Grava `Tools~/export/unity_import_report.json`. Última execução (11/12): 51/51 ok.
+- `Scripts/Editor/Import/ArtImportCheck.cs`: menu **LevantaBoi > Arte > Verificar modelos importados**, ou em batch `-executeMethod LevantaBoi.EditorTools.ArtImportCheck.Run`. Carrega cada `.glb` via glTFast e confere tris, materiais, uv2 (ink/role) e os pivôs do rig. Grava `Tools~/export/unity_import_report.json`. Última execução (11/12): 55/55 ok.
+- Elenco skinned (modelador): os nomes listados em `Tools~/blender/cast/OWNED.txt` (um por linha, `#` comenta) saem do `Tools~/blender/cast/build_cast.py` e o `refine.py` os pula. O ArtImportCheck soma os tris de `MeshFilter` e de `SkinnedMeshRenderer` e confere os mesmos nomes de nó do rig (os ossos são Transforms com nome).
 - Env e povo são só vertex colour. Para o glTF manter o `TEXCOORD_1` (ink, role), eles levam um `TEXCOORD_0` zerado e uma textura branca 4x4 multiplicada no material (o exportador do Blender descarta UVs de materiais sem textura).
+- Variantes do povo (`povo_leque`, `povo_crianca`, `povo_idoso`, `povo_vaqueiro`): ver 5.1.
 - `povo_lod1.glb`: figura de fundo (REV_ARTE c4) com os mesmos pivôs `armL`/`armR` e os 3 chapéus opcionais `hat_*` (cerca de 10 tris cada; mostrar 0 ou 1).
+
+### 5.1 Variantes do povo (roda)
+
+Feitas do zero no Blender (`Tools~/blender/crowd_variants.py`, CC0), com o mesmo contrato do `povo.glb` (ActorRig `Kind.Povo`): nós `body`, `armL` e `armR` (pivô no ombro, para a palma) e chapéus opcionais `hat_*` (mostrar 0 ou 1), material `M_crowd_vc`, `uv1` = (tinta 12, papel). O ArtImportCheck agora exige `body/armL/armR` e no máximo 200 tris em `povo*`.
+Papel 5 = **cor fixa**: o `VaryCrowd` só recolore os papéis 0 a 4, então palha, couro, bengala, cabelo branco, olhos e sapatos ficam com a cor assada.
+
+| arquivo | quem | tris (total / máx. visível) | chapéus |
+|---|---|---|---|
+| `povo_leque` | mulher de saia longa, coque, leque aberto na mão direita (gomos alternados entre o papel 4 e creme fixo) | 182 / 174 | `hat_lenco` (lenço, papel 4), `hat_flor` (flor no coque, papel 4) |
+| `povo_crianca` | criança de 1,0 u, cabeça grande, short | 198 / 178 | `hat_bone` (boné, papel 4), `hat_palha` (palha fixa) |
+| `povo_idoso` | idoso curvado, careca com cabelo e bigode brancos, bengala no chão à direita (filha de `body`) | 196 / 196 | `hat_palha` (palha fixa, aba larga) |
+| `povo_vaqueiro` | vaqueiro de gibão de couro (fixo), lenço no pescoço (papel 4), botas | 183 / 183 | `hat_couro` (chapéu de couro de meia-lua com estrela dourada) |
+
+Prévias: `Docs/previews/povo_<variante>.png` e a fila `Docs/previews/povo_variantes.png` (em cima com as cores assadas, embaixo com papéis sorteados como no `VaryCrowd`). Sem LOD1 por enquanto: no fundo, use o `povo_lod1`.
 
 ## 6. Passes REV_ARTE no Blender (`Tools~/blender/redesign.py`)
 
@@ -75,7 +91,7 @@ Rodam dentro do `refine.py`. Nenhum nó do rig é renomeado: os passes só **acr
 |---|---|---|
 | todo o elenco | alpargata (c0): só um fallback, o protoF já cria os pés (actors.js:66 corrigido) | `footL_mesh`, `footR_mesh` (filhos de `footL/R`) |
 | todo o elenco | fitas em repouso, tira de 3 segmentos com vertex colour e dupla face | `ribbon_NN_strip` (filho de `ribbon_NN`, extras `staticStrip`). A Unity pode escondê-las e usar fitas verlet a partir de `ribbon_NN` |
-| chapéu catedral (Tonho, Zefa) | espessura real: paredes douradas seguindo o recorte das empenas entre os quads frente e trás | `hat_rim` (filho de `hat`); as tiras laterais antigas saem |
+| chapéu catedral (Tonho) | espessura real: paredes douradas seguindo o recorte das empenas entre os quads frente e trás | `hat_rim` (filho de `hat`); as tiras laterais antigas saem |
 | Tonho | calça anil (`M_breu_calca`, T_Calca) | (nenhum) |
 | Biluca (c2) | espada longa (a do Tonho, lâmina ×1,4) no lugar do pandeiro | `item_espada_*` (filhos de `item`) |
 | Kel (c2) | lira dourada em U de 0,3 u | `item` (novo, sob `itemPivot`), `item_lira`, `item_lira_cordas` |
@@ -83,7 +99,7 @@ Rodam dentro do `refine.py`. Nenhum nó do rig é renomeado: os passes só **acr
 | Boi (mãos do miolo) | punho segurando o aro da armação na frente, para closes: palma e polegar por dentro, bloco de 4 dedos por cima do aro e descendo por fora, unhas nas pontas (sulcos e unhas na textura 8x8 `T_MaoMiolo`, `M_pele_miolo`). 42 tris por mão | `dancer_handL`, `dancer_handR` (filhos de `skirtG`) |
 | Boi (c3) | `jaw` com pivô na dobradiça (traseira de cima da mandíbula); `lidL/R` com pivô no centro do olho; saia erguida para mostrar 0,3 u das pernas do brincante; alpargata escura; corpo de veludo arredondado (Catmull-Clark + 230 tris); nós `knot_NN` com 6 tris | (nenhum) |
 
-Orçamentos finais: Tonho 722, Mateus 680, Zefa 498, Biluca 570, Kel 538, Dedé 505, masc1/2 540, Boi 1074 (com as mãos), povo 196 (LOD1 117 com os 3 chapéus).
+Orçamentos finais: Tonho 722, Mateus 680, Zefa 485 (coroa de rainha, REV_ARTE a.5: só o Tonho tem silhueta de catedral; a coroa não é dizimada), Biluca 570, Kel 538, Dedé 505, masc1/2 540, Boi 1074 (com as mãos), povo 196 (LOD1 117 com os 3 chapéus).
 O Mateus já vem do protoF com o cone torto 12°.
 
 ## 7. Peças de cenário para o WorldBuilder (pedido do cenario)

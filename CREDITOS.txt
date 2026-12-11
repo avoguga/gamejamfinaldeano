@@ -12,6 +12,11 @@ arcos de bandeirinha e cordões de lanternas.
   Autoria: equipe LEVANTA, BOI! (geometria procedural do protótipo HTML protoF, js/art/*.js),
   exportada por protoF/tools/unity_export e refinada no Blender 5.1 (Tools~/blender/refine.py).
   Licença: própria do projeto (originais).
+  Lote de 11/12 (mesma origem): estandarte, fogos, serpentinas, bandeirinhas modulares, anel de velas,
+  fita-vaga-lume, igreja herói, largo do título, casa de esquina espelhada, coroa da Zefa.
+  Modelados direto no Blender por script (sem asset de terceiros), originais, CC0:
+  mãos do brincante do Boi (Tools~/blender/redesign.py, textura T_MaoMiolo 8x8 pintada por código) e
+  as variantes do povo povo_leque, povo_crianca, povo_idoso, povo_vaqueiro (Tools~/blender/crowd_variants.py).
 
 ------------------------------------------------------------
 2. TEXTURAS

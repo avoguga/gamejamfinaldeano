@@ -690,5 +690,59 @@
    "ribbon_11_strip"
   ],
   "file": "Assets/_Project/Art/Models/Characters/zefa.glb"
+ },
+ {
+  "name": "povo_leque",
+  "kind": "crowd",
+  "parts": {
+   "body": 104,
+   "armL": 20,
+   "armR": 30,
+   "hat_lenco": 20,
+   "hat_flor": 8
+  },
+  "tris_out": 182,
+  "tris_max_visible": 174,
+  "file": "Assets/_Project/Art/Models/Characters/povo_leque.glb"
+ },
+ {
+  "name": "povo_crianca",
+  "kind": "crowd",
+  "parts": {
+   "body": 110,
+   "armL": 20,
+   "armR": 20,
+   "hat_bone": 20,
+   "hat_palha": 28
+  },
+  "tris_out": 198,
+  "tris_max_visible": 178,
+  "file": "Assets/_Project/Art/Models/Characters/povo_crianca.glb"
+ },
+ {
+  "name": "povo_idoso",
+  "kind": "crowd",
+  "parts": {
+   "body": 128,
+   "armL": 20,
+   "armR": 20,
+   "hat_palha": 28
+  },
+  "tris_out": 196,
+  "tris_max_visible": 196,
+  "file": "Assets/_Project/Art/Models/Characters/povo_idoso.glb"
+ },
+ {
+  "name": "povo_vaqueiro",
+  "kind": "crowd",
+  "parts": {
+   "body": 110,
+   "armL": 20,
+   "armR": 20,
+   "hat_couro": 33
+  },
+  "tris_out": 183,
+  "tris_max_visible": 183,
+  "file": "Assets/_Project/Art/Models/Characters/povo_vaqueiro.glb"
  }
 ]
