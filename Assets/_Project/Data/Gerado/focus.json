@@ -1,0 +1,211 @@
+{
+ "mesura": {
+  "where": "cine",
+  "rel": [
+   {
+    "o": 25,
+    "act": "golpe"
+   },
+   {
+    "o": 26,
+    "act": "golpe"
+   },
+   {
+    "o": 27,
+    "act": "golpe",
+    "hold": 0.5
+   }
+  ],
+  "barRel": 24,
+  "bars": 2,
+  "timeScale": 0.1,
+  "music": "foco",
+  "camera": "fo",
+  "target": "duo",
+  "title": "MESURA!",
+  "tolerance": 9,
+  "damage": 0,
+  "onSuccess": "mesura",
+  "tonho": [
+   "mesura",
+   "laco",
+   "mesura"
+  ]
+ },
+ "povo": {
+  "bar": 96,
+  "cp": "rua5",
+  "bars": 2,
+  "timeScale": 0.1,
+  "music": "foco",
+  "camera": "close",
+  "target": "povo",
+  "where": "run",
+  "title": "ABRE ALAS!",
+  "prompts": [
+   {
+    "b": 97,
+    "act": "golpe"
+   },
+   {
+    "b": 98,
+    "act": "golpe"
+   },
+   {
+    "b": 99,
+    "act": "golpe",
+    "hold": 0.5
+   }
+  ],
+  "tolerance": 1,
+  "damage": 1,
+  "onSuccess": "abreAlas"
+ },
+ "salto": {
+  "bar": 184,
+  "cp": "lad5",
+  "bars": 2,
+  "timeScale": 0.1,
+  "music": "foco",
+  "camera": "orbit",
+  "target": "tonho",
+  "where": "run",
+  "title": "O SALTO!",
+  "prompts": [
+   {
+    "b": 185,
+    "act": "ginga"
+   },
+   {
+    "b": 186,
+    "act": "golpe"
+   },
+   {
+    "b": 187,
+    "act": "golpe",
+    "hold": 0.75
+   }
+  ],
+  "tolerance": 1,
+  "damage": 1,
+  "onSuccess": "cortaSol"
+ },
+ "embaixada": {
+  "where": "fight",
+  "phase": "A",
+  "bars": 2,
+  "timeScale": 0.1,
+  "music": "foco",
+  "camera": "fo",
+  "target": "duo",
+  "title": "EMBAIXADA!",
+  "rel": [
+   {
+    "o": 13,
+    "act": "golpe"
+   },
+   {
+    "o": 14,
+    "act": "ginga"
+   },
+   {
+    "o": 15,
+    "act": "golpe"
+   }
+  ],
+  "tolerance": 1,
+  "damage": 1,
+  "onSuccess": "lacoDeReis",
+  "tonho": [
+   "laco",
+   "estrela",
+   "estocada"
+  ]
+ },
+ "rodopio": {
+  "where": "fight",
+  "phase": "B",
+  "bars": 2,
+  "timeScale": 0.1,
+  "music": "foco",
+  "camera": "fo",
+  "target": "duo",
+  "title": "RODOPIO!",
+  "rel": [
+   {
+    "o": 13,
+    "act": "ginga"
+   },
+   {
+    "o": 13.5,
+    "act": "ginga"
+   },
+   {
+    "o": 14,
+    "act": "golpe",
+    "hold": 1
+   },
+   {
+    "o": 15,
+    "act": "ginga"
+   },
+   {
+    "o": 15.5,
+    "act": "golpe"
+   }
+  ],
+  "tolerance": 1,
+  "damage": 1,
+  "onSuccess": "ciranda",
+  "tonho": [
+   "giro",
+   "toureio",
+   "lacoLongo",
+   "estrela",
+   "pouso"
+  ]
+ },
+ "pancada": {
+  "where": "fight",
+  "phase": "C",
+  "bars": 2,
+  "timeScale": 0.1,
+  "music": "foco",
+  "camera": "fo",
+  "target": "duo",
+  "title": "PANCADA!",
+  "rel": [
+   {
+    "o": 13,
+    "act": "golpe"
+   },
+   {
+    "o": 13.5,
+    "act": "ginga"
+   },
+   {
+    "o": 14,
+    "act": "golpe"
+   },
+   {
+    "o": 14.5,
+    "act": "ginga"
+   },
+   {
+    "o": 15,
+    "act": "golpe",
+    "hold": 0.75
+   }
+  ],
+  "tolerance": 1,
+  "damage": 1,
+  "onSuccess": "boiCaiu",
+  "tonho": [
+   "corte",
+   "giro",
+   "trupe",
+   "estrela",
+   "estocada"
+  ]
+ }
+}

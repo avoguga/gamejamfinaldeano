@@ -1,0 +1,78 @@
+using System;
+using UnityEngine;
+
+namespace LevantaBoi.Core
+{
+    /// <summary>
+    /// O barramento do jogo (o EV do protoF, com tipos). Um asset so (SO_Eventos_Jogo) agrupa os canais, para nao
+    /// espalhar 30 assets. Emissores: Gameplay, Fight. Ouvintes: Rhythm (som), Camera, UI, VFX.
+    /// Ver ARQUITETURA.md §3.2 para a tabela evento -> quem emite -> quem escuta.
+    /// </summary>
+    [CreateAssetMenu(menuName = "LevantaBoi/Eventos/Barramento do Jogo", fileName = "SO_Eventos_Jogo")]
+    public sealed class GameEventsSO : ScriptableObject
+    {
+        // corrida
+        public event Action<NoteEvent> RunCollect;
+        public event Action<NoteEvent> RunMiss;
+        public event Action<NoteEvent> RunLineFull;
+        public event Action<HitEvent> RunHit;
+        public event Action<ActionEvent> RunJump;
+        public event Action<ActionEvent> RunGolpe;
+        public event Action<ObstacleWarnEvent> RunObstacleWarn;
+        public event Action<ActionEvent> RunGraze;
+        // foco
+        public event Action<FocusEvent> FocusAnticipa;
+        public event Action<FocusEvent> FocusEnter;
+        public event Action<PromptEvent> FocusPrompt;
+        public event Action<JudgeEvent> FocusJudge;
+        public event Action<FocusEvent> FocusExit;
+        // checkpoint
+        public event Action<CheckpointEvent> CpReached;
+        public event Action<CheckpointEvent> CpFail;
+        public event Action<CheckpointEvent> CpRewind;
+        public event Action<CheckpointEvent> CpCountIn;
+        public event Action<CheckpointEvent> CpResume;
+        // clipes e briga
+        public event Action<ClipEvent> ClipEnter;
+        public event Action<FightEvent> Fight;
+        public event Action<JudgeEvent> FightJudge;
+        // estado
+        public event Action<ScoreEvent> ScoreChanged;
+        public event Action<string> Caption;
+
+        public void RaiseRunCollect(NoteEvent e) => RunCollect?.Invoke(e);
+        public void RaiseRunMiss(NoteEvent e) => RunMiss?.Invoke(e);
+        public void RaiseRunLineFull(NoteEvent e) => RunLineFull?.Invoke(e);
+        public void RaiseRunHit(HitEvent e) => RunHit?.Invoke(e);
+        public void RaiseRunJump(ActionEvent e) => RunJump?.Invoke(e);
+        public void RaiseRunGolpe(ActionEvent e) => RunGolpe?.Invoke(e);
+        public void RaiseRunObstacleWarn(ObstacleWarnEvent e) => RunObstacleWarn?.Invoke(e);
+        public void RaiseRunGraze(ActionEvent e) => RunGraze?.Invoke(e);
+        public void RaiseFocusAnticipa(FocusEvent e) => FocusAnticipa?.Invoke(e);
+        public void RaiseFocusEnter(FocusEvent e) => FocusEnter?.Invoke(e);
+        public void RaiseFocusPrompt(PromptEvent e) => FocusPrompt?.Invoke(e);
+        public void RaiseFocusJudge(JudgeEvent e) => FocusJudge?.Invoke(e);
+        public void RaiseFocusExit(FocusEvent e) => FocusExit?.Invoke(e);
+        public void RaiseCpReached(CheckpointEvent e) => CpReached?.Invoke(e);
+        public void RaiseCpFail(CheckpointEvent e) => CpFail?.Invoke(e);
+        public void RaiseCpRewind(CheckpointEvent e) => CpRewind?.Invoke(e);
+        public void RaiseCpCountIn(CheckpointEvent e) => CpCountIn?.Invoke(e);
+        public void RaiseCpResume(CheckpointEvent e) => CpResume?.Invoke(e);
+        public void RaiseClipEnter(ClipEvent e) => ClipEnter?.Invoke(e);
+        public void RaiseFight(FightEvent e) => Fight?.Invoke(e);
+        public void RaiseFightJudge(JudgeEvent e) => FightJudge?.Invoke(e);
+        public void RaiseScore(ScoreEvent e) => ScoreChanged?.Invoke(e);
+        public void RaiseCaption(string s) => Caption?.Invoke(s);
+
+        /// <summary>Solta todos os ouvintes (troca de cena / fim de partida). Em play mode o asset sobrevive.</summary>
+        public void ClearAll()
+        {
+            RunCollect = RunMiss = RunLineFull = null; RunHit = null; RunJump = RunGolpe = RunGraze = null; RunObstacleWarn = null;
+            FocusAnticipa = FocusEnter = FocusExit = null; FocusPrompt = null; FocusJudge = null;
+            CpReached = CpFail = CpRewind = CpCountIn = CpResume = null; ClipEnter = null; Fight = null; FightJudge = null;
+            ScoreChanged = null; Caption = null;
+        }
+
+        void OnDisable() => ClearAll();
+    }
+}

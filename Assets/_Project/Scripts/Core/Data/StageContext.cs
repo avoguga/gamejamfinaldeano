@@ -1,0 +1,34 @@
+using UnityEngine;
+
+namespace LevantaBoi.Core
+{
+    /// <summary>
+    /// Estado de cena compartilhado por quadro (escrito pelo Gameplay/Fight, lido pela Camera, UI e VFX).
+    /// E o "GM.run / GM.fight / GM.focusCur" do protoF, sem referencia direta entre modulos.
+    /// </summary>
+    public sealed class StageContext
+    {
+        public enum Mode { Title, Run, Focus, Fight, Cine, Rewind, CountIn, Results }
+
+        public Mode mode = Mode.Title;
+        // corrida
+        public Vector3 playerPos, playerFwd = Vector3.right, playerSide = Vector3.back;
+        public float playerX, playerV, jumpY, lean;
+        public float tb, sb;
+        // foco
+        public bool focusActive;
+        public string focusId, focusWhere;
+        public double focusBar;
+        // briga
+        public bool inFight;
+        public Vector3 fightCenter, fightAxis = Vector3.right, tonPos, boiPos;
+        // camera -> gameplay
+        public float steerSign = 1f;
+        public float fovKickRequest;
+        public string clipId, clipTitle;
+        public double rewindTargetSb = double.NaN;
+
+        public void Kick(float deg) { if (deg > fovKickRequest) fovKickRequest = deg; }
+        public bool Is(Mode m) => mode == m;
+    }
+}

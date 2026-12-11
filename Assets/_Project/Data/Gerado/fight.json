@@ -1,0 +1,358 @@
+{
+ "MOVES": {
+  "chifrada": {
+   "act": "ginga",
+   "shape": "diamond",
+   "col": "#FFD23F",
+   "hurt": true,
+   "tonho": "estrela",
+   "boiCall": "chifrada"
+  },
+  "oferta": {
+   "act": "golpe",
+   "shape": "circle",
+   "col": "#4BF0C8",
+   "hurt": false,
+   "tonho": "laco",
+   "boiCall": "oferta"
+  },
+  "rodada": {
+   "act": "golpe",
+   "hold": true,
+   "shape": "bar",
+   "col": "#FF3FA4",
+   "hurt": false,
+   "tonho": "lacoLongo",
+   "boiCall": "rodada"
+  },
+  "investida": {
+   "act": "ginga",
+   "wide": true,
+   "shape": "arrow",
+   "col": "#FF3B30",
+   "hurt": true,
+   "tonho": "capa",
+   "boiCall": "raspada"
+  },
+  "toada": {
+   "act": "auto",
+   "shape": "note",
+   "col": "#FFD23F",
+   "hurt": false,
+   "tonho": "cruzado",
+   "boiCall": "toada"
+  }
+ },
+ "POSES": [
+  {
+   "idx": 0,
+   "name": "LICENCA, BOI!",
+   "col": "#FFC233"
+  },
+  {
+   "idx": 1,
+   "name": "TROCA!",
+   "col": "#4BF0C8"
+  },
+  {
+   "idx": 2,
+   "name": "RODADA!",
+   "col": "#FF3FA4"
+  },
+  {
+   "idx": 4,
+   "name": "ESPELHO!",
+   "col": "#E8F7FF"
+  },
+  {
+   "idx": 6,
+   "name": "MESURA!",
+   "col": "#7DBE5A"
+  },
+  {
+   "idx": 5,
+   "name": "BALANCO!",
+   "col": "#FF7A1A"
+  }
+ ],
+ "PHASES": {
+  "boi": {
+   "phrases": [
+    {
+     "name": "O BOI CHAMA",
+     "call": [
+      [
+       0,
+       "chifrada"
+      ],
+      [
+       2,
+       "chifrada"
+      ]
+     ]
+    }
+   ]
+  },
+  "A": {
+   "phrases": [
+    {
+     "name": "LICENCA, BOI",
+     "call": [
+      [
+       0,
+       "chifrada"
+      ],
+      [
+       2,
+       "chifrada"
+      ]
+     ]
+    },
+    {
+     "name": "TROCA",
+     "call": [
+      [
+       0,
+       "chifrada"
+      ],
+      [
+       1,
+       "oferta"
+      ],
+      [
+       2,
+       "chifrada"
+      ]
+     ]
+    },
+    {
+     "name": "RODADA",
+     "call": [
+      [
+       0,
+       "oferta"
+      ],
+      [
+       1,
+       "chifrada"
+      ],
+      [
+       2,
+       "rodada",
+       1
+      ]
+     ]
+    }
+   ],
+   "focusPhrase": {
+    "name": "EMBAIXADA",
+    "call": [
+     [
+      0,
+      "chifrada"
+     ],
+     [
+      0.5,
+      "chifrada"
+     ],
+     [
+      1,
+      "oferta"
+     ]
+    ],
+    "focus": "embaixada"
+   }
+  },
+  "B": {
+   "phrases": [
+    {
+     "name": "INVESTIDA",
+     "call": [
+      [
+       0,
+       "investida"
+      ],
+      [
+       2,
+       "oferta"
+      ],
+      [
+       3,
+       "oferta"
+      ]
+     ],
+     "swap": true
+    },
+    {
+     "name": "BALANCO",
+     "call": [
+      [
+       0.5,
+       "chifrada"
+      ],
+      [
+       1.5,
+       "oferta"
+      ],
+      [
+       2.5,
+       "chifrada"
+      ],
+      [
+       3,
+       "oferta"
+      ]
+     ]
+    },
+    {
+     "name": "ESPELHO",
+     "call": [
+      [
+       0,
+       "oferta"
+      ],
+      [
+       1,
+       "chifrada"
+      ],
+      [
+       1.5,
+       "oferta"
+      ],
+      [
+       3,
+       "investida"
+      ]
+     ],
+     "swap": true
+    }
+   ],
+   "focusPhrase": {
+    "name": "RODOPIO",
+    "call": [
+     [
+      0,
+      "oferta"
+     ],
+     [
+      1,
+      "chifrada"
+     ],
+     [
+      2,
+      "rodada",
+      1
+     ]
+    ],
+    "focus": "rodopio"
+   }
+  },
+  "C": {
+   "phrases": [
+    {
+     "name": "TOADA",
+     "call": [
+      [
+       0,
+       "toada"
+      ],
+      [
+       1,
+       "toada"
+      ],
+      [
+       1.5,
+       "toada"
+      ],
+      [
+       3,
+       "toada"
+      ]
+     ]
+    },
+    {
+     "name": "CANTORIA",
+     "call": [
+      [
+       0,
+       "toada"
+      ],
+      [
+       0.5,
+       "toada"
+      ],
+      [
+       1,
+       "toada"
+      ],
+      [
+       2,
+       "investida"
+      ],
+      [
+       3,
+       "toada"
+      ]
+     ],
+     "swap": true
+    },
+    {
+     "name": "O POVO CANTA",
+     "call": [
+      [
+       0,
+       "toada"
+      ],
+      [
+       1,
+       "toada"
+      ],
+      [
+       2,
+       "toada"
+      ],
+      [
+       2.5,
+       "toada"
+      ],
+      [
+       3,
+       "chifrada"
+      ]
+     ]
+    }
+   ],
+   "focusPhrase": {
+    "name": "PANCADA",
+    "call": [
+     [
+      0,
+      "toada"
+     ],
+     [
+      1,
+      "toada"
+     ],
+     [
+      2,
+      "toada"
+     ]
+    ],
+    "focus": "pancada"
+   }
+  }
+ },
+ "SECTION_PHASE": {
+  "boi": "boi",
+  "bossA": "A",
+  "bossB": "B",
+  "bossC": "C"
+ },
+ "BOI_PHRASE_AT": 108,
+ "RIBBON_QUOTA": {
+  "boi": 6,
+  "bossA": 12,
+  "bossB": 18,
+  "bossC": 22
+ }
+}
