@@ -13,6 +13,8 @@ namespace LevantaBoi.Feel
     public sealed class FeverFrame
     {
         public const float W = 480f, H = 270f, Depth = 0.6f, Sag = 7f, PenW = 14f, PenH = 15f;
+        /// <summary>Entra e sai rapido (pedido do usuario: tela apertada): 0,2 s / 0,45 s.</summary>
+        public const float EnterSec = 0.2f, ExitSec = 0.45f;
         public enum State { Hidden, Enter, On, Exit }
         public State St { get; private set; } = State.Hidden;
         float t, warnUntil = -1;
@@ -52,13 +54,13 @@ namespace LevantaBoi.Feel
 
         /// <summary>
         /// Tres cordoes fora das areas do HUD (ui-ux, grade 480x270): em cima so no vao x 196-334 (y &lt; 30; a etiqueta fica em
-        /// 0-200 e o placar em 330-480), e nas bordas esquerda/direita em y 72-206 (entre o placar e o julgamento de baixo).
+        /// 0-200 e o placar em 330-480), e dois tocos curtos nas bordas esquerda/direita so no terco de cima (y 66-90). So no BAQUE VIRADO.
         /// </summary>
         static readonly (Vector2 a, Vector2 b, Vector2 hang, int n)[] Cordoes =
         {
             (new Vector2(196, 2), new Vector2(334, 2), new Vector2(0, 1), 5),
-            (new Vector2(2, 72), new Vector2(2, 206), new Vector2(1, 0), 6),
-            (new Vector2(478, 72), new Vector2(478, 206), new Vector2(-1, 0), 6),
+            (new Vector2(2, 66), new Vector2(2, 90), new Vector2(1, 0), 2),
+            (new Vector2(478, 66), new Vector2(478, 90), new Vector2(-1, 0), 2),
         };
 
         /// <summary>sb = batida da musica, hype 0..1, motionK 0/1. hidden = forca esconder neste quadro (sol, resultado).</summary>
@@ -66,15 +68,15 @@ namespace LevantaBoi.Feel
         {
             if (!mesh) return;
             t += dt;
-            if (St == State.Enter && (t >= 0.34f || motionK <= 0)) St = State.On;
-            if (St == State.Exit && (t >= 0.9f || motionK <= 0)) { Hide(); return; }
+            if (St == State.Enter && (t >= EnterSec || motionK <= 0)) St = State.On;
+            if (St == State.Exit && (t >= ExitSec || motionK <= 0)) { Hide(); return; }
             if (St == State.Hidden || hidden || !cam) { mesh.Clear(); return; }
 
             v.Clear(); c.Clear(); uv.Clear(); tri.Clear();
             go.transform.position = Vector3.zero; go.transform.rotation = Quaternion.identity; go.transform.localScale = Vector3.one;
             float tq = Mathf.Floor(t * 12f) / 12f;   // entrada/saida a 12 fps
             float enterK = 1;
-            if (St == State.Enter) { float k = Mathf.Clamp01(tq / 0.34f); enterK = 1 + 2.70158f * Mathf.Pow(k - 1, 3) + 1.70158f * Mathf.Pow(k - 1, 2); }   // easeOutBack
+            if (St == State.Enter) { float k = Mathf.Clamp01(tq / EnterSec); enterK = 1 + 2.70158f * Mathf.Pow(k - 1, 3) + 1.70158f * Mathf.Pow(k - 1, 2); }   // easeOutBack
             bool warn = Time.unscaledTime < warnUntil;
             float amp = (0.4f + 0.6f * Mathf.Clamp01(hype)) * motionK;
             int beatI = Mathf.FloorToInt((float)sb); float ph = (float)(sb - System.Math.Floor(sb));
@@ -86,7 +88,7 @@ namespace LevantaBoi.Feel
                 var along = (b - a).normalized;
                 var drop = -hang * 32f * (1 - enterK);   // entra vindo de fora da tela
                 Vector2 S(float u) => Vector2.Lerp(a, b, u) + hang * (Sag * 4 * u * (1 - u)) + drop;
-                float fallStr = St == State.Exit ? 0.5f * 900f * Mathf.Max(0, tq - 0.25f) * Mathf.Max(0, tq - 0.25f) : 0;
+                float fallStr = St == State.Exit ? 0.5f * 2200f * Mathf.Max(0, tq - 0.1f) * Mathf.Max(0, tq - 0.1f) : 0;
                 var fs = new Vector2(0, fallStr);
                 for (int k = 0; k < 12; k++)
                 {
@@ -106,8 +108,8 @@ namespace LevantaBoi.Feel
                     Vector2 fall = Vector2.zero; float fr = 0;
                     if (St == State.Exit)
                     {
-                        float tt = Mathf.Max(0, tq - ci * 0.02f);
-                        fall = new Vector2(0, 0.5f * 1100f * tt * tt); fr = (ci % 2 == 0 ? 1 : -1) * 260f * tt;
+                        float tt = Mathf.Max(0, tq - ci * 0.01f);
+                        fall = new Vector2(0, 0.5f * 2600f * tt * tt); fr = (ci % 2 == 0 ? 1 : -1) * 260f * tt;
                     }
                     var col = Fitas[ci % Fitas.Length]; if (warn) col = Color.Lerp(col, Hex("#8A8296"), 0.55f);
                     var top = S(u) + hang * (1 - hop) + fall;
