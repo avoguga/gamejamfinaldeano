@@ -1,0 +1,3 @@
+# characters produced by Tools~/blender/cast/build_cast.py (MODELADOR); refine.py skips these
+tonho
+boi
